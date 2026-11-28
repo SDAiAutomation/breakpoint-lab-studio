@@ -1,0 +1,44 @@
+{
+  "id": "explainer-01-ramp-lesson-en",
+  "engine": "explainer_lesson",
+  "blender_scene": "tools/blender/explainer_lesson.py",
+  "series": "BREAKPOINT LAB · EXPLAINER 01",
+  "handle": "@BreakpointLabTV",
+  "title": "Forces on a ramp",
+  "proj": {
+    "C": [525.6, 931.2], "U": [775.1, 787.2], "N": [381.6, 681.7], "D": [525.6, 1219.3],
+    "hook": [525.6, 1260.5], "green": [515.7, 1446.4], "yellow": [851.7, 734.0], "red": [180.1, 1121.8],
+    "blue": [599.2, 1058.9], "theta_deg": 30.0
+  },
+  "equations": [
+    {"text": "^F - ^f - mg sin θ = *ma*", "color": "ink"},
+    {"text": "N - mg cos θ = 0", "color": "ink"},
+    {"text": "N = mg cos θ", "color": "blue"},
+    {"text": "f = μN", "color": "red"}
+  ],
+  "remember": "Remember this",
+  "source": [
+    "Newton's 2nd law along and across the slope",
+    "f = μN (OpenStax University Physics Vol. 1, §6.1–6.2)"
+  ],
+  "sources_detail": [
+    "Free-body diagram of a crate pulled up a ramp at angle θ: applied force F up the slope, kinetic friction f down the slope (it opposes the motion), normal force N perpendicular to the slope, weight mg vertical.",
+    "The weight splits into mg sin θ along the slope (down) and mg cos θ into the slope; the two parts are at 90°, and the angle between mg and its part into the slope equals the ramp angle θ.",
+    "Newton's 2nd law along the slope: F − f − mg sin θ = ma. Across the slope there is no acceleration: N − mg cos θ = 0, so N = mg cos θ. Kinetic friction: f = μN (OpenStax University Physics Vol. 1, §6.1 'Solving Problems with Newton's Laws' and §6.2 'Friction').",
+    "On screen the ramp is drawn at 30°; arrow lengths are to scale between N and mg cos θ (equal), F and f are illustrative."
+  ],
+  "caption": "Crate on a ramp: can you write its 4 equations? 👇 #physics #newtonslaws #studytok",
+  "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+  "keywords": "physics, inclined plane, free body diagram, normal force, friction, mg sin theta, mg cos theta, Newton's second law",
+  "description": [
+    "A crate pulled up a ramp, its four forces played by characters: the applied force F (yellow) pulls up the slope, friction f (red) pulls down the slope, the normal force N (blue) pushes it off the slope, the weight mg (green) hangs straight down.",
+    "The weight splits into two parts at 90°: mg sin θ pulls the crate down the slope, mg cos θ presses it into the slope. N balances that second part: N = mg cos θ.",
+    "What to remember: along the slope F − f − mg sin θ = ma; across it N − mg cos θ = 0, so N = mg cos θ; and friction f = μN. Animation made in 3D (Blender), not filmed."
+  ],
+  "cover_t": 10.5,
+  "cover_question": "Forces on a ramp: the 4 equations",
+  "cover_bet": "Save it for your exam",
+  "sound": {
+    "mode": "synth"
+  }
+}

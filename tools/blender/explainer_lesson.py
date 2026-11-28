@@ -130,29 +130,29 @@ def set_pose(k):
     X.face(bc, N, Vector((0, -1, 0)), U, X.BLUE_T / 2, "tired", mats, lid=mats["blue"])
 
     # yellow: up the slope, leans back and heaves the rope
-    d = 0.05 * sy
-    lean_y = (U * (0.60 + 0.18 * sy) + Vector((0, 0, 1))).normalized()
-    hy = (X.on_plank(1.22 + d, 0.58), X.on_plank(1.27 + d, 0.61))
-    X.character("yellow", (X.on_plank(1.36) + Vector((0, -0.12, 0)), X.on_plank(1.58) + Vector((0, 0.12, 0))), lean_y,
-                (hy[0] + Vector((0, -0.07, 0)), hy[1] + Vector((0, 0.07, 0))), "angry", mats, gaze=-1.0)
+    d = 0.09 * sy
+    lean_y = (U * (0.62 + 0.32 * sy) + Vector((0, 0, 1))).normalized()
+    hy = (X.on_plank(1.24 + d, 0.66), X.on_plank(1.29 + d, 0.70))
+    X.character("yellow", (X.on_plank(1.40) + Vector((0, -0.14, 0)), X.on_plank(1.66) + Vector((0, 0.14, 0))), lean_y,
+                (hy[0] + Vector((0, -0.07, 0)), hy[1] + Vector((0, 0.07, 0))), "angry", mats, height=0.50, r=0.22, gaze=-1.0)
     X.seg(c + U * X.CRATE / 2, (hy[0] + hy[1]) / 2 + U * 0.28, 0.018, mats["rope"], caps=False)
 
     # red: down the slope, digs in and pulls the other way
-    d = 0.05 * sr
-    lean_r = (-U * (0.60 + 0.18 * sr) + Vector((0, 0, 1))).normalized()
-    hr = (X.on_plank(-1.24 - d, 0.56), X.on_plank(-1.29 - d, 0.59))
-    X.character("red", (X.on_plank(-1.40) + Vector((0, -0.12, 0)), X.on_plank(-1.62) + Vector((0, 0.12, 0))), lean_r,
-                (hr[0] + Vector((0, -0.07, 0)), hr[1] + Vector((0, 0.07, 0))), "strain", mats, gaze=1.0)
+    d = 0.09 * sr
+    lean_r = (-U * (0.62 + 0.32 * sr) + Vector((0, 0, 1))).normalized()
+    hr = (X.on_plank(-1.26 - d, 0.64), X.on_plank(-1.31 - d, 0.68))
+    X.character("red", (X.on_plank(-1.44) + Vector((0, -0.14, 0)), X.on_plank(-1.70) + Vector((0, 0.14, 0))), lean_r,
+                (hr[0] + Vector((0, -0.07, 0)), hr[1] + Vector((0, 0.07, 0))), "strain", mats, height=0.50, r=0.22, gaze=1.0)
     knot = c - U * X.CRATE / 2 - N * (X.CRATE / 2 - 0.22)
     X.seg(knot, (hr[0] + hr[1]) / 2 - U * 0.28, 0.018, mats["rope"], caps=False)
 
     # green: hangs from the hook, straight down, a slow sway
-    sw = math.radians(4) * math.sin(ph)
+    sw = math.radians(6) * math.sin(ph)
     gh = S["hook"] - Vector((0, 0, 0.18))
     down = Vector((math.sin(sw), 0, -math.cos(sw)))
-    gc = gh + down * 0.55
-    X.character("green", (gc + down * 0.45 + Vector((-0.10, 0, 0)), gc + down * 0.43 + Vector((0.12, 0, 0))), -down,
-                (gh + Vector((-0.05, -0.03, 0.04)), gh + Vector((0.05, -0.03, 0.00))), "worried", mats)
+    gc = gh + down * 0.66
+    X.character("green", (gc + down * 0.55 + Vector((-0.12, 0, 0)), gc + down * 0.53 + Vector((0.14, 0, 0))), -down,
+                (gh + Vector((-0.05, -0.03, 0.04)), gh + Vector((0.05, -0.03, 0.00))), "worried", mats, height=0.46, r=0.21)
     S["dyn"] = list(set(bpy.data.objects) - before)
     S["green_c"] = gc
 
