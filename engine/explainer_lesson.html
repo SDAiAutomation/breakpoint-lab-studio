@@ -54,20 +54,20 @@ function mathRuns(s){
     const w=s.slice(i).match(/^(sin|cos|tan)/);
     if(w){runs.push({t:w[0],it:false,bold});i+=w[0].length;continue;}
     if(/[A-Za-zθμα]/.test(ch)){runs.push({t:ch,it:true,bold,vec});vec=false;i++;continue;}
-    if(ch==='-'){runs.push({t:' − ',it:false,bold});i++;continue;}
-    if(ch==='='||ch==='+'){runs.push({t:` ${ch} `,it:false,bold});i++;continue;}
+    if(ch==='-'){runs.push({t:'\u2009−\u2009',it:false,bold});i++;continue;}
+    if(ch==='='||ch==='+'){runs.push({t:`\u2009${ch}\u2009`,it:false,bold});i++;continue;}
     if(ch===' '){runs.push({t:' ',it:false,bold,sp:true});i++;continue;}
     runs.push({t:ch,it:false,bold});i++;}
   return runs;
 }
-const mfont=(r,size)=>`${r.it?'italic ':''}${r.bold?700:400} ${size}px LM`;
-function mathWidth(s,size){let w=0;for(const r of mathRuns(s)){c.font=mfont(r,size);w+=r.sp?size*0.22:c.measureText(r.t).width;}return w;}
+const mfont=(r,size)=>`${r.it?'italic ':''}700 ${size}px LM`;
+function mathWidth(s,size){let w=0;for(const r of mathRuns(s)){c.font=mfont(r,size);w+=r.sp?size*0.18:c.measureText(r.t).width;}return w;}
 function mathText(s,x,y,size,color,a=1,align='center'){
   if(a<=0)return;const runs=mathRuns(s),w=mathWidth(s,size);
   let px=align==='center'?x-w/2:align==='right'?x-w:x;
   c.save();c.globalAlpha=a;c.textBaseline='alphabetic';c.lineJoin='round';
-  for(const r of runs){c.font=mfont(r,size);const rw=r.sp?size*0.22:c.measureText(r.t).width;
-    if(!r.sp){c.lineWidth=size*0.14;c.strokeStyle='rgba(255,255,255,0.9)';c.strokeText(r.t,px,y);c.fillStyle=color;c.fillText(r.t,px,y);}
+  for(const r of runs){c.font=mfont(r,size);const rw=r.sp?size*0.18:c.measureText(r.t).width;
+    if(!r.sp){c.lineWidth=size*0.16;c.strokeStyle='rgba(255,255,255,0.92)';c.strokeText(r.t,px,y);c.fillStyle=color;c.fillText(r.t,px,y);}
     if(r.vec){const ay=y-size*0.80,ax0=px+rw*0.12,ax1=px+rw*0.95;c.strokeStyle=color;c.fillStyle=color;c.lineWidth=size*0.06;
       c.beginPath();c.moveTo(ax0,ay);c.lineTo(ax1-size*0.08,ay);c.stroke();
       c.beginPath();c.moveTo(ax1,ay);c.lineTo(ax1-size*0.16,ay-size*0.08);c.lineTo(ax1-size*0.16,ay+size*0.08);c.closePath();c.fill();}
@@ -120,32 +120,33 @@ function diagram(cfg,T,t){
     const ra=26,a1=add(C,mu,ra),a2=add(add(C,mu,ra),mn,ra),a3=add(C,mn,ra);      // 90 deg between the two parts
     c.save();c.globalAlpha=sp*fin;c.strokeStyle=COL.ink;c.lineWidth=3.5;c.beginPath();c.moveTo(a1.x,a1.y);c.lineTo(a2.x,a2.y);c.lineTo(a3.x,a3.y);c.stroke();c.restore();
     const r0=Math.atan2(dn.y,dn.x),r1=Math.atan2(mn.y,mn.x);              // theta between mg and its part into the slope
-    c.save();c.globalAlpha=sp*fin;c.strokeStyle=COL.ink;c.lineWidth=3.5;c.beginPath();c.arc(C.x,C.y,mg*0.42,Math.min(r0,r1),Math.max(r0,r1));c.stroke();c.restore();
-    const mid=(r0+r1)/2;mathText('θ',C.x+Math.cos(mid)*mg*0.42+Math.cos(mid)*30,C.y+Math.sin(mid)*mg*0.42+Math.sin(mid)*30+14,40,COL.ink,sp*fin);
-    const ls=add(add(C,mu,mg*Math.sin(th)*0.62),n,-46);mathText('mg sin θ',ls.x-10,ls.y+12,42,COL.green,sp*fin,'right');
-    const lc=add(add(C,mn,mg*Math.cos(th)),u,24);mathText('mg cos θ',lc.x,lc.y+30,42,COL.green,sp*fin,'left');
+    c.save();c.globalAlpha=sp*fin;c.strokeStyle=COL.ink;c.lineWidth=3.5;c.beginPath();c.arc(C.x,C.y,mg*0.30,Math.min(r0,r1),Math.max(r0,r1));c.stroke();c.restore();
+    const mid=(r0+r1)/2,tp=V(C.x+Math.cos(mid)*(mg*0.30+34),C.y+Math.sin(mid)*(mg*0.30+34));c.save();c.globalAlpha=0.85*sp*fin;c.fillStyle='#fff';c.beginPath();c.arc(tp.x,tp.y,26,0,7);c.fill();c.restore();mathText('θ',C.x+Math.cos(mid)*mg*0.30+Math.cos(mid)*34,C.y+Math.sin(mid)*mg*0.30+Math.sin(mid)*34+14,44,COL.ink,sp*fin);
+    const ls=add(C,mu,mg*Math.sin(th));mathText('mg sin θ',ls.x-14,ls.y+58,44,COL.green,sp*fin,'right');
+    const lc=add(add(C,mn,mg*Math.cos(th)),u,24);mathText('mg cos θ',lc.x,lc.y+30,44,COL.green,sp*fin,'left');
   }
   // the four forces, from the centre of the crate (free-body convention)
   const tF=arrow(C,u,G.F*g(0),COL.yellow,1,9), tf=arrow(C,mu,G.f*g(1),COL.red,1,9);
   const tN=arrow(C,n,G.N*g(2),COL.blue,1,9), tm=arrow(C,dn,mg*g(3),COL.green,1,9);
   const lab=(k,p,nm,sym,col,dx,dy,al='center')=>{if(!p)return;const a=clamp((t-k*0.12-0.25)/0.25,0,1);
-    sans(nm,p.x+dx,p.y+dy-50,30,col,a*name,al);mathText(sym,p.x+dx,p.y+dy+(name>0.01?0:-0),56,col,a,al);};
+    sans(nm,p.x+dx,p.y+dy-56,34,col,a*name,al);mathText(sym,p.x+dx,p.y+dy+(name>0.01?0:-0),56,col,a,al);};
   lab(0,tF,'Applied force','^F',COL.yellow,10,-36);
   lab(1,tf,'Friction','^f',COL.red,-30,-40);
   lab(2,tN,'Normal','^N',COL.blue,-10,-30);
-  if(tm){const a=clamp((t-0.6)/0.25,0,1),gp=G.green;sans('Weight',gp.x+120,gp.y-46,30,COL.green,a*name,'left');mathText('mg',gp.x+120,gp.y+18,56,COL.green,a,'left');}
+  if(tm){const a=clamp((t-0.6)/0.25,0,1),gp=G.green;sans('Weight',gp.x+120,gp.y-50,34,COL.green,a*name,'left');mathText('mg',gp.x+120,gp.y+18,56,COL.green,a,'left');}
   // N balances the part of the weight that presses into the slope
-  if(t>=T.nbal&&tN){const a=sm(T.nbal,T.nbal+0.3,t);mathText('N = mg cos θ',tN.x-34,tN.y+14,46,COL.blue,a,'right');}
+  if(t>=T.nbal&&tN){const a=sm(T.nbal,T.nbal+0.3,t)*(1-sm(T.eqs-0.4,T.eqs,t));mathText('N = mg cos θ',tN.x-34,tN.y+14,46,COL.blue,a,'right');}
 }
 function overlay(cfg,T,t){
-  sans(cfg.series,W/2,292,30,COL.sub,0.9);
+  const ra=t>=T.remember?sm(T.remember,T.remember+0.3,t):0;
+  sans(cfg.series,W/2,292,30,COL.sub,0.9*(1-ra));
   drawHandle(cfg);
   const ta=1-sm(T.eqs-0.5,T.eqs-0.1,t);
   sans(cfg.title||'Forces on a ramp',W/2,392,64,COL.ink,ta);
   (cfg.equations||[]).forEach((e,i)=>{const t0=T.eqs+i*T.eqGap;if(t<t0)return;const a=sm(t0,t0+0.25,t),dy=(1-a)*18;
-    mathText(e.text,W/2,412+i*76+dy,62,COL[e.color]||COL.ink,a);});
+    mathText(e.text,W/2,392+i*68+dy,58,COL[e.color]||COL.ink,a);});
   diagram(cfg,T,t);
-  if(t>=T.remember){const a=sm(T.remember,T.remember+0.3,t);pill(cfg.remember||'Remember this',W/2,742,34,'rgba(29,33,38,0.92)','#fff',a);}
+  if(ra>0) pill(cfg.remember||'Remember this',W/2,314,32,'rgba(29,33,38,0.92)','#fff',ra);
 }
 
 // ---------------------------------------------------------------- scene images (two neighbouring poses blended)
