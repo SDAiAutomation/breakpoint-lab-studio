@@ -1,0 +1,186 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Explainer v2 engine (Breakpoint Lab · Explainers, Instagram): a 10-12 s lesson drawn over a living 3D scene.
+     The scene (tools/blender/explainer_lesson.py) shows the characters at work in a loop of 16 poses; this page blends
+     those poses and draws the teacher's diagram on top, from the screen positions in cfg.proj (proj.json):
+       0 s      the four forces grow from the crate's centre, each named (Applied force F, Friction f, Normal N, Weight mg)
+       ~2.8 s   the weight splits into mg sin(theta) down the slope and mg cos(theta) into it (90 deg, theta)
+       ~4.3 s   N balances the part pressing into the slope: N = mg cos(theta)
+       ~5.6 s   the equations stack up, one by one (Newton's 2nd law along and across the slope, f = mu N)
+       end      "Remember this", the final image held, then a seamless loop -->
+<style>
+@font-face{font-family:P;src:url("fonts/Poppins-Bold.ttf");font-weight:700}
+@font-face{font-family:DJ;src:url("fonts/DejaVuSans-Bold.ttf");font-weight:700}
+@font-face{font-family:LM;src:url("fonts/lmroman10-regular.otf");font-style:normal;font-weight:400}
+@font-face{font-family:LM;src:url("fonts/lmroman10-italic.otf");font-style:italic;font-weight:400}
+@font-face{font-family:LM;src:url("fonts/lmroman10-bold.otf");font-style:normal;font-weight:700}
+@font-face{font-family:LM;src:url("fonts/lmroman10-bolditalic.otf");font-style:italic;font-weight:700}
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script>
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const eo=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return 1-Math.pow(1-t,3);};
+const FPS=30,PH=16,PERIOD=1.4;
+const out=document.getElementById('out'),c=out.getContext('2d');const W=1080,H=1920;
+const COL={yellow:'#E8A10C',red:'#D2362B',blue:'#2B66D9',green:'#1E8E4A',ink:'#1d2126',sub:'#5b636c'};
+
+// ---------------------------------------------------------------- timeline
+const D_={forces:0.0,names:2.6,split:2.8,nbal:4.3,eqs:5.6,eqGap:0.8,remember:9.0,end:11.6};
+function buildTimeline(cfg){
+  const T={events:[]},ev=e=>T.events.push(e);
+  Object.assign(T,D_);T.duration=D_.end;
+  ev({type:'whoosh',t:0.05});
+  ev({type:'ok',t:D_.split});
+  ev({type:'ok',t:D_.nbal});
+  (cfg.equations||[]).forEach((e,i)=>ev({type:'card',t:D_.eqs+i*D_.eqGap}));
+  ev({type:'round',t:D_.remember});
+  return T;
+}
+
+// ---------------------------------------------------------------- scene pose: phase of the characters' pull cycle
+const phaseAt=t=>((t/PERIOD)*PH)%PH;
+const poseKey=k=>`k${k}`;
+
+// ---------------------------------------------------------------- math text: italic variables, upright sin/cos/digits,
+// "^X" = vector arrow over X, "*...*" = bold
+function mathRuns(s){
+  const runs=[];let bold=false,vec=false,i=0;
+  while(i<s.length){const ch=s[i];
+    if(ch==='*'){bold=!bold;i++;continue;}
+    if(ch==='^'){vec=true;i++;continue;}
+    const w=s.slice(i).match(/^(sin|cos|tan)/);
+    if(w){runs.push({t:w[0],it:false,bold});i+=w[0].length;continue;}
+    if(/[A-Za-zθμα]/.test(ch)){runs.push({t:ch,it:true,bold,vec});vec=false;i++;continue;}
+    if(ch==='-'){runs.push({t:'\u2009−\u2009',it:false,bold});i++;continue;}
+    if(ch==='='||ch==='+'){runs.push({t:`\u2009${ch}\u2009`,it:false,bold});i++;continue;}
+    if(ch===' '){runs.push({t:' ',it:false,bold,sp:true});i++;continue;}
+    runs.push({t:ch,it:false,bold});i++;}
+  return runs;
+}
+const mfont=(r,size)=>`${r.it?'italic ':''}700 ${size}px LM`;
+function mathWidth(s,size){let w=0;for(const r of mathRuns(s)){c.font=mfont(r,size);w+=r.sp?size*0.18:c.measureText(r.t).width;}return w;}
+function mathText(s,x,y,size,color,a=1,align='center'){
+  if(a<=0)return;const runs=mathRuns(s),w=mathWidth(s,size);
+  let px=align==='center'?x-w/2:align==='right'?x-w:x;
+  c.save();c.globalAlpha=a;c.textBaseline='alphabetic';c.lineJoin='round';
+  for(const r of runs){c.font=mfont(r,size);const rw=r.sp?size*0.18:c.measureText(r.t).width;
+    if(!r.sp){c.lineWidth=size*0.16;c.strokeStyle='rgba(255,255,255,0.92)';c.strokeText(r.t,px,y);c.fillStyle=color;c.fillText(r.t,px,y);}
+    if(r.vec){const ay=y-size*0.80,ax0=px+rw*0.12,ax1=px+rw*0.95;c.strokeStyle=color;c.fillStyle=color;c.lineWidth=size*0.06;
+      c.beginPath();c.moveTo(ax0,ay);c.lineTo(ax1-size*0.08,ay);c.stroke();
+      c.beginPath();c.moveTo(ax1,ay);c.lineTo(ax1-size*0.16,ay-size*0.08);c.lineTo(ax1-size*0.16,ay+size*0.08);c.closePath();c.fill();}
+    px+=rw;}
+  c.restore();
+}
+function sans(s,x,y,size,color,a=1,align='center'){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`700 ${size}px P, DJ`;c.textAlign=align;c.textBaseline='middle';
+  c.lineJoin='round';c.lineWidth=size*0.18;c.strokeStyle='rgba(255,255,255,0.9)';c.strokeText(s,x,y);c.fillStyle=color;c.fillText(s,x,y);c.restore();}
+function rrect(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function pill(s,x,y,size,fill,ink,a=1){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`700 ${size}px P, DJ`;const w=c.measureText(s).width+size*1.2;
+  c.fillStyle=fill;rrect(x-w/2,y-size*0.9,w,size*1.8,size*0.5);c.fill();c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y+1);c.restore();}
+function drawHandle(cfg){
+  if(!cfg.handle) return;
+  c.save(); c.font='700 24px P, DJ'; c.textBaseline='middle'; c.textAlign='left';
+  const tw=c.measureText(cfg.handle).width, gap=12, dot=7, y=256, x=W/2-(tw+gap+2*dot)/2;
+  c.fillStyle='#f5c400'; c.beginPath(); c.arc(x+dot,y,dot,0,Math.PI*2); c.fill();
+  c.lineWidth=2; c.strokeStyle='rgba(22,24,29,0.85)'; c.stroke();
+  c.globalAlpha=0.8; c.fillStyle='#2a2e36'; c.fillText(cfg.handle,x+2*dot+gap,y+1); c.restore();
+}
+
+// ---------------------------------------------------------------- the diagram
+const V=(x,y)=>({x,y}),add=(a,b,k=1)=>V(a.x+b.x*k,a.y+b.y*k),sub=(a,b)=>V(a.x-b.x,a.y-b.y),len=a=>Math.hypot(a.x,a.y),unit=a=>{const l=len(a);return V(a.x/l,a.y/l);};
+function arrow(p,d,L,color,a=1,w=8,dash=null){
+  if(a<=0||L<2)return;const q=add(p,d,L),hl=Math.min(30,L*0.45),hw=hl*0.55,b=add(q,d,-hl),nx=V(-d.y,d.x);
+  c.save();c.globalAlpha=a;c.lineCap='round';
+  if(dash)c.setLineDash(dash);
+  c.strokeStyle='rgba(255,255,255,0.85)';c.lineWidth=w+5;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(b.x,b.y);c.stroke();
+  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(b.x,b.y);c.stroke();c.setLineDash([]);
+  c.fillStyle=color;c.strokeStyle='rgba(255,255,255,0.85)';c.lineWidth=3;c.beginPath();c.moveTo(q.x,q.y);
+  c.lineTo(b.x+nx.x*hw,b.y+nx.y*hw);c.lineTo(b.x-nx.x*hw,b.y-nx.y*hw);c.closePath();c.stroke();c.fill();c.restore();
+  return q;
+}
+function dashed(p,q,color,a=1,w=4){if(a<=0)return;c.save();c.globalAlpha=a;c.setLineDash([12,10]);c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.stroke();c.restore();}
+function geometry(cfg){
+  const P=cfg.proj,C=V(...P.C),s=len(sub(V(...P.U),C)),u=unit(sub(V(...P.U),C)),n=unit(sub(V(...P.N),C)),dn=unit(sub(V(...P.D),C));
+  const th=(P.theta_deg||30)*Math.PI/180,mg=len(sub(V(...P.hook),C))+0.10*s;
+  return {C,s,u,n,dn,th,mg,F:1.05*s,f:0.62*s,N:mg*Math.cos(th),green:V(...P.green)};
+}
+function diagram(cfg,T,t){
+  const G=geometry(cfg),{C,u,n,dn,th,mg}=G,mu=V(-u.x,-u.y),mn=V(-n.x,-n.y);
+  const g=k=>eo(T.forces+k*0.12,T.forces+k*0.12+0.55,t);                  // the forces grow in turn from frame 0
+  const name=clamp(1-sm(T.names,T.names+0.35,t),0,1);
+  const sp=eo(T.split,T.split+0.7,t), fin=1-sm(T.remember-0.4,T.remember,t);   // components fade for the final image
+  // weight components (behind the forces): dashed box, mg sin theta down the slope, mg cos theta into it
+  if(t>=T.split){
+    const qs=add(C,mu,mg*Math.sin(th)*sp),qc=add(C,mn,mg*Math.cos(th)*sp),tip=add(C,dn,mg);
+    dashed(qs,tip,COL.green,0.8*sp*fin);dashed(qc,tip,COL.green,0.8*sp*fin);
+    arrow(C,mu,mg*Math.sin(th)*sp,COL.green,0.95*fin,7);
+    arrow(C,mn,mg*Math.cos(th)*sp,COL.green,0.95*fin,7);
+    const ra=26,a1=add(C,mu,ra),a2=add(add(C,mu,ra),mn,ra),a3=add(C,mn,ra);      // 90 deg between the two parts
+    c.save();c.globalAlpha=sp*fin;c.strokeStyle=COL.ink;c.lineWidth=3.5;c.beginPath();c.moveTo(a1.x,a1.y);c.lineTo(a2.x,a2.y);c.lineTo(a3.x,a3.y);c.stroke();c.restore();
+    const r0=Math.atan2(dn.y,dn.x),r1=Math.atan2(mn.y,mn.x);              // theta between mg and its part into the slope
+    c.save();c.globalAlpha=sp*fin;c.strokeStyle=COL.ink;c.lineWidth=3.5;c.beginPath();c.arc(C.x,C.y,mg*0.30,Math.min(r0,r1),Math.max(r0,r1));c.stroke();c.restore();
+    const mid=(r0+r1)/2,tp=V(C.x+Math.cos(mid)*(mg*0.30+34),C.y+Math.sin(mid)*(mg*0.30+34));c.save();c.globalAlpha=0.85*sp*fin;c.fillStyle='#fff';c.beginPath();c.arc(tp.x,tp.y,26,0,7);c.fill();c.restore();mathText('θ',C.x+Math.cos(mid)*mg*0.30+Math.cos(mid)*34,C.y+Math.sin(mid)*mg*0.30+Math.sin(mid)*34+14,44,COL.ink,sp*fin);
+    const ls=add(C,mu,mg*Math.sin(th));mathText('mg sin θ',ls.x-14,ls.y+58,44,COL.green,sp*fin,'right');
+    const lc=add(add(C,mn,mg*Math.cos(th)),u,24);mathText('mg cos θ',lc.x,lc.y+30,44,COL.green,sp*fin,'left');
+  }
+  // the four forces, from the centre of the crate (free-body convention)
+  const tF=arrow(C,u,G.F*g(0),COL.yellow,1,9), tf=arrow(C,mu,G.f*g(1),COL.red,1,9);
+  const tN=arrow(C,n,G.N*g(2),COL.blue,1,9), tm=arrow(C,dn,mg*g(3),COL.green,1,9);
+  const lab=(k,p,nm,sym,col,dx,dy,al='center')=>{if(!p)return;const a=clamp((t-k*0.12-0.25)/0.25,0,1);
+    sans(nm,p.x+dx,p.y+dy-56,34,col,a*name,al);mathText(sym,p.x+dx,p.y+dy+(name>0.01?0:-0),56,col,a,al);};
+  lab(0,tF,'Applied force','^F',COL.yellow,10,-36);
+  lab(1,tf,'Friction','^f',COL.red,-30,-40);
+  lab(2,tN,'Normal','^N',COL.blue,-10,-30);
+  if(tm){const a=clamp((t-0.6)/0.25,0,1),gp=G.green;sans('Weight',gp.x+120,gp.y-50,34,COL.green,a*name,'left');mathText('mg',gp.x+120,gp.y+18,56,COL.green,a,'left');}
+  // N balances the part of the weight that presses into the slope
+  if(t>=T.nbal&&tN){const a=sm(T.nbal,T.nbal+0.3,t)*(1-sm(T.eqs-0.4,T.eqs,t));mathText('N = mg cos θ',tN.x-34,tN.y+14,46,COL.blue,a,'right');}
+}
+function overlay(cfg,T,t){
+  const ra=t>=T.remember?sm(T.remember,T.remember+0.3,t):0;
+  sans(cfg.series,W/2,292,30,COL.sub,0.9*(1-ra));
+  drawHandle(cfg);
+  const ta=1-sm(T.eqs-0.5,T.eqs-0.1,t);
+  sans(cfg.title||'Forces on a ramp',W/2,392,64,COL.ink,ta);
+  (cfg.equations||[]).forEach((e,i)=>{const t0=T.eqs+i*T.eqGap;if(t<t0)return;const a=sm(t0,t0+0.25,t),dy=(1-a)*18;
+    mathText(e.text,W/2,392+i*68+dy,58,COL[e.color]||COL.ink,a);});
+  diagram(cfg,T,t);
+  if(ra>0) pill(cfg.remember||'Remember this',W/2,314,32,'rgba(29,33,38,0.92)','#fff',ra);
+}
+
+// ---------------------------------------------------------------- scene images (two neighbouring poses blended)
+const IMG={};
+function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;});}
+async function sceneImage(key){if(!(key in IMG)) IMG[key]=await loadImg((CFG.scene_dir||'../work/bscene')+'/'+key+'.jpg');return IMG[key];}
+function placeholder(key){window.PLACEHOLDER=true;
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d9dcdf');g.addColorStop(1,'#b9bdc2');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const P=CFG.proj;if(P){const C=V(...P.C),u=unit(sub(V(...P.U),C));c.save();c.translate(C.x,C.y);c.rotate(Math.atan2(u.y,u.x));
+    c.fillStyle='#9a9fa5';c.fillRect(-1100,150,2200,60);c.fillStyle='#b08850';c.fillRect(-95,-95,190,190);c.restore();}
+  c.save();c.font='700 22px P, DJ';c.textAlign='center';c.fillStyle='#1d2126';c.fillText(key,W/2,1500);c.restore();
+}
+
+// ---------------------------------------------------------------- API used by render.js
+let CFG=null,TL=null;
+window.setup=function(cfg){CFG=cfg;TL=buildTimeline(cfg);
+  const poses=[];for(let k=0;k<PH;k++)poses.push({key:poseKey(k),k});
+  return {duration:TL.duration,events:TL.events,poses};};
+window.poseKeyAt=t=>poseKey(Math.floor(phaseAt(t)));
+async function drawFrame(t){
+  const ph=phaseAt(t),k0=Math.floor(ph),k1=(k0+1)%PH,fr=ph-k0;
+  const a=await sceneImage(poseKey(k0)),b=await sceneImage(poseKey(k1));
+  if(a){c.imageSmoothingQuality='high';c.drawImage(a,0,0,W,H);if(b&&fr>0.02){c.save();c.globalAlpha=fr;c.drawImage(b,0,0,W,H);c.restore();}}
+  else placeholder(poseKey(k0));
+  if(!window.CLEAN) overlay(CFG,TL,t);
+}
+window.renderFrame=async function(t,type='image/jpeg'){
+  const L=0.45;
+  if(t>TL.duration-L){
+    await drawFrame(0);const first=document.createElement('canvas');first.width=W;first.height=H;first.getContext('2d').drawImage(out,0,0);
+    await drawFrame(t);c.save();c.globalAlpha=clamp((t-(TL.duration-L))/L,0,1);c.drawImage(first,0,0);c.restore();
+    return out.toDataURL(type,0.93);}
+  await drawFrame(t);return out.toDataURL(type,0.93);
+};
+window.ready=Promise.all(['700 40px P','700 40px DJ','400 40px LM','italic 400 40px LM','700 40px LM','italic 700 40px LM'].map(f=>document.fonts.load(f))).then(()=>true);
+</script>
+</body></html>
