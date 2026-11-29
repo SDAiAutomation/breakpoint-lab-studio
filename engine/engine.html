@@ -275,7 +275,7 @@ vec2 map(vec3 p){
     vec3 l=p-vec3(-0.36,0.0,0.0);
     res=opU(res,vec2(sdCylY(l-vec3(0,0.315,0),0.015,0.20),3.0));
     res=opU(res,vec2(max(length(l.xz)-CYLR,abs(l.y-0.63)-CYLH),11.0));
-    const float FS=1.15;
+    const float FS=1.0;
     res=opU(res,vec2(femurSDF((p-vec3(0.30,0.30,0.0))/FS)*FS,20.0));
   } else if(spec<-5.5){
     // showcase: intact brick (left) and the one that gave way (right)
@@ -473,7 +473,7 @@ vec3 shade(vec2 fc){
       else if(m<16.5){ alb=vec3(0.86,0.87,0.89); spec_=1.6; gloss=140.0; refl=0.75; }   // can top, lid and tab: bare aluminium
       else if(m>19.5){                                   // whole femur (showcase): ivory, darker where cut marks show the section
         alb=bone(p,0.0); spec_=0.22; gloss=24.0+6.0*hash3(floor(p*30.0)); refl=0.04;
-        float yb=(p.y-0.30)/1.15; if(abs(yb-0.38)<0.006||abs(yb-0.56)<0.006) alb=vec3(0.75,0.24,0.18);   // red saw lines: where the section comes from
+        float yb=p.y-0.30; if(abs(yb-0.38)<0.006||abs(yb-0.56)<0.006) alb=vec3(0.75,0.24,0.18);   // red saw lines: where the section comes from
       }
       else if(m>18.5){                                   // inside the shaft: marrow cavity, spongy and darker
         alb=vec3(0.62,0.52,0.40)*(0.85+0.25*hash3(floor(p*120.0))); spec_=0.05; gloss=6.0;
@@ -684,7 +684,7 @@ function sceneState(T,t){
     if(CFG.explain&&CFG.explain.scene==='egg_tray'){s.spec=-4;s.trayRows=4;s.squash=1;s.eggOff=0;s.camAng=0.55+0.3*Math.sin(lt2*0.2);s.camDist=lerp(2.9,2.5,sm(0,15,lt2));s.camH=1.0;s.camTY=0.62;}
     if(CFG.explain&&CFG.explain.scene==='lego'){s.spec=-6;s.camAng=0.3*Math.sin(lt2*0.2);s.camDist=lerp(3.4,3.1,sm(0,15,lt2));s.camH=0.65;s.camTY=0.50;}
     if(CFG.explain&&CFG.explain.scene==='can'){s.spec=-5;s.camAng=0.3*Math.sin(lt2*0.2);s.camDist=lerp(3.6,3.2,sm(0,15,lt2));s.camH=0.45;s.camTY=0.95;}
-    if(CFG.explain&&CFG.explain.scene==='bone_concrete'){s.spec=-7;s.boneMat=2;s.camAng=0.18*Math.sin(lt2*0.2);s.camDist=lerp(3.9,3.6,sm(0,15,lt2));s.camH=0.6;s.camTY=0.86;}
+    if(CFG.explain&&CFG.explain.scene==='bone_concrete'){s.spec=-7;s.boneMat=2;s.camAng=0.18*Math.sin(lt2*0.2);s.camDist=lerp(4.6,4.3,sm(0,15,lt2));s.camH=0.6;s.camTY=0.72;}
     if(CFG.explain&&CFG.explain.scene==='egg_pair'){s.spec=-2;s.camAng=0.25*Math.sin(lt2*0.2);s.camDist=lerp(3.5,3.2,sm(0,15,lt2));s.camH=0.6;s.camTY=1.12;}
   }
   s.R=R;s.L=L;return s;
