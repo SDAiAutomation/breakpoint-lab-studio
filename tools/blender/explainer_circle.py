@@ -4,7 +4,7 @@ towards the centre). He leans back and strains for the whole video: the mimic sh
 The engine (engine/explainer_circle.html) draws the free-body arrows from the centre of the ball (T in, v along the
 tangent, N up, mg down), their names, then the equations and the "Remember this" card.
 
-Poses: c00..c35, the ball at phi = PHI0 + 10 k degrees (counter-clockwise seen from above). The video loops on whole laps.
+Poses: c00..c119, the ball at phi = PHI0 + 3 k degrees (counter-clockwise seen from above). The video loops on whole laps.
 The set (studio, plinth with the logo, lights, toy materials, faces) comes from explainer_spin.py; the camera is closer.
 
     blender -b -P tools/blender/explainer_circle.py -- --out work/stills --keys c00,c09,c18,c27 --samples 64
@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import explainer_spin as SP                      # noqa: E402  (set, materials, faces, ball)
 
 RES, R, RB, PH, Z = SP.RES, SP.R, SP.RB, SP.PH, SP.Z
-SPIN = 36
+SPIN = 120
 PHI0 = 130
 CAM_POS, CAM_LOOK, CAM_LENS = (0.3, -5.0, 7.5), (0.3, 0.0, 0.7), 40     # 54 deg down: the ball clears yellow's head
 S = {}
@@ -40,7 +40,7 @@ def pose_list():
 
 
 def geo(k):
-    phi = math.radians(PHI0 + 10 * k)
+    phi = math.radians(PHI0 + 360.0 / SPIN * k)
     o, t = SP.frame(phi)
     return o, t, o * R + Z * RB, R * phi / RB
 
@@ -69,7 +69,7 @@ def set_pose(p):
     top = Vector((0, 0, PH))
     SP.ball_at(B, t, roll, mats)
     # yellow: on the plinth, leans back away from the ball and strains on the string (a little breathing sway)
-    w = 0.04 * math.sin(2 * math.pi * k / 12)
+    w = 0.04 * math.sin(2 * math.pi * 3 * k / SPIN)   # 3 sways per lap
     lean = (-o * (0.40 + w) + Z).normalized()
     fc = top - o * 0.10
     hands = (top + o * 0.24 + Z * 0.42 - t * 0.08, top + o * 0.24 + Z * 0.44 + t * 0.08)

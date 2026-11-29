@@ -1,7 +1,7 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <!-- Explainer 02 v2 engine (Breakpoint Lab · Explainers, Instagram), same format as Explainer 01: "Forces on a spinning ball".
-     The scene (tools/blender/explainer_circle.py) is 36 poses c00..c35 of one lap; the video is 3 whole laps, so it loops.
+     The scene (tools/blender/explainer_circle.py) is 120 poses c00..c119 of one lap; the video is 3 whole laps, so it loops.
        0 s     two arrows grow from the centre of the ball, named: Tension T (yellow, towards the centre) and Velocity v
                (along the circle); the yellow character strains on the string for the whole video
        ~3.2 s  the names fade, the symbols stay on the arrows
@@ -26,7 +26,7 @@ const out=document.getElementById('out'),c=out.getContext('2d');const W=1080,H=1
 const COL={yellow:'#E8A10C',gold:'#A86E00',red:'#D2362B',blue:'#2B66D9',green:'#1E8E4A',ink:'#1d2126',sub:'#5b636c'};
 
 // ---------------------------------------------------------------- timeline (must match tools/blender/explainer_circle.py)
-const SPIN=36,LAP=4.0;
+const SPIN=120,LAP=4.0;   // 120 poses per 4 s lap = one pose per frame at 30 fps (no blending ghosts)
 const D_={forces:0.0,names:3.2,eqs:5.0,eqGap:0.8,remember:8.6,outro:11.5,end:3*LAP};
 function buildTimeline(cfg){
   const T={events:[]},ev=e=>T.events.push(e);
