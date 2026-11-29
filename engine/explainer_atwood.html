@@ -91,7 +91,7 @@ function arrow(p,d,L,color,a=1,w=9){
 function dot(p,col,a){if(a<=0)return;c.save();c.globalAlpha=a;c.fillStyle='#fff';c.beginPath();c.arc(p.x,p.y,9,0,7);c.fill();c.fillStyle=col;c.beginPath();c.arc(p.x,p.y,6,0,7);c.fill();c.restore();}
 function masses(cfg,t){const e=cfg.proj.poses[poseKey(frameAt(t))];return {m1:P2(...e.c1),m2:P2(...e.c2)};}
 function diagram(cfg,T,t){
-  const P=cfg.proj,M=masses(cfg,t),u=P.unit||92;          // u = m1 g on screen; to scale for m2 = 2 m1: m2g = 2u, T = 4u/3
+  const P=cfg.proj,M=masses(cfg,t),u=P.unit||84;          // u = m1 g on screen; to scale for m2 = 2 m1: m2g = 2u, T = 4u/3
   const fin=1-sm(T.remember-0.4,T.remember,t),name=1-sm(T.names,T.names+0.35,t);
   const g=k=>eo(T.forces+k*0.14,T.forces+k*0.14+0.55,t),la=k=>clamp((t-k*0.14-0.3)/0.25,0,1);
   const s1=P.s1,s2=P.s2;

@@ -36,7 +36,7 @@ PL_W, PL_D, PL_H, PL_Y = 1.5, 0.5, 0.30, 0.75     # plinth behind the masses (lo
 RP = 0.70                                        # pulley radius = half the gap between the two strands
 ZP = 2.66                                        # pulley axle height
 S1, S2 = 0.40, 0.50                              # cube sides: m2 = 2 m1 (volume ratio 1.95)
-L_MIN, TRAVEL = 0.58, 0.60                       # rope length from the axle height down to a mass top, and the travel
+L_MIN, TRAVEL = 0.58, 0.48                       # rope length from the axle height down to a mass top, and the travel
 V0 = 0.012                                       # m/s at frame 0: it moves from the first image (slowed-down motion)
 ACC = 2 * (TRAVEL - V0 * DUR) / DUR ** 2         # constant acceleration (slowed down: the shape of the motion, not g/3)
 ARROW_Y = -0.45                                  # the plane the engine draws the arrows in (in front of everything)
@@ -124,7 +124,7 @@ def build():
     mats["eye"] = X.mat("Eye", **{"Base Color": (0.92, 0.92, 0.90, 1), "Roughness": 0.15, "Coat Weight": 0.5})
     mats["pupil"] = X.mat("Pupil", **{"Base Color": (0.02, 0.02, 0.025, 1), "Roughness": 0.1})
     mats["mouth"] = X.mat("Mouth", **{"Base Color": (0.10, 0.02, 0.02, 1), "Roughness": 0.4})
-    mats["rope"] = X.mat("Rope", **{"Base Color": (0.55, 0.42, 0.25, 1), "Roughness": 0.85})
+    mats["rope"] = X.mat("Rope", **{"Base Color": (0.30, 0.20, 0.10, 1), "Roughness": 0.8})   # darker: reads on the light studio
     mats["mass"] = steel("MassSteel", (0.10, 0.105, 0.115, 1), 0.38)          # dark: stands out from the light studio
     mats["alu"] = steel("Alu", (0.80, 0.81, 0.83, 1), 0.30)
     mats["frame"] = steel("Frame", (0.20, 0.21, 0.23, 1), 0.45)
@@ -149,7 +149,7 @@ def build():
     # the rope over the top of the wheel (it does not move with the poses: it slides in the groove)
     pts = [Vector((RP * math.cos(math.pi * i / 40), 0, ZP + RP * math.sin(math.pi * i / 40))) for i in range(41)]
     for a, b in zip(pts, pts[1:]):
-        X.seg(a, b, 0.012, mats["rope"])
+        X.seg(a, b, 0.018, mats["rope"])
 
     for nm, loc, e, size in (("Key", (-4.0, -6.0, 5.5), 1100, 2.5), ("Fill", (5.0, -6.0, 2.5), 300, 4.0),
                              ("Rim", (2.5, 4.5, 4.5), 900, 2.0), ("Rim2", (-3.0, 4.5, 3.0), 500, 2.0)):
@@ -225,11 +225,13 @@ def set_pose(p):
     for side, top, sz, i in ((-1, G["top1"], S1, 1), (1, G["top2"], S2, 2)):
         mass(top, sz, mats)
         # the strand: from the wheel's side down to the mass's top eye
-        X.seg(Vector((side * RP, 0, ZP)), top + Z * 0.05, 0.012, mats["rope"], caps=False)
+        X.seg(Vector((side * RP, 0, ZP)), top + Z * 0.05, 0.018, mats["rope"], caps=False)
         # green hangs under the mass, straight down, a slow sway: the weight (bigger under the heavy mass)
         r_g, h_g = (0.15, 0.19) if i == 1 else (0.19, 0.24)
         sw = math.radians(5) * math.sin(ph * 0.8 + i)
-        gh = top - Z * (sz + 0.06)
+        eye = top - Z * (sz + 0.03)
+        gh = eye - Z * 0.17                                            # on a short cord: the weight arrow ends above its face
+        X.seg(eye - Z * 0.02, gh, 0.012, mats["rope"], caps=False)
         down = Vector((math.sin(sw), 0, -math.cos(sw)))
         drop = 0.20 + h_g + 2 * r_g + 0.04
         fc = gh + down * drop
