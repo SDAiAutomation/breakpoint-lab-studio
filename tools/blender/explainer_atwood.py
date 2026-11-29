@@ -33,15 +33,15 @@ XA = Vector((1, 0, 0))
 
 # ---------------------------------------------------------------- geometry (metres)
 PL_W, PL_D, PL_H, PL_Y = 1.5, 0.5, 0.30, 0.75     # plinth behind the masses (logo on its front, between the greens)
-RP = 0.60                                        # pulley radius = half the gap between the two strands
-ZP = 2.47                                        # pulley axle height
-S1, S2 = 0.27, 0.34                              # cube sides: m2 = 2 m1 (volume ratio 2.0)
+RP = 0.53                                        # pulley radius = half the gap between the two strands
+ZP = 2.58                                        # pulley axle height
+S1, S2 = 0.36, 0.45                              # cube sides: m2 = 2 m1 (volume ratio 1.95)
 L_MIN, TRAVEL = 0.80, 0.50                       # rope length from the axle height down to a mass top, and the travel
 V0 = 0.012                                       # m/s at frame 0: it moves from the first image (slowed-down motion)
 ACC = 2 * (TRAVEL - V0 * DUR) / DUR ** 2         # constant acceleration (slowed down: the shape of the motion, not g/3)
 ARROW_Y = -0.45                                  # the plane the engine draws the arrows in (in front of everything)
 CAM_LENS = 60                                    # long lens: straight lines, product look
-CAM_Z = 1.73                                     # looks horizontally at this height (pulley top ~y 590, logo ~y 1385)
+CAM_Z = 1.74                                     # looks horizontally at this height (pulley top ~y 590, logo ~y 1385)
 CAM_D = 11.85
 S = {}
 
@@ -68,10 +68,10 @@ def steel(name, col, rough):
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
     nz = nt.nodes.new("ShaderNodeTexNoise")
-    nz.inputs["Scale"].default_value = 18.0
+    nz.inputs["Scale"].default_value = 40.0
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["To Min"].default_value = rough - 0.06
-    mr.inputs["To Max"].default_value = rough + 0.06
+    mr.inputs["To Min"].default_value = rough - 0.03
+    mr.inputs["To Max"].default_value = rough + 0.03
     nt.links.new(nz.outputs["Fac"], mr.inputs["Value"])
     nt.links.new(mr.outputs["Result"], b.inputs["Roughness"])
     return m
@@ -134,21 +134,18 @@ def build():
     X.box((0, 4, -0.05), (40, 40, 0.1), studio)                        # floor
     X.box((0, 6.0, 6), (40, 0.1, 14), studio)                          # back wall
     X.box((0, PL_Y, PL_H / 2), (PL_W, PL_D, PL_H), grey, bevel=0.02)   # plinth
-    logo_front(PL_Y - PL_D / 2 - 0.004, PL_H / 2, 0.10)
+    logo_front(PL_Y - PL_D / 2 - 0.004, PL_H / 2, 0.085)
 
     # the stand: a post behind the pulley, an arm to the axle, the pulley (two flanges round a grooved wheel)
     post_y = PL_Y
     X.box((0, post_y, (PL_H + ZP + 0.22) / 2), (0.08, 0.08, ZP + 0.22 - PL_H), mats["frame"], bevel=0.008)
     X.box((0, post_y / 2, ZP), (0.06, post_y, 0.06), mats["frame"], bevel=0.006)
-    cyl_y((0, 0, ZP), RP - 0.012, 0.05, mats["alu"])
-    for dy in (-0.032, 0.032):
-        cyl_y((0, dy, ZP), RP + 0.03, 0.014, mats["alu"])
-    for r, d, m in ((0.09, 0.10, mats["frame"]), (0.035, 0.13, mats["alu"])):
+    # a spoked wheel, not a disc: grooved rim (two flanges round the rope), hub; the spokes turn with the rope (set_pose)
+    ring((0, 0, ZP), RP - 0.03, 0.03, mats["alu"])
+    for dy in (-0.035, 0.035):
+        ring((0, dy, ZP), RP, 0.014, mats["alu"])
+    for r, d, m in ((0.085, 0.10, mats["frame"]), (0.035, 0.13, mats["alu"])):
         cyl_y((0, 0, ZP), r, d, m, verts=48)
-    for i in range(6):                                                  # spokes (they read as a wheel, not a disc)
-        a = math.pi * i / 3
-        X.seg(Vector((0, -0.045, ZP)) + 0.09 * Vector((math.cos(a), 0, math.sin(a))),
-              Vector((0, -0.045, ZP)) + (RP - 0.06) * Vector((math.cos(a), 0, math.sin(a))), 0.018, mats["frame"])
     # the rope over the top of the wheel (it does not move with the poses: it slides in the groove)
     pts = [Vector((RP * math.cos(math.pi * i / 40), 0, ZP + RP * math.sin(math.pi * i / 40))) for i in range(41)]
     for a, b in zip(pts, pts[1:]):
@@ -220,6 +217,11 @@ def set_pose(p):
     mats, k = S["mats"], int(p["k"])
     G = geo(k)
     ph = 2 * math.pi * k / FPS / 1.3                                   # a 1.3 s heave / sway cycle
+    turn = -travel(k) / RP                                             # the wheel rolls with the rope (clockwise: m2 goes down)
+    for i in range(6):
+        a = math.pi * i / 3 + turn
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        X.seg(Vector((0, 0, ZP)) + 0.08 * d, Vector((0, 0, ZP)) + (RP - 0.05) * d, 0.02, mats["alu"])
     for side, top, sz, i in ((-1, G["top1"], S1, 1), (1, G["top2"], S2, 2)):
         mass(top, sz, mats)
         # the strand: from the wheel's side down to the mass's top eye
