@@ -96,18 +96,22 @@ function diagram(cfg,T,t){
   const g=k=>eo(T.forces+k*0.14,T.forces+k*0.14+0.55,t),la=k=>clamp((t-k*0.14-0.3)/0.25,0,1);
   const s1=P.s1,s2=P.s2;
   // the two mass names, beside the blocks (outside)
-  mathText('m_1',M.m1.x-s1/2-22,M.m1.y+20,52,COL.ink,la(0),'right');
-  mathText('m_2',M.m2.x+s2/2+22,M.m2.y+20,52,COL.ink,la(0),'left');
+  mathText('m_1',M.m1.x-s1/2-18,M.m1.y+18,52,COL.ink,la(0),'right');
+  mathText('m_2',M.m2.x+s2/2+18,M.m2.y+18,52,COL.ink,la(0),'left');
   // forces, from each mass's centre (free-body convention)
   const T1=arrow(M.m1,UP,u*4/3*g(0),COL.yellow,1,9),T2=arrow(M.m2,UP,u*4/3*g(1),COL.yellow,1,9);
   const W1=arrow(M.m1,DN,u*g(2),COL.green,1,9),W2=arrow(M.m2,DN,2*u*g(3),COL.green,1,9);
   dot(M.m1,COL.ink,la(0));dot(M.m2,COL.ink,la(0));
-  const lab=(k,p,nm,sym,col,dx,al)=>{if(!p)return;const a=la(k);sans(nm,p.x+dx,p.y-46,32,col===COL.yellow?COL.gold:col,a*name,al);
-    mathText(sym,p.x+dx,p.y+18,56,col===COL.yellow?COL.gold:col,a,al);};
-  lab(0,T1&&add(T1,DN,10),'Tension','^T',COL.yellow,-24,'right');
-  lab(1,T2&&add(T2,DN,10),'Tension','^T',COL.yellow,24,'left');
-  lab(2,W1&&add(W1,UP,30),'Weight','m_1g',COL.green,-24,'right');
-  lab(3,W2&&add(W2,UP,30),'Weight','m_2g',COL.green,24,'left');
+  // labels outside the characters (they are ~80 px wide round each strand): tension = name above its symbol, near the tip;
+  // weight = symbol then name under it, near the tip (below the block, so the mass name m1 / m2 beside the block stays clear)
+  const lab=(k,p,nm,sym,col,dx,al,below)=>{if(!p)return;const a=la(k),tc=col===COL.yellow?COL.gold:col;
+    if(below){mathText(sym,p.x+dx,p.y+20,56,tc,a,al);sans(nm,p.x+dx,p.y+58,32,tc,a*name,al);}
+    else{sans(nm,p.x+dx,p.y-46,32,tc,a*name,al);mathText(sym,p.x+dx,p.y+18,56,tc,a,al);}};
+  const off=62;
+  lab(0,T1&&add(T1,DN,10),'Tension','^T',COL.yellow,-off,'right');
+  lab(1,T2&&add(T2,DN,10),'Tension','^T',COL.yellow,off,'left');
+  lab(2,W1&&add(W1,UP,6),'Weight','m_1g',COL.green,-off,'right',true);
+  lab(3,W2&&add(W2,UP,6),'Weight','m_2g',COL.green,off,'left',true);
   // the answer: the accelerations (same size, opposite ways), on the inner side of each mass
   const aa=eo(T.accel,T.accel+0.5,t)*fin;
   if(aa>0){const A=u*0.75,o1=P2(M.m1.x+s1/2+40,M.m1.y+A/2),o2=P2(M.m2.x-s2/2-40,M.m2.y-A/2);
