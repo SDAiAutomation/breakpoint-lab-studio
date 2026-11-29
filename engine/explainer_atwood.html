@@ -116,7 +116,7 @@ function diagram(cfg,T,t){
   const aa=eo(T.accel,T.accel+0.5,t)*fin;
   if(aa>0){const A=u*0.75,o1=P2(M.m1.x+s1/2+40,M.m1.y+A/2),o2=P2(M.m2.x-s2/2-40,M.m2.y-A/2);
     const q1=arrow(o1,UP,A*aa,COL.ink,aa,6),q2=arrow(o2,DN,A*aa,COL.ink,aa,6);
-    if(q1)mathText('^a',q1.x+18,q1.y+26,48,COL.ink,aa,'left');if(q2)mathText('^a',q2.x-18,q2.y,48,COL.ink,aa,'right');}
+    if(q1)mathText('^a',q1.x,q1.y-14,48,COL.ink,aa);if(q2)mathText('^a',q2.x,q2.y+50,48,COL.ink,aa);}   // past each tip: never side by side
 }
 function overlay(cfg,T,t){
   const ra=t>=T.remember?sm(T.remember,T.remember+0.3,t):0;

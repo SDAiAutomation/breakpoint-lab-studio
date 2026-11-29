@@ -33,16 +33,16 @@ XA = Vector((1, 0, 0))
 
 # ---------------------------------------------------------------- geometry (metres)
 PL_W, PL_D, PL_H, PL_Y = 1.5, 0.5, 0.30, 0.75     # plinth behind the masses (logo on its front, between the greens)
-RP = 0.55                                        # pulley radius = half the gap between the two strands
-ZP = 2.58                                        # pulley axle height
+RP = 0.70                                        # pulley radius = half the gap between the two strands
+ZP = 2.66                                        # pulley axle height
 S1, S2 = 0.40, 0.50                              # cube sides: m2 = 2 m1 (volume ratio 1.95)
-L_MIN, TRAVEL = 0.50, 0.60                       # rope length from the axle height down to a mass top, and the travel
+L_MIN, TRAVEL = 0.58, 0.60                       # rope length from the axle height down to a mass top, and the travel
 V0 = 0.012                                       # m/s at frame 0: it moves from the first image (slowed-down motion)
 ACC = 2 * (TRAVEL - V0 * DUR) / DUR ** 2         # constant acceleration (slowed down: the shape of the motion, not g/3)
 ARROW_Y = -0.45                                  # the plane the engine draws the arrows in (in front of everything)
 CAM_LENS = 60                                    # long lens: straight lines, product look
-CAM_Z = 1.774                                    # looks horizontally at this height (pulley top ~y 590, logo ~y 1385)
-CAM_D = 11.98
+CAM_Z = 1.945                                    # looks horizontally at this height (pulley top ~y 590, logo ~y 1385)
+CAM_D = 12.5
 S = {}
 
 
@@ -134,7 +134,7 @@ def build():
     X.box((0, 4, -0.05), (40, 40, 0.1), studio)                        # floor
     X.box((0, 6.0, 6), (40, 0.1, 14), studio)                          # back wall
     X.box((0, PL_Y, PL_H / 2), (PL_W, PL_D, PL_H), grey, bevel=0.02)   # plinth
-    logo_front(PL_Y - PL_D / 2 - 0.004, PL_H / 2, 0.085)
+    logo_front(PL_Y - PL_D / 2 - 0.004, PL_H / 2, 0.13)
 
     # the stand: a post behind the pulley, an arm to the axle, the pulley (two flanges round a grooved wheel)
     post_y = PL_Y
