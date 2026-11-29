@@ -1,8 +1,8 @@
 """Explainer 02 (Instagram, Breakpoint Lab · Explainers), same format as Explainer 01: "Atwood machine".
 
-Two masses hang from one rope over a pulley. The forces are played by the characters (same colour code as every explainer):
-  yellow = the tension T: one yellow rides each mass and hauls on its strand (same rope, same T on both sides)
-  green  = the weight: one green hangs under each mass; the green under the heavy mass m2 is bigger (m2 = 2 m1)
+Two masses hang from one rope over a pulley. The weights are played by the characters (same colour code as every
+explainer): one green hangs under each mass, the green under the heavy mass m2 is bigger (m2 = 2 m1). No character on the
+rope: it stays clear, and the tension is the engine's yellow arrow along it (same T on both sides).
 The heavy side goes down for the whole video (slowed down), m1 goes up: the answer to "which mass wins?" is visible.
 Every arrow, name and equation is drawn by the engine (engine/explainer_atwood.html) from the screen positions this
 script writes to proj.json (mass centres in every pose).
@@ -33,16 +33,16 @@ XA = Vector((1, 0, 0))
 
 # ---------------------------------------------------------------- geometry (metres)
 PL_W, PL_D, PL_H, PL_Y = 1.5, 0.5, 0.30, 0.75     # plinth behind the masses (logo on its front, between the greens)
-RP = 0.53                                        # pulley radius = half the gap between the two strands
+RP = 0.55                                        # pulley radius = half the gap between the two strands
 ZP = 2.58                                        # pulley axle height
-S1, S2 = 0.36, 0.45                              # cube sides: m2 = 2 m1 (volume ratio 1.95)
-L_MIN, TRAVEL = 0.80, 0.50                       # rope length from the axle height down to a mass top, and the travel
+S1, S2 = 0.40, 0.50                              # cube sides: m2 = 2 m1 (volume ratio 1.95)
+L_MIN, TRAVEL = 0.50, 0.60                       # rope length from the axle height down to a mass top, and the travel
 V0 = 0.012                                       # m/s at frame 0: it moves from the first image (slowed-down motion)
 ACC = 2 * (TRAVEL - V0 * DUR) / DUR ** 2         # constant acceleration (slowed down: the shape of the motion, not g/3)
 ARROW_Y = -0.45                                  # the plane the engine draws the arrows in (in front of everything)
 CAM_LENS = 60                                    # long lens: straight lines, product look
-CAM_Z = 1.74                                     # looks horizontally at this height (pulley top ~y 590, logo ~y 1385)
-CAM_D = 11.85
+CAM_Z = 1.774                                    # looks horizontally at this height (pulley top ~y 590, logo ~y 1385)
+CAM_D = 11.98
 S = {}
 
 
@@ -226,16 +226,8 @@ def set_pose(p):
         mass(top, sz, mats)
         # the strand: from the wheel's side down to the mass's top eye
         X.seg(Vector((side * RP, 0, ZP)), top + Z * 0.05, 0.012, mats["rope"], caps=False)
-        # yellow rides the mass and hauls on the strand: the rope pulls the mass up (tension T, same on both sides)
-        w = 0.05 * math.sin(ph + (0 if i == 1 else math.pi))
-        fy = -0.06
-        feet = (top + Vector((-0.08, fy, 0.0)), top + Vector((0.08, fy, 0.0)))
-        grip = top + Z * (0.74 + 0.03 * math.sin(ph + (0 if i == 1 else math.pi)))
-        hands = (grip + Vector((-0.035, -0.035, 0.03)), grip + Vector((0.035, -0.035, -0.03)))
-        lean = (Z + XA * (-side) * (0.10 + w)).normalized()             # leans away from the pulley's centre line
-        char("yellow", feet, lean, hands, "strain", mats, height=0.22, r=0.15, gaze=0.0)
         # green hangs under the mass, straight down, a slow sway: the weight (bigger under the heavy mass)
-        r_g, h_g = (0.115, 0.15) if i == 1 else (0.145, 0.19)
+        r_g, h_g = (0.15, 0.19) if i == 1 else (0.19, 0.24)
         sw = math.radians(5) * math.sin(ph * 0.8 + i)
         gh = top - Z * (sz + 0.06)
         down = Vector((math.sin(sw), 0, -math.cos(sw)))
