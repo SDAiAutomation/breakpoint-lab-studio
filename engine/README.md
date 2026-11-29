@@ -27,8 +27,8 @@ tombe (CONFORME / NON CONFORME…). Vidéo de ~60 s : 2 manches + explication + 
   "rounds": [{
     "title": "MANCHE 1 · ON ÉCRASE",
     "kind": "compression" | "traction",
-    "specimen": "cube" | "prism" | "egg_side" | "egg_up",
-    "material": "concrete" | "egg",
+    "specimen": "cube" | "prism" | "egg_side" | "egg_up" | "cylinder",   // cylinder: 2:1 test cylinder (EN 12390-1)
+    "material": "concrete" | "egg" | "bone" | "bone_hold",   // bone: ivory cortical bone ; *_hold: no crack
     "label": "CHARGE", "unit": "t", "decimals": 0, "gauge_max": 120,
     "steps": [20, 50, 80], "question_value": 100, "question": "ÇA TIENT À 100 t ?", "question_sub": "…",
     "break_value": 85, "threshold": {"value": 85, "label": "seuil C30/37"} | null,
@@ -57,3 +57,9 @@ python engine/audio.py /tmp/tl.json /tmp/a.wav
 ffmpeg -i /tmp/v.mp4 -i /tmp/a.wav -c:v copy -c:a aac -shortest out.mp4
 ```
 Textes à l'écran : dans la zone sûre TikTok/Reels (rien d'important au-dessus de y=250 ni sous y=1440 sur 1920).
+
+### Options ajoutées (épisode 018, os vs béton)
+- `"specimen": "cylinder"` : éprouvette cylindrique 2:1 en compression (rupture en double cône), même cadrage à chaque manche.
+- `"material": "bone"` / `"bone_hold"` : os cortical (ivoire, lamelles) ; `hold` sur un cylindre = aucune fissure.
+- `"explain": {"scene": "bone_concrete"}` : les deux cylindres intacts côte à côte (béton à gauche, os à droite).
+- `"hook_from": "approach"` : l'accroche montre le plateau qui descend sur l'éprouvette de `hook_round` (mouvement dès l'image 0) au lieu du ralenti figé.
