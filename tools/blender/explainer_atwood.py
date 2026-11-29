@@ -1,4 +1,4 @@
-"""Explainer 03 (Instagram, Breakpoint Lab · Explainers), same format as Explainer 01: "Atwood machine".
+"""Explainer 02 (Instagram, Breakpoint Lab · Explainers), same format as Explainer 01: "Atwood machine".
 
 Two masses hang from one rope over a pulley. The forces are played by the characters (same colour code as every explainer):
   yellow = the tension T: one yellow rides each mass and hauls on its strand (same rope, same T on both sides)

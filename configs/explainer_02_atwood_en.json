@@ -1,8 +1,8 @@
 {
-  "id": "explainer-03-atwood-en",
+  "id": "explainer-02-atwood-en",
   "engine": "explainer_atwood",
   "blender_scene": "tools/blender/explainer_atwood.py",
-  "series": "BREAKPOINT LAB · EXPLAINER 03",
+  "series": "BREAKPOINT LAB · EXPLAINER 02",
   "handle": "@BreakpointLabTV",
   "title": "Atwood machine",
   "proj": {},
