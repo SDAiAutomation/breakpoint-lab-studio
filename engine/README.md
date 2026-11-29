@@ -61,5 +61,6 @@ Textes à l'écran : dans la zone sûre TikTok/Reels (rien d'important au-dessus
 ### Options ajoutées (épisode 018, os vs béton)
 - `"specimen": "cylinder"` : éprouvette cylindrique 2:1 en compression (rupture en double cône), même cadrage à chaque manche.
 - `"material": "bone"` / `"bone_hold"` : os cortical (ivoire, lamelles) ; `hold` sur un cylindre = aucune fissure.
-- `"explain": {"scene": "bone_concrete"}` : les deux cylindres intacts côte à côte (béton à gauche, os à droite).
+- `"specimen": "femur_section"` : tronçon scié de diaphyse de fémur (paroi d'os dur, cavité de la moelle, crête postérieure), mêmes dimensions que le cylindre.
+- `"explain": {"scene": "bone_concrete"}` : cylindre de béton (gauche), fémur entier (droite) avec les traits rouges du tronçon testé.
 - `"hook_from": "approach"` : l'accroche montre le plateau qui descend sur l'éprouvette de `hook_round` (mouvement dès l'image 0) au lieu du ralenti figé.
