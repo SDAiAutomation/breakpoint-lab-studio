@@ -32,6 +32,8 @@ jobs:
         run: |
           mkdir -p work ~/.config/rclone && printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
           REMOTE=$(rclone listremotes | head -1)
+          case "$FILE" in */*) ;; *_explainer-*) FILE="Explainers/$FILE";; *) FILE="Experiments/$FILE";; esac   # series folder
+          echo "FILE=$FILE" >> "$GITHUB_ENV"
           rclone copyto "${REMOTE}${FILE}" work/in.mp4 --drive-root-folder-id "$DRIVE_FOLDER_ID"
           curl -sSfL -o work/voice.mp3 "$VOICE"
       - name: Mix
@@ -41,8 +43,6 @@ jobs:
           set -o pipefail
           python3 tools/voiceover.py work/in.mp4 work/voice.mp3 "$CUES" work/out.mp4 | tee work/voiceover.json
       - name: Upload to Drive
-        env:
-          FILE: ${{ inputs.drive_file }}
         run: |
           REMOTE=$(rclone listremotes | head -1)
           rclone copyto work/out.mp4 "${REMOTE}${FILE%.mp4}_voice.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"
