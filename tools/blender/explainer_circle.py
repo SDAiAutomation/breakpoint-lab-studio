@@ -25,7 +25,7 @@ import explainer_spin as SP                      # noqa: E402  (set, materials, 
 RES, R, RB, PH, Z = SP.RES, SP.R, SP.RB, SP.PH, SP.Z
 SPIN = 36
 PHI0 = 130
-CAM_POS, CAM_LOOK, CAM_LENS = (0.3, -6.0, 5.5), (0.3, 0.0, 0.6), 32     # set from the framing search (see PR)
+CAM_POS, CAM_LOOK, CAM_LENS = (0.3, -6.0, 5.25), (0.3, 0.0, 0.5), 36     # framing search: scene in x 52-876, y 663-1410
 S = {}
 
 
