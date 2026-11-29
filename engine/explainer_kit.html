@@ -1,0 +1,170 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Explainer kit engine (Breakpoint Lab · Explainers, Instagram): one engine for every system built with the kit
+     (tools/blender/explainer_kit.py + a system module in tools/blender/explainers/). Same look as Explainer 01 / 02.
+     Everything specific to a system is in the config:
+       physics  {m, g, ..., phases: [{t0, t1, a, label}]}   numbers the arrows are drawn from (to scale)
+       forces   [{id, at, dir:[x,y], mag, col, name, sym, side, below}]   arrows from an anchor (free-body convention)
+       accel    [{at, dir, mag, side, label}]               the acceleration (ink), with the phase's label
+       marks    [{at, text, side}]                           names beside a body (m1, m2...)
+       equations, title, remember, unit (px for a magnitude of 1), timing {forces, accel, names, eqs, eqGap, remember, end}
+     Magnitudes are expressions of the physics numbers ("m*(g+a)"); tools/explainer_check.py checks, for every phase, that
+     the forces on each body add up to m·a before any render.
+     The scene is NPOSE poses f000.., one per video frame (no blending); the last 0.45 s fade into frame 0 (loop). -->
+<style>
+@font-face{font-family:P;src:url("fonts/Poppins-Bold.ttf");font-weight:700}
+@font-face{font-family:DJ;src:url("fonts/DejaVuSans-Bold.ttf");font-weight:700}
+@font-face{font-family:LM;src:url("fonts/lmroman10-regular.otf");font-style:normal;font-weight:400}
+@font-face{font-family:LM;src:url("fonts/lmroman10-italic.otf");font-style:italic;font-weight:400}
+@font-face{font-family:LM;src:url("fonts/lmroman10-bold.otf");font-style:normal;font-weight:700}
+@font-face{font-family:LM;src:url("fonts/lmroman10-bolditalic.otf");font-style:italic;font-weight:700}
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script>
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const eo=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return 1-Math.pow(1-t,3);};
+const out=document.getElementById('out'),c=out.getContext('2d');const W=1080,H=1920;
+const COL={yellow:'#E8A10C',gold:'#A86E00',red:'#D2362B',blue:'#2B66D9',green:'#1E8E4A',ink:'#1d2126',sub:'#5b636c'};
+const FPS=30;
+
+// ---------------------------------------------------------------- physics numbers (same evaluation as tools/explainer_check.py)
+function phaseAt(cfg,t){const ph=(cfg.physics||{}).phases||[];for(const p of ph)if(t>=p.t0&&t<p.t1)return p;return ph[ph.length-1]||{};}
+function vars(cfg,t){const v=Object.assign({},cfg.physics||{});delete v.phases;const p=phaseAt(cfg,t);for(const k in p)if(typeof p[k]==='number')v[k]=p[k];return v;}
+function ev(expr,v){if(typeof expr==='number')return expr;const names=Object.keys(v);return Function(...names,`return (${expr});`)(...names.map(n=>v[n]));}
+// a magnitude that changes with the phase eases over 0.35 s (no jump of an arrow)
+function mag(cfg,expr,t){const ph=(cfg.physics||{}).phases||[];const now=ev(expr,vars(cfg,t));
+  for(const p of ph){if(p.t0>0&&t>=p.t0&&t<p.t0+0.35){const before=ev(expr,vars(cfg,p.t0-1e-3));return before+(now-before)*sm(p.t0,p.t0+0.35,t);}}
+  return now;}
+
+// ---------------------------------------------------------------- timeline
+function buildTimeline(cfg){
+  const D=Object.assign({forces:0.0,accel:2.2,names:3.2,eqs:5.0,eqGap:0.9,remember:9.0,end:12.0},cfg.timing||{});
+  const T={events:[]},evt=e=>T.events.push(e);
+  Object.assign(T,D);T.duration=D.end;
+  evt({type:'whoosh',t:0.05});
+  if(cfg.accel&&cfg.accel.length)evt({type:'ok',t:D.accel});
+  for(const p of ((cfg.physics||{}).phases||[]))if(p.t0>0)evt({type:'card',t:p.t0});
+  (cfg.equations||[]).forEach((e,i)=>evt({type:'card',t:D.eqs+i*D.eqGap}));
+  evt({type:'round',t:D.remember});
+  return T;
+}
+let NPOSE=360;
+const frameAt=t=>clamp(Math.round(t*FPS),0,NPOSE-1);
+const poseKey=k=>`f${String(k).padStart(3,'0')}`;
+
+// ---------------------------------------------------------------- text: italic letters, upright digits, "^X" vector, "_1" subscript
+function mathRuns(s){const runs=[];let vec=false,i=0;
+  while(i<s.length){const ch=s[i];
+    if(ch==='^'){vec=true;i++;continue;}
+    if(ch==='_'){runs.push({t:s[i+1],sub:true});i+=2;continue;}
+    if(/[A-Za-zθμα]/.test(ch)){runs.push({t:ch,it:true,vec});vec=false;i++;continue;}
+    if(ch==='-'){runs.push({t:' − '});i++;continue;}
+    if(ch==='='||ch==='+'||ch==='<'||ch==='>'){runs.push({t:` ${ch} `});i++;continue;}
+    if(ch===' '){runs.push({t:' ',sp:true});i++;continue;}
+    runs.push({t:ch});i++;}
+  return runs;}
+const mfont=(r,size)=>`${r.it?'italic ':''}700 ${r.sub?Math.round(size*0.62):size}px LM`;
+const rw_=(r,size)=>{if(r.sp)return size*0.18;c.font=mfont(r,size);return c.measureText(r.t).width;};
+function mathWidth(s,size){let w=0;for(const r of mathRuns(s))w+=rw_(r,size);return w;}
+function mathText(s,x,y,size,color,a=1,align='center'){
+  if(a<=0)return;const runs=mathRuns(s),w=mathWidth(s,size);let px=align==='center'?x-w/2:align==='right'?x-w:x;
+  c.save();c.globalAlpha=a;c.textBaseline='alphabetic';c.lineJoin='round';
+  for(const r of runs){const rw=rw_(r,size);c.font=mfont(r,size);const yy=r.sub?y+size*0.22:y;
+    if(!r.sp){c.lineWidth=size*0.16;c.strokeStyle='rgba(255,255,255,0.92)';c.strokeText(r.t,px,yy);c.fillStyle=color;c.fillText(r.t,px,yy);}
+    if(r.vec){const ay=y-size*0.80,ax0=px+rw*0.12,ax1=px+rw*0.95;c.strokeStyle=color;c.fillStyle=color;c.lineWidth=size*0.06;
+      c.beginPath();c.moveTo(ax0,ay);c.lineTo(ax1-size*0.08,ay);c.stroke();
+      c.beginPath();c.moveTo(ax1,ay);c.lineTo(ax1-size*0.16,ay-size*0.08);c.lineTo(ax1-size*0.16,ay+size*0.08);c.closePath();c.fill();}
+    px+=rw;}
+  c.restore();return w;}
+function sans(s,x,y,size,color,a=1,align='center'){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`700 ${size}px P, DJ`;c.textAlign=align;c.textBaseline='middle';
+  c.lineJoin='round';c.lineWidth=size*0.18;c.strokeStyle='rgba(255,255,255,0.9)';c.strokeText(s,x,y);c.fillStyle=color;c.fillText(s,x,y);c.restore();}
+function rrect(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function pill(s,x,y,size,fill,ink,a=1,align='center'){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`700 ${size}px P, DJ`;const w=c.measureText(s).width+size*1.2;
+  const x0=align==='center'?x-w/2:align==='right'?x-w:x;
+  c.fillStyle=fill;rrect(x0,y-size*0.9,w,size*1.8,size*0.5);c.fill();c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';c.fillText(s,x0+w/2,y+1);c.restore();}
+function drawHandle(cfg){if(!cfg.handle)return;
+  c.save();c.font='700 24px P, DJ';c.textBaseline='middle';c.textAlign='left';
+  const tw=c.measureText(cfg.handle).width,gap=12,dot=7,y=256,x=W/2-(tw+gap+2*dot)/2;
+  c.fillStyle='#f5c400';c.beginPath();c.arc(x+dot,y,dot,0,Math.PI*2);c.fill();c.lineWidth=2;c.strokeStyle='rgba(22,24,29,0.85)';c.stroke();
+  c.globalAlpha=0.8;c.fillStyle='#2a2e36';c.fillText(cfg.handle,x+2*dot+gap,y+1);c.restore();}
+
+// ---------------------------------------------------------------- the diagram
+const P2=(x,y)=>({x,y}),add=(a,b,k=1)=>P2(a.x+b.x*k,a.y+b.y*k);
+const sdir=d=>{const l=Math.hypot(d[0],d[1])||1;return P2(d[0]/l,-d[1]/l);};      // physics (y up) -> screen (y down)
+function arrow(p,d,L,color,a=1,w=9){
+  if(a<=0||L<2)return null;const q=add(p,d,L),hl=Math.min(30,L*0.45),hw=hl*0.55,b=add(q,d,-hl),nx=P2(-d.y,d.x);
+  c.save();c.globalAlpha=a;c.lineCap='round';
+  c.strokeStyle='rgba(255,255,255,0.85)';c.lineWidth=w+5;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(b.x,b.y);c.stroke();
+  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(b.x,b.y);c.stroke();
+  c.fillStyle=color;c.strokeStyle='rgba(255,255,255,0.85)';c.lineWidth=3;c.beginPath();c.moveTo(q.x,q.y);
+  c.lineTo(b.x+nx.x*hw,b.y+nx.y*hw);c.lineTo(b.x-nx.x*hw,b.y-nx.y*hw);c.closePath();c.stroke();c.fill();c.restore();return q;}
+function dot(p,a){if(a<=0)return;c.save();c.globalAlpha=a;c.fillStyle='#fff';c.beginPath();c.arc(p.x,p.y,9,0,7);c.fill();c.fillStyle=COL.ink;c.beginPath();c.arc(p.x,p.y,6,0,7);c.fill();c.restore();}
+function anchor(cfg,t,name){const e=cfg.proj.poses[poseKey(frameAt(t))];return e&&e[name]?P2(...e[name]):null;}
+function diagram(cfg,T,t){
+  const u=cfg.unit||100,fin=1-sm(T.remember-0.4,T.remember,t),name=1-sm(T.names,T.names+0.35,t);
+  const g=k=>eo(T.forces+k*0.14,T.forces+k*0.14+0.55,t),la=k=>clamp((t-k*0.14-0.3)/0.25,0,1);
+  const seen=new Set();
+  (cfg.marks||[]).forEach(m=>{const p=anchor(cfg,t,m.at);if(!p)return;const dx=(m.dx||90)*(m.side==='left'?-1:1);
+    mathText(m.text,p.x+dx,p.y+18,52,COL.ink,la(0),m.side==='left'?'right':'left');});
+  (cfg.forces||[]).forEach((f,k)=>{const p=anchor(cfg,t,f.at);if(!p)return;const d=sdir(f.dir),L=Math.abs(mag(cfg,f.mag,t))*u*g(k);
+    const q=arrow(p,d,L,COL[f.col]||COL.ink,1,9);if(!seen.has(f.at)){seen.add(f.at);dot(p,la(0));}
+    if(!q)return;const tc=f.col==='yellow'?COL.gold:(COL[f.col]||COL.ink),a=la(k),off=(f.off||62)*(f.side==='left'?-1:1),al=f.side==='left'?'right':'left';
+    const lp=add(q,d,f.below?-6:10);                                          // label beside the tip (outside the characters)
+    if(f.below){mathText(f.sym,lp.x+off,lp.y+20,56,tc,a,al);sans(f.name,lp.x+off,lp.y+58,32,tc,a*name,al);}
+    else{sans(f.name,lp.x+off,lp.y-46,32,tc,a*name,al);mathText(f.sym,lp.x+off,lp.y+18,56,tc,a,al);}});
+  const aa=eo(T.accel,T.accel+0.5,t)*fin;
+  (cfg.accel||[]).forEach(A=>{const p=anchor(cfg,t,A.at);if(!p||aa<=0)return;const v=mag(cfg,A.mag,t),d=sdir(A.dir),dd=v<0?P2(-d.x,-d.y):d;
+    const L=Math.abs(v)*u,off=(A.off||110)*(A.side==='left'?-1:1),o=P2(p.x+off,p.y-dd.y*L/2);
+    const ph=phaseAt(cfg,t);
+    if(L>3){const q=arrow(o,dd,L*aa,COL.ink,aa,6);if(q)mathText('^a',q.x,dd.y<0?q.y-14:q.y+50,48,COL.ink,aa);}
+    else mathText('a = 0',o.x,o.y+16,44,COL.ink,aa);
+    if(ph.label){const pa=aa*sm(ph.t0,ph.t0+0.3,t+(ph.t0===0?1:0));pill(ph.label,o.x+(A.side==='left'?-1:1)*20,p.y+(A.label_dy||150),28,'rgba(29,33,38,0.88)','#fff',pa,A.side==='left'?'right':'left');}});
+}
+function overlay(cfg,T,t){
+  const ra=t>=T.remember?sm(T.remember,T.remember+0.3,t):0;
+  sans(cfg.series,W/2,292,30,COL.sub,0.9*(1-ra));
+  drawHandle(cfg);
+  const ta=1-sm(T.eqs-0.5,T.eqs-0.1,t);
+  sans(cfg.title||'',W/2,392,64,COL.ink,ta);
+  (cfg.equations||[]).forEach((e,i)=>{const t0=T.eqs+i*T.eqGap;if(t<t0)return;const a=sm(t0,t0+0.25,t),dy=(1-a)*18,y=412+i*70+dy;
+    if(e.note){const w=mathWidth(e.text,56);c.font='700 26px P, DJ';const nw=c.measureText(e.note).width+26;const x0=W/2-(w+nw)/2;
+      mathText(e.text,x0,y,56,COL[e.color]||COL.ink,a,'left');sans(e.note,x0+w+26,y-14,26,COL.sub,a,'left');}
+    else mathText(e.text,W/2,y,56,COL[e.color]||COL.ink,a);});
+  diagram(cfg,T,t);
+  if(ra>0)pill(cfg.remember||'Remember this',W/2,314,32,'rgba(29,33,38,0.92)','#fff',ra);
+}
+
+// ---------------------------------------------------------------- scene images: one Blender pose per video frame
+const IMG={};
+function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;});}
+async function sceneImage(key){if(!(key in IMG))IMG[key]=await loadImg((CFG.scene_dir||'../work/bscene')+'/'+key+'.jpg');return IMG[key];}
+function placeholder(key){window.PLACEHOLDER=true;
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d9dcdf');g.addColorStop(1,'#b9bdc2');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const e=CFG.proj&&CFG.proj.poses[key];if(e){c.fillStyle='#3a3d42';for(const n in e){c.beginPath();c.arc(e[n][0],e[n][1],30,0,7);c.fill();}}
+  c.save();c.font='700 22px P, DJ';c.textAlign='center';c.fillStyle='#1d2126';c.fillText(key,W/2,1500);c.restore();}
+
+// ---------------------------------------------------------------- API used by render.js
+let CFG=null,TL=null;
+window.setup=function(cfg){CFG=cfg;TL=buildTimeline(cfg);NPOSE=cfg.npose||Math.round(TL.duration*FPS);
+  const poses=[];for(let k=0;k<NPOSE;k++)poses.push({key:poseKey(k),k});
+  return {duration:TL.duration,events:TL.events,poses};};
+window.poseKeyAt=t=>poseKey(frameAt(t));
+async function drawFrame(t){
+  const key=poseKey(frameAt(t)),a=await sceneImage(key);
+  if(a){c.imageSmoothingQuality='high';c.drawImage(a,0,0,W,H);}else placeholder(key);
+  if(!window.CLEAN)overlay(CFG,TL,t);
+}
+window.renderFrame=async function(t,type='image/jpeg'){
+  const L=0.45;
+  if(t>TL.duration-L){
+    await drawFrame(0);const first=document.createElement('canvas');first.width=W;first.height=H;first.getContext('2d').drawImage(out,0,0);
+    await drawFrame(t);c.save();c.globalAlpha=clamp((t-(TL.duration-L))/L,0,1);c.drawImage(first,0,0);c.restore();
+    return out.toDataURL(type,0.93);}
+  await drawFrame(t);return out.toDataURL(type,0.93);
+};
+window.ready=Promise.all(['700 40px P','700 40px DJ','400 40px LM','italic 400 40px LM','700 40px LM','italic 700 40px LM'].map(f=>document.fonts.load(f))).then(()=>true);
+</script>
+</body></html>

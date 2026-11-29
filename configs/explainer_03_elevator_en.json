@@ -1,0 +1,54 @@
+{
+  "id": "explainer-03-elevator-en",
+  "engine": "explainer_kit",
+  "blender_scene": "tools/blender/explainers/elevator.py",
+  "series": "BREAKPOINT LAB · EXPLAINER 03",
+  "handle": "@BreakpointLabTV",
+  "title": "Forces in an elevator",
+  "npose": 360,
+  "unit": 120,
+  "timing": {"accel": 1.6, "names": 3.0, "eqs": 7.0, "eqGap": 0.7, "remember": 10.2, "end": 12.0},
+  "physics": {
+    "m": 1, "g": 1,
+    "phases": [
+      {"t0": 0.0, "t1": 3.5, "a": 0.25, "label": "Speeding up"},
+      {"t0": 3.5, "t1": 6.5, "a": 0.0, "label": "Constant speed"},
+      {"t0": 6.5, "t1": 10.0, "a": -0.25, "label": "Slowing down"},
+      {"t0": 10.0, "t1": 12.0, "a": 0.0}
+    ]
+  },
+  "forces": [
+    {"id": "N", "at": "c", "dir": [0, 1], "mag": "m*(g+a)", "col": "blue", "name": "Normal", "sym": "^N", "side": "right"},
+    {"id": "W", "at": "c", "dir": [0, -1], "mag": "m*g", "col": "green", "name": "Weight", "sym": "mg", "side": "right", "below": true}
+  ],
+  "bodies": [{"at": "c", "m": "m", "forces": ["N", "W"], "a": [0, "a"]}],
+  "accel": [{"at": "c", "dir": [0, 1], "mag": "a", "side": "left", "off": 118, "label_dy": 170}],
+  "proj": {},
+  "equations": [
+    {"text": "N - mg = ma", "color": "ink"},
+    {"text": "N = m(g + a)", "note": "a up", "color": "blue"},
+    {"text": "N = m(g - a)", "note": "a down", "color": "blue"}
+  ],
+  "remember": "Remember this",
+  "source": [
+    "Newton's 2nd law, vertical axis",
+    "Apparent weight in an elevator (OpenStax University Physics Vol. 1, §6.1)"
+  ],
+  "sources_detail": [
+    "A crate in an elevator: two forces act on it, its weight mg (down) and the normal force N from the floor (up). N is what a scale under the crate reads (apparent weight).",
+    "Newton's 2nd law, up positive: N − mg = ma, so N = m(g + a). When the acceleration points up (speeding up on the way up) N > mg; at constant speed a = 0 and N = mg; when it points down (slowing down on the way up) N = m(g − a) < mg (OpenStax University Physics Vol. 1, §6.1 'Solving Problems with Newton's Laws').",
+    "On screen a = g/4 (illustrative): N = 1.25 mg, mg, then 0.75 mg; the arrows are to scale and tools/explainer_check.py checks N + W = m·a in every phase. The cabin's motion is slowed down; no numbers are shown."
+  ],
+  "caption": "Elevator: when do you weigh more? Can you write its 3 equations? 👇 #physics #newtonslaws #studytok",
+  "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+  "keywords": "physics, elevator, apparent weight, normal force, Newton's second law, free body diagram, acceleration",
+  "description": [
+    "A crate in an elevator, its two forces played by characters: the normal force N (blue, squeezed between the floor and the crate) pushes it up, the weight mg (green) pulls it down.",
+    "Speeding up on the way up, the acceleration points up: blue is squeezed harder, N > mg. At constant speed, N = mg. Slowing down on the way up, the acceleration points down: blue relaxes, N < mg. The motion's direction doesn't decide, the acceleration does.",
+    "What to remember: N − mg = ma, so N = m(g + a) when a points up and N = m(g − a) when it points down. Animation made in 3D (Blender), slowed down, not filmed."
+  ],
+  "cover_t": 10.6,
+  "cover_question": "Elevator: the 3 equations",
+  "cover_bet": "Save it for your exam",
+  "sound": {"mode": "synth"}
+}

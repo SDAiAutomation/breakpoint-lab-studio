@@ -62,6 +62,8 @@ jobs:
           if [ -n "$CONFIG_JSON" ]; then printf '%s' "$CONFIG_JSON" > work/config.json; else cp "$CONFIG_PATH" work/config.json; fi
           python3 -c "import json;c=json.load(open('work/config.json'));assert c.get('source'), 'config sans source : refusé (chaque chiffre doit être sourcé)';assert c.get('description'), 'config sans description : refusé (explication de l expérience pour le .txt)'"
           python3 tools/check_config.py work/config.json
+          # explainers built with the kit: Newton's 2nd law in every phase + layout, before any render
+          if python3 -c "import json,sys;sys.exit(0 if json.load(open('work/config.json')).get('engine')=='explainer_kit' else 1)"; then python3 tools/explainer_check.py work/config.json; fi
       - name: Timeline + stills
         run: |
           node engine/render.js timeline work/config.json work/timeline.json
