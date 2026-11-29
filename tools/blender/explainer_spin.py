@@ -8,7 +8,7 @@ Poses (the engine engine/explainer_spin.html lists them and says which one each 
   s00..s35  the ball spins, phi = 130 + 10 k degrees (counter-clockwise seen from above); yellow strains at the centre,
             the impostor runs along outside the ball, pretending to pull it out
   r00..r25  the string is cut at phi = 130 deg (back left): the ball rolls straight on along the tangent by D[j] metres;
-            yellow falls back (the pull is gone), the impostor falls on his back (nothing to pull) and vanishes after r15
+            yellow falls back (the pull is gone), the impostor falls on his back (nothing to pull) and vanishes after r13
   q0..q7    afterwards: yellow alone on the plinth, relieved, breathing (the lesson is written over this)
 Arrows, names, the question and the equations are drawn by the engine from the screen positions written to proj.json.
 
@@ -29,14 +29,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import explainer_incline as X                    # noqa: E402  (toy materials, characters, helpers)
 
 RES = (1080, 1920)
-R = 1.6                                          # radius of the circle (m)
-RB = 0.25                                        # ball radius
+R = 1.45                                         # radius of the circle (m)
+RB = 0.27                                        # ball radius
 PH = 0.30                                        # plinth height (yellow stands on it, logo on its front)
 PLW, PLD = 1.9, 0.95                             # plinth width / depth
 SPIN = 36
 PHI0 = 130                                       # where the string is cut (deg): back left, the exit reads clearly
 REL_D = [round(0.1 * j, 2) for j in range(21)] + [2.4, 2.9, 3.4, 3.9, 4.4]    # 26 release poses (metres rolled)
-BUST_J = 15                                      # the impostor is gone from r16 on (the engine covers it with a puff)
+BUST_J = 13                                      # the impostor is gone from r14 on (the engine covers it with a puff)
 POST = 8
 S = {}
 Z = Vector((0, 0, 1))
@@ -153,12 +153,12 @@ def build():
     co = bpy.data.objects.new("Cam", cam)
     sc.collection.objects.link(co)
     sc.camera = co
-    pos, look = Vector((0.3, -7.2, 5.2)), Vector((0.3, 0.3, 0.25))
+    pos, look = Vector((0.1, -7.2, 5.2)), Vector((0.1, 0.3, 0.25))
     co.location = pos
     co.rotation_euler = (look - pos).to_track_quat('-Z', 'Y').to_euler()
     cam.sensor_fit = 'VERTICAL'
     cam.sensor_height = 36
-    cam.lens = 30
+    cam.lens = 28
 
     r = sc.render
     r.resolution_x, r.resolution_y = RES

@@ -1,0 +1,247 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Explainer 02 engine (Breakpoint Lab · Explainers, Instagram): "centrifugal force" is a myth.
+     The 3D scene (tools/blender/explainer_spin.py) is rendered as poses: s00..s35 the ball spinning, r00..r25 after the
+     string is cut, q0..q7 afterwards. This page picks/blends the poses and draws the rest from cfg.proj (proj.json):
+       0 s     the ball spins from frame 0; the bet: "Cut the string: where does it go?" OUT / STRAIGHT / IN
+       ~0.8 s  the purple impostor brags ("I pull it OUT!"), his fake arrow points out; yellow's real pull F points in, v along
+       6.0 s   the string is cut (slow motion x0.35): the ball goes straight on along the tangent; STRAIGHT is right,
+               the impostor falls over and is BUSTED (puff)
+       ~8.7 s  the lesson: nothing pulls it out, the string pulls in (F = mv²/r), no string -> straight line
+       12 s    "Remember this", then a seamless loop back to frame 0 -->
+<style>
+@font-face{font-family:P;src:url("fonts/Poppins-Bold.ttf");font-weight:700}
+@font-face{font-family:DJ;src:url("fonts/DejaVuSans-Bold.ttf");font-weight:700}
+@font-face{font-family:LM;src:url("fonts/lmroman10-regular.otf");font-style:normal;font-weight:400}
+@font-face{font-family:LM;src:url("fonts/lmroman10-italic.otf");font-style:italic;font-weight:400}
+@font-face{font-family:LM;src:url("fonts/lmroman10-bold.otf");font-style:normal;font-weight:700}
+@font-face{font-family:LM;src:url("fonts/lmroman10-bolditalic.otf");font-style:italic;font-weight:700}
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script>
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const eo=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return 1-Math.pow(1-t,3);};
+const out=document.getElementById('out'),c=out.getContext('2d');const W=1080,H=1920;
+const COL={yellow:'#E8A10C',red:'#D2362B',blue:'#2B66D9',green:'#1E8E4A',purple:'#7A2BB8',ink:'#1d2126',sub:'#5b636c',ok:'#1E8E4A'};
+
+// ---------------------------------------------------------------- motion (must match tools/blender/explainer_spin.py)
+const SPIN=36,POST=8,LAP=3.0,TCUT=6.0,R=1.45,V=2*Math.PI*R/LAP,SLOW=0.35,SLOW_U=1.6,RAMP=0.4;
+const REL_D=[...Array(21).keys()].map(j=>Math.round(j*10)/100).concat([2.4,2.9,3.4,3.9,4.4]);
+const BUST_U=1.25,REVEAL_U=0.9,POST_T=8.5,POST_X=0.5,POST_PERIOD=1.6;
+// physics time after the cut: slow motion, then back to real speed
+function tau(u){if(u<SLOW_U)return SLOW*u;const a=u-SLOW_U;
+  if(a<RAMP)return SLOW*SLOW_U+SLOW*a+(1-SLOW)*a*a/(2*RAMP);return SLOW*SLOW_U+SLOW*RAMP+(1-SLOW)*RAMP/2+(a-RAMP);}
+const D_={bubble:0.8,bubbleEnd:3.6,fake:0.6,pull:1.6,vel:2.6,cut:TCUT,lesson1:8.8,lesson2:9.8,eq:10.3,lesson3:11.0,remember:12.2,end:14.2};
+
+function buildTimeline(cfg){
+  const T={events:[]},ev=e=>T.events.push(e);
+  Object.assign(T,D_);T.duration=D_.end;
+  ev({type:'race',t0:0.0,t1:TCUT,speed:1,finishes:[]});
+  for(const t of [0.1,1.6,3.1,4.6])ev({type:'swing',t});
+  ev({type:'snap',t:TCUT,speed:SLOW});
+  ev({type:'race',t0:TCUT,t1:POST_T-0.2,speed:SLOW,finishes:[]});
+  ev({type:'ok',t:TCUT+REVEAL_U});
+  ev({type:'round',t:TCUT+BUST_U-0.05});
+  for(const t of [D_.lesson1,D_.lesson2,D_.lesson3])ev({type:'ok',t});
+  ev({type:'round',t:D_.remember});
+  return T;
+}
+
+// which scene pose(s) a time shows: {a, b, f} = blend b over a by f, plus an optional cross-fade layer
+function poseMix(t){
+  if(t<TCUT){const ph=((t/LAP)*SPIN)%SPIN,k0=Math.floor(ph);
+    return {a:`s${String(k0).padStart(2,'0')}`,b:`s${String((k0+1)%SPIN).padStart(2,'0')}`,f:ph-k0};}
+  const d=V*tau(t-TCUT);
+  const rel=()=>{if(d>=REL_D[REL_D.length-1])return {a:'r25',b:'r25',f:0};
+    let j=0;while(j<REL_D.length-2&&REL_D[j+1]<=d)j++;const f=clamp((d-REL_D[j])/(REL_D[j+1]-REL_D[j]),0,1);
+    return {a:`r${String(j).padStart(2,'0')}`,b:`r${String(j+1).padStart(2,'0')}`,f};};
+  if(t<POST_T)return rel();
+  const ph=(((t-POST_T)/POST_PERIOD)*POST)%POST,k0=Math.floor(ph);
+  const m={a:`q${k0}`,b:`q${(k0+1)%POST}`,f:ph-k0};
+  if(t<POST_T+POST_X)m.under={a:'r25',b:'r25',f:0,x:1-sm(POST_T,POST_T+POST_X,t)};
+  return m;
+}
+window.poseKeyAt=t=>{const m=poseMix(t);return m.f>0.5?m.b:m.a;};
+
+// ---------------------------------------------------------------- 2D helpers
+const P2=(x,y)=>({x,y}),add=(a,b,k=1)=>P2(a.x+b.x*k,a.y+b.y*k),sub=(a,b)=>P2(a.x-b.x,a.y-b.y),len=a=>Math.hypot(a.x,a.y),
+  unit=a=>{const l=len(a)||1;return P2(a.x/l,a.y/l);},lerp=(a,b,f)=>P2(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f),pt=v=>v?P2(v[0],v[1]):null;
+function mathRuns(s){const runs=[];let vec=false,i=0;
+  while(i<s.length){const ch=s[i];
+    if(ch==='^'){vec=true;i++;continue;}
+    if(/[A-Za-zθμα]/.test(ch)){runs.push({t:ch,it:true,vec});vec=false;i++;continue;}
+    if(ch==='-'){runs.push({t:' − '});i++;continue;}
+    if(ch==='='||ch==='+'){runs.push({t:` ${ch} `});i++;continue;}
+    if(ch==='/'){runs.push({t:'/'});i++;continue;}
+    if(ch===' '){runs.push({t:' ',sp:true});i++;continue;}
+    runs.push({t:ch});i++;}
+  return runs;}
+const mfont=(r,size)=>`${r.it?'italic ':''}700 ${size}px LM`;
+function mathWidth(s,size){let w=0;for(const r of mathRuns(s)){c.font=mfont(r,size);w+=r.sp?size*0.18:c.measureText(r.t).width;}return w;}
+function mathText(s,x,y,size,color,a=1,align='center'){
+  if(a<=0)return;const runs=mathRuns(s),w=mathWidth(s,size);let px=align==='center'?x-w/2:align==='right'?x-w:x;
+  c.save();c.globalAlpha=a;c.textBaseline='alphabetic';c.lineJoin='round';
+  for(const r of runs){c.font=mfont(r,size);const rw=r.sp?size*0.18:c.measureText(r.t).width;
+    if(!r.sp){c.lineWidth=size*0.16;c.strokeStyle='rgba(255,255,255,0.92)';c.strokeText(r.t,px,y);c.fillStyle=color;c.fillText(r.t,px,y);}
+    if(r.vec){const ay=y-size*0.80,ax0=px+rw*0.12,ax1=px+rw*0.95;c.strokeStyle=color;c.fillStyle=color;c.lineWidth=size*0.06;
+      c.beginPath();c.moveTo(ax0,ay);c.lineTo(ax1-size*0.08,ay);c.stroke();
+      c.beginPath();c.moveTo(ax1,ay);c.lineTo(ax1-size*0.16,ay-size*0.08);c.lineTo(ax1-size*0.16,ay+size*0.08);c.closePath();c.fill();}
+    px+=rw;}
+  c.restore();}
+// a line of Poppins where *word* is drawn in a colour (rich: [[text,color],...])
+function sansRich(parts,x,y,size,a=1){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`700 ${size}px P, DJ`;c.textBaseline='middle';c.lineJoin='round';
+  const w=parts.reduce((s,p)=>s+c.measureText(p[0]).width,0);let px=x-w/2;
+  for(const [s,col] of parts){c.lineWidth=size*0.18;c.strokeStyle='rgba(255,255,255,0.9)';c.strokeText(s,px,y);c.fillStyle=col;c.fillText(s,px,y);px+=c.measureText(s).width;}
+  c.restore();}
+function sans(s,x,y,size,color,a=1,align='center'){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`700 ${size}px P, DJ`;c.textAlign=align;c.textBaseline='middle';
+  c.lineJoin='round';c.lineWidth=size*0.18;c.strokeStyle='rgba(255,255,255,0.9)';c.strokeText(s,x,y);c.fillStyle=color;c.fillText(s,x,y);c.restore();}
+function rrect(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function pill(s,x,y,size,fill,ink,a=1){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`700 ${size}px P, DJ`;const w=c.measureText(s).width+size*1.2;
+  c.fillStyle=fill;rrect(x-w/2,y-size*0.9,w,size*1.8,size*0.5);c.fill();c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y+1);c.restore();}
+function drawHandle(cfg){if(!cfg.handle)return;
+  c.save();c.font='700 24px P, DJ';c.textBaseline='middle';c.textAlign='left';
+  const tw=c.measureText(cfg.handle).width,gap=12,dot=7,y=256,x=W/2-(tw+gap+2*dot)/2;
+  c.fillStyle='#f5c400';c.beginPath();c.arc(x+dot,y,dot,0,Math.PI*2);c.fill();c.lineWidth=2;c.strokeStyle='rgba(22,24,29,0.85)';c.stroke();
+  c.globalAlpha=0.8;c.fillStyle='#2a2e36';c.fillText(cfg.handle,x+2*dot+gap,y+1);c.restore();}
+function arrow(p,d,L,color,a=1,w=9,dash=null){
+  if(a<=0||L<2)return null;const q=add(p,d,L),hl=Math.min(30,L*0.45),hw=hl*0.55,b=add(q,d,-hl),nx=P2(-d.y,d.x);
+  c.save();c.globalAlpha=a;c.lineCap='round';if(dash)c.setLineDash(dash);
+  c.strokeStyle='rgba(255,255,255,0.85)';c.lineWidth=w+5;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(b.x,b.y);c.stroke();
+  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(b.x,b.y);c.stroke();c.setLineDash([]);
+  c.fillStyle=color;c.strokeStyle='rgba(255,255,255,0.85)';c.lineWidth=3;c.beginPath();c.moveTo(q.x,q.y);
+  c.lineTo(b.x+nx.x*hw,b.y+nx.y*hw);c.lineTo(b.x-nx.x*hw,b.y-nx.y*hw);c.closePath();c.stroke();c.fill();c.restore();return q;}
+function polyline(pts,color,a,w,dash){if(a<=0||pts.length<2)return;c.save();c.globalAlpha=a;c.lineCap='round';c.setLineDash(dash||[]);
+  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(pts[0].x,pts[0].y);for(const p of pts.slice(1))c.lineTo(p.x,p.y);c.stroke();c.restore();}
+
+// ---------------------------------------------------------------- the diagram over the scene
+function geom(cfg,m){
+  const P=cfg.proj.poses,A=P[m.a]||{},B=P[m.b]||A,f=m.f;
+  const g=k=>{const x=pt(A[k]),y=pt(B[k]);return x&&y?lerp(x,y,f):(x||y);};
+  const ball=g('B');if(!ball)return {yel:g('yel'),imp:g('imp')};
+  return {ball,inn:unit(sub(g('In'),ball)),outd:unit(sub(g('Out'),ball)),vel:unit(sub(g('V'),ball)),
+    sIn:len(sub(g('In'),ball)),sV:len(sub(g('V'),ball)),imp:g('imp'),yel:g('yel')};
+}
+function bubble(text,x,y,tip,a){if(a<=0)return;c.save();c.globalAlpha=a;c.font='700 40px P, DJ';const w=c.measureText(text).width+56,h=78;
+  const bx=x-w/2,by=y-h/2;c.fillStyle='#fff';c.strokeStyle=COL.purple;c.lineWidth=5;
+  // the tail leaves from the edge that faces the speaker (never through the text)
+  if(tip&&(tip.y>by+h+20||tip.y<by-20)){const below=tip.y>by+h,ey=below?by+h-3:by+3,cx=clamp(tip.x,bx+50,bx+w-50);
+    const b0=P2(cx-24,ey),b1=P2(cx+24,ey);c.beginPath();c.moveTo(b0.x,b0.y);c.lineTo(tip.x,tip.y);c.lineTo(b1.x,b1.y);c.closePath();c.fill();c.stroke();}
+  rrect(bx,by,w,h,30);c.fill();c.stroke();
+  c.fillStyle=COL.purple;c.textAlign='center';c.textBaseline='middle';c.fillText(text,x,y+2);c.restore();}
+function stamp(text,p,a,pop){if(a<=0||!p)return;c.save();c.globalAlpha=a;c.translate(clamp(p.x,250,830),p.y);c.rotate(-0.21);c.scale(pop,pop);
+  c.font='700 66px P, DJ';const w=c.measureText(text).width+44;c.lineWidth=8;c.strokeStyle=COL.red;rrect(-w/2,-50,w,100,16);c.stroke();
+  c.fillStyle=COL.red;c.textAlign='center';c.textBaseline='middle';c.fillText(text,0,4);c.restore();}
+function puff(p,k){if(!p||k<=0||k>=1)return;c.save();const a=Math.sin(Math.PI*k);
+  for(let i=0;i<9;i++){const ang=i*0.7+0.4,r=40+150*k*(0.6+0.4*((i*37)%10)/10);
+    c.globalAlpha=0.92*a;c.fillStyle=i%2?'#f4f4f6':'#e3e1ea';c.beginPath();c.arc(p.x+Math.cos(ang)*r*0.6,p.y+40+Math.sin(ang)*r*0.45,60+70*k,0,7);c.fill();}
+  c.restore();}
+
+function diagram(cfg,T,t){
+  const m=poseMix(t),G=geom(cfg,m),P=cfg.proj;
+  const u=t-TCUT,cut=t>=TCUT;
+  // paths on the floor after the cut: the circle it was on (faint) and the straight line it takes (dashed)
+  if(cut){const L=P.line.map(pt),dir=unit(sub(L[1],L[0])),d=V*tau(u),full=len(sub(L[1],L[0]));
+    const shown=Math.min(full,Math.max(G.ball?len(sub(G.ball,L[0])):full,0));
+    const fade=1-sm(D_.remember-0.3,D_.remember+0.2,t)*0.4;
+    polyline(P.circle.map(pt).concat([pt(P.circle[0])]),COL.ink,0.35*sm(TCUT,TCUT+0.4,t)*fade,4,[3,12]);
+    polyline([L[0],add(L[0],dir,d>=4.3?full:shown)],COL.ink,0.75*fade,6,[18,12]);
+    if(t>=D_.lesson1){const k=sm(D_.lesson1,D_.lesson1+0.3,t),lp=add(L[0],dir,170);sans('straight on',lp.x+40,lp.y+58,34,COL.ink,k*fade);}
+  }
+  if(G.ball){
+    const sOn=!cut;                                      // the string pulls only while it is there
+    // the impostor's fake arrow: dashed purple, outward (stays at the cut point after the cut, then crossed out)
+    const fa=sm(D_.fake,D_.fake+0.4,t)*(cut?1-sm(TCUT+BUST_U+0.6,TCUT+BUST_U+1.0,t):1);
+    if(fa>0){const base=cut?pt(P.poses.r00.B):G.ball,od=cut?unit(sub(pt(P.poses.r00.Out),base)):G.outd,sO=cut?len(sub(pt(P.poses.r00.Out),base)):G.sIn;
+      const q=arrow(add(base,od,26),od,sO*0.62,COL.purple,0.9*fa,7,[14,10]);
+      if(q){mathText('?',q.x+od.x*26,q.y+od.y*26+16,48,COL.purple,fa);
+        if(cut&&u>=BUST_U){const k=eo(BUST_U,BUST_U+0.25,u),mid=add(base,od,26+sO*0.31);c.save();c.globalAlpha=fa;c.strokeStyle=COL.red;c.lineWidth=10;c.lineCap='round';
+          const s=34*k;c.beginPath();c.moveTo(mid.x-s,mid.y-s);c.lineTo(mid.x+s,mid.y+s);c.moveTo(mid.x+s,mid.y-s);c.lineTo(mid.x-s,mid.y+s);c.stroke();c.restore();}}}
+    // the real pull (yellow): from the ball towards the centre, only while the string holds
+    const pa=sm(D_.pull,D_.pull+0.4,t);
+    if(sOn&&pa>0){const q=arrow(add(G.ball,G.inn,24),G.inn,G.sIn*0.62*eo(D_.pull,D_.pull+0.5,t),COL.yellow,pa,10);
+      if(q)mathText('^F',q.x+G.inn.x*10+G.vel.x*40,q.y+G.inn.y*10+G.vel.y*40+18,52,COL.yellow,pa);}
+    // velocity (ink): along the tangent, before and after the cut
+    const va=sm(D_.vel,D_.vel+0.4,t)*(1-sm(TCUT+2.0,TCUT+2.3,t));
+    if(va>0){const q=arrow(add(G.ball,G.vel,26),G.vel,G.sV*0.55*eo(D_.vel,D_.vel+0.5,t),COL.ink,va,8);
+      if(q)mathText('^v',q.x+G.vel.x*30,q.y+G.vel.y*30-16,50,COL.ink,va);}
+  }
+  // the impostor brags (bubble with a tail to his head), before the cut
+  const ba=sm(D_.bubble,D_.bubble+0.25,t)*(1-sm(D_.bubbleEnd-0.25,D_.bubbleEnd,t));
+  if(ba>0&&G.imp)bubble(cfg.brag||'I pull it OUT!',720,700,add(G.imp,P2(0,-70)),ba);
+  // busted: stamp over his last position, puff covering his vanishing
+  if(cut){const ip=pt((P.poses.r13||{}).imp);puff(ip,clamp((u-BUST_U+0.12)/0.6,0,1));
+    const sa=sm(BUST_U,BUST_U+0.12,u)*(1-sm(D_.lesson1-0.4,D_.lesson1,t));stamp(cfg.busted||'BUSTED',ip&&add(ip,P2(0,-20)),sa,1+0.35*(1-eo(BUST_U,BUST_U+0.25,u)));}
+}
+
+// ---------------------------------------------------------------- top band: series, the bet, the lesson
+function overlay(cfg,T,t){
+  const ra=t>=T.remember?sm(T.remember,T.remember+0.3,t):0;
+  sans(cfg.series,W/2,292,30,COL.sub,0.9*(1-ra));
+  drawHandle(cfg);
+  const qa=1-sm(D_.lesson1-0.6,D_.lesson1-0.2,t);
+  (cfg.question||['Cut the string:','where does it go?']).forEach((s,i)=>sans(s,W/2,372+i*70,62,COL.ink,qa));
+  // the three bets; STRAIGHT is revealed right after the cut
+  const ch=cfg.choices||['OUT','STRAIGHT','IN'],right=cfg.answer??1,rv=t>=TCUT+REVEAL_U?sm(TCUT+REVEAL_U,TCUT+REVEAL_U+0.25,t):0;
+  c.save();c.font='700 40px P, DJ';const ws=ch.map(s=>c.measureText(s).width+64),gap=26,tot=ws.reduce((a,b)=>a+b,0)+gap*(ch.length-1);c.restore();
+  let x=W/2-tot/2;
+  ch.forEach((s,i)=>{const w=ws[i],cx=x+w/2,y=528,ok=i===right;x+=w+gap;
+    const a=qa*(ok?1:1-0.6*rv);if(a<=0)return;
+    c.save();c.globalAlpha=a;c.fillStyle=ok&&rv>0?`rgba(30,142,74,${0.15+0.85*rv})`:'rgba(255,255,255,0.92)';
+    c.strokeStyle=ok&&rv>0?COL.ok:COL.ink;c.lineWidth=4;rrect(cx-w/2,y-38,w,76,38);c.fill();c.stroke();
+    c.font='700 40px P, DJ';c.textAlign='center';c.textBaseline='middle';c.fillStyle=ok&&rv>0.5?'#fff':COL.ink;c.fillText(s,cx,y+2);
+    if(!ok&&rv>0){c.strokeStyle=COL.red;c.lineWidth=6;c.globalAlpha=a*rv;c.beginPath();c.moveTo(cx-w/2+18,y);c.lineTo(cx+w/2-18,y);c.stroke();}
+    c.restore();
+    if(ok&&rv>0)sans('✓',cx+w/2+6,y-34,44,COL.ok,rv*qa);});
+  // the lesson, line by line (it stays as the "Remember this" card)
+  const L=cfg.lesson||[[['Nothing pulls it ','#1d2126'],['OUT','#7A2BB8']],[['The string pulls ','#1d2126'],['IN','#B57A00'],[':','#1d2126']]];
+  const la=k=>sm(k,k+0.3,t),dy=k=>(1-sm(k,k+0.3,t))*16;
+  sansRich(L[0],W/2,360+dy(D_.lesson1),54,la(D_.lesson1));
+  sansRich(L[1],W/2,440+dy(D_.lesson2),54,la(D_.lesson2));
+  mathText(cfg.equation||'F = mv²/r',W/2,540+dy(D_.eq),66,COL.yellow,la(D_.eq));
+  sansRich(cfg.lesson3||[['No string → ','#1d2126'],['straight line','#1d2126']],W/2,598+dy(D_.lesson3),46,la(D_.lesson3));
+  diagram(cfg,T,t);
+  if(ra>0)pill(cfg.remember||'Remember this',W/2,300,32,'rgba(29,33,38,0.92)','#fff',ra);
+}
+
+// ---------------------------------------------------------------- scene images
+const IMG={};
+function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;});}
+async function sceneImage(key){if(!(key in IMG))IMG[key]=await loadImg((CFG.scene_dir||'../work/bscene')+'/'+key+'.jpg');return IMG[key];}
+function placeholder(key){window.PLACEHOLDER=true;
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d9dcdf');g.addColorStop(1,'#b9bdc2');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const P=CFG.proj,e=P&&P.poses[key];if(P){polyline(P.circle.map(pt),'#8d9298',1,6);if(e&&e.B){c.fillStyle='#efe9da';c.beginPath();c.arc(e.B[0],e.B[1],46,0,7);c.fill();}}
+  c.save();c.font='700 22px P, DJ';c.textAlign='center';c.fillStyle='#1d2126';c.fillText(key,W/2,1500);c.restore();}
+async function drawMix(m){
+  const a=await sceneImage(m.a),b=await sceneImage(m.b);
+  if(a){c.imageSmoothingQuality='high';c.drawImage(a,0,0,W,H);if(b&&m.f>0.02){c.save();c.globalAlpha=m.f;c.drawImage(b,0,0,W,H);c.restore();}return true;}
+  placeholder(m.a);return false;}
+
+// ---------------------------------------------------------------- API used by render.js
+let CFG=null,TL=null;
+window.setup=function(cfg){CFG=cfg;TL=buildTimeline(cfg);
+  const poses=[];for(let k=0;k<SPIN;k++)poses.push({key:`s${String(k).padStart(2,'0')}`,kind:'s',k});
+  REL_D.forEach((d,j)=>poses.push({key:`r${String(j).padStart(2,'0')}`,kind:'r',k:j,d}));
+  for(let k=0;k<POST;k++)poses.push({key:`q${k}`,kind:'q',k});
+  return {duration:TL.duration,events:TL.events,poses};};
+async function drawFrame(t){
+  const m=poseMix(t);
+  if(m.under){                                        // cross-fade from the last release pose into the "after" loop
+    await drawMix(m);const top=document.createElement('canvas');top.width=W;top.height=H;top.getContext('2d').drawImage(out,0,0);
+    await drawMix(m.under);c.save();c.globalAlpha=1-m.under.x;c.drawImage(top,0,0);c.restore();}
+  else await drawMix(m);
+  if(!window.CLEAN)overlay(CFG,TL,t);
+}
+window.renderFrame=async function(t,type='image/jpeg'){
+  const L=0.45;
+  if(t>TL.duration-L){
+    await drawFrame(0);const first=document.createElement('canvas');first.width=W;first.height=H;first.getContext('2d').drawImage(out,0,0);
+    await drawFrame(t);c.save();c.globalAlpha=clamp((t-(TL.duration-L))/L,0,1);c.drawImage(first,0,0);c.restore();
+    return out.toDataURL(type,0.93);}
+  await drawFrame(t);return out.toDataURL(type,0.93);
+};
+window.ready=Promise.all(['700 40px P','700 40px DJ','400 40px LM','italic 400 40px LM','700 40px LM','italic 700 40px LM'].map(f=>document.fonts.load(f))).then(()=>true);
+</script>
+</body></html>
