@@ -64,7 +64,7 @@ def floor_z(k):
 
 
 def blue_thick(t):
-    return 0.30 - 0.22 * (n_rel(t) - 1)           # 1.25 mg: 0.245 m, mg: 0.30 m, 0.75 mg: 0.355 m
+    return 0.30 - 0.40 * (n_rel(t) - 1)           # 1.25 mg: 0.20 m, mg: 0.30 m, 0.75 mg: 0.40 m (the squeeze reads)
 
 
 def crate_c(k):

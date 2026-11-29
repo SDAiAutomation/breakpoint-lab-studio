@@ -22,7 +22,7 @@
     {"id": "W", "at": "c", "dir": [0, -1], "mag": "m*g", "col": "green", "name": "Weight", "sym": "mg", "side": "right", "below": true}
   ],
   "bodies": [{"at": "c", "m": "m", "forces": ["N", "W"], "a": [0, "a"]}],
-  "accel": [{"at": "c", "dir": [0, 1], "mag": "a", "side": "left", "off": 118, "label_dy": 170}],
+  "accel": [{"at": "c", "dir": [0, 1], "mag": "a", "scale": 3, "side": "left", "off": 118, "label_dy": 170}],
   "proj": {},
   "equations": [
     {"text": "N - mg = ma", "color": "ink"},

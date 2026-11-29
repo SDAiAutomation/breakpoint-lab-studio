@@ -117,7 +117,7 @@ function diagram(cfg,T,t){
     else{sans(f.name,lp.x+off,lp.y-46,32,tc,a*name,al);mathText(f.sym,lp.x+off,lp.y+18,56,tc,a,al);}});
   const aa=eo(T.accel,T.accel+0.5,t)*fin;
   (cfg.accel||[]).forEach(A=>{const p=anchor(cfg,t,A.at);if(!p||aa<=0)return;const v=mag(cfg,A.mag,t),d=sdir(A.dir),dd=v<0?P2(-d.x,-d.y):d;
-    const L=Math.abs(v)*u,off=(A.off||110)*(A.side==='left'?-1:1),o=P2(p.x+off,p.y-dd.y*L/2);
+    const L=Math.abs(v)*u*(A.scale||1),off=(A.off||110)*(A.side==='left'?-1:1),o=P2(p.x+off,p.y-dd.y*L/2);
     const ph=phaseAt(cfg,t);
     if(L>3){const q=arrow(o,dd,L*aa,COL.ink,aa,6);if(q)mathText('^a',q.x,dd.y<0?q.y-14:q.y+50,48,COL.ink,aa);}
     else mathText('a = 0',o.x,o.y+16,44,COL.ink,aa);
@@ -130,8 +130,8 @@ function overlay(cfg,T,t){
   const ta=1-sm(T.eqs-0.5,T.eqs-0.1,t);
   sans(cfg.title||'',W/2,392,64,COL.ink,ta);
   (cfg.equations||[]).forEach((e,i)=>{const t0=T.eqs+i*T.eqGap;if(t<t0)return;const a=sm(t0,t0+0.25,t),dy=(1-a)*18,y=412+i*70+dy;
-    if(e.note){const w=mathWidth(e.text,56);c.font='700 26px P, DJ';const nw=c.measureText(e.note).width+26;const x0=W/2-(w+nw)/2;
-      mathText(e.text,x0,y,56,COL[e.color]||COL.ink,a,'left');sans(e.note,x0+w+26,y-14,26,COL.sub,a,'left');}
+    if(e.note){const w=mathWidth(e.text,56);c.font='700 34px P, DJ';const nw=c.measureText(e.note).width+26;const x0=W/2-(w+nw)/2;
+      mathText(e.text,x0,y,56,COL[e.color]||COL.ink,a,'left');sans(e.note,x0+w+26,y-16,34,COL.sub,a,'left');}
     else mathText(e.text,W/2,y,56,COL[e.color]||COL.ink,a);});
   diagram(cfg,T,t);
   if(ra>0)pill(cfg.remember||'Remember this',W/2,314,32,'rgba(29,33,38,0.92)','#fff',ra);
