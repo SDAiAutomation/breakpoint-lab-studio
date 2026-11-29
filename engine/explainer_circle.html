@@ -95,15 +95,16 @@ function polyline(pts,color,a,w,dash){if(a<=0||pts.length<2)return;c.save();c.gl
 function pose(cfg,t){const P=cfg.proj.poses,ph=phaseAt(t),k0=Math.floor(ph),f=ph-k0,A=P[poseKey(k0)],B=P[poseKey((k0+1)%SPIN)];
   const g=k=>lerp(pt(A[k]),pt(B[k]),f);return {B:g('B'),In:g('In'),V:g('V'),Up:g('Up'),Dn:g('Dn')};}
 // a force (or the velocity): arrow from the ball's centre; its name above the symbol, just past the tip (names fade)
-function force(G,to,scale,col,k,t,T,nm,sym,fin){
+function force(G,to,scale,col,k,t,T,nm,sym,fin,side){
   const d=unit(sub(to,G.B)),L=len(sub(to,G.B))*scale*eo(T.forces+k*0.2,T.forces+k*0.2+0.6,t);
   const q=arrow(add(G.B,d,30),d,L,col,fin,10);if(!q)return;
   const a=clamp((t-k*0.2-0.3)/0.3,0,1)*fin,name=1-sm(T.names,T.names+0.35,t),tc=col===COL.yellow?COL.gold:col;
-  const p=add(q,d,46);
+  // past the tip, or (side) beside the arrow's middle, away from the velocity: never on the character at the centre
+  let p=add(q,d,46);if(side){let n=P2(-d.y,d.x);const vv=unit(sub(G.V,G.B));if(n.x*vv.x+n.y*vv.y>0)n=P2(-n.x,-n.y);p=add(add(q,d,-L*0.5),n,58);}
   sans(nm,p.x,p.y-44,34,tc,a*name);mathText(sym,p.x,p.y+22,60,tc,a);}
 function diagram(cfg,T,t){
   const G=pose(cfg,t),fin=1-sm(T.outro,T.outro+0.35,t);
-  force(G,G.In,0.62,COL.yellow,0,t,T,'Tension','^T',fin);
+  force(G,G.In,0.62,COL.yellow,0,t,T,'Tension','^T',fin,true);
   force(G,G.V,0.62,COL.ink,1,t,T,'Velocity','^v',fin);
 }
 function overlay(cfg,T,t){
