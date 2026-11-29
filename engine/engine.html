@@ -37,6 +37,7 @@ float hash(float n){ return fract(sin(n*127.1)*43758.5453); }
 float hash3(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }
 mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
 vec2 opU(vec2 a, vec2 b){ return a.x<b.x?a:b; }
+float smin(float a, float b, float k){ float h=clamp(0.5+0.5*(b-a)/k,0.0,1.0); return mix(b,a,h)-k*h*(1.0-h); }
 
 const float CUBE=0.22;
 const float CYLR=0.15, CYLH=0.30;   // standard test cylinder, height = 2 x diameter (EN 12390-1: 150 x 300 mm)
@@ -131,6 +132,32 @@ vec2 cylSpec(vec3 p, float sq, float brk){
   d+=0.007*(hash3(floor(p*60.0))-0.5);
   return vec2(d,12.0);
 }
+// femur: a sawn section of the shaft (diaphysis) for the press, and a whole bone for the showcase
+float femOutR(float a){ return 0.15*(1.0+0.05*cos(2.0*a))+0.022*exp(-pow((a+1.5708)/0.32,2.0)); }   // ridge (linea aspera) at the back
+float femInR(float a){ return 0.072*(1.0+0.08*cos(3.0*a+1.0)); }
+vec2 femurSection(vec3 p, float sq, float brk){
+  float hc=CYLH*sq;
+  vec3 q=p-vec3(0.0,0.42+hc,0.0);
+  float a=atan(q.z,q.x), f=1.0;
+  float hh=hc;
+  if(brk>0.5){ hh=hc*0.97; q.y+=hc-hh; f=0.40+0.60*pow(clamp(abs(q.y)/hh,0.0,1.0),1.3); }
+  float dOut=(length(q.xz)-femOutR(a)*f)*0.85;
+  vec2 c=q.xz-vec2(0.008,0.01);
+  float dIn=-(length(c)-femInR(atan(c.y,c.x))*min(f*1.15,1.0))*0.85;
+  float dCap=abs(q.y)-hh;
+  float d=max(max(dOut,dIn),dCap);
+  if(brk>0.5){ d+=0.007*(hash3(floor(p*60.0))-0.5); return vec2(d,12.0); }
+  return vec2(d,(dIn>dOut&&dIn>dCap)?19.0:11.0);
+}
+float femurSDF(vec3 p){                     // whole femur standing on its knee end, origin at the bottom, ~1.05 tall
+  float d=sdEll(p-vec3(-0.055,0.075,0.0),vec3(0.075,0.075,0.085));      // condyles
+  d=smin(d,sdEll(p-vec3(0.055,0.075,0.0),vec3(0.075,0.075,0.085)),0.03);
+  d=smin(d,sdCapsule(p,vec3(0.0,0.12,0.0),vec3(0.035,0.86,0.0),0.045),0.07);   // shaft
+  d=smin(d,length(p-vec3(0.075,0.93,0.0))-0.06,0.05);                   // greater trochanter
+  d=smin(d,sdCapsule(p,vec3(0.03,0.88,0.0),vec3(-0.10,0.97,0.0),0.035),0.03);   // neck
+  d=smin(d,length(p-vec3(-0.125,0.99,0.0))-0.07,0.02);                 // head
+  return d;
+}
 vec2 specimen(vec3 p){
   vec2 res=vec2(1e5,0.0);
   if(spec<0.5){                     // egg on its side
@@ -185,6 +212,8 @@ vec2 specimen(vec3 p){
     res=legoSDF(p-vec3(eggOff,0.42,0.0),squash,crush);
   } else if(spec<7.5){              // test cylinder under compression (concrete or bone)
     res=cylSpec(p-vec3(eggOff,0.0,0.0),squash,broken);
+  } else if(spec<8.5){              // sawn femur section under compression
+    res=femurSection(p-vec3(eggOff,0.0,0.0),squash,broken);
   }
   return res;
 }
@@ -242,10 +271,14 @@ vec2 map(vec3 p){
     if(mode>0.5) { if(spec>2.5){ s.x=max(s.x,-sdRoundBox(p-vec3(0,0.52,0),vec3(0.2,0.09,0.2),0.015)); } }
     res=opU(res,s);
   } else if(spec<-6.5){
-    // showcase: concrete cylinder (left) and bone cylinder (right), intact, on the bench
-    vec3 c=p; c.x=abs(c.x)-0.34;
+    // showcase: concrete cylinder (left), the whole femur with its cut marks (middle), the sawn section (right)
+    vec3 c=p; c.x=abs(c.x)-0.48;
     res=opU(res,vec2(sdCylY(c-vec3(0,0.315,0),0.015,0.20),3.0));
-    res=opU(res,vec2(max(length(c.xz)-CYLR,abs(c.y-0.63)-CYLH),11.0));
+    vec3 l=p-vec3(-0.48,0.0,0.0);
+    res=opU(res,vec2(max(length(l.xz)-CYLR,abs(l.y-0.63)-CYLH),11.0));
+    vec2 fs=femurSection(p-vec3(0.48,-0.09,0.0),1.0,0.0);
+    res=opU(res,fs);
+    res=opU(res,vec2(femurSDF(p-vec3(0.0,0.30,0.0)),20.0));
   } else if(spec<-5.5){
     // showcase: intact brick (left) and the one that gave way (right)
     res=opU(res,legoSDF(p-vec3(-0.27,0.30,0.0),1.0,0.0));
@@ -411,8 +444,8 @@ vec3 shade(vec2 fc){
       else if(m<10.5){ alb=vec3(0.99,0.95,0.88); spec_=0.3; }
       else if(m<12.5){
         alb=concrete(p, m>11.5?1.0:0.0); spec_=0.04; gloss=8.0;
-        if(boneMat>1.5 ? p.x>0.0 : boneMat>0.5){ alb=bone(p, m>11.5?1.0:0.0); spec_=0.22; gloss=24.0+6.0*hash3(floor(p*30.0)); refl=0.04; }
-        if(m<11.5 && crackAmt>0.0 && spec>6.5 && spec<7.5){   // cylinder: inclined shear cracks round the side
+        if(boneMat>1.5 ? p.x>-0.2 : boneMat>0.5){ alb=bone(p, m>11.5?1.0:0.0); spec_=0.22; gloss=24.0+6.0*hash3(floor(p*30.0)); refl=0.04; }
+        if(m<11.5 && crackAmt>0.0 && spec>6.5 && spec<8.5){   // cylinder: inclined shear cracks round the side
           vec3 q=p-vec3(0.0,0.42+CYLH*squash,0.0);
           float a=atan(q.z,q.x)*CYLR;
           float k=abs(fract((a+abs(q.y)*0.9)*5.0)-0.5)/5.0+0.002*sin(q.y*90.0);
@@ -440,6 +473,13 @@ vec3 shade(vec2 fc){
           if(abs(cy-0.30)<0.012||abs(cy-0.62)<0.012) alb=vec3(0.13,0.14,0.16); }
       }
       else if(m<16.5){ alb=vec3(0.86,0.87,0.89); spec_=1.6; gloss=140.0; refl=0.75; }   // can top, lid and tab: bare aluminium
+      else if(m>19.5){                                   // whole femur (showcase): ivory, darker where cut marks show the section
+        alb=bone(p,0.0); spec_=0.22; gloss=24.0+6.0*hash3(floor(p*30.0)); refl=0.04;
+        float yb=p.y-0.30; if(abs(yb-0.38)<0.006||abs(yb-0.56)<0.006) alb=vec3(0.75,0.24,0.18);   // red saw lines: where the section comes from
+      }
+      else if(m>18.5){                                   // inside the shaft: marrow cavity, spongy and darker
+        alb=vec3(0.62,0.52,0.40)*(0.85+0.25*hash3(floor(p*120.0))); spec_=0.05; gloss=6.0;
+      }
       else {                                             // ABS brick: glossy red, stress-whitening where it yields
         alb=vec3(0.78,0.06,0.05); spec_=1.1; gloss=90.0; refl=0.18;
         float lx=mode>1.5?abs(p.x)-0.27:p.x, ly=p.y-(mode>1.5?0.30:0.42), wz=max(abs(lx),abs(p.z));
@@ -478,7 +518,8 @@ void main(){
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 const lerp=(a,b,t)=>a+(b-a)*t;
-const SPEC={egg_side:0,egg_up:1,cube:2,prism:3,egg_tray:4,can:5,lego:6,cylinder:7};
+const SPEC={egg_side:0,egg_up:1,cube:2,prism:3,egg_tray:4,can:5,lego:6,cylinder:7,femur_section:8};
+const isCyl=sp=>sp==='cylinder'||sp==='femur_section';
 const isBone=m=>/^bone/.test(m||'');
 
 // ---------------------------------------------------------------- timeline
@@ -553,7 +594,7 @@ function groundAt(x,z,mode,wide){if(mode<1.5&&wide&&Math.abs(x)<0.61&&Math.abs(z
 function frags(tb,specName,mode){
   const P=[],A=[];let n=12,y0=0.58,conc=false,vS=1.0,vyS=1.0,r0=0.2;
   if(specName==='cube'){n=14;y0=0.62;conc=true;vS=1.0;vyS=0.9;r0=0.2;}
-  if(specName==='cylinder'){n=12;y0=0.70;conc=true;vS=0.9;vyS=0.85;r0=0.13;}
+  if(isCyl(specName)){n=12;y0=0.70;conc=true;vS=0.9;vyS=0.85;r0=0.13;}
   if(specName==='prism'){n=6;y0=0.93;conc=true;vS=0.7;vyS=0.6;r0=0.12;}
   if(specName==='egg_up'||specName==='egg_side'){n=14;vS=1.3;vyS=1.15;}
   if(specName==='egg_up'){y0=0.7;}
@@ -572,7 +613,7 @@ function frags(tb,specName,mode){
   return {P,A,n,conc};
 }
 const CYLH=0.30;
-const CONTACT={cylinder:0.42+2*CYLH,egg_side:0.82,egg_up:0.98,cube:0.86,egg_tray:0.685,can:1.49,lego:0.42+0.267+0.047};
+const CONTACT={cylinder:0.42+2*CYLH,femur_section:0.42+2*CYLH,egg_side:0.82,egg_up:0.98,cube:0.86,egg_tray:0.685,can:1.49,lego:0.42+0.267+0.047};
 const CAN_H=1.07;
 function sceneState(T,t){
   let R=T.rounds[0];
@@ -603,7 +644,7 @@ function sceneState(T,t){
   const broken=t>=R.breakT&&!r.hold; s.broken=broken?1:0; s.tb=Math.max(0,t-R.breakT);
   if(kind==='compression'){
     const c=CONTACT[spec];
-    s.squash=1-(spec==='cube'||spec==='cylinder'?0.012:(spec==='can'?0.004:(spec==='lego'?0.03:0.025)))*frac;
+    s.squash=1-(spec==='cube'||isCyl(spec)?0.012:(spec==='can'?0.004:(spec==='lego'?0.03:0.025)))*frac;
     const rest=0.42+(c-0.42)*s.squash, top=spec==='can'?1.62:1.32;
     s.plateY=t<R.titleEnd?top:(t<R.approachEnd?lerp(top,rest,sm(R.titleEnd,R.approachEnd,t)):rest);
     if(spec==='lego'&&broken) s.crush=sm(0,0.45,s.tb);    // ABS yields: it keeps sinking, no shatter
@@ -615,7 +656,7 @@ function sceneState(T,t){
         if(r.hold){const back=sm(R.breakT+0.5,R.breakT+1.3,t);s.pokeGap=lerp(s.pokeGap,0.45,back);s.dentAmt*=1-back;}
       }
     }
-    if(broken){const k=sm(0,spec==='lego'?0.45:0.12,s.tb);const low=spec==='cube'?0.42+2*CUBE*0.97*s.squash:spec==='cylinder'?0.42+2*CYLH*0.97*s.squash:(spec==='egg_tray'?0.505:(spec==='can'?0.42+CAN_H*0.70*s.squash:(spec==='lego'?0.42+0.267*s.squash*0.76+0.047*0.25:0.465)));s.plateY=lerp(rest,low,k)+0.012*Math.exp(-s.tb*9)*Math.sin(s.tb*40)*k;}
+    if(broken){const k=sm(0,spec==='lego'?0.45:0.12,s.tb);const low=spec==='cube'?0.42+2*CUBE*0.97*s.squash:isCyl(spec)?0.42+2*CYLH*0.97*s.squash:(spec==='egg_tray'?0.505:(spec==='can'?0.42+CAN_H*0.70*s.squash:(spec==='lego'?0.42+0.267*s.squash*0.76+0.047*0.25:0.465)));s.plateY=lerp(rest,low,k)+0.012*Math.exp(-s.tb*9)*Math.sin(s.tb*40)*k;}
   } else {
     s.jawY=t<R.titleEnd?0.12:(t<R.approachEnd?lerp(0.12,0,sm(R.titleEnd,R.approachEnd,t)):0)+0.004*frac;
     if(broken){s.snap=0.075*(1-Math.exp(-s.tb*18));}
@@ -624,7 +665,7 @@ function sceneState(T,t){
   s.eggOff=Math.sin(t*71)*0.0035*trem;
   s.shake=[Math.sin(t*53)*0.004*trem,Math.cos(t*61)*0.003*trem];
   if(broken){const d=Math.exp(-s.tb*7)*(r.material==='concrete'||isBone(r.material)?0.09:0.06);s.shake[0]+=Math.sin(s.tb*90)*d;s.shake[1]+=Math.cos(s.tb*77)*d;}
-  s.crackAmt=((spec==='lego'||spec==='cylinder')&&r.hold)?0:sm(R.breakT-0.7,R.breakT,t);
+  s.crackAmt=((spec==='lego'||isCyl(spec))&&r.hold)?0:sm(R.breakT-0.7,R.breakT,t);
   if(broken) s.frag=frags(s.tb,spec,s.mode);
   // camera: per-round slow drift, push-in during the question
   const lt=t-R.start;
@@ -634,9 +675,9 @@ function sceneState(T,t){
   if(spec.startsWith('egg')){s.camDist-=0.9;s.camTY=1.32;s.camH=0.6;}
   if(spec==='egg_tray'){s.camDist+=0.45;s.camTY=1.45;s.camH=0.7;}
   if(spec==='can'){s.camDist-=0.2;s.camTY=1.62;s.camH=0.55;s.camAng-=(R.i%2?-0.25:0)+0.12;}
-  if(spec==='cylinder'){s.camAng-=(R.i%2?-0.25:0);s.camTY=1.40;}   // same framing every round: we compare
+  if(isCyl(spec)){s.camAng-=(R.i%2?-0.25:0);s.camTY=1.40;}   // same framing every round: we compare
   if(spec==='lego'){s.camDist-=1.3+0.5*(1-sm(0,8,lt));s.camTY=0.45;s.camH=0.18;}   // no slow pull-in: the crossbar stays above the text band
-  if(replay){const k=tReal-R.replayT0;s.camAng=0.95+0.10*k+(R.i%2?-0.45:0);s.camDist=2.9-0.08*k;s.camH=0.08;s.camTY=kind==='traction'?0.98:(spec==='egg_up'?0.7:0.62);if(spec==='egg_tray'){s.camDist=3.1-0.08*k;s.camH=0.25;s.camTY=0.6;}if(spec==='can'){s.camAng=0.55+0.08*k;s.camDist=3.6-0.06*k;s.camH=0.25;s.camTY=1.45;}if(spec==='lego'){s.camAng=0.75+0.08*k;s.camDist=2.2-0.06*k;s.camH=0.18;s.camTY=0.62;}if(spec==='cylinder'){s.camAng=0.95+0.10*k;s.camTY=0.74;}s.shake=[s.shake[0]*0.5,s.shake[1]*0.5];}
+  if(replay){const k=tReal-R.replayT0;s.camAng=0.95+0.10*k+(R.i%2?-0.45:0);s.camDist=2.9-0.08*k;s.camH=0.08;s.camTY=kind==='traction'?0.98:(spec==='egg_up'?0.7:0.62);if(spec==='egg_tray'){s.camDist=3.1-0.08*k;s.camH=0.25;s.camTY=0.6;}if(spec==='can'){s.camAng=0.55+0.08*k;s.camDist=3.6-0.06*k;s.camH=0.25;s.camTY=1.45;}if(spec==='lego'){s.camAng=0.75+0.08*k;s.camDist=2.2-0.06*k;s.camH=0.18;s.camTY=0.62;}if(isCyl(spec)){s.camAng=0.95+0.10*k;s.camTY=0.74;}s.shake=[s.shake[0]*0.5,s.shake[1]*0.5];}
   s.replay=replay;
   if(showcase||outro){
     const lt2=t-T.explain[0];
@@ -645,7 +686,7 @@ function sceneState(T,t){
     if(CFG.explain&&CFG.explain.scene==='egg_tray'){s.spec=-4;s.trayRows=4;s.squash=1;s.eggOff=0;s.camAng=0.55+0.3*Math.sin(lt2*0.2);s.camDist=lerp(2.9,2.5,sm(0,15,lt2));s.camH=1.0;s.camTY=0.62;}
     if(CFG.explain&&CFG.explain.scene==='lego'){s.spec=-6;s.camAng=0.3*Math.sin(lt2*0.2);s.camDist=lerp(3.4,3.1,sm(0,15,lt2));s.camH=0.65;s.camTY=0.50;}
     if(CFG.explain&&CFG.explain.scene==='can'){s.spec=-5;s.camAng=0.3*Math.sin(lt2*0.2);s.camDist=lerp(3.6,3.2,sm(0,15,lt2));s.camH=0.45;s.camTY=0.95;}
-    if(CFG.explain&&CFG.explain.scene==='bone_concrete'){s.spec=-7;s.boneMat=2;s.camAng=0.22*Math.sin(lt2*0.2);s.camDist=lerp(3.5,3.1,sm(0,15,lt2));s.camH=0.6;s.camTY=0.80;}
+    if(CFG.explain&&CFG.explain.scene==='bone_concrete'){s.spec=-7;s.boneMat=2;s.camAng=0.18*Math.sin(lt2*0.2);s.camDist=lerp(3.9,3.6,sm(0,15,lt2));s.camH=0.6;s.camTY=0.86;}
     if(CFG.explain&&CFG.explain.scene==='egg_pair'){s.spec=-2;s.camAng=0.25*Math.sin(lt2*0.2);s.camDist=lerp(3.5,3.2,sm(0,15,lt2));s.camH=0.6;s.camTY=1.12;}
   }
   s.R=R;s.L=L;return s;
