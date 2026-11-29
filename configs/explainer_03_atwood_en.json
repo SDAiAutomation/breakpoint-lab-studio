@@ -1,0 +1,36 @@
+{
+  "id": "explainer-03-atwood-en",
+  "engine": "explainer_atwood",
+  "blender_scene": "tools/blender/explainer_atwood.py",
+  "series": "BREAKPOINT LAB · EXPLAINER 03",
+  "handle": "@BreakpointLabTV",
+  "title": "Atwood machine",
+  "proj": {},
+  "equations": [
+    {"text": "m_2g - T = m_2a", "color": "ink"},
+    {"text": "T - m_1g = m_1a", "color": "ink"},
+    {"text": "a = (m_2 - m_1)g / (m_1 + m_2)", "color": "gold"}
+  ],
+  "remember": "Remember this",
+  "source": [
+    "Newton's 2nd law applied to each mass",
+    "Atwood machine (OpenStax University Physics Vol. 1, §6.1)"
+  ],
+  "sources_detail": [
+    "Atwood machine: two masses m1 and m2 hang from one massless rope over an ideal pulley (no friction, no mass), so the tension T is the same on both sides and both masses have the same acceleration a, m2 going down when m2 > m1.",
+    "Newton's 2nd law for m2 (down positive): m2 g − T = m2 a. For m1 (up positive): T − m1 g = m1 a. Adding them: a = (m2 − m1) g / (m1 + m2) (OpenStax University Physics Vol. 1, §6.1 'Solving Problems with Newton's Laws').",
+    "On screen m2 = 2 m1, so a = g/3 and T = 4/3 m1 g = 2/3 m2 g: the arrows are to scale (m1 g = 1, m2 g = 2, T = 4/3). The motion is slowed down; no numbers are shown."
+  ],
+  "caption": "Atwood machine: can you write its 3 equations? 👇 #physics #newtonslaws #studytok",
+  "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+  "keywords": "physics, Atwood machine, pulley, tension, free body diagram, Newton's second law, acceleration, two masses",
+  "description": [
+    "An Atwood machine: two masses on one rope over a pulley, their forces played by characters. The tension T (yellow) pulls each mass up, the same on both sides; the weights m1g and m2g (green) pull them down. Here m2 = 2 m1, and the arrows are to scale.",
+    "The heavy mass m2 goes down and m1 goes up, with the same acceleration a. On m1 the tension beats the weight (T > m1g); on m2 the weight beats the tension (m2g > T).",
+    "What to remember: m2g − T = m2a for the heavy mass, T − m1g = m1a for the light one, and adding them, a = (m2 − m1)g / (m1 + m2). Animation made in 3D (Blender), slowed down, not filmed."
+  ],
+  "cover_t": 10.5,
+  "cover_question": "Atwood machine: the 3 equations",
+  "cover_bet": "Save it for your exam",
+  "sound": {"mode": "synth"}
+}
