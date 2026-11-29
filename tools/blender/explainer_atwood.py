@@ -36,7 +36,7 @@ PL_W, PL_D, PL_H, PL_Y = 1.5, 0.5, 0.30, 0.75     # plinth behind the masses (lo
 RP = 0.70                                        # pulley radius = half the gap between the two strands
 ZP = 2.66                                        # pulley axle height
 S1, S2 = 0.40, 0.50                              # cube sides: m2 = 2 m1 (volume ratio 1.95)
-L_MIN, TRAVEL = 0.58, 0.48                       # rope length from the axle height down to a mass top, and the travel
+L_MIN, TRAVEL = 0.58, 0.42                       # rope length from the axle height down to a mass top, and the travel
 V0 = 0.012                                       # m/s at frame 0: it moves from the first image (slowed-down motion)
 ACC = 2 * (TRAVEL - V0 * DUR) / DUR ** 2         # constant acceleration (slowed down: the shape of the motion, not g/3)
 ARROW_Y = -0.45                                  # the plane the engine draws the arrows in (in front of everything)
