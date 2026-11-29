@@ -46,9 +46,9 @@
       ]
     },
     {
-      "title": "ROUND 2 · FEMUR BONE",
+      "title": "ROUND 2 · FEMUR SECTION",
       "kind": "compression",
-      "specimen": "cylinder",
+      "specimen": "femur_section",
       "material": "bone_hold",
       "label": "STRESS",
       "unit": "MPa",
@@ -78,7 +78,7 @@
     {
       "title": "ROUND 3 · TO THE LIMIT",
       "kind": "compression",
-      "specimen": "cylinder",
+      "specimen": "femur_section",
       "material": "bone",
       "label": "STRESS",
       "unit": "MPa",
@@ -121,19 +121,19 @@
   ],
   "cta": "Subscribe: you pick the next test",
   "next_test": "Same as a wall at 100?",
-  "caption": "Bone or concrete: which is stronger under a press? 🦴 Concrete, bone or a tie? Same size sample, same press, we push both to the limit. Place your bet before the slow-mo 👇 #physics #science #engineering #bone #concrete #hydraulicpress #3d",
+  "caption": "Bone or concrete: which is stronger under a press? 🦴 Concrete, bone or a tie? A femur section vs a concrete cylinder, same press, we push both to the limit. Place your bet before the slow-mo 👇 #physics #science #engineering #bone #concrete #hydraulicpress #3d",
   "send_line": "Send this to the friend who said concrete 👀",
   "keywords": "Bone vs concrete compression test: human femur cortical bone vs C30 concrete strength in MPa. Hydraulic press physics.",
   "description": [
-    "Which is stronger when you crush it: a sample of human thigh bone (femur) or a sample of building concrete of the same size? We load both in a press until they break.",
+    "Which is stronger when you crush it: human thigh bone (femur) or building concrete? We cut a section from the shaft of a femur, put it in a press like a concrete test cylinder, and load both until they break.",
     "Concrete of class C30, a common class for buildings, is designed for a compressive strength of 30 MPa (Eurocode 2, Table 3.1, cylinder strength). In our first round it crushes at 30 MPa.",
     "Then the bone. At 30 MPa, where the concrete broke, it holds without a crack. It only breaks at 193 MPa, the compressive strength of human femoral cortical bone measured by Reilly and Burstein (Journal of Biomechanics, 1975).",
     "Why: cortical bone is a composite. Tiny mineral crystals carry the compression, and collagen fibres around them stop cracks from spreading. Concrete is brittle stone and cement: once a crack starts, it runs.",
-    "This compares the materials (stress in MPa, force per area), not a whole femur against a whole wall. The animation is a simulation built on the published values; the break shapes are illustrative."
+    "This compares the materials (stress in MPa, force per area of hard bone), not a whole femur against a whole wall: a whole femur breaks at a load that depends on its shape. The animation is a simulation built on the published values; the bone shapes and break patterns are illustrative."
   ],
   "sources_detail": [
     "Reilly DT, Burstein AH. The elastic and ultimate properties of compact bone tissue. J Biomech 8(6):393-405, 1975 (PubMed 1206042): human femoral cortical bone, ultimate compressive strength about 193 MPa (longitudinal).",
-    "EN 1992-1-1 (Eurocode 2), Table 3.1: C30/37 -> fck = 30 MPa (characteristic cylinder strength). The specimens are drawn as standard 2:1 test cylinders (EN 12390-1, 150 x 300 mm).",
+    "EN 1992-1-1 (Eurocode 2), Table 3.1: C30/37 -> fck = 30 MPa (characteristic cylinder strength). Concrete drawn as a standard 2:1 test cylinder (EN 12390-1, 150 x 300 mm); the bone as a sawn section of the femoral shaft (cortical wall around the marrow cavity), stress taken on the bone wall.",
     "Round 2 (bone holds at 30 MPa) follows from 193 MPa > 30 MPa. Simulated: crack patterns, fragments and timing are illustrative."
   ],
   "short": {
