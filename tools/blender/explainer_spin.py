@@ -153,12 +153,12 @@ def build():
     co = bpy.data.objects.new("Cam", cam)
     sc.collection.objects.link(co)
     sc.camera = co
-    pos, look = Vector((0.1, -7.2, 5.2)), Vector((0.1, 0.3, 0.25))
+    pos, look = Vector((0.35, -6.5, 5.4)), Vector((0.35, 0.0, 1.0))   # v2: tighter, the scene fills y 770-1425
     co.location = pos
     co.rotation_euler = (look - pos).to_track_quat('-Z', 'Y').to_euler()
     cam.sensor_fit = 'VERTICAL'
     cam.sensor_height = 36
-    cam.lens = 28
+    cam.lens = 30
 
     r = sc.render
     r.resolution_x, r.resolution_y = RES
