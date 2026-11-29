@@ -1,0 +1,50 @@
+{
+  "id": "explainer-02-circle-lesson-en",
+  "engine": "explainer_circle",
+  "blender_scene": "tools/blender/explainer_circle.py",
+  "series": "BREAKPOINT LAB · EXPLAINER 02",
+  "handle": "@BreakpointLabTV",
+  "title": "Forces on a spinning ball",
+  "equations": [
+    {
+      "text": "N = mg",
+      "color": "blue"
+    },
+    {
+      "text": "T = ma",
+      "color": "ink"
+    },
+    {
+      "text": "a = v²/r",
+      "color": "ink"
+    },
+    {
+      "text": "T = mv²/r",
+      "color": "gold"
+    }
+  ],
+  "remember": "Remember this",
+  "source": [
+    "Newton's 2nd law, centripetal acceleration a = v²/r",
+    "OpenStax College Physics 2e, §6.2–6.3"
+  ],
+  "sources_detail": [
+    "Free-body diagram of a ball rolling round a circle on a string, seen from the ground: the string's tension T pulls it towards the centre, the floor pushes it up (normal force N), its weight mg pulls it down; v is its velocity, along the tangent (drawn in black: a velocity, not a force).",
+    "Vertically nothing accelerates, so N − mg = 0: N = mg. Horizontally the only force is the tension, so Newton's 2nd law gives T = ma, where a is the centripetal acceleration, towards the centre: a = v²/r (OpenStax College Physics 2e, §6.2 'Centripetal Acceleration'). Hence T = mv²/r, the centripetal force (§6.3 'Centripetal Force').",
+    "There is no outward ('centrifugal') force on the ball as seen from the ground (§6.4). The floor is taken as smooth; rolling resistance is neglected. Arrow lengths: N and mg equal, T and v illustrative. Radius and speed are illustrative (3D animation)."
+  ],
+  "caption": "Ball on a string: can you write its 4 equations? 👇 #physics #circularmotion #studytok",
+  "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+  "keywords": "physics, circular motion, centripetal force, centripetal acceleration, tension, free body diagram, mv²/r, Newton's second law",
+  "description": [
+    "A ball rolls round a circle on a string. The yellow character holds the string: its pull, the tension T, points to the centre. The floor pushes the ball up (normal force N), its weight mg pulls it down, and its velocity v points along the circle.",
+    "Up and down nothing moves, so N = mg. Sideways the tension is the only force, so T = ma, with the centripetal acceleration a = v²/r towards the centre.",
+    "What to remember: N = mg, T = ma, a = v²/r, so T = mv²/r. Animation made in 3D (Blender), not filmed; sizes and speed are illustrative."
+  ],
+  "cover_t": 10.5,
+  "cover_question": "Spinning ball: the 4 equations",
+  "cover_bet": "Save it for your exam",
+  "sound": {
+    "mode": "synth"
+  }
+}

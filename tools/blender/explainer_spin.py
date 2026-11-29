@@ -153,12 +153,12 @@ def build():
     co = bpy.data.objects.new("Cam", cam)
     sc.collection.objects.link(co)
     sc.camera = co
-    pos, look = Vector((0.35, -6.5, 5.4)), Vector((0.35, 0.0, 1.0))   # v2: tighter, the scene fills y 770-1425
+    pos, look = Vector((0.1, -7.2, 5.2)), Vector((0.1, 0.3, 0.25))
     co.location = pos
     co.rotation_euler = (look - pos).to_track_quat('-Z', 'Y').to_euler()
     cam.sensor_fit = 'VERTICAL'
     cam.sensor_height = 36
-    cam.lens = 30
+    cam.lens = 28
 
     r = sc.render
     r.resolution_x, r.resolution_y = RES
@@ -204,7 +204,7 @@ def geo(p):
         B = o * R + Z * RB + t * d
         s = min(1.0, d / 0.6)
         return dict(B=B, o=o, t=t, d=d, s=s, roll=R * math.radians(PHI0) / RB + d / RB, imp=k <= BUST_J,
-                    yel=top + Z * 0.95 - o * (0.40 * (1 - s) + 0.16 * s), imp_head=o * (R + 0.95 + 0.35 * s) + Z * (0.95 - 0.25 * s))
+                    yel=top + Z * 0.85 - o * (0.40 + 0.25 * s), imp_head=o * (R + 0.95 + 0.35 * s) + Z * (0.95 - 0.25 * s))
     return dict(B=None, o=o, t=t, imp=False, yel=top + Z * 1.0, imp_head=None)
 
 
@@ -218,13 +218,6 @@ def ball_at(B, t, roll, mats):
     o = bpy.context.object
     o.matrix_world = Matrix.Translation(B) @ rot
     X._fin(o, mats["band"])
-
-
-def char(col, feet, lean, hands, mood, mats, **kw):
-    """X.character pairs feet/hands with its -x / +x sides: sort them by x so the legs and arms never cross"""
-    feet = sorted(feet, key=lambda v: v.x)
-    hands = sorted(hands, key=lambda v: v.x)
-    return X.character(col, tuple(feet), lean, tuple(hands), mood, mats, **kw)
 
 
 def set_pose(p):
@@ -243,36 +236,34 @@ def set_pose(p):
         lean = (-o * 0.40 + Z).normalized()
         fc = top - o * 0.10
         hands = (top + o * 0.24 + Z * 0.42 - t * 0.08, top + o * 0.24 + Z * 0.44 + t * 0.08)
-        char("yellow", (fc - t * 0.16, fc + t * 0.16), lean, hands, "strain", mats, height=0.50, r=0.22, gaze=0.0)
+        X.character("yellow", (fc - t * 0.16, fc + t * 0.16), lean, hands, "strain", mats, height=0.50, r=0.22, gaze=0.0)
         X.seg((hands[0] + hands[1]) / 2, B - o * RB * 0.9, 0.02, mats["rope"], caps=False)
         # purple impostor: runs along outside the ball, leans out and pretends to pull it outward, very pleased with himself
         fi = B - Z * RB + o * 0.55
         lean_i = (o * 0.45 + Z).normalized()
         hi = (B + o * RB * 0.80 - t * 0.10 + Z * 0.06, B + o * RB * 0.80 + t * 0.10 + Z * 0.08)
-        char("purple", (fi - t * 0.15, fi + t * 0.15), lean_i, hi, "smug", mats, height=0.50, r=0.22)
+        X.character("purple", (fi - t * 0.15, fi + t * 0.15), lean_i, hi, "smug", mats, height=0.50, r=0.22)
     elif kind == "r":
         B, s = g["B"], g["s"]
         if g["d"] < 4.3:
             ball_at(B, t, g["roll"], mats)
-        # yellow: the pull is gone, he straightens up (a small step back), surprised, hands up beside his head;
-        # the cut string hangs from one hand. Always upright: no backward fall that reads as a broken pose.
-        lean = (-o * (0.40 * (1 - s) + 0.10 * s) + Z).normalized()
-        fc = top - o * (0.10 + 0.06 * s)
-        hands = (top + o * (0.24 * (1 - s) + 0.06 * s) + Z * (0.42 + 0.20 * s) - t * (0.08 + 0.26 * s),
-                 top + o * (0.24 * (1 - s) + 0.06 * s) + Z * (0.44 + 0.20 * s) + t * (0.08 + 0.26 * s))
-        char("yellow", (fc - t * 0.16, fc + t * 0.16), lean, hands, "strain" if s < 0.2 else "shock", mats,
+        # yellow: the pull is gone, he falls back, arms up; the cut string droops from his hands
+        lean = (-o * (0.40 + 0.35 * s) + Z).normalized()
+        fc = top - o * 0.10
+        up_h = Z * (0.42 + 0.25 * s)
+        hands = (top + o * (0.24 - 0.10 * s) + up_h - t * (0.08 + 0.12 * s), top + o * (0.24 - 0.10 * s) + up_h + t * (0.08 + 0.12 * s))
+        X.character("yellow", (fc - t * 0.16, fc + t * 0.16), lean, hands, "strain" if s < 0.2 else "shock", mats,
                     height=0.50, r=0.22)
-        hm = hands[1]
-        end = top + o * (0.75 - 0.35 * s) + t * 0.30 + Z * (0.30 * (1 - s) - 0.26 * s)
-        mid = (hm + end) / 2 - Z * 0.08
-        X.seg(hm, mid, 0.02, mats["rope"], caps=False)
-        X.seg(mid, end, 0.02, mats["rope"], caps=False)
+        hm = (hands[0] + hands[1]) / 2
+        end = o * (0.85 - 0.25 * s) + Z * (0.03 + 0.25 * (1 - s))
+        X.seg(hm, (hm + end) / 2 + Z * 0.05 - Z * 0.10 * s, 0.02, mats["rope"], caps=False)
+        X.seg((hm + end) / 2 + Z * 0.05 - Z * 0.10 * s, end, 0.02, mats["rope"], caps=False)
         if g["imp"]:
             # the impostor: nothing to pull, he topples backwards, shocked; the ball rolls past him
             fi = o * (R + 0.55)
             lean_i = (o * (0.45 + 1.0 * s) + Z).normalized()
             hi = (fi - o * 0.45 + Z * (0.30 + 0.25 * s) - t * 0.14, fi - o * 0.45 + Z * (0.32 + 0.25 * s) + t * 0.14)
-            char("purple", (fi - t * 0.15, fi + t * 0.15), lean_i, hi, "shock" if s > 0.15 else "smug", mats,
+            X.character("purple", (fi - t * 0.15, fi + t * 0.15), lean_i, hi, "shock" if s > 0.15 else "smug", mats,
                         height=0.50, r=0.22)
     else:
         # afterwards: yellow alone, upright and relieved, breathing; the string lies on the floor
@@ -281,7 +272,7 @@ def set_pose(p):
         lean = Vector((math.sin(sw), 0, math.cos(sw)))
         fc = top
         hands = (top + Vector((-0.36, -0.06, 0.40 + 0.02 * math.sin(ph))), top + Vector((0.36, -0.06, 0.40 + 0.02 * math.sin(ph))))
-        char("yellow", (fc - Vector((0.16, 0, 0)), fc + Vector((0.16, 0, 0))), lean, hands, "happy", mats,
+        X.character("yellow", (fc - Vector((0.16, 0, 0)), fc + Vector((0.16, 0, 0))), lean, hands, "happy", mats,
                     height=0.50 + 0.012 * math.sin(ph), r=0.22)
         a = top + Vector((0.40, -0.10, 0.40))
         X.seg(a, Vector((0.75, 0.30, 0.03)), 0.02, mats["rope"], caps=False)

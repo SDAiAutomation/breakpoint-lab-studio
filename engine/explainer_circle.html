@@ -1,0 +1,149 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Explainer 02 v2 engine (Breakpoint Lab · Explainers, Instagram), same format as Explainer 01: "Forces on a spinning ball".
+     The scene (tools/blender/explainer_circle.py) is 36 poses c00..c35 of one lap; the video is 3 whole laps, so it loops.
+       0 s     the four forces grow from the centre of the ball, each named: Tension T (yellow, in), Velocity v (tangent),
+               Normal N (up), Weight mg (down); the yellow character strains on the string for the whole video
+       ~3.2 s  the names fade, the symbols stay on the arrows
+       ~5.0 s  the equations stack up, one by one: N = mg, T = ma, a = v²/r, T = mv²/r
+       8.6 s   "Remember this", held, then every text fades and the next lap starts with the title -->
+<style>
+@font-face{font-family:P;src:url("fonts/Poppins-Bold.ttf");font-weight:700}
+@font-face{font-family:DJ;src:url("fonts/DejaVuSans-Bold.ttf");font-weight:700}
+@font-face{font-family:LM;src:url("fonts/lmroman10-regular.otf");font-style:normal;font-weight:400}
+@font-face{font-family:LM;src:url("fonts/lmroman10-italic.otf");font-style:italic;font-weight:400}
+@font-face{font-family:LM;src:url("fonts/lmroman10-bold.otf");font-style:normal;font-weight:700}
+@font-face{font-family:LM;src:url("fonts/lmroman10-bolditalic.otf");font-style:italic;font-weight:700}
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script>
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const eo=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return 1-Math.pow(1-t,3);};
+const out=document.getElementById('out'),c=out.getContext('2d');const W=1080,H=1920;
+const COL={yellow:'#E8A10C',gold:'#A86E00',red:'#D2362B',blue:'#2B66D9',green:'#1E8E4A',ink:'#1d2126',sub:'#5b636c'};
+
+// ---------------------------------------------------------------- timeline (must match tools/blender/explainer_circle.py)
+const SPIN=36,LAP=4.0;
+const D_={forces:0.0,names:3.2,eqs:5.0,eqGap:0.8,remember:8.6,outro:11.5,end:3*LAP};
+function buildTimeline(cfg){
+  const T={events:[]},ev=e=>T.events.push(e);
+  Object.assign(T,D_);T.duration=D_.end;
+  ev({type:'race',t0:0.0,t1:D_.end,speed:0.8,finishes:[]});
+  for(let k=0;k<3;k++)ev({type:'swing',t:0.1+k*LAP});
+  ev({type:'ok',t:0.7});
+  (cfg.equations||[]).forEach((e,i)=>ev({type:'card',t:D_.eqs+i*D_.eqGap}));
+  ev({type:'round',t:D_.remember});
+  return T;
+}
+const phaseAt=t=>((t/LAP)*SPIN)%SPIN;
+const poseKey=k=>`c${String(k).padStart(2,'0')}`;
+
+// ---------------------------------------------------------------- 2D helpers
+// ---------------------------------------------------------------- 2D helpers
+const P2=(x,y)=>({x,y}),add=(a,b,k=1)=>P2(a.x+b.x*k,a.y+b.y*k),sub=(a,b)=>P2(a.x-b.x,a.y-b.y),len=a=>Math.hypot(a.x,a.y),
+  unit=a=>{const l=len(a)||1;return P2(a.x/l,a.y/l);},lerp=(a,b,f)=>P2(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f),pt=v=>v?P2(v[0],v[1]):null;
+function mathRuns(s){const runs=[];let vec=false,i=0;
+  while(i<s.length){const ch=s[i];
+    if(ch==='^'){vec=true;i++;continue;}
+    if(/[A-Za-zθμα]/.test(ch)){runs.push({t:ch,it:true,vec});vec=false;i++;continue;}
+    if(ch==='-'){runs.push({t:' − '});i++;continue;}
+    if(ch==='='||ch==='+'){runs.push({t:` ${ch} `});i++;continue;}
+    if(ch==='/'){runs.push({t:'/'});i++;continue;}
+    if(ch===' '){runs.push({t:' ',sp:true});i++;continue;}
+    runs.push({t:ch});i++;}
+  return runs;}
+const mfont=(r,size)=>`${r.it?'italic ':''}700 ${size}px LM`;
+function mathWidth(s,size){let w=0;for(const r of mathRuns(s)){c.font=mfont(r,size);w+=r.sp?size*0.18:c.measureText(r.t).width;}return w;}
+function mathText(s,x,y,size,color,a=1,align='center'){
+  if(a<=0)return;const runs=mathRuns(s),w=mathWidth(s,size);let px=align==='center'?x-w/2:align==='right'?x-w:x;
+  c.save();c.globalAlpha=a;c.textBaseline='alphabetic';c.lineJoin='round';
+  for(const r of runs){c.font=mfont(r,size);const rw=r.sp?size*0.18:c.measureText(r.t).width;
+    if(!r.sp){c.lineWidth=size*0.16;c.strokeStyle='rgba(255,255,255,0.92)';c.strokeText(r.t,px,y);c.fillStyle=color;c.fillText(r.t,px,y);}
+    if(r.vec){const ay=y-size*0.80,ax0=px+rw*0.12,ax1=px+rw*0.95;c.strokeStyle=color;c.fillStyle=color;c.lineWidth=size*0.06;
+      c.beginPath();c.moveTo(ax0,ay);c.lineTo(ax1-size*0.08,ay);c.stroke();
+      c.beginPath();c.moveTo(ax1,ay);c.lineTo(ax1-size*0.16,ay-size*0.08);c.lineTo(ax1-size*0.16,ay+size*0.08);c.closePath();c.fill();}
+    px+=rw;}
+  c.restore();}
+// a line of Poppins where *word* is drawn in a colour (rich: [[text,color],...])
+function sansRich(parts,x,y,size,a=1){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`700 ${size}px P, DJ`;c.textBaseline='middle';c.lineJoin='round';
+  const w=parts.reduce((s,p)=>s+c.measureText(p[0]).width,0);let px=x-w/2;
+  for(const [s,col] of parts){c.lineWidth=size*0.18;c.strokeStyle='rgba(255,255,255,0.9)';c.strokeText(s,px,y);c.fillStyle=col;c.fillText(s,px,y);px+=c.measureText(s).width;}
+  c.restore();}
+function sans(s,x,y,size,color,a=1,align='center'){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`700 ${size}px P, DJ`;c.textAlign=align;c.textBaseline='middle';
+  c.lineJoin='round';c.lineWidth=size*0.18;c.strokeStyle='rgba(255,255,255,0.9)';c.strokeText(s,x,y);c.fillStyle=color;c.fillText(s,x,y);c.restore();}
+function rrect(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function pill(s,x,y,size,fill,ink,a=1){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`700 ${size}px P, DJ`;const w=c.measureText(s).width+size*1.2;
+  c.fillStyle=fill;rrect(x-w/2,y-size*0.9,w,size*1.8,size*0.5);c.fill();c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y+1);c.restore();}
+function drawHandle(cfg){if(!cfg.handle)return;
+  c.save();c.font='700 24px P, DJ';c.textBaseline='middle';c.textAlign='left';
+  const tw=c.measureText(cfg.handle).width,gap=12,dot=7,y=256,x=W/2-(tw+gap+2*dot)/2;
+  c.fillStyle='#f5c400';c.beginPath();c.arc(x+dot,y,dot,0,Math.PI*2);c.fill();c.lineWidth=2;c.strokeStyle='rgba(22,24,29,0.85)';c.stroke();
+  c.globalAlpha=0.8;c.fillStyle='#2a2e36';c.fillText(cfg.handle,x+2*dot+gap,y+1);c.restore();}
+function arrow(p,d,L,color,a=1,w=9,dash=null){
+  if(a<=0||L<2)return null;const q=add(p,d,L),hl=Math.min(30,L*0.45),hw=hl*0.55,b=add(q,d,-hl),nx=P2(-d.y,d.x);
+  c.save();c.globalAlpha=a;c.lineCap='round';if(dash)c.setLineDash(dash);
+  c.strokeStyle='rgba(255,255,255,0.85)';c.lineWidth=w+5;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(b.x,b.y);c.stroke();
+  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(b.x,b.y);c.stroke();c.setLineDash([]);
+  c.fillStyle=color;c.strokeStyle='rgba(255,255,255,0.85)';c.lineWidth=3;c.beginPath();c.moveTo(q.x,q.y);
+  c.lineTo(b.x+nx.x*hw,b.y+nx.y*hw);c.lineTo(b.x-nx.x*hw,b.y-nx.y*hw);c.closePath();c.stroke();c.fill();c.restore();return q;}
+function polyline(pts,color,a,w,dash){if(a<=0||pts.length<2)return;c.save();c.globalAlpha=a;c.lineCap='round';c.setLineDash(dash||[]);
+  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(pts[0].x,pts[0].y);for(const p of pts.slice(1))c.lineTo(p.x,p.y);c.stroke();c.restore();}
+
+function pose(cfg,t){const P=cfg.proj.poses,ph=phaseAt(t),k0=Math.floor(ph),f=ph-k0,A=P[poseKey(k0)],B=P[poseKey((k0+1)%SPIN)];
+  const g=k=>lerp(pt(A[k]),pt(B[k]),f);return {B:g('B'),In:g('In'),V:g('V'),Up:g('Up'),Dn:g('Dn')};}
+// a force: arrow from the ball's centre, its name above the symbol at the tip (names fade, symbols stay)
+function force(G,to,scale,col,k,t,T,nm,sym,fin,lab){
+  const d=unit(sub(to,G.B)),L=len(sub(to,G.B))*scale*eo(T.forces+k*0.15,T.forces+k*0.15+0.6,t);
+  const q=arrow(add(G.B,d,22),d,L,col,fin,9);if(!q)return;
+  const a=clamp((t-k*0.15-0.3)/0.3,0,1)*fin,name=1-sm(T.names,T.names+0.35,t);
+  const p=add(q,P2(lab[0],lab[1]));
+  sans(nm,p.x,p.y-52,32,col===COL.yellow?COL.gold:col,a*name);mathText(sym,p.x,p.y+18,56,col===COL.yellow?COL.gold:col,a);}
+function diagram(cfg,T,t){
+  const G=pose(cfg,t),fin=1-sm(T.outro,T.outro+0.35,t);
+  force(G,G.In,0.62,COL.yellow,0,t,T,'Tension','^T',fin,[0,-30]);
+  force(G,G.V,0.62,COL.ink,1,t,T,'Velocity','^v',fin,[0,-26]);
+  force(G,G.Up,0.55,COL.blue,2,t,T,'Normal','^N',fin,[64,-6]);
+  force(G,G.Dn,0.55,COL.green,3,t,T,'Weight','mg',fin,[70,10]);
+}
+function overlay(cfg,T,t){
+  const ra=t>=T.remember?sm(T.remember,T.remember+0.3,t):0,oa=1-sm(T.outro,T.outro+0.35,t);
+  sans(cfg.series,W/2,292,30,COL.sub,0.9*(1-sm(T.remember-0.35,T.remember,t)));
+  drawHandle(cfg);
+  const ta=sm(0,0.15,t)*(1-sm(T.eqs-0.5,T.eqs-0.1,t));
+  sans(cfg.title||'Forces on a spinning ball',W/2,392,62,COL.ink,ta);
+  (cfg.equations||[]).forEach((e,i)=>{const t0=T.eqs+i*T.eqGap;if(t<t0)return;const a=sm(t0,t0+0.25,t)*oa,dy=(1-sm(t0,t0+0.25,t))*18;
+    mathText(e.text,W/2,392+i*68+dy+20,58,COL[e.color]||COL.ink,a);});
+  diagram(cfg,T,t);
+  if(ra>0)pill(cfg.remember||'Remember this',W/2,314,32,'rgba(29,33,38,0.92)','#fff',ra*oa);
+}
+
+// ---------------------------------------------------------------- scene images (two neighbouring poses blended)
+const IMG={};
+function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;});}
+async function sceneImage(key){if(!(key in IMG))IMG[key]=await loadImg((CFG.scene_dir||'../work/bscene')+'/'+key+'.jpg');return IMG[key];}
+function placeholder(key){window.PLACEHOLDER=true;
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d9dcdf');g.addColorStop(1,'#b9bdc2');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const P=CFG.proj,e=P&&P.poses[key];if(P){polyline(P.circle.map(pt),'#8d9298',1,6);if(e){c.fillStyle='#efe9da';c.beginPath();c.arc(e.B[0],e.B[1],46,0,7);c.fill();}}
+  c.save();c.font='700 22px P, DJ';c.textAlign='center';c.fillStyle='#1d2126';c.fillText(key,W/2,1500);c.restore();}
+
+// ---------------------------------------------------------------- API used by render.js
+let CFG=null,TL=null;
+window.setup=function(cfg){CFG=cfg;TL=buildTimeline(cfg);
+  const poses=[];for(let k=0;k<SPIN;k++)poses.push({key:poseKey(k),kind:'c',k});
+  return {duration:TL.duration,events:TL.events,poses};};
+window.poseKeyAt=t=>{const ph=phaseAt(t),k0=Math.floor(ph);return poseKey(ph-k0>0.5?(k0+1)%SPIN:k0);};
+async function drawFrame(t){
+  const ph=phaseAt(t),k0=Math.floor(ph),k1=(k0+1)%SPIN,fr=ph-k0;
+  const a=await sceneImage(poseKey(k0)),b=await sceneImage(poseKey(k1));
+  if(a){c.imageSmoothingQuality='high';c.drawImage(a,0,0,W,H);if(b&&fr>0.02){c.save();c.globalAlpha=fr;c.drawImage(b,0,0,W,H);c.restore();}}
+  else placeholder(poseKey(k0));
+  if(!window.CLEAN)overlay(CFG,TL,t);
+}
+// whole laps: the last frame leads straight into frame 0 (the texts have faded out by then)
+window.renderFrame=async function(t,type='image/jpeg'){await drawFrame(t);return out.toDataURL(type,0.93);};
+window.ready=Promise.all(['700 40px P','700 40px DJ','400 40px LM','italic 400 40px LM','700 40px LM','italic 700 40px LM'].map(f=>document.fonts.load(f))).then(()=>true);
+</script>
+</body></html>
