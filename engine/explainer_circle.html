@@ -2,10 +2,10 @@
 <html><head><meta charset="utf-8">
 <!-- Explainer 02 v2 engine (Breakpoint Lab · Explainers, Instagram), same format as Explainer 01: "Forces on a spinning ball".
      The scene (tools/blender/explainer_circle.py) is 36 poses c00..c35 of one lap; the video is 3 whole laps, so it loops.
-       0 s     the four forces grow from the centre of the ball, each named: Tension T (yellow, in), Velocity v (tangent),
-               Normal N (up), Weight mg (down); the yellow character strains on the string for the whole video
+       0 s     two arrows grow from the centre of the ball, named: Tension T (yellow, towards the centre) and Velocity v
+               (along the circle); the yellow character strains on the string for the whole video
        ~3.2 s  the names fade, the symbols stay on the arrows
-       ~5.0 s  the equations stack up, one by one: N = mg, T = ma, a = v²/r, T = mv²/r
+       ~5.0 s  the equations stack up, one by one: T = ma, a = v²/r, T = mv²/r
        8.6 s   "Remember this", held, then every text fades and the next lap starts with the title -->
 <style>
 @font-face{font-family:P;src:url("fonts/Poppins-Bold.ttf");font-weight:700}
@@ -94,19 +94,17 @@ function polyline(pts,color,a,w,dash){if(a<=0||pts.length<2)return;c.save();c.gl
 
 function pose(cfg,t){const P=cfg.proj.poses,ph=phaseAt(t),k0=Math.floor(ph),f=ph-k0,A=P[poseKey(k0)],B=P[poseKey((k0+1)%SPIN)];
   const g=k=>lerp(pt(A[k]),pt(B[k]),f);return {B:g('B'),In:g('In'),V:g('V'),Up:g('Up'),Dn:g('Dn')};}
-// a force: arrow from the ball's centre, its name above the symbol at the tip (names fade, symbols stay)
-function force(G,to,scale,col,k,t,T,nm,sym,fin,lab){
-  const d=unit(sub(to,G.B)),L=len(sub(to,G.B))*scale*eo(T.forces+k*0.15,T.forces+k*0.15+0.6,t);
-  const q=arrow(add(G.B,d,22),d,L,col,fin,9);if(!q)return;
-  const a=clamp((t-k*0.15-0.3)/0.3,0,1)*fin,name=1-sm(T.names,T.names+0.35,t);
-  const p=add(q,P2(lab[0],lab[1]));
-  sans(nm,p.x,p.y-52,32,col===COL.yellow?COL.gold:col,a*name);mathText(sym,p.x,p.y+18,56,col===COL.yellow?COL.gold:col,a);}
+// a force (or the velocity): arrow from the ball's centre; its name above the symbol, just past the tip (names fade)
+function force(G,to,scale,col,k,t,T,nm,sym,fin){
+  const d=unit(sub(to,G.B)),L=len(sub(to,G.B))*scale*eo(T.forces+k*0.2,T.forces+k*0.2+0.6,t);
+  const q=arrow(add(G.B,d,30),d,L,col,fin,10);if(!q)return;
+  const a=clamp((t-k*0.2-0.3)/0.3,0,1)*fin,name=1-sm(T.names,T.names+0.35,t),tc=col===COL.yellow?COL.gold:col;
+  const p=add(q,d,46);
+  sans(nm,p.x,p.y-44,34,tc,a*name);mathText(sym,p.x,p.y+22,60,tc,a);}
 function diagram(cfg,T,t){
   const G=pose(cfg,t),fin=1-sm(T.outro,T.outro+0.35,t);
-  force(G,G.In,0.62,COL.yellow,0,t,T,'Tension','^T',fin,[0,-30]);
-  force(G,G.V,0.62,COL.ink,1,t,T,'Velocity','^v',fin,[0,-26]);
-  force(G,G.Up,0.55,COL.blue,2,t,T,'Normal','^N',fin,[64,-6]);
-  force(G,G.Dn,0.55,COL.green,3,t,T,'Weight','mg',fin,[70,10]);
+  force(G,G.In,0.62,COL.yellow,0,t,T,'Tension','^T',fin);
+  force(G,G.V,0.62,COL.ink,1,t,T,'Velocity','^v',fin);
 }
 function overlay(cfg,T,t){
   const ra=t>=T.remember?sm(T.remember,T.remember+0.3,t):0,oa=1-sm(T.outro,T.outro+0.35,t);

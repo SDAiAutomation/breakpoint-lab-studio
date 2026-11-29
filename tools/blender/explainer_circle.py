@@ -25,7 +25,7 @@ import explainer_spin as SP                      # noqa: E402  (set, materials, 
 RES, R, RB, PH, Z = SP.RES, SP.R, SP.RB, SP.PH, SP.Z
 SPIN = 36
 PHI0 = 130
-CAM_POS, CAM_LOOK, CAM_LENS = (0.3, -6.0, 5.25), (0.3, 0.0, 0.5), 36     # framing search: scene in x 52-876, y 663-1410
+CAM_POS, CAM_LOOK, CAM_LENS = (0.3, -5.0, 7.5), (0.3, 0.0, 0.7), 40     # 54 deg down: the ball clears yellow's head
 S = {}
 
 
@@ -52,7 +52,10 @@ def build():
     co.location = pos
     co.rotation_euler = (look - pos).to_track_quat('-Z', 'Y').to_euler()
     co.data.lens = CAM_LENS
-    S["mats"] = SP.S["mats"]
+    # a dark ball with a light band: it stands out from the light floor by value (ivory on grey was lost)
+    m = dict(SP.S["mats"])
+    m["ivory"], m["band"] = SP.X.toy("ballDark", (0.07, 0.08, 0.10, 1)), SP.X.toy("ballBand", (0.80, 0.76, 0.66, 1))
+    S["mats"] = m
     S["dyn"] = []
     return sc
 
