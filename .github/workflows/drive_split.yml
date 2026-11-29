@@ -1,0 +1,41 @@
+name: Drive split (Experiments / Explainers)
+
+# One-off sort of the Drive folder "Breakpoint Lab" (safe to re-run): render files at the root, in archive/ and in
+# making-of/ go to Experiments/ (tests, physics, compilations) or Explainers/ (Instagram explainers), with the same
+# archive/ and making-of/ sub-folders. Only render outputs move (names starting with a date, 2026-11-29_...);
+# anything else at the root (Sheets, docs) stays. Nothing is deleted; Drive file ids and links do not change.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "List the moves without doing them"
+        default: "false"
+
+jobs:
+  split:
+    runs-on: ubuntu-24.04
+    env:
+      RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+      DRIVE_FOLDER_ID: ${{ vars.DRIVE_FOLDER_ID }}
+      DRY: ${{ inputs.dry_run }}
+    steps:
+      - name: Sort
+        run: |
+          sudo apt-get install -y -qq rclone > /dev/null || { sudo apt-get update -qq || true; sudo apt-get install -y -qq rclone > /dev/null; }
+          mkdir -p ~/.config/rclone && printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          REMOTE=$(rclone listremotes | head -1)
+          R="--drive-root-folder-id $DRIVE_FOLDER_ID"
+          series() { case "$1" in *_explainer-*) echo Explainers;; *) echo Experiments;; esac; }
+          mv1() {  # file or folder: src dst
+            if [ "$DRY" = "true" ]; then echo "would move $1 -> $2"; return; fi
+            if [ "$3" = dir ]; then rclone move "${REMOTE}$1" "${REMOTE}$2" $R --delete-empty-src-dirs && rclone rmdir "${REMOTE}$1" $R 2>/dev/null || true
+            else rclone moveto "${REMOTE}$1" "${REMOTE}$2" $R; fi
+            echo "moved $1 -> $2"; }
+          # root files
+          rclone lsf "$REMOTE" $R --files-only | grep -E '^20[0-9]{2}-[0-9]{2}-[0-9]{2}_' | while read -r f; do mv1 "$f" "$(series "$f")/$f"; done
+          # archive/ files
+          rclone lsf "${REMOTE}archive/" $R --files-only 2>/dev/null | grep -E '^20[0-9]{2}-[0-9]{2}-[0-9]{2}_' | while read -r f; do mv1 "archive/$f" "$(series "$f")/archive/$f"; done
+          # making-of/<name>/ and the per-run folders left at the root
+          rclone lsf "${REMOTE}making-of/" $R --dirs-only 2>/dev/null | sed 's:/$::' | while read -r d; do mv1 "making-of/$d" "$(series "$d")/making-of/$d" dir; done
+          rclone lsf "$REMOTE" $R --dirs-only | sed 's:/$::' | grep -E '^20[0-9]{2}-[0-9]{2}-[0-9]{2}_' | while read -r d; do mv1 "$d" "$(series "$d")/$d" dir; done
+          echo "--- root now:"; rclone lsf "$REMOTE" $R

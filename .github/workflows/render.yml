@@ -321,15 +321,16 @@ jobs:
           mkdir -p ~/.config/rclone && printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
           REMOTE=$(rclone listremotes | head -1)
           NAME="$(date -u +%Y-%m-%d)_${VIDEO_TAG}_run${GITHUB_RUN_NUMBER}"
-          rclone copyto work/video.mp4 "${REMOTE}${NAME}.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"
-          rclone copyto work/caption.txt "${REMOTE}${NAME}_caption.txt" --drive-root-folder-id "$DRIVE_FOLDER_ID"
-          if [ -f work/cover.jpg ]; then rclone copyto work/cover.jpg "${REMOTE}${NAME}_cover.jpg" --drive-root-folder-id "$DRIVE_FOLDER_ID"; fi
-          if [ -f work/video_short.mp4 ]; then rclone copyto work/video_short.mp4 "${REMOTE}${NAME}_youtube-short.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"; fi
-          if [ -f work/video_reels.mp4 ]; then rclone copyto work/video_reels.mp4 "${REMOTE}${NAME}_reels.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"; fi
-          if [ -f work/video_synth.mp4 ]; then rclone copyto work/video_synth.mp4 "${REMOTE}${NAME}_synth-sound.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"; fi
+          case "$NAME" in *_explainer-*) SUB=Explainers/;; *) SUB=Experiments/;; esac   # Drive: one folder per series
+          rclone copyto work/video.mp4 "${REMOTE}${SUB}${NAME}.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"
+          rclone copyto work/caption.txt "${REMOTE}${SUB}${NAME}_caption.txt" --drive-root-folder-id "$DRIVE_FOLDER_ID"
+          if [ -f work/cover.jpg ]; then rclone copyto work/cover.jpg "${REMOTE}${SUB}${NAME}_cover.jpg" --drive-root-folder-id "$DRIVE_FOLDER_ID"; fi
+          if [ -f work/video_short.mp4 ]; then rclone copyto work/video_short.mp4 "${REMOTE}${SUB}${NAME}_youtube-short.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"; fi
+          if [ -f work/video_reels.mp4 ]; then rclone copyto work/video_reels.mp4 "${REMOTE}${SUB}${NAME}_reels.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"; fi
+          if [ -f work/video_synth.mp4 ]; then rclone copyto work/video_synth.mp4 "${REMOTE}${SUB}${NAME}_synth-sound.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"; fi
           echo "DRIVE_OK=1" >> "$GITHUB_ENV"
           # making-of : de quoi montrer plus tard « comment on l'a fait » (config, images clés, planche, son)
-          MO="${REMOTE}making-of/${NAME}"
+          MO="${REMOTE}${SUB}making-of/${NAME}"
           rclone copyto work/config.json "${MO}/config.json" --drive-root-folder-id "$DRIVE_FOLDER_ID"
           rclone copyto work/timeline.json "${MO}/timeline.json" --drive-root-folder-id "$DRIVE_FOLDER_ID"
           [ -f work/review_sheet.png ] && rclone copyto work/review_sheet.png "${MO}/review_sheet.png" --drive-root-folder-id "$DRIVE_FOLDER_ID"
@@ -414,8 +415,9 @@ jobs:
           RUNNUM=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SRC}" --jq .run_number)
           TAG=$(echo "$ART" | sed -E 's/^qc-//; s/-[0-9]+-video$//')
           NAME="$(date -u +%Y-%m-%d)_${TAG}_run${RUNNUM}"
-          rclone copyto work/video.mp4 "${REMOTE}${NAME}.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID" -v
-          rclone copyto work/caption.txt "${REMOTE}${NAME}_caption.txt" --drive-root-folder-id "$DRIVE_FOLDER_ID" -v
+          case "$NAME" in *_explainer-*) SUB=Explainers/;; *) SUB=Experiments/;; esac   # Drive: one folder per series
+          rclone copyto work/video.mp4 "${REMOTE}${SUB}${NAME}.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID" -v
+          rclone copyto work/caption.txt "${REMOTE}${SUB}${NAME}_caption.txt" --drive-root-folder-id "$DRIVE_FOLDER_ID" -v
           echo "$NAME"
 
   sound_only:
@@ -461,9 +463,10 @@ jobs:
             REMOTE=$(rclone listremotes | head -1)
             N=$(gh api repos/${{ github.repository }}/actions/runs/$RID --jq .run_number)
             ID=$(python3 -c "import json;print(json.load(open('work/config.json'))['id'])")
-            F=$(rclone lsf "$REMOTE" --drive-root-folder-id "$DRIVE_FOLDER_ID" --files-only --include "*_${ID}_run${N}_synth-sound.mp4" | tail -1)
+            case "$ID" in explainer-*) SUB=Explainers/;; *) SUB=Experiments/;; esac
+            F=$(rclone lsf "${REMOTE}${SUB}" --drive-root-folder-id "$DRIVE_FOLDER_ID" --files-only --include "*_${ID}_run${N}_synth-sound.mp4" | tail -1)
             test -n "$F" || { echo "no *_${ID}_run${N}_synth-sound.mp4 on Drive"; exit 1; }
-            rclone copyto "${REMOTE}${F}" work/video_synth.mp4 --drive-root-folder-id "$DRIVE_FOLDER_ID"
+            rclone copyto "${REMOTE}${SUB}${F}" work/video_synth.mp4 --drive-root-folder-id "$DRIVE_FOLDER_ID"
             python3 -c "import json,subprocess as s;d=float(s.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','work/video_synth.mp4']));t=json.load(open('work/timeline.json'))['duration'];print('video',d,'timeline',t);assert abs(d-t)<0.2"
           fi
           echo "TAG=$(python3 -c "import json;print(json.load(open('work/config.json'))['id'])")" >> "$GITHUB_ENV"
@@ -494,13 +497,14 @@ jobs:
           mkdir -p ~/.config/rclone && printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
           REMOTE=$(rclone listremotes | head -1)
           NAME="$(date -u +%Y-%m-%d)_${TAG}_run${{ inputs.sound_from_run }}"
+          case "$NAME" in *_explainer-*) SUB=Explainers/;; *) SUB=Experiments/;; esac   # Drive: one folder per series
           MODE=$(python3 -c "import json;print(json.load(open('work/config.json')).get('sound',{}).get('mode','real'))")
-          rclone copyto work/sound/result/film_sfx.mp4 "${REMOTE}${NAME}_${MODE}-sound.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"
-          rclone copyto work/video_short.mp4 "${REMOTE}${NAME}_youtube-short.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"
-          if [ -f work/video_reels.mp4 ]; then rclone copyto work/video_reels.mp4 "${REMOTE}${NAME}_reels.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"; fi
-          rclone copyto work/video_synth.mp4 "${REMOTE}${NAME}_synth-sound.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"
-          rclone copyto work/caption.txt "${REMOTE}${NAME}_caption.txt" --drive-root-folder-id "$DRIVE_FOLDER_ID"
-          if [ -f work/cover.jpg ]; then rclone copyto work/cover.jpg "${REMOTE}${NAME}_cover.jpg" --drive-root-folder-id "$DRIVE_FOLDER_ID"; fi
+          rclone copyto work/sound/result/film_sfx.mp4 "${REMOTE}${SUB}${NAME}_${MODE}-sound.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"
+          rclone copyto work/video_short.mp4 "${REMOTE}${SUB}${NAME}_youtube-short.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"
+          if [ -f work/video_reels.mp4 ]; then rclone copyto work/video_reels.mp4 "${REMOTE}${SUB}${NAME}_reels.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"; fi
+          rclone copyto work/video_synth.mp4 "${REMOTE}${SUB}${NAME}_synth-sound.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"
+          rclone copyto work/caption.txt "${REMOTE}${SUB}${NAME}_caption.txt" --drive-root-folder-id "$DRIVE_FOLDER_ID"
+          if [ -f work/cover.jpg ]; then rclone copyto work/cover.jpg "${REMOTE}${SUB}${NAME}_cover.jpg" --drive-root-folder-id "$DRIVE_FOLDER_ID"; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

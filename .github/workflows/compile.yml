@@ -44,9 +44,9 @@ jobs:
           REMOTE=$(rclone listremotes | head -1)
           ID=$(python3 -c "import json;print(json.load(open('${{ inputs.spec_path }}'))['id'])")
           NAME="$(date -u +%Y-%m-%d)_${ID}_run${{ github.run_number }}"
-          rclone copyto work/compilation.mp4 "${REMOTE}${NAME}.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"
-          rclone copyto work/description.txt "${REMOTE}${NAME}_description.txt" --drive-root-folder-id "$DRIVE_FOLDER_ID"
-          rclone copyto work/review.png "${REMOTE}${NAME}_review.png" --drive-root-folder-id "$DRIVE_FOLDER_ID"
+          rclone copyto work/compilation.mp4 "${REMOTE}Experiments/${NAME}.mp4" --drive-root-folder-id "$DRIVE_FOLDER_ID"
+          rclone copyto work/description.txt "${REMOTE}Experiments/${NAME}_description.txt" --drive-root-folder-id "$DRIVE_FOLDER_ID"
+          rclone copyto work/review.png "${REMOTE}Experiments/${NAME}_review.png" --drive-root-folder-id "$DRIVE_FOLDER_ID"
           echo "$NAME"
       - name: Push review to previews/<run>
         run: |
