@@ -5,9 +5,9 @@ purple = "Centrifugal", the impostor: the force people believe in, pulling the b
 string is cut: the ball does not fly outward, it goes straight on along the tangent (inertia), as seen from the ground.
 
 Poses (the engine engine/explainer_spin.html lists them and says which one each video frame shows):
-  s00..s35  the ball spins, phi = 90 + 10 k degrees (counter-clockwise seen from above); yellow strains at the centre,
+  s00..s35  the ball spins, phi = 130 + 10 k degrees (counter-clockwise seen from above); yellow strains at the centre,
             the impostor runs along outside the ball, pretending to pull it out
-  r00..r25  the string is cut at phi = 90 deg (back of the circle): the ball rolls straight on (-x) by D[j] metres;
+  r00..r25  the string is cut at phi = 130 deg (back left): the ball rolls straight on along the tangent by D[j] metres;
             yellow falls back (the pull is gone), the impostor falls on his back (nothing to pull) and vanishes after r15
   q0..q7    afterwards: yellow alone on the plinth, relieved, breathing (the lesson is written over this)
 Arrows, names, the question and the equations are drawn by the engine from the screen positions written to proj.json.
@@ -34,6 +34,7 @@ RB = 0.25                                        # ball radius
 PH = 0.30                                        # plinth height (yellow stands on it, logo on its front)
 PLW, PLD = 1.9, 0.95                             # plinth width / depth
 SPIN = 36
+PHI0 = 130                                       # where the string is cut (deg): back left, the exit reads clearly
 REL_D = [round(0.1 * j, 2) for j in range(21)] + [2.4, 2.9, 3.4, 3.9, 4.4]    # 26 release poses (metres rolled)
 BUST_J = 15                                      # the impostor is gone from r16 on (the engine covers it with a puff)
 POST = 8
@@ -152,9 +153,11 @@ def build():
     co = bpy.data.objects.new("Cam", cam)
     sc.collection.objects.link(co)
     sc.camera = co
-    pos, look = Vector((0.45, -7.2, 5.2)), Vector((0.45, 0.3, 0.25))
+    pos, look = Vector((0.3, -7.2, 5.2)), Vector((0.3, 0.3, 0.25))
     co.location = pos
     co.rotation_euler = (look - pos).to_track_quat('-Z', 'Y').to_euler()
+    cam.sensor_fit = 'VERTICAL'
+    cam.sensor_height = 36
     cam.lens = 30
 
     r = sc.render
@@ -190,17 +193,17 @@ def geo(p):
     kind, k = p["kind"], int(p["k"])
     top = Vector((0, 0, PH))
     if kind == "s":
-        phi = math.radians(90 + 10 * k)
+        phi = math.radians(PHI0 + 10 * k)
         o, t = frame(phi)
         B = o * R + Z * RB
         return dict(B=B, o=o, t=t, roll=R * phi / RB, imp=True, yel=top + Z * 0.95 - o * 0.40,
                     imp_head=B + o * 0.95 + Z * 0.95)
-    o, t = frame(math.radians(90))
+    o, t = frame(math.radians(PHI0))
     if kind == "r":
         d = float(p.get("d", REL_D[k]))
         B = o * R + Z * RB + t * d
         s = min(1.0, d / 0.6)
-        return dict(B=B, o=o, t=t, d=d, s=s, roll=R * math.pi / 2 / RB + d / RB, imp=k <= BUST_J,
+        return dict(B=B, o=o, t=t, d=d, s=s, roll=R * math.radians(PHI0) / RB + d / RB, imp=k <= BUST_J,
                     yel=top + Z * 0.85 - o * (0.40 + 0.25 * s), imp_head=o * (R + 0.95 + 0.35 * s) + Z * (0.95 - 0.25 * s))
     return dict(B=None, o=o, t=t, imp=False, yel=top + Z * 1.0, imp_head=None)
 
@@ -230,7 +233,7 @@ def set_pose(p):
         B = g["B"]
         ball_at(B, t, g["roll"], mats)
         # yellow: on the plinth, leans back away from the ball and holds the string (the only real force: inward)
-        lean = (-o * 0.55 + Z).normalized()
+        lean = (-o * 0.40 + Z).normalized()
         fc = top - o * 0.10
         hands = (top + o * 0.24 + Z * 0.42 - t * 0.08, top + o * 0.24 + Z * 0.44 + t * 0.08)
         X.character("yellow", (fc - t * 0.16, fc + t * 0.16), lean, hands, "strain", mats, height=0.50, r=0.22, gaze=0.0)
@@ -245,10 +248,10 @@ def set_pose(p):
         if g["d"] < 4.3:
             ball_at(B, t, g["roll"], mats)
         # yellow: the pull is gone, he falls back, arms up; the cut string droops from his hands
-        lean = (-o * (0.55 + 0.75 * s) + Z).normalized()
+        lean = (-o * (0.40 + 0.35 * s) + Z).normalized()
         fc = top - o * 0.10
-        up_h = Z * (0.42 + 0.55 * s)
-        hands = (top + o * (0.24 - 0.30 * s) + up_h - t * (0.08 + 0.16 * s), top + o * (0.24 - 0.30 * s) + up_h + t * (0.08 + 0.16 * s))
+        up_h = Z * (0.42 + 0.25 * s)
+        hands = (top + o * (0.24 - 0.10 * s) + up_h - t * (0.08 + 0.12 * s), top + o * (0.24 - 0.10 * s) + up_h + t * (0.08 + 0.12 * s))
         X.character("yellow", (fc - t * 0.16, fc + t * 0.16), lean, hands, "strain" if s < 0.2 else "shock", mats,
                     height=0.50, r=0.22)
         hm = (hands[0] + hands[1]) / 2
@@ -258,7 +261,7 @@ def set_pose(p):
         if g["imp"]:
             # the impostor: nothing to pull, he topples backwards, shocked; the ball rolls past him
             fi = o * (R + 0.55)
-            lean_i = (o * (0.45 + 1.4 * s) + Z).normalized()
+            lean_i = (o * (0.45 + 1.0 * s) + Z).normalized()
             hi = (fi - o * 0.45 + Z * (0.30 + 0.25 * s) - t * 0.14, fi - o * 0.45 + Z * (0.32 + 0.25 * s) + t * 0.14)
             X.character("purple", (fi - t * 0.15, fi + t * 0.15), lean_i, hi, "shock" if s > 0.15 else "smug", mats,
                         height=0.50, r=0.22)
@@ -293,7 +296,7 @@ def proj_all(sc):
             e["imp"] = px(g["imp_head"])
         poses[p["key"]] = e
     circle = [px(Vector((R * math.cos(2 * math.pi * i / 72), R * math.sin(2 * math.pi * i / 72), RB))) for i in range(72)]
-    o, t = frame(math.radians(90))
+    o, t = frame(math.radians(PHI0))
     line = [px(o * R + Z * RB), px(o * R + Z * RB + t * 6.0)]
     return {"poses": poses, "circle": circle, "line": line, "plinth": px(Vector((0, -PLD / 2, PH / 2)))}
 
