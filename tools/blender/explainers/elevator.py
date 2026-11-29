@@ -1,7 +1,8 @@
-"""Explainer 03 (kit system module): forces on a crate in an elevator.
+"""Explainer 03 (kit system module): the elevator exercise, two systems as in class.
 
-An open lift cabin rides up a shaft. A crate stands on blue (the normal force N, squeezed between the floor and the crate)
-and green hangs under the floor (the weight mg). The cabin speeds up, runs at constant speed, then slows down (still going
+System 1, the cabin + crate (mass M + m): the cable's tension T pulls it up (yellow arrow; the winch at the top turns as it
+winds the cable), its weight (M + m)g pulls it down. System 2, the crate alone (mass m), set to the side of the cabin: it
+stands on blue (the normal force N, squeezed between the floor and the crate) and green hangs under the floor (its weight mg). The cabin speeds up, runs at constant speed, then slows down (still going
 up): blue is squeezed harder while the acceleration points up (N > mg) and relaxes while it points down (N < mg).
 The motion and blue's squeeze come from the same numbers as the arrows (PHASES below = physics.phases in the config).
 
@@ -31,6 +32,8 @@ ZF0 = 1.21                                       # cabin floor top at frame 0
 RAIL_X, ZT = 0.80, 3.30                          # shaft rails, top beam
 CAB_W, CAB_D, CAB_H = 1.24, 0.72, 1.18
 CRATE = 0.46
+CX = -0.30                                       # the crate stands left of the cabin centre (its arrows clear the cabin's)
+DRUM_R = 0.15
 
 
 def a_rel(t):
@@ -69,11 +72,11 @@ def blue_thick(t):
 
 def crate_c(k):
     t = k / FPS
-    return Vector((0, 0, floor_z(k) + blue_thick(t) + CRATE / 2))
+    return Vector((CX, 0, floor_z(k) + blue_thick(t) + CRATE / 2))
 
 
 def anchors(k):
-    return {"c": crate_c(k)}
+    return {"c": crate_c(k), "C": Vector((0, 0, floor_z(k) + CAB_H / 2))}
 
 
 def build(K):
@@ -82,8 +85,14 @@ def build(K):
     for s in (-1, 1):
         K.box((s * RAIL_X, 0.12, (PLINTH["h"] + ZT) / 2), (0.07, 0.07, ZT - PLINTH["h"]), m["frame"], bevel=0.008)
     K.box((0, 0.12, ZT + 0.05), (2 * RAIL_X + 0.30, 0.14, 0.12), m["frame"], bevel=0.01)
-    K.cyl_y((0, 0.0, ZT - 0.13), 0.13, 0.30, m["alu"])
-    K.cyl_y((0, 0.0, ZT - 0.13), 0.05, 0.36, m["frame"], verts=48)
+    # the winch: a drum on an axle under the beam (its spokes turn with the cable, set_pose)
+    zd = ZT - 0.13
+    K.cyl_y((0, 0.10, zd), DRUM_R - 0.02, 0.22, m["frame"])
+    for dy in (-0.10, 0.10):
+        K.ring((0, dy, zd), DRUM_R, 0.022, m["alu"])
+    K.cyl_y((0, 0.0, zd), 0.04, 0.30, m["alu"], verts=48)
+    for s in (-1, 1):
+        K.box((s * 0.22, 0.12, zd + 0.08), (0.05, 0.10, 0.26), m["frame"], bevel=0.006)
 
 
 def pose(K, k):
@@ -101,13 +110,18 @@ def pose(K, k):
         for zz in (zf + 0.15, zf + CAB_H - 0.15):
             K.box((sx * (RAIL_X - 0.07), 0.12, zz), (0.10, 0.12, 0.10), m["alu"], bevel=0.008)
             K.seg(Vector((sx * (CAB_W / 2 - 0.03), 0.10, zz)), Vector((sx * (RAIL_X - 0.10), 0.12, zz)), 0.018, m["frame"])
-    K.seg(Vector((0, 0, zf + CAB_H + 0.03)), Vector((0, 0, ZT - 0.26)), 0.016, m["rope"], caps=False)
+    K.seg(Vector((0, 0, zf + CAB_H + 0.03)), Vector((0, 0, ZT - 0.13 - DRUM_R)), 0.016, m["rope"], caps=False)
+    turn = (floor_z(k) - ZF0) / DRUM_R                               # the drum winds the cable: it turns with the cabin
+    for i in range(5):
+        a = 2 * math.pi * i / 5 + turn
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        K.seg(Vector((0, -0.11, ZT - 0.13)) + d * 0.04, Vector((0, -0.11, ZT - 0.13)) + d * (DRUM_R - 0.02), 0.014, m["alu"])
     K.ring(Vector((0, 0, zf + CAB_H + 0.05)), 0.04, 0.01, m["alu"])
     # blue under the crate: squeezed harder when N > mg (thinner, wider), relaxed when N < mg
     bt = blue_thick(t)
     n = n_rel(t)
     mood = "strain" if n > 1.05 else ("happy" if n < 0.95 else "tired")
-    K.squeezed_blue(Vector((0, -0.02, zf + bt / 2)), 0.40 + 0.25 * (n - 1), bt, mood)
+    K.squeezed_blue(Vector((CX, -0.02, zf + bt / 2)), 0.40 + 0.25 * (n - 1), bt, mood)
     # the crate (wood, braces on its front face)
     c = crate_c(k)
     K.box(c, (CRATE, CRATE, CRATE), m["wood"], bevel=0.015)
@@ -120,7 +134,7 @@ def pose(K, k):
         o = K.box((pa + pb) / 2, (0.075, 0.03, v.length), m["wood"])
         o.rotation_euler = v.to_track_quat('Z', 'Y').to_euler()
     # green hangs under the floor, on the crate's vertical: the weight (always the same size)
-    hook = Vector((0, -0.05, zf - 0.09))
+    hook = Vector((CX, -0.05, zf - 0.09))
     K.ring(hook + Z * 0.02, 0.03, 0.008, m["alu"])
     K.hanging_green(hook - Z * 0.01, 0.16, 0.19, "worried", sway_deg=4 * math.sin(2 * math.pi * t / 1.6))
 

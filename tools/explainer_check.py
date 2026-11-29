@@ -101,7 +101,7 @@ def check(cfg):
                 continue
             x, y = e[f["at"]]
             ux, uy = unit(f["dir"])
-            L = abs(ev(f["mag"], v)) * u
+            L = abs(ev(f["mag"], v)) * f.get("u", u)
             tx, ty = x + ux * L, y - uy * L
             if not (40 <= tx <= 1040 and 600 <= ty <= 1440):
                 errs.append(f"{key}: tip of {fid} at ({tx:.0f}, {ty:.0f}) outside the scene area")

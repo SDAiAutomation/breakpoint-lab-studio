@@ -109,7 +109,7 @@ function diagram(cfg,T,t){
   const seen=new Set();
   (cfg.marks||[]).forEach(m=>{const p=anchor(cfg,t,m.at);if(!p)return;const dx=(m.dx||90)*(m.side==='left'?-1:1);
     mathText(m.text,p.x+dx,p.y+18,52,COL.ink,la(0),m.side==='left'?'right':'left');});
-  (cfg.forces||[]).forEach((f,k)=>{const p=anchor(cfg,t,f.at);if(!p)return;const d=sdir(f.dir),L=Math.abs(mag(cfg,f.mag,t))*u*g(k);
+  (cfg.forces||[]).forEach((f,k)=>{const p=anchor(cfg,t,f.at);if(!p)return;const d=sdir(f.dir),L=Math.abs(mag(cfg,f.mag,t))*(f.u||u)*g(k);
     const q=arrow(p,d,L,COL[f.col]||COL.ink,1,9);if(!seen.has(f.at)){seen.add(f.at);dot(p,la(0));}
     if(!q)return;const tc=f.col==='yellow'?COL.gold:(COL[f.col]||COL.ink),a=la(k),off=(f.off||62)*(f.side==='left'?-1:1),al=f.side==='left'?'right':'left';
     const lp=add(q,d,f.below?-6:10);                                          // label beside the tip (outside the characters)
@@ -121,7 +121,8 @@ function diagram(cfg,T,t){
     const ph=phaseAt(cfg,t);
     if(L>3){const q=arrow(o,dd,L*aa,COL.ink,aa,6);if(q)mathText('^a',q.x,dd.y<0?q.y-14:q.y+50,48,COL.ink,aa);}
     else mathText('a = 0',o.x,o.y+16,44,COL.ink,aa);
-    if(ph.label){const pa=aa*sm(ph.t0,ph.t0+0.3,t+(ph.t0===0?1:0));pill(ph.label,o.x+(A.side==='left'?-1:1)*20,p.y+(A.label_dy||150),28,'rgba(29,33,38,0.88)','#fff',pa,A.side==='left'?'right':'left');}});
+    if(ph.label){const pa=aa*sm(ph.t0,ph.t0+0.3,t+(ph.t0===0?1:0)),ctr=A.label_align==='center';
+      pill(ph.label,ctr?o.x:o.x+(A.side==='left'?-1:1)*20,p.y+(A.label_dy||150),28,'rgba(29,33,38,0.88)','#fff',pa,ctr?'center':(A.side==='left'?'right':'left'));}});
 }
 function overlay(cfg,T,t){
   const ra=t>=T.remember?sm(T.remember,T.remember+0.3,t):0;
