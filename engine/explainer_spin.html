@@ -34,7 +34,8 @@ const BUST_U=1.25,REVEAL_U=0.9,POST_T=8.5,POST_X=0.5,POST_PERIOD=1.6;
 // physics time after the cut: slow motion, then back to real speed
 function tau(u){if(u<SLOW_U)return SLOW*u;const a=u-SLOW_U;
   if(a<RAMP)return SLOW*SLOW_U+SLOW*a+(1-SLOW)*a*a/(2*RAMP);return SLOW*SLOW_U+SLOW*RAMP+(1-SLOW)*RAMP/2+(a-RAMP);}
-const D_={bubble:0.8,bubbleEnd:3.6,fake:0.6,pull:1.6,vel:2.6,cut:TCUT,lesson1:8.8,lesson2:9.8,eq:10.3,lesson3:11.0,remember:12.2,end:14.2};
+const BUB={x:540,y:688};
+const D_={bubble:1.4,bubbleEnd:3.6,fake:0.6,pull:1.6,vel:2.6,cut:TCUT,lesson1:8.8,lesson2:9.8,eq:10.3,lesson3:11.0,remember:12.2,outro:14.0,end:14.8};
 
 function buildTimeline(cfg){
   const T={events:[]},ev=e=>T.events.push(e);
@@ -128,15 +129,16 @@ function bubble(text,x,y,tip,a){if(a<=0)return;c.save();c.globalAlpha=a;c.font='
   const bx=x-w/2,by=y-h/2;c.fillStyle='#fff';c.strokeStyle=COL.purple;c.lineWidth=5;
   // the tail leaves from the edge that faces the speaker (never through the text)
   if(tip&&(tip.y>by+h+20||tip.y<by-20)){const below=tip.y>by+h,ey=below?by+h-3:by+3,cx=clamp(tip.x,bx+50,bx+w-50);
-    const b0=P2(cx-24,ey),b1=P2(cx+24,ey);c.beginPath();c.moveTo(b0.x,b0.y);c.lineTo(tip.x,tip.y);c.lineTo(b1.x,b1.y);c.closePath();c.fill();c.stroke();}
+    const dir=unit(sub(tip,P2(cx,ey))),end=add(P2(cx,ey),dir,Math.min(64,len(sub(tip,P2(cx,ey)))));
+    const b0=P2(cx-18,ey),b1=P2(cx+18,ey);c.beginPath();c.moveTo(b0.x,b0.y);c.lineTo(end.x,end.y);c.lineTo(b1.x,b1.y);c.closePath();c.fill();c.stroke();}
   rrect(bx,by,w,h,30);c.fill();c.stroke();
   c.fillStyle=COL.purple;c.textAlign='center';c.textBaseline='middle';c.fillText(text,x,y+2);c.restore();}
 function stamp(text,p,a,pop){if(a<=0||!p)return;c.save();c.globalAlpha=a;c.translate(clamp(p.x,250,830),p.y);c.rotate(-0.21);c.scale(pop,pop);
   c.font='700 66px P, DJ';const w=c.measureText(text).width+44;c.lineWidth=8;c.strokeStyle=COL.red;rrect(-w/2,-50,w,100,16);c.stroke();
   c.fillStyle=COL.red;c.textAlign='center';c.textBaseline='middle';c.fillText(text,0,4);c.restore();}
 function puff(p,k){if(!p||k<=0||k>=1)return;c.save();const a=Math.sin(Math.PI*k);
-  for(let i=0;i<9;i++){const ang=i*0.7+0.4,r=40+150*k*(0.6+0.4*((i*37)%10)/10);
-    c.globalAlpha=0.92*a;c.fillStyle=i%2?'#f4f4f6':'#e3e1ea';c.beginPath();c.arc(p.x+Math.cos(ang)*r*0.6,p.y+40+Math.sin(ang)*r*0.45,60+70*k,0,7);c.fill();}
+  for(let i=0;i<9;i++){const ang=i*0.7+0.4,r=24+80*k*(0.6+0.4*((i*37)%10)/10);
+    c.globalAlpha=0.92*a;c.fillStyle=i%2?'#f4f4f6':'#e3e1ea';c.beginPath();c.arc(p.x+Math.cos(ang)*r*0.6,p.y+30+Math.sin(ang)*r*0.45,34+38*k,0,7);c.fill();}
   c.restore();}
 
 function diagram(cfg,T,t){
@@ -145,7 +147,7 @@ function diagram(cfg,T,t){
   // paths on the floor after the cut: the circle it was on (faint) and the straight line it takes (dashed)
   if(cut){const L=P.line.map(pt),dir=unit(sub(L[1],L[0])),d=V*tau(u),full=len(sub(L[1],L[0]));
     const shown=Math.min(full,Math.max(G.ball?len(sub(G.ball,L[0])):full,0));
-    const fade=1-sm(D_.remember-0.3,D_.remember+0.2,t)*0.4;
+    const fade=(1-sm(D_.remember-0.3,D_.remember+0.2,t)*0.4)*(1-sm(D_.outro,D_.outro+0.35,t));
     polyline(P.circle.map(pt).concat([pt(P.circle[0])]),COL.ink,0.35*sm(TCUT,TCUT+0.4,t)*fade,4,[3,12]);
     polyline([L[0],add(L[0],dir,d>=4.3?full:shown)],COL.ink,0.75*fade,6,[18,12]);
     if(t>=D_.lesson1){const k=sm(D_.lesson1,D_.lesson1+0.3,t),lp=add(L[0],dir,170);sans('straight on',lp.x+40,lp.y+58,34,COL.ink,k*fade);}
@@ -156,7 +158,8 @@ function diagram(cfg,T,t){
     const fa=sm(D_.fake,D_.fake+0.4,t)*(cut?1-sm(TCUT+BUST_U+0.6,TCUT+BUST_U+1.0,t):1);
     if(fa>0){const base=cut?pt(P.poses.r00.B):G.ball,od=cut?unit(sub(pt(P.poses.r00.Out),base)):G.outd,sO=cut?len(sub(pt(P.poses.r00.Out),base)):G.sIn;
       const q=arrow(add(base,od,26),od,sO*0.62,COL.purple,0.9*fa,7,[14,10]);
-      if(q){mathText('?',q.x+od.x*26,q.y+od.y*26+16,48,COL.purple,fa);
+      if(q){const qp=add(q,od,34);c.save();c.globalAlpha=fa;c.fillStyle='#fff';c.strokeStyle=COL.purple;c.lineWidth=4;c.beginPath();c.arc(qp.x,qp.y,26,0,7);c.fill();c.stroke();c.restore();
+        mathText('?',qp.x,qp.y+15,44,COL.purple,fa);
         if(cut&&u>=BUST_U){const k=eo(BUST_U,BUST_U+0.25,u),mid=add(base,od,26+sO*0.31);c.save();c.globalAlpha=fa;c.strokeStyle=COL.red;c.lineWidth=10;c.lineCap='round';
           const s=34*k;c.beginPath();c.moveTo(mid.x-s,mid.y-s);c.lineTo(mid.x+s,mid.y+s);c.moveTo(mid.x+s,mid.y-s);c.lineTo(mid.x-s,mid.y+s);c.stroke();c.restore();}}}
     // the real pull (yellow): from the ball towards the centre, only while the string holds
@@ -164,22 +167,22 @@ function diagram(cfg,T,t){
     if(sOn&&pa>0){const q=arrow(add(G.ball,G.inn,24),G.inn,G.sIn*0.62*eo(D_.pull,D_.pull+0.5,t),COL.yellow,pa,10);
       if(q)mathText('^F',q.x+G.inn.x*10+G.vel.x*40,q.y+G.inn.y*10+G.vel.y*40+18,52,COL.yellow,pa);}
     // velocity (ink): along the tangent, before and after the cut
-    const va=sm(D_.vel,D_.vel+0.4,t)*(1-sm(TCUT+2.0,TCUT+2.3,t));
+    const va=sm(D_.vel,D_.vel+0.4,t)*(1-sm(TCUT+2.0,TCUT+2.3,t))*sm(90,190,G.ball.x);
     if(va>0){const q=arrow(add(G.ball,G.vel,26),G.vel,G.sV*0.55*eo(D_.vel,D_.vel+0.5,t),COL.ink,va,8);
       if(q)mathText('^v',q.x+G.vel.x*30,q.y+G.vel.y*30-16,50,COL.ink,va);}
   }
   // the impostor brags (bubble with a tail to his head), before the cut
   const ba=sm(D_.bubble,D_.bubble+0.25,t)*(1-sm(D_.bubbleEnd-0.25,D_.bubbleEnd,t));
-  if(ba>0&&G.imp)bubble(cfg.brag||'I pull it OUT!',720,700,add(G.imp,P2(0,-70)),ba);
+  if(ba>0&&G.imp)bubble(cfg.brag||'I pull it OUT!',BUB.x,BUB.y,add(G.imp,P2(0,-60)),ba);
   // busted: stamp over his last position, puff covering his vanishing
   if(cut){const ip=pt((P.poses.r13||{}).imp);puff(ip,clamp((u-BUST_U+0.12)/0.6,0,1));
-    const sa=sm(BUST_U,BUST_U+0.12,u)*(1-sm(D_.lesson1-0.4,D_.lesson1,t));stamp(cfg.busted||'BUSTED',ip&&add(ip,P2(0,-20)),sa,1+0.35*(1-eo(BUST_U,BUST_U+0.25,u)));}
+    const sa=sm(BUST_U,BUST_U+0.12,u)*(1-sm(D_.lesson1-0.4,D_.lesson1,t));stamp(cfg.busted||'BUSTED',ip&&add(ip,P2(60,-110)),sa,1+0.35*(1-eo(BUST_U,BUST_U+0.25,u)));}
 }
 
 // ---------------------------------------------------------------- top band: series, the bet, the lesson
 function overlay(cfg,T,t){
-  const ra=t>=T.remember?sm(T.remember,T.remember+0.3,t):0;
-  sans(cfg.series,W/2,292,30,COL.sub,0.9*(1-ra));
+  const ra=t>=T.remember?sm(T.remember,T.remember+0.3,t):0,oa=1-sm(D_.outro,D_.outro+0.35,t);
+  sans(cfg.series,W/2,292,30,COL.sub,0.9*(1-sm(T.remember-0.35,T.remember,t)));
   drawHandle(cfg);
   const qa=1-sm(D_.lesson1-0.6,D_.lesson1-0.2,t);
   (cfg.question||['Cut the string:','where does it go?']).forEach((s,i)=>sans(s,W/2,372+i*70,62,COL.ink,qa));
@@ -197,13 +200,15 @@ function overlay(cfg,T,t){
     if(ok&&rv>0)sans('✓',cx+w/2+6,y-34,44,COL.ok,rv*qa);});
   // the lesson, line by line (it stays as the "Remember this" card)
   const L=cfg.lesson||[[['Nothing pulls it ','#1d2126'],['OUT','#7A2BB8']],[['The string pulls ','#1d2126'],['IN','#B57A00'],[':','#1d2126']]];
-  const la=k=>sm(k,k+0.3,t),dy=k=>(1-sm(k,k+0.3,t))*16;
-  sansRich(L[0],W/2,360+dy(D_.lesson1),54,la(D_.lesson1));
-  sansRich(L[1],W/2,440+dy(D_.lesson2),54,la(D_.lesson2));
-  mathText(cfg.equation||'F = mv²/r',W/2,540+dy(D_.eq),66,COL.yellow,la(D_.eq));
-  sansRich(cfg.lesson3||[['No string → ','#1d2126'],['straight line','#1d2126']],W/2,598+dy(D_.lesson3),46,la(D_.lesson3));
+  const la=k=>sm(k,k+0.3,t)*oa,dy=k=>(1-sm(k,k+0.3,t))*16;
+  sansRich(L[0],W/2,366+dy(D_.lesson1),52,la(D_.lesson1));
+  sansRich(L[1],W/2,436+dy(D_.lesson2),52,la(D_.lesson2));
+  const eqa=la(D_.eq),eqy=516+dy(D_.eq),eqs=cfg.equation||'F = mv²/r';
+  if(eqa>0){const w=mathWidth(eqs,58)+56;c.save();c.globalAlpha=eqa;c.fillStyle='rgba(255,255,255,0.95)';c.strokeStyle='#B57A00';c.lineWidth=4;
+    rrect(W/2-w/2,eqy-36,w,72,24);c.fill();c.stroke();c.restore();mathText(eqs,W/2,eqy+20,58,'#9A6400',eqa);}
+  sansRich(cfg.lesson3||[['No string → ','#1d2126'],['straight line','#1d2126']],W/2,594+dy(D_.lesson3),44,la(D_.lesson3));
   diagram(cfg,T,t);
-  if(ra>0)pill(cfg.remember||'Remember this',W/2,300,32,'rgba(29,33,38,0.92)','#fff',ra);
+  if(ra>0)pill(cfg.remember||'Remember this',W/2,296,30,'rgba(29,33,38,0.92)','#fff',ra*oa);
 }
 
 // ---------------------------------------------------------------- scene images
