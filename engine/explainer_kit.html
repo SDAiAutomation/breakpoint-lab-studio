@@ -128,8 +128,8 @@ function diagram(cfg,T,t){
     mathText(m.text,p.x+dx,p.y+18+(m.dy||0),m.size||52,COL[m.col]||COL.ink,ma,m.side==='left'?'right':m.side==='center'?'center':'left');});
   (cfg.dims||[]).forEach(D=>dim(cfg,D,t));
   const V=cfg.velocity;if(V&&t>=V.from){const p=anchor(cfg,t,V.at),q0=anchor(cfg,t,V.tip||'_v');   // the body's velocity (tip anchor from the scene)
-    if(p&&q0){const dx=q0.x-p.x,dy=q0.y-p.y,L=Math.hypot(dx,dy),va=sm(V.from,V.from+0.4,t)*(1-sm(T.remember-0.4,T.remember,t)),col=COL[V.col||'violet'];
-      if(L>3){const d=P2(dx/L,dy/L),o=P2(p.x+V.at_px[0]-d.x*L/2,p.y+V.at_px[1]-d.y*L/2),q=arrow(o,d,L,col,va,6);
+    if(p&&q0){const dx=q0.x-p.x,dy=q0.y-p.y;let L=Math.hypot(dx,dy);const va=sm(V.from,V.from+0.4,t)*(1-sm(T.remember-0.4,T.remember,t)),col=COL[V.col||'violet'];
+      if(L>2){const d=P2(dx/L,dy/L);L=clamp(L,V.min||45,V.max||200);const o=P2(p.x+V.at_px[0]-d.x*L/2,p.y+V.at_px[1]-d.y*L/2),q=arrow(o,d,L,col,va,6);
         if(q)mathText('^v',q.x+(d.x>0?14:-14),q.y-10,48,col,va,d.x>0?'left':'right');}
       else mathText('v = 0',p.x+V.at_px[0],p.y+V.at_px[1]+16,44,col,va);}}
   const X=cfg.axis;if(X&&t>=X.from){const xa=sm(X.from,X.from+0.4,t),d=sdir(X.dir),o=P2(X.x,X.y);    // the axis the signs refer to (fixed on screen)
