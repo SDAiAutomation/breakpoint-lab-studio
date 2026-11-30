@@ -21,7 +21,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import explainer_kit as K_                       # noqa: E402
 
-FPS, NPOSE = 30, 360
+FPS, NPOSE = 30, 480
 Z, XA = K_.Z, K_.XA
 TH = math.radians(30)
 U = Vector((math.cos(TH), 0, math.sin(TH)))      # up the slope
@@ -34,9 +34,14 @@ STOP_S = -2.75                                   # stop plate (the spring's fixe
 L0, LC = 1.00, 0.55                              # spring length free / compressed
 S0 = STOP_S + LC + CRATE / 2                     # crate centre at frame 0 (spring compressed)
 S1 = STOP_S + L0 + CRATE / 2                     # crate centre when it leaves the spring
-T_LAUNCH, T_END = 1.6, 12.0
+T_LAUNCH, T_APEX, T_END = 0.87, 6.8, 16.0
+MU = 0.4
 V1 = (S1 - S0) * math.pi / (2 * T_LAUNCH)        # speed when it leaves the spring (screen m/s, slowed)
-DEC = V1 / (T_END - T_LAUNCH)                    # constant deceleration up to the top at the last frame
+DEC = V1 / (T_APEX - T_LAUNCH)                   # up: constant deceleration g(sin + mu cos) (slowed), stops at T_APEX
+# down: g(sin - mu cos), same slow-motion scale: the ratio of the two accelerations is the real one
+ACC_DN = DEC * (math.sin(TH) - MU * math.cos(TH)) / (math.sin(TH) + MU * math.cos(TH))
+S_APEX = S1 + V1 * (T_APEX - T_LAUNCH) / 2
+T_JUMP = 0.8                                     # red jumps over the crate at the top (friction changes side)
 CAM_K = 300                                      # screen px per metre
 CAMERA = dict(z=1.8, d=3200 / CAM_K, lens=60)
 PLINTH = False                                   # the logo is on the plank's front face, as in episode 01
@@ -51,8 +56,11 @@ def crate_s(k):
     t = k / FPS
     if t < T_LAUNCH:
         return S0 + (S1 - S0) * math.sin(math.pi / 2 * t / T_LAUNCH)
-    tt = t - T_LAUNCH
-    return S1 + V1 * tt - 0.5 * DEC * tt * tt
+    if t < T_APEX:
+        tt = t - T_LAUNCH
+        return S1 + V1 * tt - 0.5 * DEC * tt * tt
+    tt = t - T_APEX
+    return S_APEX - 0.5 * ACC_DN * tt * tt
 
 
 def crate_c(k):
@@ -139,14 +147,31 @@ def pose(K, k):
         X.seg(bc + U * sg * 0.8 + Vector((0, -0.08, 0)), hand, 0.04, m["blue"])
         X.ball(hand, 0.06, m["blue"], scale=(1.3, 1.3, 0.6))
     X.face(bc, NN, Vector((0, -1, 0)), U, BLUE_T / 2, "tired", m, lid=m["blue"])
-    # red (friction): stands IN FRONT of the crate, up the slope, and pushes it back down with both hands while its feet
-    # slide backwards: its force points down the slope, against the motion (no way to read it as helping)
+    # red (friction) pushes against the motion: in front of the crate (up the slope) while it climbs, behind it (down the
+    # slope) while it comes down; at the top it jumps over the crate (the friction changes side)
     wob = 0.03 * math.sin(2 * math.pi * t / 0.7)
-    grip = c + U * (CRATE / 2 + 0.03) - NN * 0.06
-    feet = (on_plank(s + CRATE / 2 + 0.70 + wob) + Vector((0, -0.13, 0)), on_plank(s + CRATE / 2 + 0.56 - wob) + Vector((0, 0.11, 0)))
-    lean = (NN - U * 0.65).normalized()
-    K.char("red", feet, lean, (grip + Vector((0, -0.15, 0)) + NN * 0.04, grip + Vector((0, 0.13, 0)) - NN * 0.06), "strain", m,
-           height=0.36, r=0.19, gaze=1.0)
+
+    def stance(side):                                     # side +1: in front (up-slope), -1: behind
+        grip = c + U * side * (CRATE / 2 + 0.03) - NN * 0.06
+        feet = (on_plank(s + side * (CRATE / 2 + 0.70) + wob) + Vector((0, -0.13, 0)),
+                on_plank(s + side * (CRATE / 2 + 0.56) - wob) + Vector((0, 0.11, 0)))
+        lean = (NN - U * side * 0.65).normalized()
+        hands = (grip + Vector((0, -0.15, 0)) + NN * 0.04, grip + Vector((0, 0.13, 0)) - NN * 0.06)
+        return feet, lean, hands
+    j = min(1.0, max(0.0, (t - T_APEX) / T_JUMP))
+    if j <= 0.0 or j >= 1.0:
+        feet, lean, hands = stance(1 if j <= 0.0 else -1)
+        mood = "strain"
+    else:
+        e = j * j * (3 - 2 * j)
+        fa, la, ha = stance(1)
+        fb, lb, hb = stance(-1)
+        lift = NN * (1.25 * math.sin(math.pi * j))        # an arc over the crate
+        feet = tuple(a.lerp(b, e) + lift for a, b in zip(fa, fb))
+        hands = tuple(a.lerp(b, e) + lift + NN * 0.35 for a, b in zip(ha, hb))
+        lean = la.lerp(lb, e).normalized()
+        mood = "shock"
+    K.char("red", feet, lean, hands, mood, m, height=0.36, r=0.19, gaze=1.0)
     # green: hangs under the plank from a trolley on the crate's vertical
     under = Vector((c.x, -0.20, ZC + math.tan(TH) * c.x - PT / 2 / math.cos(TH)))
     tr = K.box(under - Vector((0, 0, 0.04)), (0.20, 0.10, 0.08), m["frame"], bevel=0.01)
