@@ -41,6 +41,7 @@ DEC = V1 / (T_APEX - T_LAUNCH)                   # up: constant deceleration g(s
 # down: g(sin - mu cos), same slow-motion scale: the ratio of the two accelerations is the real one
 ACC_DN = DEC * (math.sin(TH) - MU * math.cos(TH)) / (math.sin(TH) + MU * math.cos(TH))
 S_APEX = S1 + V1 * (T_APEX - T_LAUNCH) / 2
+V_SCALE = 1.4                                    # velocity arrow: metres of arrow per m/s (slowed motion)
 T_JUMP = 0.8                                     # red jumps over the crate at the top (friction changes side)
 CAM_K = 300                                      # screen px per metre
 CAMERA = dict(z=1.8, d=3200 / CAM_K, lens=60)
@@ -72,7 +73,8 @@ def anchors(k):
     return {"c": c, "b": c - NN * (CRATE / 2),     # b: middle of the crate's bottom face (where friction acts)
             # dimension ends on the plank's surface: x = the spring's compression, d = how far the crate goes up
             "_x0": on_plank(STOP_S + LC), "_x1": on_plank(STOP_S + L0), "_d0": on_plank(S0), "_d1": on_plank(S_APEX),
-            "_k": on_plank(STOP_S + LC / 2, BLUE_T + CRATE / 2)}     # the spring's middle (½kx² label)
+            "_k": on_plank(STOP_S + LC / 2, BLUE_T + CRATE / 2),     # the spring's middle (½kx² label)
+            "_v": c + U * (V_SCALE * (crate_s(k + 0.5) - crate_s(k - 0.5)) * FPS)}   # tip of the velocity, drawn from c (world)
 
 
 def camera_at(k):

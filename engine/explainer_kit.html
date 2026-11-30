@@ -27,7 +27,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 const eo=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return 1-Math.pow(1-t,3);};
 const out=document.getElementById('out'),c=out.getContext('2d');const W=1080,H=1920;
-const COL={yellow:'#E8A10C',gold:'#A86E00',red:'#D2362B',blue:'#2B66D9',green:'#1E8E4A',ink:'#1d2126',sub:'#5b636c'};
+const COL={yellow:'#E8A10C',gold:'#A86E00',red:'#D2362B',blue:'#2B66D9',green:'#1E8E4A',ink:'#1d2126',sub:'#5b636c',violet:'#7A4FD0'};
 const FPS=30;
 
 // ---------------------------------------------------------------- physics numbers (same evaluation as tools/explainer_check.py)
@@ -127,6 +127,11 @@ function diagram(cfg,T,t){
     const ma=m.from!=null?sm(m.from,m.from+0.3,t)*(m.to!=null?1-sm(m.to-0.3,m.to,t):1):la(0);
     mathText(m.text,p.x+dx,p.y+18+(m.dy||0),m.size||52,COL[m.col]||COL.ink,ma,m.side==='left'?'right':m.side==='center'?'center':'left');});
   (cfg.dims||[]).forEach(D=>dim(cfg,D,t));
+  const V=cfg.velocity;if(V&&t>=V.from){const p=anchor(cfg,t,V.at),q0=anchor(cfg,t,V.tip||'_v');   // the body's velocity (tip anchor from the scene)
+    if(p&&q0){const dx=q0.x-p.x,dy=q0.y-p.y,L=Math.hypot(dx,dy),va=sm(V.from,V.from+0.4,t)*(1-sm(T.remember-0.4,T.remember,t)),col=COL[V.col||'violet'];
+      if(L>3){const d=P2(dx/L,dy/L),o=P2(p.x+V.at_px[0]-d.x*L/2,p.y+V.at_px[1]-d.y*L/2),q=arrow(o,d,L,col,va,6);
+        if(q)mathText('^v',q.x+(d.x>0?14:-14),q.y-10,48,col,va,d.x>0?'left':'right');}
+      else mathText('v = 0',p.x+V.at_px[0],p.y+V.at_px[1]+16,44,col,va);}}
   const X=cfg.axis;if(X&&t>=X.from){const xa=sm(X.from,X.from+0.4,t),d=sdir(X.dir),o=P2(X.x,X.y);    // the axis the signs refer to (fixed on screen)
     const q=arrow(o,d,X.len||130,COL.sub,xa,4);if(q)mathText(X.label||'+x',q.x+(X.label_dx??14),q.y+(X.label_dy??-6),40,COL.sub,xa,'left');}
   (cfg.forces||[]).forEach((f,k)=>{const p=anchor(cfg,t,f.at);if(!p)return;const d=sdir(f.dir),L=Math.abs(mag(cfg,f.mag,t))*(f.u||u)*g(k);
@@ -143,7 +148,7 @@ function diagram(cfg,T,t){
     const ph=phaseAt(cfg,t);
     if(L>3){const q=arrow(o,dd,L*aa,COL.ink,aa,6);if(q)mathText('^a',q.x+(A.label_dx||0),(dd.y<0?q.y-14:q.y+50)+(A.label_dy2||0),48,COL.ink,aa);}
     else mathText('a = 0',o.x,o.y+16,44,COL.ink,aa);
-    if(ph.label){const pa=aa*sm(ph.t0,ph.t0+0.3,t+(ph.t0===0?1:0)),ctr=A.label_align==='center';
+    if(ph.label&&A.pill!==false){const pa=aa*sm(ph.t0,ph.t0+0.3,t+(ph.t0===0?1:0)),ctr=A.label_align==='center';
       pill(ph.label,ctr?o.x:o.x+(A.side==='left'?-1:1)*20,p.y+(A.label_dy||150),28,'rgba(29,33,38,0.88)','#fff',pa,ctr?'center':(A.side==='left'?'right':'left'));}});
 }
 function overlay(cfg,T,t){
