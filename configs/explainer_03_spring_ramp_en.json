@@ -34,8 +34,8 @@
     },
     {
       "answer": [
-        "Coming down:",
-        "friction flips!"
+        "Friction flips.",
+        "Acceleration doesn't."
       ],
       "answer_color": "red",
       "t": 7.0,
@@ -14637,11 +14637,11 @@
   ],
   "sources_detail": [
     "The classic exercise: a block pressed against a spring at the bottom of a ramp is released and slides up the ramp with kinetic friction (Tipler & Mosca, Physics for Scientists and Engineers 6e, ch. 7, problem 61: m = 200 g, k = 1.40 kN/m, x = 10.0 cm, ramp 60 degrees, mu_k = 0.400).",
-    "On the way up three forces act on the crate: its weight mg (split into mg sin(theta) down the slope and mg cos(theta) into the slope), the normal force N = mg cos(theta) and kinetic friction f = mu N, which points DOWN the slope because the crate moves up. Newton's 2nd law along the slope: a = -g(sin(theta) + mu cos(theta)). On the way back down the motion reverses, so friction flips and points UP the slope: a = -g(sin(theta) - mu cos(theta)), smaller: the crate speeds up slowly (it comes down only if tan(theta) > mu, here 0.58 > 0.4).",
+    "On the way up three forces act on the crate: its weight mg (split into mg sin(theta) down the slope and mg cos(theta) into the slope), the normal force N = mg cos(theta) and kinetic friction f = mu N, which points DOWN the slope because the crate moves up. Newton's 2nd law along the slope: a = -g(sin(theta) + mu cos(theta)). On the way back down the motion reverses, so friction flips and points UP the slope: a = -g(sin(theta) - mu cos(theta)), smaller: the crate speeds up slowly (it comes down only if tan(theta) > mu, here 0.58 > 0.4). Axis x up the slope (shown on screen): the minus signs mean 'down the slope'. The acceleration points down the slope both ways: friction flips at the top, the acceleration does not. The arrows start once the crate has left the spring (no spring force any more).",
     "Energy (conservation of energy, or the work-energy theorem with friction): the spring's elastic energy (1/2)kx^2 becomes height (gravitational energy mgd sin(theta)) and heat (the work of friction mu mgd cos(theta)): (1/2)kx^2 = mgd(sin(theta) + mu cos(theta)), so d = kx^2 / (2mg(sin(theta) + mu cos(theta))). With the textbook numbers: 7.00 J -> d = 3.35 m (4.12 m without friction), our energy calculation.",
-    "On screen theta = 30 degrees (the ramp of Explainer 01) and mu = 0.4, symbols only; the arrows are to scale (mg = 1) and tools/explainer_check.py checks N + mg + f = m a going up and coming down. The motion is slowed down, with the real ratio of the two accelerations (0.85 g up, 0.15 g down)."
+    "On screen theta = 30 degrees (the ramp of Explainer 01) and mu = 0.4, symbols only; the arrows are to scale (mg = 1) and tools/explainer_check.py checks N + mg + f = m a going up and coming down. The motion is slowed down, with the real ratio of the two accelerations (0.85 g up, 0.15 g down). Assumption: one friction coefficient mu = 0.4 for static and kinetic friction, below tan(30 deg) = 0.58, so the crate does slide back down after stopping."
   ],
-  "caption": "Going up a ramp: does friction point up or down? And coming down? 👇 #physics #friction #studytok",
+  "caption": "Going up a ramp: does friction point up or down? And coming down? Friction flips. Acceleration doesn't 👇 #physics #friction #studytok",
   "send_line": "Save this for your physics exam 📌 and send it to a classmate",
   "keywords": "physics, spring, inclined plane, friction, free body diagram, energy conservation, Newton's second law",
   "description": [
@@ -14686,5 +14686,16 @@
       "from": 12.4,
       "label_at": 0.15
     }
-  ]
+  ],
+  "axis": {
+    "x": 90,
+    "y": 730,
+    "dir": [
+      0.866025,
+      0.5
+    ],
+    "len": 140,
+    "label": "+x",
+    "from": 2.2
+  }
 }
