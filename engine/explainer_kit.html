@@ -120,9 +120,9 @@ function diagram(cfg,T,t){
     else{sans(f.name,lp.x+off,lp.y-46,32,tc,a*name,al);mathText(f.sym,lp.x+off,lp.y+18,56,tc,a,al);}});
   const aa=eo(T.accel,T.accel+0.5,t)*fin;
   (cfg.accel||[]).forEach(A=>{const p=anchor(cfg,t,A.at);if(!p||aa<=0)return;const v=mag(cfg,A.mag,t),d=sdir(A.dir),dd=v<0?P2(-d.x,-d.y):d;
-    const L=Math.abs(v)*u*(A.scale||1),off=(A.off||110)*(A.side==='left'?-1:1),o=P2(p.x+off,p.y-dd.y*L/2);
+    const L=Math.abs(v)*u*(A.scale||1),off=(A.off||110)*(A.side==='left'?-1:1),o=A.at_px?P2(p.x+A.at_px[0]-dd.x*L/2,p.y+A.at_px[1]-dd.y*L/2):P2(p.x+off,p.y-dd.y*L/2);   // at_px: centre of the arrow, from the anchor
     const ph=phaseAt(cfg,t);
-    if(L>3){const q=arrow(o,dd,L*aa,COL.ink,aa,6);if(q)mathText('^a',q.x,dd.y<0?q.y-14:q.y+50,48,COL.ink,aa);}
+    if(L>3){const q=arrow(o,dd,L*aa,COL.ink,aa,6);if(q)mathText('^a',q.x+(A.label_dx||0),(dd.y<0?q.y-14:q.y+50)+(A.label_dy2||0),48,COL.ink,aa);}
     else mathText('a = 0',o.x,o.y+16,44,COL.ink,aa);
     if(ph.label){const pa=aa*sm(ph.t0,ph.t0+0.3,t+(ph.t0===0?1:0)),ctr=A.label_align==='center';
       pill(ph.label,ctr?o.x:o.x+(A.side==='left'?-1:1)*20,p.y+(A.label_dy||150),28,'rgba(29,33,38,0.88)','#fff',pa,ctr?'center':(A.side==='left'?'right':'left'));}});

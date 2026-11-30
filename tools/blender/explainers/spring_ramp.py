@@ -69,7 +69,7 @@ def camera_at(k):
     c = crate_c(k)
     c0 = crate_c(0)
     x = c0.x + (c.x - c0.x) * 0.75 - 0.07
-    z = c0.z + (c.z - c0.z) * 0.75 - (960 - 840) / CAM_K
+    z = c0.z + (c.z - c0.z) * 0.92 - (960 - 860) / CAM_K      # vertical: follows closely (N's tip stays below the text band)
     return {"x": x, "z": z}
 
 

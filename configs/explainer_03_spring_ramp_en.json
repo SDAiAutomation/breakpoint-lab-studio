@@ -6,7 +6,7 @@
   "handle": "@BreakpointLabTV",
   "title": "Spring and ramp",
   "npose": 360,
-  "unit": 150,
+  "unit": 220,
   "timing": {
     "forces": 1.7,
     "accel": 3.0,
@@ -65,7 +65,8 @@
       "sym": "^N",
       "side": "left",
       "off": 40,
-      "from": 1.7
+      "from": 1.7,
+      "below": false
     },
     {
       "id": "W",
@@ -78,7 +79,7 @@
       "col": "green",
       "name": "Weight",
       "sym": "mg",
-      "side": "right",
+      "side": "left",
       "below": true
     },
     {
@@ -93,7 +94,8 @@
       "name": "Friction",
       "sym": "^f",
       "side": "left",
-      "below": false
+      "below": true,
+      "off": 40
     },
     {
       "id": "Wx",
@@ -109,7 +111,8 @@
       "side": "left",
       "dash": true,
       "from": 4.6,
-      "below": true
+      "below": false,
+      "off": 30
     },
     {
       "id": "Wy",
@@ -124,7 +127,9 @@
       "sym": "mg cosθ",
       "side": "right",
       "dash": true,
-      "from": 4.6
+      "from": 4.6,
+      "below": true,
+      "off": 30
     }
   ],
   "bodies": [
@@ -150,10 +155,15 @@
         0.5
       ],
       "mag": "a",
-      "scale": 1.4,
+      "scale": 1.0,
       "side": "right",
-      "off": 170,
-      "label_dy": -150,
+      "at_px": [
+        190,
+        -90
+      ],
+      "label_dx": -30,
+      "label_dy2": 10,
+      "label_dy": -250,
       "label_align": "center"
     }
   ],
