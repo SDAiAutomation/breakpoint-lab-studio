@@ -211,10 +211,6 @@
   "proj": {},
   "equations": [
     {
-      "text": "f = μN = μmg cosθ",
-      "color": "ink"
-    },
-    {
       "text": "a = -g(sinθ + μcosθ)",
       "color": "ink",
       "note": "going up"
@@ -223,6 +219,10 @@
       "text": "a = -g(sinθ - μcosθ)",
       "color": "ink",
       "note": "coming down"
+    },
+    {
+      "text": "½kx² = mgd(sinθ + μcosθ)",
+      "big": true
     }
   ],
   "remember": "Remember this",
@@ -242,7 +242,7 @@
   "description": [
     "A compressed spring launches a crate up a ramp, then it slides back down. Its forces are played by characters: blue (the normal force N) squeezed under it, green (the weight mg) hanging below, and red (friction f) always pushing against the motion.",
     "Going up, friction points DOWN the ramp, with the down-slope part of the weight mg sin(theta): a = -g(sin(theta) + mu cos(theta)). At the top the crate stops, then comes down: friction flips and points UP the ramp, so a = -g(sin(theta) - mu cos(theta)), much smaller.",
-    "What to remember: f = mu N = mu mg cos(theta) always opposes the motion; a = -g(sin(theta) + mu cos(theta)) going up, a = -g(sin(theta) - mu cos(theta)) coming down. Animation made in 3D (Blender), slowed down, not filmed."
+    "What to remember: friction f = mu N always opposes the motion; a = -g(sin(theta) + mu cos(theta)) going up, a = -g(sin(theta) - mu cos(theta)) coming down; and the spring's energy (1/2)kx^2 (x = how much it is compressed) becomes height and heat: (1/2)kx^2 = mgd(sin(theta) + mu cos(theta)) gives d, how far up the crate goes. Animation made in 3D (Blender), slowed down, not filmed."
   ],
   "cover_t": 14.5,
   "cover_question": "Friction going up vs coming down",
