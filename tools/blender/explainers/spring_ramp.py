@@ -69,7 +69,10 @@ def crate_c(k):
 
 def anchors(k):
     c = crate_c(k)
-    return {"c": c, "b": c - NN * (CRATE / 2)}       # b: middle of the crate's bottom face (where friction acts)
+    return {"c": c, "b": c - NN * (CRATE / 2),     # b: middle of the crate's bottom face (where friction acts)
+            # dimension ends on the plank's surface: x = the spring's compression, d = how far the crate goes up
+            "_x0": on_plank(STOP_S + LC), "_x1": on_plank(STOP_S + L0), "_d0": on_plank(S0), "_d1": on_plank(S_APEX),
+            "_k": on_plank(STOP_S + LC / 2, BLUE_T + CRATE / 2)}     # the spring's middle (½kx² label)
 
 
 def camera_at(k):

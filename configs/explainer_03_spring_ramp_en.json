@@ -8,7 +8,7 @@
   "npose": 480,
   "unit": 220,
   "timing": {
-    "forces": 1.2,
+    "forces": 1.6,
     "accel": 2.2,
     "names": 4.0,
     "eqs": 10.6,
@@ -90,7 +90,7 @@
       "sym": "^N",
       "side": "left",
       "off": 40,
-      "from": 1.2,
+      "from": 1.6,
       "below": false
     },
     {
@@ -249,5 +249,35 @@
   "cover_bet": "Save it for your exam",
   "sound": {
     "mode": "synth"
-  }
+  },
+  "marks": [
+    {
+      "at": "_k",
+      "text": "½kx²",
+      "col": "gold",
+      "side": "center",
+      "dx": 0,
+      "dy": -150,
+      "size": 60,
+      "from": 0.1,
+      "to": 1.9
+    }
+  ],
+  "dims": [
+    {
+      "a": "_x0",
+      "b": "_x1",
+      "label": "x",
+      "off": 120,
+      "from": 0.1,
+      "to": 1.9
+    },
+    {
+      "a": "_d0",
+      "b": "_d1",
+      "label": "d",
+      "off": 150,
+      "from": 12.4
+    }
+  ]
 }

@@ -91,6 +91,8 @@ def check(cfg):
     for key in sorted(P)[::5]:
         e = P[key]
         for name, (x, y) in e.items():
+            if name.startswith("_"):                                     # helper points (dimension ends): checked on the stills
+                continue
             if not (40 <= x <= 1040 and 600 <= y <= 1440):
                 errs.append(f"{key}: anchor {name} at ({x:.0f}, {y:.0f}) outside the scene area")
             if name in bodies and x > 864 and 900 <= y <= 1440:
