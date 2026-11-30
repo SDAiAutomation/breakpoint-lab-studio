@@ -1,0 +1,199 @@
+{
+  "id": "explainer-03-spring-ramp-en",
+  "engine": "explainer_kit",
+  "blender_scene": "tools/blender/explainers/spring_ramp.py",
+  "series": "BREAKPOINT LAB · EXPLAINER 03",
+  "handle": "@BreakpointLabTV",
+  "title": "Spring and ramp",
+  "npose": 360,
+  "unit": 120,
+  "timing": {
+    "forces": 1.7,
+    "accel": 3.0,
+    "names": 4.4,
+    "eqs": 6.4,
+    "eqGap": 0.8,
+    "remember": 9.6,
+    "end": 12.0
+  },
+  "hook": {
+    "question": [
+      "Going up the ramp:",
+      "friction points up or down?"
+    ],
+    "answer": [
+      "Down the ramp:",
+      "against the motion"
+    ],
+    "answer_color": "red",
+    "t": 3.0,
+    "pulse": [
+      "f"
+    ]
+  },
+  "physics": {
+    "m": 1,
+    "g": 1,
+    "th": 0.523599,
+    "mu": 0.4,
+    "phases": [
+      {
+        "t0": 0.0,
+        "t1": 1.6,
+        "label": "Spring pushes",
+        "check": false
+      },
+      {
+        "t0": 1.6,
+        "t1": 12.0,
+        "label": "Going up",
+        "a": -0.84641
+      }
+    ]
+  },
+  "forces": [
+    {
+      "id": "N",
+      "at": "c",
+      "dir": [
+        -0.5,
+        0.866025
+      ],
+      "mag": "m*g*cos(th)",
+      "col": "blue",
+      "name": "Normal",
+      "sym": "^N",
+      "side": "left",
+      "off": 40,
+      "from": 1.7
+    },
+    {
+      "id": "W",
+      "at": "c",
+      "dir": [
+        0,
+        -1
+      ],
+      "mag": "m*g",
+      "col": "green",
+      "name": "Weight",
+      "sym": "mg",
+      "side": "right",
+      "below": true
+    },
+    {
+      "id": "f",
+      "at": "c",
+      "dir": [
+        -0.866025,
+        -0.5
+      ],
+      "mag": "mu*m*g*cos(th)",
+      "col": "red",
+      "name": "Friction",
+      "sym": "^f",
+      "side": "left",
+      "below": true
+    },
+    {
+      "id": "Wx",
+      "at": "c",
+      "dir": [
+        -0.866025,
+        -0.5
+      ],
+      "mag": "m*g*sin(th)",
+      "col": "green",
+      "name": "",
+      "sym": "mg sinθ",
+      "side": "left",
+      "dash": true,
+      "from": 4.6
+    },
+    {
+      "id": "Wy",
+      "at": "c",
+      "dir": [
+        0.5,
+        -0.866025
+      ],
+      "mag": "m*g*cos(th)",
+      "col": "green",
+      "name": "",
+      "sym": "mg cosθ",
+      "side": "right",
+      "dash": true,
+      "from": 4.6
+    }
+  ],
+  "bodies": [
+    {
+      "at": "c",
+      "m": "m",
+      "forces": [
+        "N",
+        "W",
+        "f"
+      ],
+      "a": [
+        "a*cos(th)",
+        "a*sin(th)"
+      ]
+    }
+  ],
+  "accel": [
+    {
+      "at": "c",
+      "dir": [
+        0.866025,
+        0.5
+      ],
+      "mag": "a",
+      "scale": 1,
+      "side": "right",
+      "off": 150,
+      "label_dy": -150,
+      "label_align": "center"
+    }
+  ],
+  "proj": {},
+  "equations": [
+    {
+      "text": "N = mg cosθ · f = μN",
+      "color": "ink"
+    },
+    {
+      "text": "a = -g(sinθ + μcosθ)",
+      "color": "ink"
+    },
+    {
+      "text": "½kx² = mgd(sinθ + μcosθ)",
+      "big": true
+    }
+  ],
+  "remember": "Remember this",
+  "source": [
+    "Spring + ramp with friction: Tipler & Mosca, Physics 6e, ch. 7 problem 61",
+    "Newton's 2nd law and energy conservation"
+  ],
+  "sources_detail": [
+    "The classic exercise: a block pressed against a spring at the bottom of a ramp is released and slides up the ramp with kinetic friction (Tipler & Mosca, Physics for Scientists and Engineers 6e, ch. 7, problem 61: m = 200 g, k = 1.40 kN/m, x = 10.0 cm, ramp 60 degrees, mu_k = 0.400).",
+    "On the way up three forces act on the crate: its weight mg (split into mg sin(theta) down the slope and mg cos(theta) into the slope), the normal force N = mg cos(theta) and kinetic friction f = mu N, which points DOWN the slope because the crate moves up. Newton's 2nd law along the slope: a = -g(sin(theta) + mu cos(theta)).",
+    "Energy: the spring's energy (1/2)kx^2 becomes height and heat: (1/2)kx^2 = mgd sin(theta) + mu mgd cos(theta), so d = kx^2 / (2mg(sin(theta) + mu cos(theta))). With the textbook numbers: 7.00 J -> d = 3.35 m (4.12 m without friction), our energy calculation.",
+    "On screen theta = 30 degrees (the ramp of Explainer 01) and mu = 0.4, symbols only; the arrows are to scale (mg = 1) and tools/explainer_check.py checks N + mg + f = m a on the way up. The motion is slowed down."
+  ],
+  "caption": "Going up a ramp: does friction point up or down? 👇 #physics #friction #studytok",
+  "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+  "keywords": "physics, spring, inclined plane, friction, free body diagram, energy conservation, Newton's second law",
+  "description": [
+    "A compressed spring launches a crate up a ramp, its forces played by characters: blue (the normal force N) squeezed under it, green (the weight mg) hanging below, and red (friction f) clinging to its back and dragging its feet.",
+    "Friction always opposes the motion: on the way up it points DOWN the ramp, with the down-slope part of the weight, mg sin(theta). Both slow the crate: a = -g(sin(theta) + mu cos(theta)).",
+    "What to remember: N = mg cos(theta), f = mu N, a = -g(sin(theta) + mu cos(theta)), and the energy balance (1/2)kx^2 = mgd(sin(theta) + mu cos(theta)) tells how far up it goes. Animation made in 3D (Blender), slowed down, not filmed."
+  ],
+  "cover_t": 10.5,
+  "cover_question": "Spring + ramp: 3 equations",
+  "cover_bet": "Save it for your exam",
+  "sound": {
+    "mode": "synth"
+  }
+}

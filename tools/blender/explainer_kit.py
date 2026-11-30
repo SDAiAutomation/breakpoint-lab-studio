@@ -49,6 +49,7 @@ class Kit:
         self.mats = {}
         self.dyn = []
         self.sc = None
+        self.mod = None
 
     # ------------------------------------------------------------ materials
     @staticmethod
@@ -162,9 +163,10 @@ class Kit:
         X.box((0, 4, -0.05), (40, 40, 0.1), m["studio"])                       # floor
         X.box((0, 6.0, 6), (40, 0.1, 14), m["studio"])                         # back wall
         p = dict(w=1.5, d=0.5, h=0.30, y=0.75, logo=0.13)
-        p.update(plinth or {})
-        X.box((0, p["y"], p["h"] / 2), (p["w"], p["d"], p["h"]), m["plinth"], bevel=0.02)
-        self.logo(p["y"] - p["d"] / 2 - 0.004, p["h"] / 2, p["logo"])
+        if plinth is not False:                                              # a module may carry the logo itself (PLINTH = False)
+            p.update(plinth or {})
+            X.box((0, p["y"], p["h"] / 2), (p["w"], p["d"], p["h"]), m["plinth"], bevel=0.02)
+            self.logo(p["y"] - p["d"] / 2 - 0.004, p["h"] / 2, p["logo"])
         self.plinth = p
         for nm, loc, e, size in (("Key", (-4.0, -6.0, 5.5), 1100, 2.5), ("Fill", (5.0, -6.0, 2.5), 300, 4.0),
                                  ("Rim", (2.5, 4.5, 4.5), 900, 2.0), ("Rim2", (-3.0, 4.5, 3.0), 500, 2.0)):
@@ -208,7 +210,9 @@ class Kit:
 
     def set_camera(self, k):
         """camera of pose k: horizontal view; an optional slow push-in (push = fraction of the distance by the last pose)"""
-        c = self.cam0
+        c = dict(self.cam0)
+        if self.mod is not None and hasattr(self.mod, "camera_at"):       # a module may move the camera (slow, smooth)
+            c.update(self.mod.camera_at(k))
         n = max(1, c.get("npose", 360) - 1)
         f = (k / n) if c.get("push") else 0.0
         f = f * f * (3 - 2 * f)                                               # smooth start and end
@@ -267,6 +271,7 @@ def main(mod):
     ap.add_argument("--proj-only", action="store_true")
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
     K = Kit()
+    K.mod = mod
     cam = dict(mod.CAMERA)
     cam["npose"] = getattr(mod, "NPOSE", 360)
     sc = K.build_set(cam, getattr(mod, "PLINTH", None))

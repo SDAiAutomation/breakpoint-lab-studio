@@ -51,6 +51,8 @@ def check(cfg):
         errs.append("source / sources_detail missing")
     for p, v in phases(cfg):
         tag = p.get("label") or f"t {p.get('t0', 0)}-{p.get('t1', '')}"
+        if p.get("check") is False:                                      # a phase without arrows (e.g. the spring's push)
+            continue
         for fid, f in F.items():
             try:
                 m = ev(f["mag"], v)
@@ -96,6 +98,8 @@ def check(cfg):
         t = int(key[1:]) / 30.0
         ph = next((p for p, _ in phases(cfg) if p.get("t0", 0) <= t < p.get("t1", 1e9)), None)
         v = next((v for p, v in phases(cfg) if p is ph), dict(cfg.get("physics") or {}))
+        if ph is not None and ph.get("check") is False:
+            continue
         for fid, f in F.items():
             if f["at"] not in e:
                 continue
