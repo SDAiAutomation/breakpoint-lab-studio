@@ -160,7 +160,7 @@ function overlay(cfg,T,t){
   } else sans(cfg.title||'',W/2,392,64,COL.ink,ta);
   let yy=412;
   (cfg.equations||[]).forEach((e,i)=>{const t0=T.eqs+i*T.eqGap;const big=!!e.big,sz=big?66:50,y0=yy+(big?14:0);yy+=big?92:64;if(t<t0)return;const a=sm(t0,t0+0.25,t),dy=(1-a)*18,y=y0+dy;
-    if(big){mathText(e.text,W/2,y,sz,COL.ink,a);return;}
+    if(big){mathText(e.text,W/2,y,sz,COL.ink,a);if(e.note)sans(e.note,W/2,y+40,32,COL.sub,a);return;}   // big: its note in small below (the law's name)
     if(e.note){const w=mathWidth(e.text,56);c.font='700 34px P, DJ';const nw=c.measureText(e.note).width+26;const x0=W/2-(w+nw)/2;
       mathText(e.text,x0,y,56,COL[e.color]||COL.ink,a,'left');sans(e.note,x0+w+26,y-16,34,COL.sub,a,'left');}
     else mathText(e.text,W/2,y,sz,COL[e.color]||COL.ink,a);});
