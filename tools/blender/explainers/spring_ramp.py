@@ -34,7 +34,7 @@ STOP_S = -2.75                                   # stop plate (the spring's fixe
 L0, LC = 1.00, 0.55                              # spring length free / compressed
 S0 = STOP_S + LC + CRATE / 2                     # crate centre at frame 0 (spring compressed)
 S1 = STOP_S + L0 + CRATE / 2                     # crate centre when it leaves the spring
-T_LAUNCH, T_APEX, T_END = 0.87, 6.8, 16.0
+T_LAUNCH, T_APEX, T_END = 1.5, 6.8, 16.0
 MU = 0.4
 V1 = (S1 - S0) * math.pi / (2 * T_LAUNCH)        # speed when it leaves the spring (screen m/s, slowed)
 DEC = V1 / (T_APEX - T_LAUNCH)                   # up: constant deceleration g(sin + mu cos) (slowed), stops at T_APEX
@@ -76,10 +76,10 @@ def anchors(k):
 
 
 def camera_at(k):
-    """follows the crate (75 % of its move), crate centre near x 560 and y 840 (green's feet above the app caption)"""
+    """follows the crate (50 % of its move), crate centre from x ~450 to ~670, y near 860 (green's feet above the app caption)"""
     c = crate_c(k)
     c0 = crate_c(0)
-    x = c0.x + (c.x - c0.x) * 0.75 - 0.07
+    x = c0.x + (c.x - c0.x) * 0.5 + 0.30                       # follows half the move: start and top both stay in frame (d)
     z = c0.z + (c.z - c0.z) * 0.92 - (960 - 860) / CAM_K      # vertical: follows closely (N's tip stays below the text band)
     return {"x": x, "z": z}
 
@@ -151,7 +151,7 @@ def pose(K, k):
         X.ball(hand, 0.06, m["blue"], scale=(1.3, 1.3, 0.6))
     X.face(bc, NN, Vector((0, -1, 0)), U, BLUE_T / 2, "tired", m, lid=m["blue"])
     # red (friction) pushes against the motion: in front of the crate (up the slope) while it climbs, behind it (down the
-    # slope) while it comes down; at the top it jumps over the crate (the friction changes side)
+    # slope) while it comes down; at the top it hops round the back of the crate (the friction changes side)
     wob = 0.03 * math.sin(2 * math.pi * t / 0.7)
 
     def stance(side):                                     # side +1: in front (up-slope), -1: behind
@@ -169,9 +169,9 @@ def pose(K, k):
         e = j * j * (3 - 2 * j)
         fa, la, ha = stance(1)
         fb, lb, hb = stance(-1)
-        lift = NN * (1.25 * math.sin(math.pi * j))        # an arc over the crate
+        lift = NN * (0.40 * math.sin(math.pi * j)) + Vector((0, 1.0 * math.sin(math.pi * j), 0))   # a hop around the back of the crate
         feet = tuple(a.lerp(b, e) + lift for a, b in zip(fa, fb))
-        hands = tuple(a.lerp(b, e) + lift + NN * 0.35 for a, b in zip(ha, hb))
+        hands = tuple(a.lerp(b, e) + lift + NN * 0.15 for a, b in zip(ha, hb))
         lean = la.lerp(lb, e).normalized()
         mood = "shock"
     K.char("red", feet, lean, hands, mood, m, height=0.36, r=0.19, gaze=1.0)

@@ -117,7 +117,7 @@ function dim(cfg,D,t){if(t<D.from||(D.to!=null&&t>D.to))return;const a=anchor(cf
   c.fillStyle=col;for(const [p,d] of [[A,u],[B,P2(-u.x,-u.y)]]){if(p===B&&gr<0.98)continue;const h=add(p,d,18);c.beginPath();c.moveTo(p.x,p.y);
     c.lineTo(h.x+n.x*8,h.y+n.y*8);c.lineTo(h.x-n.x*8,h.y-n.y*8);c.closePath();c.fill();}
   c.restore();
-  const m=add(add(a,u,L/2),n,o+(D.label_off||40));mathText(D.label,m.x,m.y+18,D.size||54,col,al*sm(D.from+0.4,D.from+0.7,t));}
+  const m=add(add(a,u,L*(D.label_at??0.5)),n,o+(D.label_off||40));mathText(D.label,m.x,m.y+18,D.size||54,col,al*sm(D.from+0.4,D.from+0.7,t));}
 function hooks(cfg){const H=cfg.hook;return !H?[]:Array.isArray(H)?H:[H];}   // one hook or a list (several reveals)
 function diagram(cfg,T,t){
   const u=cfg.unit||100,fin=1-sm(T.remember-0.4,T.remember,t),name=1-sm(T.names,T.names+0.35,t);
