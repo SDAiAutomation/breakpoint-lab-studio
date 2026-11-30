@@ -79,7 +79,7 @@
       "col": "green",
       "name": "Weight",
       "sym": "mg",
-      "side": "left",
+      "side": "right",
       "below": true
     },
     {
@@ -163,7 +163,7 @@
       ],
       "label_dx": -30,
       "label_dy2": 10,
-      "label_dy": -250,
+      "label_dy": -190,
       "label_align": "center"
     }
   ],
