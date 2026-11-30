@@ -37,7 +37,7 @@ S1 = STOP_S + L0 + CRATE / 2                     # crate centre when it leaves t
 T_LAUNCH, T_END = 1.6, 12.0
 V1 = (S1 - S0) * math.pi / (2 * T_LAUNCH)        # speed when it leaves the spring (screen m/s, slowed)
 DEC = V1 / (T_END - T_LAUNCH)                    # constant deceleration up to the top at the last frame
-CAM_K = 240                                      # screen px per metre
+CAM_K = 300                                      # screen px per metre
 CAMERA = dict(z=1.8, d=3200 / CAM_K, lens=60)
 PLINTH = False                                   # the logo is on the plank's front face, as in episode 01
 S = {}
@@ -60,15 +60,16 @@ def crate_c(k):
 
 
 def anchors(k):
-    return {"c": crate_c(k)}
+    c = crate_c(k)
+    return {"c": c, "b": c - NN * (CRATE / 2)}       # b: middle of the crate's bottom face (where friction acts)
 
 
 def camera_at(k):
-    """follows the crate slowly (60 %), with the crate centre near y 800 (green's feet above the app caption)"""
+    """follows the crate (75 % of its move), crate centre near x 560 and y 840 (green's feet above the app caption)"""
     c = crate_c(k)
     c0 = crate_c(0)
-    x = c0.x * 0.6 + (c.x - c0.x) * 0.6 + 0.25
-    z = c.z - (960 - 800) / CAM_K
+    x = c0.x + (c.x - c0.x) * 0.75 - 0.07
+    z = c0.z + (c.z - c0.z) * 0.75 - (960 - 840) / CAM_K
     return {"x": x, "z": z}
 
 
@@ -140,18 +141,18 @@ def pose(K, k):
     X.face(bc, NN, Vector((0, -1, 0)), U, BLUE_T / 2, "tired", m, lid=m["blue"])
     # red: clings to the crate's lower back edge, leans down the slope and drags its feet (friction, against the motion)
     wob = 0.03 * math.sin(2 * math.pi * t / 0.7)
-    grip = c - U * (CRATE / 2 + 0.02) - NN * (CRATE / 2 - 0.16)
-    feet = (on_plank(s - CRATE / 2 - 0.95 + wob) + Vector((0, -0.14, 0)), on_plank(s - CRATE / 2 - 0.78 - wob) + Vector((0, 0.10, 0)))
-    lean = (-U * 0.95 + NN * 0.55).normalized()
-    K.char("red", feet, lean, (grip + Vector((0, -0.16, 0)), grip + Vector((0, 0.10, 0)) + NN * 0.05), "strain", m,
-           height=0.40, r=0.19, gaze=1.0)
+    grip = c - U * (CRATE / 2 + 0.02) - NN * 0.05
+    feet = (on_plank(s - CRATE / 2 - 0.62 + wob) + Vector((0, -0.13, 0)), on_plank(s - CRATE / 2 - 0.48 - wob) + Vector((0, 0.11, 0)))
+    lean = (-U * 0.55 + NN).normalized()
+    K.char("red", feet, lean, (grip + Vector((0, -0.14, 0)) - NN * 0.06, grip + Vector((0, 0.12, 0)) + NN * 0.06), "strain", m,
+           height=0.36, r=0.19, gaze=1.0)
     # green: hangs under the plank from a trolley on the crate's vertical
     under = Vector((c.x, -0.20, ZC + math.tan(TH) * c.x - PT / 2 / math.cos(TH)))
     tr = K.box(under - Vector((0, 0, 0.04)), (0.20, 0.10, 0.08), m["frame"], bevel=0.01)
     tr.rotation_euler = (0, -TH, 0)
-    hook = under - Vector((0, 0, 0.14))
+    hook = under - Vector((0, 0, 0.10))
     K.seg(under - Vector((0, 0, 0.06)), hook, 0.02, m["alu"])
-    K.hanging_green(hook, 0.18, 0.34, "worried", sway_deg=5 * math.sin(2 * math.pi * t / 1.5))
+    K.hanging_green(hook, 0.15, 0.26, "worried", sway_deg=5 * math.sin(2 * math.pi * t / 1.5))
     # yellow: the launcher behind the stop, cheering (arms up) once the crate is gone
     cheer = min(1.0, t / 0.8)
     base = on_plank(STOP_S - 0.55)
