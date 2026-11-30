@@ -5,7 +5,7 @@ coil spring; the crate sits against it, the spring compressed. From frame 0 the 
 (yellow, the launcher, cheers behind the stop); the crate then climbs, slowing down at a constant rate (slowed-down motion)
 and reaches its highest point at the end of the clip. On the way up:
   blue   = N, squeezed between the plank and the crate, rides with it
-  red    = friction f, clings to the crate's back and drags its feet: it pulls DOWN the slope (against the motion)
+  red    = friction f, stands in front of the crate (up the slope) and pushes it back down: against the motion
   green  = mg, hangs under the plank from a little trolley on the crate's vertical
 The camera follows the crate slowly (60 % of its move), so the characters stay as big as in episode 01.
 
@@ -139,12 +139,13 @@ def pose(K, k):
         X.seg(bc + U * sg * 0.8 + Vector((0, -0.08, 0)), hand, 0.04, m["blue"])
         X.ball(hand, 0.06, m["blue"], scale=(1.3, 1.3, 0.6))
     X.face(bc, NN, Vector((0, -1, 0)), U, BLUE_T / 2, "tired", m, lid=m["blue"])
-    # red: clings to the crate's lower back edge, leans down the slope and drags its feet (friction, against the motion)
+    # red (friction): stands IN FRONT of the crate, up the slope, and pushes it back down with both hands while its feet
+    # slide backwards: its force points down the slope, against the motion (no way to read it as helping)
     wob = 0.03 * math.sin(2 * math.pi * t / 0.7)
-    grip = c - U * (CRATE / 2 + 0.02) - NN * 0.05
-    feet = (on_plank(s - CRATE / 2 - 0.62 + wob) + Vector((0, -0.13, 0)), on_plank(s - CRATE / 2 - 0.48 - wob) + Vector((0, 0.11, 0)))
-    lean = (-U * 0.55 + NN).normalized()
-    K.char("red", feet, lean, (grip + Vector((0, -0.14, 0)) - NN * 0.06, grip + Vector((0, 0.12, 0)) + NN * 0.06), "strain", m,
+    grip = c + U * (CRATE / 2 + 0.03) - NN * 0.06
+    feet = (on_plank(s + CRATE / 2 + 0.70 + wob) + Vector((0, -0.13, 0)), on_plank(s + CRATE / 2 + 0.56 - wob) + Vector((0, 0.11, 0)))
+    lean = (NN - U * 0.65).normalized()
+    K.char("red", feet, lean, (grip + Vector((0, -0.15, 0)) + NN * 0.04, grip + Vector((0, 0.13, 0)) - NN * 0.06), "strain", m,
            height=0.36, r=0.19, gaze=1.0)
     # green: hangs under the plank from a trolley on the crate's vertical
     under = Vector((c.x, -0.20, ZC + math.tan(TH) * c.x - PT / 2 / math.cos(TH)))
