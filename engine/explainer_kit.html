@@ -50,6 +50,11 @@ function buildTimeline(cfg){
   for(const p of ((cfg.physics||{}).phases||[]))if(p.t0>0)evt({type:'card',t:p.t0});
   (cfg.equations||[]).forEach((e,i)=>evt({type:'card',t:D.eqs+i*D.eqGap}));
   evt({type:'round',t:D.remember});
+  // the series' sound signature: each character's own voice (assets/sound/explainers/<colour>.wav) when the config
+  // says so, quiet; and the same "Remember this!" on every final card
+  const SD='assets/sound/explainers/';
+  for(const v of (cfg.voices||[]))evt({type:'sample',t:v.t,file:SD+v.who+'.wav',gain:v.gain??0.24});
+  if(cfg.signature!==false)evt({type:'sample',t:D.remember+0.1,file:SD+'remember_this.wav',gain:0.75});
   return T;
 }
 let NPOSE=360;

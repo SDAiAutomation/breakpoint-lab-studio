@@ -32,6 +32,19 @@ def sm(a, b, x):
     return k * k * (3 - 2 * k)
 
 
+_SAMPLES = {}
+
+
+def load_sample(path):
+    """mono float -1..1 at SR (any format ffmpeg reads), cached"""
+    if path not in _SAMPLES:
+        import subprocess
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"],
+                             check=True, capture_output=True).stdout
+        _SAMPLES[path] = np.frombuffer(raw, dtype=np.int16).astype(float) / 32768.0
+    return _SAMPLES[path]
+
+
 def main(tl_path, out_path):
     tl = json.load(open(tl_path, encoding="utf-8"))
     dur = float(tl["duration"])
@@ -341,6 +354,8 @@ def main(tl_path, out_path):
                 mm = int(0.12 * SR)
                 tm = np.arange(mm) / SR
                 add(np.sin(2 * np.pi * 880 * tm) * env(mm, 0.002, 0.04), e["t0"] + 0.8 + 2.0 * k, 0.15)
+        elif ty == "sample":                                       # a recorded sound from the repo (explainers: the
+            add(load_sample(e["file"]), e["t"], float(e.get("gain", 0.5)))   # characters' voices, the "Remember this!" signature)
         elif ty == "cta":
             m = int(0.3 * SR)
             tm = np.arange(m) / SR
