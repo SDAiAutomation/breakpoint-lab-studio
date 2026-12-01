@@ -1,0 +1,28 @@
+## red_: a small cartoon creature grunting with effort while pushing
+  Ranked 4 files for 'a small cartoon creature grunting with effort while pushing'. Best: red_3.mp3 (z +6.3, strong), red_1.mp3 (z +5.5, strong), red_2.mp3 (z +5.3, strong). 4 strong, 0 plausible, 0 weak match(es). In a held-out test 'strong' was right 98% of the time, 61% when a close variant (a mouth pop for a cork pop) counts as wrong.
+  {"path": "/tmp/fa/red_3.mp3", "name": "red_3.mp3", "z": 6.3, "cosine": 0.39, "vocab_percentile": 100.0, "verdict": "strong", "near_silent": false, "sounds_most_like": "singing vocals (z +2.7)"}
+  {"path": "/tmp/fa/red_1.mp3", "name": "red_1.mp3", "z": 5.5, "cosine": 0.299, "vocab_percentile": 100.0, "verdict": "strong", "near_silent": false, "sounds_most_like": "crisp hi-hats (z +3.5)"}
+  {"path": "/tmp/fa/red_2.mp3", "name": "red_2.mp3", "z": 5.38, "cosine": 0.344, "vocab_percentile": 100.0, "verdict": "strong", "near_silent": false, "sounds_most_like": "a man shouting (z +3.5)"}
+  {"path": "/tmp/fa/red_4.mp3", "name": "red_4.mp3", "z": 4.95, "cosine": 0.33, "vocab_percentile": 100.0, "verdict": "strong", "near_silent": false, "sounds_most_like": "crisp hi-hats (z +2.7)"}
+## blue_: a small cartoon creature saying oof when squashed
+  Ranked 4 files for 'a small cartoon creature saying oof when squashed'. Best: blue_4.mp3 (z +7.1, strong), blue_3.mp3 (z +7.0, strong), blue_1.mp3 (z +6.7, strong). 4 strong, 0 plausible, 0 weak match(es). In a held-out test 'strong' was right 98% of the time, 61% when a close variant (a mouth pop for a cork pop) counts as wrong.
+  {"path": "/tmp/fa/blue_4.mp3", "name": "blue_4.mp3", "z": 7.16, "cosine": 0.403, "vocab_percentile": 100.0, "verdict": "strong", "near_silent": false, "sounds_most_like": "a vocal chop (z +3.3)"}
+  {"path": "/tmp/fa/blue_3.mp3", "name": "blue_3.mp3", "z": 7.0, "cosine": 0.465, "vocab_percentile": 100.0, "verdict": "strong", "near_silent": false, "sounds_most_like": "a vocal chop (z +2.9)"}
+  {"path": "/tmp/fa/blue_1.mp3", "name": "blue_1.mp3", "z": 6.77, "cosine": 0.4, "vocab_percentile": 100.0, "verdict": "strong", "near_silent": false, "sounds_most_like": "a vocal chop (z +3.2)"}
+  {"path": "/tmp/fa/blue_2.mp3", "name": "blue_2.mp3", "z": 5.22, "cosine": 0.389, "vocab_percentile": 100.0, "verdict": "strong", "near_silent": false, "sounds_most_like": "a vocal chop (z +2.8)"}
+## green_: a small cartoon creature saying whoa in surprise
+  Ranked 4 files for 'a small cartoon creature saying whoa in surprise'. Best: green_4.mp3 (z +6.4, strong), green_2.mp3 (z +5.9, strong), green_3.mp3 (z +5.0, strong). 4 strong, 0 plausible, 0 weak match(es). In a held-out test 'strong' was right 98% of the time, 61% when a close variant (a mouth pop for a cork pop) counts as wrong.
+  {"path": "/tmp/fa/green_4.mp3", "name": "green_4.mp3", "z": 6.46, "cosine": 0.371, "vocab_percentile": 100.0, "verdict": "strong", "near_silent": false, "sounds_most_like": "a man shouting (z +3.6)"}
+  {"path": "/tmp/fa/green_2.mp3", "name": "green_2.mp3", "z": 5.91, "cosine": 0.377, "vocab_percentile": 100.0, "verdict": "strong", "near_silent": false, "sounds_most_like": "crisp hi-hats (z +3.1)"}
+  {"path": "/tmp/fa/green_3.mp3", "name": "green_3.mp3", "z": 5.03, "cosine": 0.29, "vocab_percentile": 100.0, "verdict": "strong", "near_silent": false, "sounds_most_like": "a rubber stretch (z +3.0)"}
+  {"path": "/tmp/fa/green_1.mp3", "name": "green_1.mp3", "z": 4.98, "cosine": 0.292, "vocab_percentile": 100.0, "verdict": "strong", "near_silent": false, "sounds_most_like": "a balloon squeak (z +2.9)"}
+## yellow_: a small cartoon creature cheering yay
+  Ranked 4 files for 'a small cartoon creature cheering yay'. Best: yellow_1.mp3 (z +6.1, strong), yellow_2.mp3 (z +6.1, strong), yellow_4.mp3 (z +5.9, strong). 4 strong, 0 plausible, 0 weak match(es). In a held-out test 'strong' was right 98% of the time, 61% when a close variant (a mouth pop for a cork pop) counts as wrong.
+  {"path": "/tmp/fa/yellow_1.mp3", "name": "yellow_1.mp3", "z": 6.17, "cosine": 0.482, "vocab_percentile": 100.0, "verdict": "strong", "near_silent": false, "sounds_most_like": "a rubber stretch (z +3.0)"}
+  {"path": "/tmp/fa/yellow_2.mp3", "name": "yellow_2.mp3", "z": 6.13, "cosine": 0.444, "vocab_percentile": 100.0, "verdict": "strong", "near_silent": false, "sounds_most_like": "a man shouting (z +2.7)"}
+  {"path": "/tmp/fa/yellow_4.mp3", "name": "yellow_4.mp3", "z": 5.92, "cosine": 0.443, "vocab_percentile": 100.0, "verdict": "strong", "near_silent": false, "sounds_most_like": "a snare roll (z +3.3)"}
+  {"path": "/tmp/fa/yellow_3.mp3", "name": "yellow_3.mp3", "z": 5.87, "cosine": 0.425, "vocab_percentile": 100.0, "verdict": "strong", "near_silent": false, "sounds_most_like": "a snare roll (z +3.6)"}
+## remember_: a friendly man saying remember this
+  Ranked 2 files for 'a friendly man saying remember this'. Best: remember_2.mp3 (z +2.7, plausible), remember_1.mp3 (z +1.9, no match). 0 strong, 1 plausible, 0 weak match(es).
+  {"path": "/tmp/fa/remember_2.mp3", "name": "remember_2.mp3", "z": 2.7, "cosine": -0.024, "vocab_percentile": 99.4, "verdict": "plausible", "near_silent": false, "sounds_most_like": "cheerful ukulele music (z +3.0)"}
+  {"path": "/tmp/fa/remember_1.mp3", "name": "remember_1.mp3", "z": 1.93, "cosine": -0.073, "vocab_percentile": 96.9, "verdict": "no match", "near_silent": false, "sounds_most_like": "celebratory and joyful music (z +3.1)"}
