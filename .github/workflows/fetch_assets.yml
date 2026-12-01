@@ -49,7 +49,7 @@ jobs:
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q "earshot[listen,measure,images] @ git+https://github.com/Leonxlnx/earshot"
           python3 - <<'EOF'
-          import glob, os
+          import glob, json, os
           from earshot import api
           out = []
           for line in os.environ["RANK"].splitlines():
@@ -58,8 +58,10 @@ jobs:
               pre, words = (x.strip() for x in line.split("|", 1))
               files = sorted(glob.glob(f"/tmp/fa/{pre}*"))
               out.append(f"## {pre}: {words}")
-              for r in api.rank(files, words):
-                  out.append(f"  {r}")
+              res = api.rank(files, words)
+              out.append("  " + str(res.get("summary", "")))
+              for r in res.get("results", []):
+                  out.append("  " + json.dumps(r, default=str))
           open("/tmp/fa/rank.txt", "w").write("\n".join(out) + "\n")
           print("\n".join(out))
           EOF
