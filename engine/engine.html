@@ -23,8 +23,10 @@ uniform float camTY;
 uniform float lensK;      // longer lens (skill lighting-lookdev: products read best at 85-135 mm): camera moves back, same framing
 uniform sampler2D logo;
 uniform float dropL, dropR, trap, dcrack, leak, rockR, dropH;   // drop round
-uniform vec3 fpos[14];
-uniform vec2 fang[14];
+uniform vec3 fpos[24];
+uniform vec3 fang[24];   // x,y: tumble angles; z: chip size (0 = default)
+uniform float fbone;
+uniform vec3 fbmin, fbmax;   // box around all the chips (with margin): rays outside skip the chip loop     // 1: bone splinters (long, sharp)
 uniform float fcount, fconcrete;
 uniform float crush, pokeOn, pokeGap, dentAmt, canBase;   // soda can: fold progress, side poker
 
@@ -35,6 +37,23 @@ float sdCapsule(vec3 p, vec3 a, vec3 b, float r){ vec3 pa=p-a, ba=b-a; float h=c
 float sdEll(vec3 p, vec3 r){ float k0=length(p/r); float k1=length(p/(r*r)); return k0*(k0-1.0)/k1; }
 float hash(float n){ return fract(sin(n*127.1)*43758.5453); }
 float hash3(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }
+float vnoise3(vec3 p){                      // smooth value noise: rough fracture surfaces without the stair-step look
+  vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z);
+}
+float rough(vec3 p){ return 0.006*(vnoise3(p*30.0)-0.5)+0.0025*(vnoise3(p*80.0+7.0)-0.5); }
+// one chip: a small sphere cut by 5 random planes -> an irregular convex shard; bone: stretched into a splinter
+float shard(vec3 l, float sz, float id, float bone){
+  if(bone>0.5) l.y*=0.42;
+  float r=length(l);
+  float d=r-sz;
+  for(int k=0;k<5;k++){
+    vec3 n=normalize(vec3(hash(id*13.1+float(k)*3.7),hash(id*7.3+float(k)*5.9),hash(id*3.9+float(k)*8.3))-0.5);
+    d=max(d,dot(l,n)-sz*(0.35+0.4*hash(id*2.1+float(k))));
+  }
+  return d*(bone>0.5?0.42:0.9);
+}
 mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
 vec2 opU(vec2 a, vec2 b){ return a.x<b.x?a:b; }
 float smin(float a, float b, float k){ float h=clamp(0.5+0.5*(b-a)/k,0.0,1.0); return mix(b,a,h)-k*h*(1.0-h); }
@@ -129,7 +148,7 @@ vec2 cylSpec(vec3 p, float sq, float brk){
   float hh=hc*0.97; vec3 r=q; r.y+=hc-hh;
   float w=CYLR*(0.40+0.60*pow(clamp(abs(r.y)/hh,0.0,1.0),1.3));
   float d=max(length(r.xz)-w,abs(r.y)-hh)*0.8;
-  d+=0.007*(hash3(floor(p*60.0))-0.5);
+  if(d<0.03) d+=rough(p);
   return vec2(d,12.0);
 }
 // femur: a sawn section of the shaft (diaphysis) for the press, and a whole bone for the showcase
@@ -146,7 +165,7 @@ vec2 femurSection(vec3 p, float sq, float brk){
   float dIn=-(length(c)-femInR(atan(c.y,c.x))*min(f*1.15,1.0))*0.85;
   float dCap=abs(q.y)-hh;
   float d=max(max(dOut,dIn),dCap);
-  if(brk>0.5){ d+=0.007*(hash3(floor(p*60.0))-0.5); return vec2(d,12.0); }
+  if(brk>0.5){ if(d<0.03) d+=rough(p); return vec2(d,12.0); }
   return vec2(d,(dIn>dOut&&dIn>dCap)?19.0:11.0);
 }
 float femurSDF(vec3 p){                     // whole femur standing on its knee end, origin at the bottom, ~1.05 tall
@@ -187,7 +206,7 @@ vec2 specimen(vec3 p){
       float hh=hc*0.97; vec3 r=q; r.y+=hc-hh;
       float w=CUBE*(0.42+0.58*pow(clamp(abs(r.y)/hh,0.0,1.0),1.4));
       float d=max(max(abs(r.x),abs(r.z))-w,abs(r.y)-hh)*0.8;
-      d+=0.008*(hash3(floor(p*60.0))-0.5);
+      if(d<0.03) d+=rough(p);
       res=vec2(d,12.0);
     }
   } else if(spec<3.5){              // concrete bar in tension
@@ -218,6 +237,7 @@ vec2 specimen(vec3 p){
   return res;
 }
 
+float gLite=0.0;   // 1 inside shadow / AO rays: chips are plain spheres (exact distances, no bounds that would darken surfaces)
 vec2 map(vec3 p){
   vec2 res=vec2(p.y,1.0);
   res=opU(res,vec2(sdRoundBox(p-vec3(0,0.15,0),vec3(1.1,0.12,0.7),0.03),2.0));
@@ -306,12 +326,24 @@ vec2 map(vec3 p){
     vec3 r=q; r.y=abs(r.y)-0.085; r.z=abs(r.z)-0.085;
     res=opU(res,vec2(sdCylX(r,0.86,0.026),13.0));
   }
-  if(broken>0.5 && length(p-vec3(0.0,0.7,0.0))<2.8){
-    for(int i=0;i<14;i++){
+  vec3 bq=max(fbmin-p,p-fbmax); float bd=length(max(bq,0.0));
+  if(broken>0.5 && fcount>0.5 && gLite>0.5){
+    if(bd<0.3) for(int i=0;i<24;i++){
       if(float(i)>=fcount) break;
-      vec3 l=p-fpos[i]; l.xy=rot(fang[i].x)*l.xy; l.xz=rot(fang[i].y)*l.xz;
-      float sz=(fconcrete>0.5?0.045:0.05)+0.035*hash(float(i)*9.1);
-      float d=fconcrete>0.5 ? sdRoundBox(l,vec3(sz,sz*0.7,sz*0.85),0.012) : sdEll(l,vec3(sz,0.018,sz*0.8));
+      float sz=fang[i].z>0.0 ? fang[i].z : (fconcrete>0.5?0.045:0.05)+0.035*hash(float(i)*9.1);
+      res=opU(res,vec2(length(p-fpos[i])-sz*0.3,12.0));   // core of the chip only: never encloses its own surface
+    }
+  }
+  else if(broken>0.5 && fcount>0.5 && bd>0.02){ if(bd<res.x) res=vec2(bd,res.y); }
+  else if(broken>0.5 && length(p-vec3(0.0,0.7,0.0))<2.8){
+    for(int i=0;i<24;i++){
+      if(float(i)>=fcount) break;
+      vec3 l=p-fpos[i];
+      float sz=fang[i].z>0.0 ? fang[i].z : (fconcrete>0.5?0.045:0.05)+0.035*hash(float(i)*9.1);
+      float bnd=length(l)-sz*(fbone>0.5?2.5:1.1);
+      if(bnd>0.02){ if(bnd<res.x) res=vec2(bnd+0.01,res.y); continue; }   // far chip: a safe bound, no detail
+      l.xy=rot(fang[i].x)*l.xy; l.xz=rot(fang[i].y)*l.xz;
+      float d=fconcrete>0.5 ? shard(l,sz,float(i)+1.0,fbone) : sdEll(l,vec3(sz,0.018,sz*0.8));
       res=opU(res,vec2(d,fconcrete>0.5?12.0:10.0));
     }
   }
@@ -323,6 +355,7 @@ vec3 calcNormal(vec3 p){
   return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);
 }
 float softShadow(vec3 ro, vec3 rd){
+  gLite=1.0;
   float res=1.0, t=0.02;
   for(int i=0;i<48;i++){
     float h=map(ro+rd*t).x;
@@ -330,11 +363,14 @@ float softShadow(vec3 ro, vec3 rd){
     t+=clamp(h,0.015,0.25);
     if(res<0.002||t>6.0) break;
   }
+  gLite=0.0;
   return clamp(res,0.0,1.0);
 }
 float calcAO(vec3 p, vec3 n){
+  gLite=1.0;
   float occ=0.0, sca=1.0;
   for(int i=0;i<5;i++){ float h=0.015+0.09*float(i); occ+=(h-map(p+n*h).x)*sca; sca*=0.8; }
+  gLite=0.0;
   return clamp(1.0-2.2*occ,0.0,1.0);
 }
 vec3 bg(vec2 uv){ return mix(vec3(0.90,0.92,0.93),vec3(0.80,0.85,0.88),smoothstep(-1.0,1.0,uv.y)); }
@@ -397,7 +433,7 @@ vec3 shade(vec2 fc){
     float ao=calcAO(p,n);
     vec3 hal=normalize(sun-rd);
     float m=h.y;
-    if((abs(spec)>3.5 && abs(spec)<4.5 && m>13.5) || (m>6.5 && m<10.5 && mode<1.5 && spec>-0.5) || (boneMat>0.5 && m>10.5 && m<12.5 && mode<1.5) || m>16.5){   // eggs (and bone) sit under the platen: keep them readable
+    if((abs(spec)>3.5 && abs(spec)<4.5 && m>13.5) || (m>6.5 && m<10.5 && mode<1.5 && spec>-0.5) || ((boneMat>0.5 || broken>0.5) && m>10.5 && m<12.5 && mode<1.5) || m>16.5){   // eggs (and bone) sit under the platen: keep them readable
       sh=max(sh,0.6); dif=clamp(dot(n,sun),0.0,1.0)*sh; ao=max(ao,0.7); }
     if(m<1.5){
       col=sky*mix(0.70,1.0,sh)*mix(0.82,1.0,ao);
@@ -589,26 +625,34 @@ function valueAt(R,t){
 // ---------------------------------------------------------------- scene state
 function hash(n){const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x);}
 function groundAt(x,z,mode,wide){if(mode<1.5&&wide&&Math.abs(x)<0.61&&Math.abs(z)<0.42)return 0.47;if(mode<1.5&&Math.abs(x)<(wide?0.68:0.47)&&Math.abs(z)<(wide?0.5:0.37))return 0.42;if(Math.abs(x)<1.15&&Math.abs(z)<0.75)return 0.30;return 0;}
-function frags(tb,specName,mode){
-  const P=[],A=[];let n=12,y0=0.58,conc=false,vS=1.0,vyS=1.0,r0=0.2;
+function frags(tb,specName,mode,material){
+  const P=[],A=[];let n=12,y0=0.58,conc=false,vS=1.0,vyS=1.0,r0=0.2,sizes=null,yH=0;
   if(specName==='cube'){n=14;y0=0.62;conc=true;vS=1.0;vyS=0.9;r0=0.2;}
-  if(isCyl(specName)){n=12;y0=0.70;conc=true;vS=0.9;vyS=0.85;r0=0.13;}
+  if(isCyl(specName)){                       // side spalls: a few big chips, many small ones, from the whole height
+    n=22;y0=0.42;yH=2*CYLH;conc=true;vS=0.9;vyS=0.5;r0=0.12;
+    sizes=[0.042,0.036,0.032,0.028,0.026,0.024,0.022,0.020,0.018,0.017,0.016,0.015,0.014,0.013,0.012,0.011,0.010,0.010,0.009,0.008,0.008,0.007];
+    if(isBone(material)) sizes=sizes.map(v=>v*0.9);
+  }
   if(specName==='prism'){n=6;y0=0.93;conc=true;vS=0.7;vyS=0.6;r0=0.12;}
   if(specName==='egg_up'||specName==='egg_side'){n=14;vS=1.3;vyS=1.15;}
   if(specName==='egg_up'){y0=0.7;}
   if(specName==='egg_tray'){n=14;y0=0.5;vS=0.9;vyS=0.12;r0=0.6;}
   if(specName==='can'||specName==='lego'){n=0;}                                     // the can folds, nothing flies off   // squeezed out sideways, under the plate
-  for(let i=0;i<14;i++){
-    if(i>=n){P.push(0,-10,0);A.push(0,0);continue;}
-    const h=hash(i+1),h2=hash(i*3.7+2),a=i*2.39996+h*0.6;
-    const dx=Math.cos(a),dz=Math.sin(a)*0.8,v=(0.9+h*1.3)*vS,vy=(1.2+h2*1.6)*vyS;
-    const p0=[dx*r0,y0+(specName==='cube'?(h2-0.5)*0.3:0),dz*r0];let g=0,tl=0;
-    for(let k=0;k<3;k++){const disc=vy*vy+9.8*(p0[1]-g);tl=(vy+Math.sqrt(Math.max(disc,0)))/4.9;g=groundAt(p0[0]+dx*v*tl,p0[2]+dz*v*tl,mode,specName==='egg_tray')+0.02;}
+  for(let i=0;i<24;i++){
+    if(i>=n){P.push(0,-10,0);A.push(0,0,0);continue;}
+    const h=hash(i+1),h2=hash(i*3.7+2),h3=hash(i*5.3+4),a=i*2.39996+h*0.6;
+    const sz=sizes?sizes[i]:0, small=sizes?Math.min(0.03/sz,3):1;     // small chips fly faster
+    const dx=Math.cos(a),dz=Math.sin(a)*0.8,v=(0.5+h*1.0)*vS*Math.sqrt(small),vy=(0.4+h2*1.4)*vyS*Math.sqrt(small);
+    const yy=yH?y0+yH*(0.2+0.6*h3):y0+(specName==='cube'?(h2-0.5)*0.3:0);
+    const p0=[dx*r0,yy,dz*r0];let g=0,tl=0;
+    for(let k=0;k<3;k++){const disc=vy*vy+9.8*(p0[1]-g);tl=(vy+Math.sqrt(Math.max(disc,0)))/4.9;g=groundAt(p0[0]+dx*v*tl,p0[2]+dz*v*tl,mode,specName==='egg_tray')+(sz?sz*0.75:0.02);}
     const t=Math.min(tb,tl);let x=p0[0]+dx*v*t,y=p0[1]+vy*t-4.9*t*t,z=p0[2]+dz*v*t;
     const sl=Math.max(tb-tl,0),k2=v*0.12*(1-Math.exp(-sl*6));x+=dx*k2;z+=dz*k2;
-    const an=(3+h*8)*t;P.push(x,y,z);A.push(an,an*0.7);
+    const an=(3+h*8)*t*(sizes?Math.sqrt(small):1)+h3*6.28;P.push(x,y,z);A.push(an,an*0.7+h2*3.1,sz);
   }
-  return {P,A,n,conc};
+  const mn=[9,9,9],mx=[-9,-9,-9];
+  for(let i=0;i<n;i++)for(let k=0;k<3;k++){const m=(A[i*3+2]||0.09)*2.6;mn[k]=Math.min(mn[k],P[i*3+k]-m);mx[k]=Math.max(mx[k],P[i*3+k]+m);}
+  return {P,A,n,conc,mn,mx};
 }
 const CYLH=0.30;
 const CONTACT={cylinder:0.42+2*CYLH,femur_section:0.42+2*CYLH,egg_side:0.82,egg_up:0.98,cube:0.86,egg_tray:0.685,can:1.49,lego:0.42+0.267+0.047};
@@ -664,7 +708,7 @@ function sceneState(T,t){
   s.shake=[Math.sin(t*53)*0.004*trem,Math.cos(t*61)*0.003*trem];
   if(broken){const d=Math.exp(-s.tb*7)*(r.material==='concrete'||isBone(r.material)?0.09:0.06);s.shake[0]+=Math.sin(s.tb*90)*d;s.shake[1]+=Math.cos(s.tb*77)*d;}
   s.crackAmt=((spec==='lego'||isCyl(spec))&&r.hold)?0:sm(R.breakT-0.7,R.breakT,t);
-  if(broken) s.frag=frags(s.tb,spec,s.mode);
+  if(broken) s.frag=frags(s.tb,spec,s.mode,r.material);
   // camera: per-round slow drift, push-in during the question
   const lt=t-R.start;
   s.camAng=0.62+0.10*Math.sin(lt*0.22)-0.05*sm(0,20,lt)+(R.i%2?-0.25:0);
@@ -700,7 +744,7 @@ gl.linkProgram(prog);gl.useProgram(prog);
 const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
 gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 const al=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
-const U={};['R','lensK','mode','spec','trayRows','plateY','jawY','snap','squash','crackAmt','broken','tb','camAng','camDist','camH','camTY','eggOff','shake','fpos','fang','fcount','fconcrete','boneMat','dropL','dropR','trap','dcrack','leak','rockR','dropH','crush','pokeOn','pokeGap','dentAmt','canBase'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+const U={};['R','lensK','mode','spec','trayRows','plateY','jawY','snap','squash','crackAmt','broken','tb','camAng','camDist','camH','camTY','eggOff','shake','fpos','fang','fbone','fbmin','fbmax','fcount','fconcrete','boneMat','dropL','dropR','trap','dcrack','leak','rockR','dropH','crush','pokeOn','pokeGap','dentAmt','canBase'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
 
 // logo texture (BREAKPOINT LAB) used as a decal in the scene
 function makeLogoTexture(){
@@ -856,8 +900,8 @@ function drawFrame(t){
   gl.uniform1f(U.lensK,(CFG&&CFG.lens)||1);
   ['mode','spec','boneMat','trayRows','plateY','jawY','snap','squash','crackAmt','broken','tb','camAng','camDist','camH','camTY','eggOff','dropL','dropR','trap','dcrack','leak','rockR','dropH','crush','pokeOn','pokeGap','dentAmt','canBase'].forEach(k=>gl.uniform1f(U[k],s[k]||0));
   gl.uniform2f(U.shake,s.shake[0],s.shake[1]);
-  const fr=s.frag||{P:new Array(42).fill(-10),A:new Array(28).fill(0),n:0,conc:false};
-  gl.uniform3fv(U.fpos,new Float32Array(fr.P));gl.uniform2fv(U.fang,new Float32Array(fr.A));
+  const fr=s.frag||{P:new Array(72).fill(-10),A:new Array(72).fill(0),n:0,conc:false};
+  gl.uniform3fv(U.fpos,new Float32Array(fr.P));gl.uniform3fv(U.fang,new Float32Array(fr.A));gl.uniform1f(U.fbone,s.boneMat>0.5&&s.boneMat<1.5?1:0);gl.uniform3fv(U.fbmin,new Float32Array(fr.mn||[0,-10,0]));gl.uniform3fv(U.fbmax,new Float32Array(fr.mx||[0,-10,0]));
   gl.uniform1f(U.fcount,fr.n);gl.uniform1f(U.fconcrete,fr.conc?1:0);
   gl.drawArrays(gl.TRIANGLES,0,3);gl.finish();
   c.imageSmoothingQuality='high';c.drawImage(document.getElementById('gl'),0,0,W,H);
