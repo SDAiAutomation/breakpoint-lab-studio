@@ -1,0 +1,6 @@
+## spring_: a metal coil spring released with a twang and a wooden thump
+  Ranked 4 files for 'a metal coil spring released with a twang and a wooden thump'. Best: spring_4.mp3 (z +2.8, plausible), spring_1.mp3 (z +2.2, weak), spring_3.mp3 (z +2.2, weak). 0 strong, 1 plausible, 2 weak match(es).
+  {"path": "/tmp/fa/spring_4.mp3", "name": "spring_4.mp3", "z": 2.81, "cosine": 0.245, "vocab_percentile": 99.4, "verdict": "plausible", "near_silent": false, "sounds_most_like": "a triangle hit (z +3.3)"}
+  {"path": "/tmp/fa/spring_1.mp3", "name": "spring_1.mp3", "z": 2.27, "cosine": 0.298, "vocab_percentile": 98.4, "verdict": "weak", "near_silent": false, "sounds_most_like": "a spacebar press (z +2.9)"}
+  {"path": "/tmp/fa/spring_3.mp3", "name": "spring_3.mp3", "z": 2.23, "cosine": 0.29, "vocab_percentile": 98.1, "verdict": "weak", "near_silent": false, "sounds_most_like": "a suction cup pop (z +2.6)"}
+  {"path": "/tmp/fa/spring_2.mp3", "name": "spring_2.mp3", "z": 1.63, "cosine": 0.221, "vocab_percentile": 93.5, "verdict": "no match", "near_silent": false, "sounds_most_like": "a suction cup pop (z +3.2)"}
