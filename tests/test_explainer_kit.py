@@ -53,9 +53,11 @@ def stills(cfg_path, out):
 def diff(a, b):
     import numpy as np
     from PIL import Image
-    x = np.asarray(Image.open(a).convert("L"), float)
-    y = np.asarray(Image.open(b).convert("L"), float)
-    return float(np.abs(x - y).mean()), float((np.abs(x - y) > 60).mean())
+    from PIL import ImageFilter
+    # blur + downscale: text anti-aliasing differs from one machine to another, a moved arrow or a changed text does not vanish
+    prep = lambda f: np.asarray(Image.open(f).convert("L").filter(ImageFilter.GaussianBlur(2)).resize((180, 320), Image.BOX), float)
+    x, y = prep(a), prep(b)
+    return float(np.abs(x - y).mean()), float((np.abs(x - y) > 35).mean())
 
 
 def main():
