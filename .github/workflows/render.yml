@@ -258,6 +258,9 @@ jobs:
         if: needs.render.result == 'success'
         run: |
           python3 engine/audio.py work/timeline.json work/audio.wav
+          if [ "$(python3 -c "import json;print(json.load(open('work/config.json')).get('engine',''))")" = explainer_kit ]; then
+            python3 tools/sound/loudnorm.py work/audio.wav work/audio_norm.wav --target -15 --tp -1 && mv work/audio_norm.wav work/audio.wav   # explainers: -15 LUFS, <= -1 dBTP
+          fi
           ffmpeg -v error -y -framerate 30 -i work/frames/f_%05d.jpg -i work/audio.wav \
             -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -af "alimiter=limit=0.84:level=0" -c:a aac -b:a 192k -shortest work/video.mp4
           python3 engine/caption.py work/config.json work/caption.txt

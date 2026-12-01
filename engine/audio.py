@@ -354,6 +354,20 @@ def main(tl_path, out_path):
                 mm = int(0.12 * SR)
                 tm = np.arange(mm) / SR
                 add(np.sin(2 * np.pi * 880 * tm) * env(mm, 0.002, 0.04), e["t0"] + 0.8 + 2.0 * k, 0.15)
+        elif ty == "chime":                                        # a reveal: two soft bell notes (the 2nd reveal a step higher)
+            base = 880.0 * (1.122 ** e.get("n", 0))
+            for k, (f0, dt) in enumerate(((base, 0.0), (base * 1.335, 0.09))):
+                m = int(0.9 * SR)
+                tm = np.arange(m) / SR
+                bell = (np.sin(2 * np.pi * f0 * tm) + 0.35 * np.sin(2 * np.pi * 2.76 * f0 * tm) * np.exp(-tm / 0.08)) * env(m, 0.003, 0.32)
+                add(bell, e["t"] + dt, 0.16)
+        elif ty == "slide":                                        # sliding: soft scrape, loudness follows the body's speed
+            v = np.asarray(e["v"], float)
+            ts = e["t"] + np.arange(len(v)) * e["dt"]
+            sp = np.interp(tt, ts, v, left=0, right=0) * (tt >= e.get("from", 0))
+            grit = lp(rng.standard_normal(n_all), 0.18) - lp(rng.standard_normal(n_all), 0.02)
+            grit *= 1 + 0.5 * (rng.random(n_all) < 0.002)           # a few grains catching
+            out += grit * lp(np.sqrt(sp), 0.002) * 0.05
         elif ty == "sample":                                       # a recorded sound from the repo (explainers: the
             add(load_sample(e["file"]), e["t"], float(e.get("gain", 0.5)))   # characters' voices, the "Remember this!" signature)
         elif ty == "cta":

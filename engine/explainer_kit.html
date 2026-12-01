@@ -41,6 +41,14 @@ function mag(cfg,expr,t){const ph=(cfg.physics||{}).phases||[];const now=ev(expr
   return now;}
 
 // ---------------------------------------------------------------- timeline
+// fx: improvements, each on by default and switched off one by one in the config ("fx": {"choices": false, ...})
+const FX_DEFAULT={choices:true,chime:true,flash:true,big_card:true,slide:true,phase_sfx:true,voices:true,signature:true};
+const fx=(cfg,k)=>{const f=cfg.fx||{};return f[k]===undefined?FX_DEFAULT[k]:!!f[k];};
+// the moments sound can hang on, all read from the config's physics and hooks (no hard-coded times):
+//   start, phase:<label> (a phase begins), phase_end:<label>, hook:<i> (the i-th reveal), remember
+function eventTimes(cfg,D){const E={start:0,remember:D.remember};
+  for(const p of ((cfg.physics||{}).phases||[])){if(p.label){E['phase:'+p.label]=p.t0;E['phase_end:'+p.label]=p.t1;}}
+  hooks(cfg).forEach((h,i)=>{E['hook:'+i]=h.t;});return E;}
 function buildTimeline(cfg){
   const D=Object.assign({forces:0.0,accel:2.2,names:3.2,eqs:5.0,eqGap:0.9,remember:9.0,end:12.0},cfg.timing||{});
   const T={events:[]},evt=e=>T.events.push(e);
@@ -50,11 +58,20 @@ function buildTimeline(cfg){
   for(const p of ((cfg.physics||{}).phases||[]))if(p.t0>0)evt({type:'card',t:p.t0});
   (cfg.equations||[]).forEach((e,i)=>evt({type:'card',t:D.eqs+i*D.eqGap}));
   evt({type:'round',t:D.remember});
-  // the series' sound signature: each character's own voice (assets/sound/explainers/<colour>.wav) when the config
-  // says so, quiet; and the same "Remember this!" on every final card
-  const SD='assets/sound/explainers/';
-  for(const v of (cfg.voices||[]))evt({type:'sample',t:v.t,file:SD+v.who+'.wav',gain:v.gain??0.24});
-  if(cfg.signature!==false)evt({type:'sample',t:D.remember+0.1,file:SD+'remember_this.wav',gain:0.75});
+  const SD='assets/sound/explainers/',ET=eventTimes(cfg,D);
+  // a satisfying chime on each reveal
+  if(fx(cfg,'chime'))hooks(cfg).forEach((h,i)=>evt({type:'chime',t:h.t,n:i}));
+  // a phase can name its physical sound (e.g. the spring's release when the launch phase starts)
+  if(fx(cfg,'phase_sfx'))for(const p of ((cfg.physics||{}).phases||[]))if(p.sfx)evt({type:'sample',t:p.t0,file:SD+p.sfx+'.wav',gain:p.sfx_gain??0.5,src:'phase:'+p.label});
+  // sliding: a soft scrape whose loudness follows the body's real speed (from the scene's velocity anchor)
+  const V=cfg.velocity;if(fx(cfg,'slide')&&V&&cfg.proj&&cfg.proj.poses){const P=cfg.proj.poses,v=[],dt=0.1;
+    for(let t=0;t<D.end;t+=dt){const e=P[poseKey(Math.round(t*FPS))];const a=e&&e[V.at],b=e&&e[V.tip||'_v'];v.push(a&&b?Math.hypot(b[0]-a[0],b[1]-a[1]):0);}
+    const mx=Math.max(...v)||1;evt({type:'slide',t:0,dt,v:v.map(x=>+(x/mx).toFixed(3)),from:V.slide_from??((cfg.physics.phases||[]).find(p=>p.check!==false)||{t0:0}).t0});}
+  // the characters' own voices (assets/sound/explainers/<colour>.wav), each tied to an event: {"who": "red", "on": "phase:Going up", "delay": 0.4}
+  if(fx(cfg,'voices'))for(const v of (cfg.voices||[])){const t0=v.on!==undefined?ET[v.on]:v.t;if(t0===undefined)throw new Error('voice: unknown event '+v.on);
+    evt({type:'sample',t:+(t0+(v.delay||0)).toFixed(3),file:SD+v.who+'.wav',gain:v.gain??0.24,src:v.on||'t'});}
+  // the series' signature: the same "Remember this!" on every final card
+  if(fx(cfg,'signature')&&cfg.signature!==false)evt({type:'sample',t:D.remember+0.1,file:SD+'remember_this.wav',gain:0.75,src:'remember'});
   return T;
 }
 let NPOSE=360;
@@ -132,6 +149,12 @@ function diagram(cfg,T,t){
     const ma=m.from!=null?sm(m.from,m.from+0.3,t)*(m.to!=null?1-sm(m.to-0.3,m.to,t):1):la(0);
     mathText(m.text,p.x+dx,p.y+18+(m.dy||0),m.size||52,COL[m.col]||COL.ink,ma,m.side==='left'?'right':m.side==='center'?'center':'left');});
   (cfg.dims||[]).forEach(D=>dim(cfg,D,t));
+  const H0=hooks(cfg)[0],CH=H0&&H0.choices;if(CH&&fx(cfg,'choices')){const p=anchor(cfg,t,CH.at);
+    const ca=sm(CH.from??0.2,(CH.from??0.2)+0.3,t)*(1-sm(H0.t+0.25,H0.t+0.7,t));
+    if(p&&ca>0)CH.dirs.forEach((dr,i)=>{const d=sdir(dr),right=i===CH.answer,win=right?sm(H0.t,H0.t+0.2,t):0,lose=right?0:sm(H0.t,H0.t+0.2,t);
+      const col=right&&win>0?(COL[CH.col]||COL.red):COL.ink,L=CH.len||150,ctr=CH.at_px?P2(p.x+CH.at_px[0],p.y+CH.at_px[1]):p,o=add(ctr,d,CH.gap??40);
+      const q=arrow(o,d,L,col,ca*(1-0.75*lose),9,!right||win<=0);   // at_px: the pair sits beside the body, off the characters
+      if(q)sans(CH.labels[i],q.x+d.x*56,q.y+d.y*56,44,col,ca*(1-0.75*lose));});}
   const V=cfg.velocity;if(V&&t>=V.from){const p=anchor(cfg,t,V.at),q0=anchor(cfg,t,V.tip||'_v');   // the body's velocity (tip anchor from the scene)
     if(p&&q0){const dx=q0.x-p.x,dy=q0.y-p.y;let L=Math.hypot(dx,dy);const va=sm(V.from,V.from+0.4,t)*(1-sm(T.remember-0.4,T.remember,t)),col=COL[V.col||'violet'];
       if(L>2){const d=P2(dx/L,dy/L);L=clamp(L,V.min||45,V.max||200);const o=P2(p.x+V.at_px[0]-d.x*L/2,p.y+V.at_px[1]-d.y*L/2),q=arrow(o,d,L,col,va,6);
@@ -142,6 +165,9 @@ function diagram(cfg,T,t){
   (cfg.forces||[]).forEach((f,k)=>{const p=anchor(cfg,t,f.at);if(!p)return;const d=sdir(f.dir),L=Math.abs(mag(cfg,f.mag,t))*(f.u||u)*g(k);
     const Hp=hooks(cfg).find(h=>(h.pulse||[]).includes(f.id)),pul=Hp?1+0.35*Math.max(0,Math.sin(Math.PI*clamp((t-Hp.t+0.2)/1.2,0,1)*3)):1;
     const ga=f.from?sm(f.from,f.from+0.4,t):1;
+    if(Hp&&fx(cfg,'flash')&&L>4){const fa=Math.max(0,Math.sin(Math.PI*clamp((t-Hp.t)/0.9,0,1)));if(fa>0){const m=add(p,d,L/2),r=L*0.75+40;
+      c.save();const gr=c.createRadialGradient(m.x,m.y,0,m.x,m.y,r);gr.addColorStop(0,'rgba(255,255,255,'+(0.75*fa)+')');gr.addColorStop(1,'rgba(255,255,255,0)');
+      c.fillStyle=gr;c.beginPath();c.arc(m.x,m.y,r,0,7);c.fill();c.restore();}}
     const q=arrow(p,d,L,COL[f.col]||COL.ink,ga,(f.dash?6:9)*pul,!!f.dash);if(!seen.has(f.at)){seen.add(f.at);dot(p,la(0));}
     if(!q)return;const tc=f.col==='yellow'?COL.gold:(COL[f.col]||COL.ink),a=la(k)*ga,off=(f.off||62)*(f.side==='left'?-1:1),al=f.side==='left'?'right':'left';
     const lp=add(q,d,f.below?-6:10);                                          // label beside the tip (outside the characters)
@@ -170,11 +196,13 @@ function overlay(cfg,T,t){
     HS.forEach((H,k)=>{const ra2=ta*sm(H.t,H.t+0.3,t)*out(k);if(ra2<=0)return;
       (H.answer||[]).forEach((l,i)=>sans(l,W/2,428+i*66,56,COL[H.answer_color]||COL.ink,ra2));});
   } else sans(cfg.title||'',W/2,392,64,COL.ink,ta);
-  let yy=412;
-  (cfg.equations||[]).forEach((e,i)=>{const t0=T.eqs+i*T.eqGap;const big=!!e.big,sz=big?66:50,y0=yy+(big?14:0);yy+=big?92:64;if(t<t0)return;const a=sm(t0,t0+0.25,t),dy=(1-a)*18,y=y0+dy;
-    if(big){mathText(e.text,W/2,y,sz,COL.ink,a);if(e.note)sans(e.note,W/2,y+40,32,COL.sub,a);return;}   // big: its note in small below (the law's name)
-    if(e.note){const w=mathWidth(e.text,56);c.font='700 34px P, DJ';const nw=c.measureText(e.note).width+26;const x0=W/2-(w+nw)/2;
-      mathText(e.text,x0,y,56,COL[e.color]||COL.ink,a,'left');sans(e.note,x0+w+26,y-16,34,COL.sub,a,'left');}
+  let K=1;if(fx(cfg,'big_card')){let wmax=0;for(const e of (cfg.equations||[])){const mw=mathWidth(e.text,e.big?66:56);c.font='700 34px P, DJ';wmax=Math.max(wmax,mw+(e.note&&!e.big?c.measureText(e.note).width+26:0));}
+    K=1+(Math.min(1.22,980/Math.max(wmax,1))-1)*sm(T.remember,T.remember+0.5,t);K=Math.max(1,K);}
+  let yy=412-(K-1)*60;const Y=v=>412-(K-1)*60+(v-412)*K;
+  (cfg.equations||[]).forEach((e,i)=>{const t0=T.eqs+i*T.eqGap;const big=!!e.big,sz=(big?66:50)*K,y0=Y(yy+(big?14:0));yy+=big?92:64;if(t<t0)return;const a=sm(t0,t0+0.25,t),dy=(1-a)*18,y=y0+dy;
+    if(big){mathText(e.text,W/2,y,sz,COL.ink,a);if(e.note)sans(e.note,W/2,y+40*K,32*K,COL.sub,a);return;}   // big: its note in small below (the law's name)
+    if(e.note){const w=mathWidth(e.text,56*K);c.font=`700 ${34*K}px P, DJ`;const nw=c.measureText(e.note).width+26;const x0=W/2-(w+nw)/2;
+      mathText(e.text,x0,y,56*K,COL[e.color]||COL.ink,a,'left');sans(e.note,x0+w+26,y-16*K,34*K,COL.sub,a,'left');}
     else mathText(e.text,W/2,y,sz,COL[e.color]||COL.ink,a);});
   diagram(cfg,T,t);
   if(ra>0)pill(cfg.remember||'Remember this',W/2,314,32,'rgba(29,33,38,0.92)','#fff',ra);

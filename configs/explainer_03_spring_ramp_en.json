@@ -16632,23 +16632,36 @@
   "voices": [
     {
       "who": "yellow",
-      "t": 0.55
+      "on": "start",
+      "delay": 0.55
     },
     {
       "who": "blue",
-      "t": 1.9
+      "on": "phase:Going up",
+      "delay": 0.4
     },
     {
       "who": "red",
-      "t": 3.4
+      "on": "hook:0",
+      "delay": 0.8
     },
     {
       "who": "green",
-      "t": 6.7
+      "on": "phase_end:Going up",
+      "delay": -0.5
     },
     {
       "who": "red",
-      "t": 7.9
+      "on": "phase:Coming down",
+      "delay": 1.1
     }
-  ]
+  ],
+  "fx": {
+    "choices": false,
+    "flash": false,
+    "big_card": false,
+    "chime": false,
+    "slide": false,
+    "phase_sfx": false
+  }
 }

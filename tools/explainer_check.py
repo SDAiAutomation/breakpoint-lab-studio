@@ -82,6 +82,28 @@ def check(cfg):
                 a_arrow = ev(A["mag"], v)
                 if abs(a_arrow * ux - ax) > 1e-6 or abs(a_arrow * uy - ay) > 1e-6:
                     errs.append(f"[{tag}] accel arrow on {b['at']} ({a_arrow * ux:.3f}, {a_arrow * uy:.3f}) != body a ({ax:.3f}, {ay:.3f})")
+    # answer arrows (hook "choices"): two opposite directions, the right one = the direction of the force asked about
+    H = cfg.get("hook")
+    H0 = (H[0] if isinstance(H, list) else H) if H else None
+    ch = (H0 or {}).get("choices")
+    if ch:
+        dirs = [unit(d) for d in ch.get("dirs", [])]
+        if len(dirs) != 2:
+            errs.append("choices: exactly two arrows")
+        else:
+            if abs(dirs[0][0] * dirs[1][0] + dirs[0][1] * dirs[1][1] + 1) > 1e-6:
+                errs.append("choices: the two arrows must point in opposite directions")
+            fid, ans = ch.get("force"), ch.get("answer")
+            if fid not in F or ans not in (0, 1):
+                errs.append("choices: 'force' must name a force and 'answer' be 0 or 1")
+            else:
+                ph = next((p for p, v in phases(cfg) if p.get("t0", 0) <= H0["t"] < p.get("t1", 1e9)), None)
+                v = next((v for p, v in phases(cfg) if p is ph), dict(cfg.get("physics") or {}))
+                fd = unit(F[fid]["dir"])
+                if ev(F[fid]["mag"], v) <= 0:
+                    errs.append(f"choices: force {fid} is zero when the answer is revealed")
+                elif abs(fd[0] * dirs[ans][0] + fd[1] * dirs[ans][1] - 1) > 1e-6:
+                    errs.append(f"choices: the right arrow ({ans}) does not point along force {fid}")
     # layout
     P = (cfg.get("proj") or {}).get("poses") or {}
     if not P:
@@ -111,6 +133,21 @@ def check(cfg):
             tx, ty = x + ux * L, y - uy * L
             if not (40 <= tx <= 1040 and 600 <= ty <= 1440):
                 errs.append(f"{key}: tip of {fid} at ({tx:.0f}, {ty:.0f}) outside the scene area")
+    # answer arrows on screen: each arrow + its label inside the scene area while they show (until the first reveal)
+    if ch and P:
+        gap, L = ch.get("gap", 40), ch.get("len", 150)
+        ox, oy = ch.get("at_px", [0, 0])
+        for key in sorted(P):
+            t = int(key[1:]) / 30.0
+            if t < ch.get("from", 0.2) or t > H0["t"] + 0.7 or ch.get("at") not in P[key]:
+                continue
+            x, y = P[key][ch["at"]]
+            for i, (dx, dy) in enumerate(ch["dirs"]):
+                ux, uy = unit([dx, dy])
+                tip = (x + ox + ux * (gap + L + 56), y + oy - uy * (gap + L + 56))
+                half = 26 * len(ch["labels"][i]) / 2                                     # label ~26 px per letter at 44 px
+                if not (40 <= tip[0] - half and tip[0] + half <= 1040 and 600 <= tip[1] - 22 and tip[1] + 22 <= 1440):
+                    errs.append(f"{key}: answer arrow '{ch['labels'][i]}' outside the scene area ({tip[0]:.0f}, {tip[1]:.0f})")
     return errs
 
 
