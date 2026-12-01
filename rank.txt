@@ -1,0 +1,30 @@
+## red_: a small cartoon creature grunting with effort while pushing
+  summary
+  query
+  n_files
+  results
+  skipped
+## blue_: a small cartoon creature saying oof when squashed
+  summary
+  query
+  n_files
+  results
+  skipped
+## green_: a small cartoon creature saying whoa in surprise
+  summary
+  query
+  n_files
+  results
+  skipped
+## yellow_: a small cartoon creature cheering yay
+  summary
+  query
+  n_files
+  results
+  skipped
+## remember_: a friendly man saying remember this
+  summary
+  query
+  n_files
+  results
+  skipped
