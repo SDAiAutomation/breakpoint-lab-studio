@@ -1,0 +1,257 @@
+{
+  "id": "explainer-04-pulled-crate-en",
+  "engine": "explainer_kit",
+  "blender_scene": "tools/blender/explainers/pulled_crate.py",
+  "series": "BREAKPOINT LAB · EXPLAINER 04",
+  "handle": "@BreakpointLabTV",
+  "title": "Crate pulled at an angle",
+  "npose": 465,
+  "unit": 220,
+  "timing": {
+    "forces": 0.3,
+    "accel": 3.4,
+    "names": 4.2,
+    "eqs": 10.4,
+    "eqGap": 0.8,
+    "remember": 13.4,
+    "end": 15.5
+  },
+  "hook": [
+    {
+      "question": [
+        "Pulled at an angle:",
+        "is N bigger, smaller",
+        "or equal to mg?"
+      ],
+      "answer": [
+        "Smaller!",
+        "The rope lifts the crate."
+      ],
+      "answer_color": "blue",
+      "t": 2.8,
+      "pulse": [
+        "N",
+        "F"
+      ]
+    },
+    {
+      "answer": [
+        "Less N, less friction:",
+        "pull sleds at an angle!"
+      ],
+      "answer_color": "red",
+      "t": 7.0,
+      "pulse": [
+        "f"
+      ]
+    }
+  ],
+  "physics": {
+    "m": 1,
+    "g": 1,
+    "th": 0.628319,
+    "F": 0.630466,
+    "mu": 0.548,
+    "pull": 0,
+    "phases": [
+      {
+        "t0": 0.0,
+        "t1": 1.0,
+        "label": "At rest",
+        "a": 0,
+        "pull": 0
+      },
+      {
+        "t0": 1.0,
+        "t1": 15.5,
+        "label": "Pulling",
+        "a": 0.165135,
+        "pull": 1
+      }
+    ]
+  },
+  "forces": [
+    {
+      "id": "N",
+      "at": "c",
+      "dir": [
+        0,
+        1
+      ],
+      "mag": "m*g-F*sin(th)*pull",
+      "col": "blue",
+      "name": "Normal",
+      "sym": "^N",
+      "side": "left",
+      "off": 40,
+      "from": 0.3
+    },
+    {
+      "id": "W",
+      "at": "c",
+      "dir": [
+        0,
+        -1
+      ],
+      "mag": "m*g",
+      "col": "green",
+      "name": "Weight",
+      "sym": "mg",
+      "side": "right",
+      "below": true,
+      "from": 0.3
+    },
+    {
+      "id": "F",
+      "at": "c",
+      "dir": [
+        0.809017,
+        0.587785
+      ],
+      "mag": "F*pull",
+      "col": "yellow",
+      "name": "Pull",
+      "sym": "^F",
+      "side": "left",
+      "from": 0.3
+    },
+    {
+      "id": "f",
+      "at": "b",
+      "dir": [
+        -1,
+        0
+      ],
+      "mag": "mu*(m*g-F*sin(th))*pull",
+      "col": "red",
+      "name": "Friction",
+      "sym": "^f",
+      "side": "left",
+      "below": true,
+      "off": 40,
+      "from": 0.3
+    }
+  ],
+  "bodies": [
+    {
+      "at": "c",
+      "m": "m",
+      "forces": [
+        "N",
+        "W",
+        "F",
+        "f"
+      ],
+      "a": [
+        "a",
+        "0"
+      ]
+    }
+  ],
+  "accel": [
+    {
+      "at": "c",
+      "dir": [
+        1,
+        0
+      ],
+      "mag": "a",
+      "scale": 1.0,
+      "side": "right",
+      "at_px": [
+        -300,
+        -60
+      ],
+      "label_dx": -30,
+      "label_dy2": 10,
+      "label_dy": -130,
+      "label_align": "center",
+      "pill": false
+    }
+  ],
+  "velocity": {
+    "at": "c",
+    "at_px": [
+      -300,
+      -150
+    ],
+    "scale": 25,
+    "from": 3.4,
+    "min": 60
+  },
+  "axis": {
+    "x": 860,
+    "y": 700,
+    "dir": [
+      1,
+      0
+    ],
+    "len": 110,
+    "label": "+x",
+    "from": 3.4
+  },
+  "equations": [
+    {
+      "text": "F cosθ - μN = ma",
+      "color": "ink",
+      "note": "along"
+    },
+    {
+      "text": "N + F sinθ = mg",
+      "color": "ink",
+      "note": "vertical"
+    },
+    {
+      "text": "N = mg - F sinθ",
+      "big": true,
+      "note": "the rope lifts the crate"
+    }
+  ],
+  "remember": "Remember this",
+  "source": [
+    "Crate pulled at 36°: The Physics Classroom, Forces in 2D, problem 9",
+    "Newton's 2nd law, kinetic friction f = μN"
+  ],
+  "sources_detail": [
+    "The exercise: a 112 kg crate of books is pulled across a vinyl floor by a 692 N force at 36.0 degrees above the horizontal, mu = 0.548 (The Physics Classroom, Forces in 2D, Legacy Problem #9, https://www.physicsclassroom.com/calcpad/forces-in-2d/legacy-problems/9, g = 9.8 N/kg).",
+    "Vertically the crate does not move: N + F sin(theta) = mg, so N = mg - F sin(theta) = 1097.6 - 406.7 = 690.9 N: SMALLER than its weight, because the rope pulls it up a little. Horizontally: F cos(theta) - mu N = ma: 559.8 - 378.6 = 181.3 N, a = 1.62 m/s^2.",
+    "Less N means less friction (f = mu N = 378.6 N instead of mu mg = 601.5 N if the rope pulled horizontally with the same vertical load): that is why a sled or a suitcase is pulled with the rope or handle at an angle.",
+    "On screen: symbols only; the arrows are to scale with the exercise's ratios (mg = 1: F = 0.630, N = 0.629, f = 0.345, a = 0.165 g), and tools/explainer_check.py checks N + mg + F + f = m a at rest and while pulling. The motion is slowed down. Blue (N) is drawn less squashed while the rope pulls: its squash shows the size of N."
+  ],
+  "caption": "Pulled at an angle: is the normal force N bigger, smaller or equal to mg? 👇 #physics #forces #studytok",
+  "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+  "keywords": "physics, normal force, friction, pulling at an angle, free body diagram, Newton's second law, forces",
+  "description": [
+    "A crate is pulled by a rope at 36 degrees across a table, with friction. Its forces are played by characters: yellow pulls (F), blue (the normal force N) is squeezed under the crate, green (the weight mg) hangs below, and red (friction f) holds it back.",
+    "Most students write N = mg. But the rope also pulls UP (F sin(theta)), so the table has less to hold: N = mg - F sin(theta), smaller than the weight. Less N means less friction (f = mu N): that is why you pull a sled at an angle.",
+    "Numbers from The Physics Classroom exercise: 112 kg, 692 N at 36 degrees, mu = 0.548: N = 691 N instead of 1098 N, a = 1.62 m/s^2. Animation made in 3D (Blender), slowed down, not filmed."
+  ],
+  "cover_t": 14.0,
+  "cover_question": "Pulled at an angle: N vs mg?",
+  "cover_bet": "Save it for your exam",
+  "sound": {
+    "mode": "synth"
+  },
+  "voices": [
+    {
+      "who": "blue",
+      "on": "start",
+      "delay": 0.4
+    },
+    {
+      "who": "red",
+      "on": "phase:Pulling",
+      "delay": 0.25
+    },
+    {
+      "who": "yellow",
+      "on": "phase:Pulling",
+      "delay": 1.0
+    },
+    {
+      "who": "green",
+      "on": "hook:1",
+      "delay": -1.8
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+"""Explainer 04 (kit system module): a crate pulled by a rope at 36 degrees along a horizontal table, with friction.
+
+The Physics Classroom, Forces in 2D, Legacy Problem #9: 112 kg, 692 N at 36.0 deg, mu = 0.548 -> N = 690.9 N (< mg =
+1097.6 N), a = 1.62 m/s^2. The point of the episode: pulling at an angle LIFTS the crate a little, so N < mg.
+
+  0 - T_PULL   the crate rests: N = mg, blue (N) squashed flat under it, red (friction) idle behind it, yellow grabs the
+               rope (winds up, leaning back more and more)
+  T_PULL -     yellow pulls (F at 36 deg): the crate slides to the right, speeding up slowly (slowed-down motion, the real
+               a = 0.165 g); blue is LESS squashed (N = mg - F sin 36), the crate rises with it; red holds it back
+  green        = mg, hangs under the table from a trolley on the crate's vertical
+The camera follows the crate (half its move): start and end stay in frame.
+
+    blender -b -P tools/blender/explainers/pulled_crate.py -- --out work/stills --keys f000,f030,f090,f300 --samples 64
+"""
+import math
+import os
+import sys
+
+from mathutils import Matrix, Vector
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import explainer_kit as K_                       # noqa: E402
+
+FPS, NPOSE = 30, 465
+Z, XA = K_.Z, K_.XA
+U = Vector((1, 0, 0))                            # along the table (motion)
+NN = Vector((0, 0, 1))                           # out of the table
+TH = math.radians(36.0)                          # rope angle above the horizontal
+DR = Vector((math.cos(TH), 0, math.sin(TH)))     # rope direction
+F_MG, MU = 692.0 / (112 * 9.8), 0.548            # F / mg = 0.630, kinetic friction
+N_MG = 1 - F_MG * math.sin(TH)                   # N / mg while pulling = 0.629
+ZC = 2.20                                        # table top centre height (green has room below)
+PT, PL = 0.28, 6.0                               # table thickness, length (s from -3.2 to 2.8)
+S_MID = -0.2
+CRATE = 0.78
+BLUE_REST, BLUE_PULL = 0.22, 0.34                # blue's thickness: squashed by mg, less by 0.63 mg (shows N < mg)
+S0 = -1.55                                       # crate centre at rest
+T_PULL, T_EASE, T_END = 1.0, 0.35, 15.5
+TRAVEL = 1.75                                    # metres travelled by the end (slowed down, constant a)
+A = 2 * TRAVEL / (T_END - T_PULL) ** 2
+ROPE = 1.10                                      # attach point -> yellow's hands
+ATT_H = 0.17                                     # rope attach height above the crate's bottom face
+V_SCALE = 2.6                                    # velocity arrow: metres of arrow per m/s (slowed motion)
+CAM_K = 300
+CAMERA = dict(z=1.8, d=3200 / CAM_K, lens=60)
+PLINTH = False                                   # the logo is on the table's front face
+S = {}
+
+
+def on_top(s, h=0.0):
+    return Vector((0, 0, ZC)) + U * s + NN * (PT / 2 + h)
+
+
+def pull(k):
+    """0 before T_PULL, eased to 1 over T_EASE (same easing as the engine's arrows at a phase change)"""
+    x = min(1.0, max(0.0, (k / FPS - T_PULL) / T_EASE))
+    return x * x * (3 - 2 * x)
+
+
+def blue_t(k):
+    return BLUE_REST + (BLUE_PULL - BLUE_REST) * pull(k)
+
+
+def crate_s(k):
+    t = k / FPS
+    return S0 if t < T_PULL else S0 + 0.5 * A * (t - T_PULL) ** 2
+
+
+def crate_c(k):
+    return on_top(crate_s(k), blue_t(k) + CRATE / 2)
+
+
+def att(k):
+    c = crate_c(k)
+    return c + U * (CRATE / 2) - NN * (CRATE / 2 - ATT_H)
+
+
+def anchors(k):
+    c = crate_c(k)
+    return {"c": c, "b": c - NN * (CRATE / 2),
+            "_v": c + U * (V_SCALE * (crate_s(k + 0.5) - crate_s(k - 0.5)) * FPS)}
+
+
+def camera_at(k):
+    """follows half the crate's move; crate centre near x 470 -> 600, y ~880"""
+    c = crate_c(k)
+    c0 = crate_c(0)
+    return {"x": c0.x + (c.x - c0.x) * 0.5 + 0.45, "z": c0.z - (960 - 880) / CAM_K}
+
+
+def build(K):
+    m = K.mats
+    grey = K.X.mat("Plank", **{"Base Color": (0.55, 0.56, 0.58, 1), "Roughness": 0.55})
+    K.box(Vector((0, 0, ZC)) + U * S_MID, (PL, 1.1, PT), grey, bevel=0.02)
+    for s in (-2.8, 2.4):                                        # two legs to the floor, behind green's path
+        top = on_top(s, -PT)
+        K.box((top.x, 0.38, top.z / 2), (0.10, 0.10, top.z), m["frame"], bevel=0.01)
+    lg = K.logo(-0.553, 0, 0.17)                                 # the logo on the table's front face, mid-travel
+    lg.location = on_top(-0.75, -PT / 2 - 0.03) + Vector((0, -0.553, 0))
+    lg.rotation_euler = Matrix.Rotation(math.pi / 2, 4, 'X').to_euler()
+
+
+def pose(K, k):
+    m, X = K.mats, K.X
+    t = k / FPS
+    p = pull(k)
+    s = crate_s(k)
+    c = crate_c(k)
+    bt = blue_t(k)
+    # the crate (wood, braces on its front face)
+    K.box(c, (CRATE, CRATE, CRATE), m["wood"], bevel=0.015)
+    fy = -CRATE / 2 - 0.02
+    for a, b in (((-1, -1), (1, -1)), ((-1, 1), (1, 1)), ((-1, -1), (-1, 1)), ((1, -1), (1, 1)), ((-1, -1), (1, 1)), ((-1, 1), (1, -1))):
+        pa = c + U * a[0] * CRATE * 0.44 + NN * a[1] * CRATE * 0.44 + Vector((0, fy, 0))
+        pb = c + U * b[0] * CRATE * 0.44 + NN * b[1] * CRATE * 0.44 + Vector((0, fy, 0))
+        v = pb - pa
+        bo = K.box((pa + pb) / 2, (0.075, 0.03, v.length), m["wood"])
+        bo.rotation_euler = v.to_track_quat('Z', 'Y').to_euler()
+    # blue (N): squeezed between the table and the crate; less squashed once the rope pulls (N = mg - F sin 36)
+    bc = on_top(s, bt / 2)
+    X.capsule(bc, U, 0.52, bt / 2, m["blue"])
+    for sg in (-0.30, 0.30):
+        hand = bc + U * sg * 1.05 + NN * (bt / 2 - 0.02) + Vector((0, -0.17, 0))
+        X.seg(bc + U * sg * 0.8 + Vector((0, -0.08, 0)), hand, 0.04, m["blue"])
+        X.ball(hand, 0.06, m["blue"], scale=(1.3, 1.3, 0.6))
+    X.face(bc, NN, Vector((0, -1, 0)), U, bt / 2, "happy" if p > 0.5 else "tired", m, lid=m["blue"])
+    # the rope: from a ring low on the crate's front face, at 36 deg, to yellow's hands
+    a0 = att(k)
+    hands_mid = a0 + DR * ROPE
+    K.seg(a0 - U * 0.02, hands_mid, 0.03, m["rope"])
+    K.ring(a0 + U * 0.01, 0.05, 0.012, m["alu"], axis='X')
+    # yellow (F): stands ahead on the table, both hands on the rope, leaning back; winds up before the pull
+    wob = 0.025 * math.sin(2 * math.pi * t / 0.8) * (1 if p > 0 else 0)
+    lean_back = 0.15 + 0.55 * min(1.0, t / T_PULL)
+    feet = (on_top(hands_mid.x + 0.30 + wob) + Vector((0, -0.12, 0)), on_top(hands_mid.x + 0.52 - wob) + Vector((0, 0.11, 0)))
+    yl = (Z + U * lean_back).normalized()
+    hands = (hands_mid + Vector((0, -0.07, 0)) - DR * 0.06, hands_mid + Vector((0, 0.07, 0)) + DR * 0.06)
+    K.char("yellow", feet, yl, hands, "strain" if p > 0 else "happy", m, height=0.44, r=0.21)
+    # red (friction): behind the crate, pulling it back (against the motion) once it slides; idle before
+    back = c - U * (CRATE / 2 + 0.03)
+    if p <= 0:
+        rf = (on_top(s - CRATE / 2 - 0.62) + Vector((0, -0.12, 0)), on_top(s - CRATE / 2 - 0.40) + Vector((0, 0.11, 0)))
+        rh = (back - U * 0.05 - NN * 0.18 + Vector((0, -0.15, 0)), back - U * 0.05 - NN * 0.22 + Vector((0, 0.13, 0)))
+        K.char("red", rf, Z, rh, "smug", m, height=0.36, r=0.19, gaze=1.0)
+    else:
+        w2 = 0.03 * math.sin(2 * math.pi * t / 0.7)
+        rf = (on_top(s - CRATE / 2 - 0.78 + w2) + Vector((0, -0.13, 0)), on_top(s - CRATE / 2 - 0.62 - w2) + Vector((0, 0.11, 0)))
+        rl = (NN - U * 0.65 * p).normalized()
+        rh = (back - NN * 0.02 + Vector((0, -0.15, 0)), back - NN * 0.10 + Vector((0, 0.13, 0)))
+        K.char("red", rf, rl, rh, "strain", m, height=0.36, r=0.19, gaze=1.0)
+    # green (mg): hangs under the table from a trolley on the crate's vertical
+    under = Vector((c.x, -0.20, ZC - PT / 2))
+    tr = K.box(under - Vector((0, 0, 0.04)), (0.20, 0.10, 0.08), m["frame"], bevel=0.01)
+    hook = under - Vector((0, 0, 0.10))
+    K.seg(under - Vector((0, 0, 0.06)), hook, 0.02, m["alu"])
+    K.hanging_green(hook, 0.15, 0.26, "worried", sway_deg=4 * math.sin(2 * math.pi * t / 1.5) + 3 * min(1.0, p * (t - T_PULL)))
+    S["last"] = tr
+
+
+def extra(K):
+    return {}
+
+
+if __name__ == "__main__" and "--" in sys.argv:
+    K_.main(sys.modules[__name__])
