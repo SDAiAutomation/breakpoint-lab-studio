@@ -1,0 +1,55 @@
+ep04_sound_demo_v2.mp4: 0:00.00-0:16.00 (16.0 s). Loudness -15.5 LUFS integrated, true peak -1.4 dBTP, LRA 9.7 LU; loudest 0:11.50-0:14.50 (-15.1 LUFS short-term). 2 stop-down(s)/gap(s): 0:00.20 0.3 s drop, 0:00.95 0.6 s drop. Beat grid: ~113 BPM (weak pulse, clarity 0.27, 31 beats). 2 section(s): 0:00.00-0:08.30 also: pink noise, ding (AST); 0:08.30-0:16.00 also: pink noise, white noise (AST) | voice: person breathing. 41 events (2.6/s); 41 tagged (15 voice, 7 note, 6 foley, 5 drum, 3 whoosh, 2 riser, 2 key, 1 ui; tags are hints). Strongest accents over a running bed: 0:00.03 +38 dB (lego bricks clicking), 0:00.56 +34 dB (spacebar press), 0:01.51 +28 dB (glockenspiel note). Sync to 17 cues: 76% have an onset within 40 ms (chance 17%), 94% within 100 ms, median |offset| 18 ms; 35% land on a strong accent (>= 20 dB over the bed) within 40 ms (chance 4%); 53% on the beat grid (chance 19%); 1 only by a level peak (soft whoosh / swell?).
+
+SECTIONS
+  0:00.00-0:08.30  also: pink noise, ding (AST)  -15 LUFS  [AST music 0.18, speech 0.19]
+  0:08.30-0:16.00  also: pink noise, white noise (AST) | voice: person breathing  -16 LUFS  [AST music 0.01, speech 0.81]
+
+TRANSCRIPT   time  kind   what (CLAP tag / runner-up)                     peak  over bed  length  centroid  | sync
+== 0:00.00-0:08.30  also: pink noise, ding (AST)
+ 0:00.03  FOLEY  lego bricks clicking / bell chime                -5.2 dBFS +38.5 dB   155 ms  2.6 kHz  [AST Sound effect 0.06]  | cue +29 ms OK; cue -21 ms OK; strong accent (summary)
+ 0:00.09  FOLEY? glass clinking / bell chime                      -9.1 dBFS  +0.1 dB   150 ms  2.7 kHz
+ 0:00.20  GAP    drop 0.35 s (-46 LUFS)
+ 0:00.38  RISER? reverse cymbal swell / camera shutter click      -7.1 dBFS  +0.0 dB   419 ms   617 Hz
+ 0:00.43  VOICE? breath / bubble pop                              -7.1 dBFS  +2.7 dB  2000 ms   382 Hz
+ 0:00.56  KEY    spacebar press / camera shutter click            -7.1 dBFS +34.4 dB   420 ms  3.3 kHz  [AST Speech 0.30]  | cue +7 ms OK; strong accent (summary)
+ 0:00.70  RISER  reverse cymbal swell / whip pan whoosh transit   -9.4 dBFS +30.1 dB    21 ms  2.6 kHz  [AST Caw 0.13]
+ 0:00.95  GAP    drop 0.55 s (-46 LUFS)
+ 0:01.51  NOTE   glockenspiel note / breath                       -9.8 dBFS +27.6 dB  2000 ms  2.1 kHz  [AST Ding 0.59]  | cue +11 ms OK; strong accent (summary)
+ 0:01.91  VOICE? breath / punchy impact hit                       -7.4 dBFS  +6.0 dB   100 ms   453 Hz  [AST Speech 0.32]  | cue +12 ms OK
+ 0:02.61  NOTE   glockenspiel note / notification ding            -1.4 dBFS +21.6 dB  1174 ms   196 Hz  [AST Ding 0.07]  | cue +7 ms OK
+ 0:02.66  NOTE   glockenspiel note / notification ding            -1.8 dBFS +20.1 dB  1091 ms   571 Hz
+ 0:03.01  NOTE?  glockenspiel note / notification ding            -4.1 dBFS  +4.8 dB   287 ms  1.5 kHz  | cue +7 ms OK
+ 0:03.41  VOICE? short vocal sound / whip pan whoosh transition   -6.5 dBFS  +5.4 dB   341 ms  2.9 kHz  [AST Speech 0.27]  | cue +14 ms OK
+ 0:05.18  DRUM?  hi-hat / breath                                 -21.6 dBFS  +1.0 dB   131 ms  2.3 kHz
+ 0:05.37  VOICE? breath / leaves rustling                        -19.1 dBFS  +1.4 dB   284 ms  2.3 kHz
+ 0:05.71  KEY?   spacebar press / camera shutter click           -21.2 dBFS  +1.1 dB   221 ms  2.7 kHz
+ 0:06.32  UI     camera shutter click / whip pan whoosh transit   -6.8 dBFS +16.0 dB   435 ms  3.5 kHz  [AST Speech 0.35]  | cue +18 ms OK
+ 0:06.84  NOTE?  glockenspiel note / notification ding            -1.5 dBFS  +8.8 dB   676 ms  1.5 kHz  | cue +38 ms OK
+ 0:07.01  NOTE   glockenspiel note / notification ding            -1.5 dBFS +19.9 dB   423 ms   213 Hz  [AST Ding 0.54]  | cue +6 ms OK
+ 0:07.13  NOTE   glockenspiel note / notification ding            -2.6 dBFS +25.1 dB   320 ms  1.3 kHz  [AST Ding 0.51]
+ 0:07.91  VOICE? short vocal sound / swoosh passing by            -6.4 dBFS +11.3 dB   364 ms  3.0 kHz  [AST Speech 0.31]  | cue +13 ms OK
+== 0:08.30-0:16.00  also: pink noise, white noise (AST) | voice: person breathing
+ 0:10.64  VOICE  breath / paper rustling                         -11.0 dBFS +14.0 dB  1437 ms  2.0 kHz  [AST Scratch 0.11]  | cue +43 ms near
+ 0:10.79  WHOOSH? fast air whoosh / breath                        -11.4 dBFS  +9.7 dB    18 ms  1.2 kHz
+ 0:11.03  VOICE? breath / fast air whoosh                         -5.4 dBFS  +9.9 dB    15 ms  1.5 kHz
+ 0:11.40  CUE    pencil  no onset; level peak +70 ms, rising 10 dB (a soft whoosh / swell, or just the bed?)  <- CHECK
+ 0:11.60  WHOOSH? fast air whoosh / breath                        -11.9 dBFS  +9.2 dB   202 ms  3.3 kHz
+ 0:12.24  VOICE  breath / paper rustling                         -11.1 dBFS +14.0 dB   571 ms  2.0 kHz  [AST Scratch 0.07]  | cue +39 ms OK
+ 0:12.40  WHOOSH? fast air whoosh                                 -11.3 dBFS  +8.3 dB    14 ms  1.4 kHz
+ 0:12.50  VOICE? breath / fast air whoosh                        -13.0 dBFS  +5.1 dB    58 ms  2.4 kHz
+ 0:12.63  VOICE? breath / bubble pop                              -5.2 dBFS +10.7 dB    30 ms  1.5 kHz  [AST Pink noise 0.12]
+ 0:13.65  VOICE  speech (AST 0.54) / leaves rustling              -1.4 dBFS +14.5 dB  1171 ms  1.7 kHz  [AST Speech 0.54]  | cue +50 ms near; cue -50 ms near
+ 0:13.92  VOICE  speech (AST 0.59) / leaves rustling              -1.5 dBFS +24.3 dB   340 ms   930 Hz  [AST Speech 0.59]
+ 0:14.12  FOLEY? bubble pop / chat message pop                    -1.5 dBFS  +4.7 dB   255 ms   475 Hz
+ 0:14.33  VOICE? short vocal sound / notification ding            -1.5 dBFS  +9.7 dB    81 ms  1.3 kHz
+ 0:14.39  VOICE? breath / wooden block hit                        -3.6 dBFS  +0.0 dB    25 ms  1.2 kHz
+ 0:14.52  VOICE? breath / leaves rustling                        -14.2 dBFS  +0.0 dB   169 ms  7.6 kHz
+ 0:15.45  FOLEY? leaves rustling / hi-hat                        -19.5 dBFS  +1.7 dB   171 ms  1.9 kHz
+ 0:15.51  FOLEY? leaves rustling / hi-hat                        -22.0 dBFS  +1.1 dB    21 ms  1.9 kHz
+ 0:15.60  FOLEY? leaves rustling / snare drum hit                -19.5 dBFS  +0.8 dB    16 ms  2.6 kHz
+ 0:15.69  DRUM?  snare drum hit / bubble pop                     -24.3 dBFS  +0.0 dB     4 ms  3.0 kHz
+ 0:15.77  DRUM?  snare drum hit / bubble pop                     -27.1 dBFS  +0.0 dB     5 ms  3.2 kHz
+ 0:15.81  DRUM?  snare drum hit / bubble pop                     -29.1 dBFS  +0.0 dB    36 ms  3.4 kHz
+ 0:15.84  DRUM?  snare drum hit / bubble pop                     -29.5 dBFS  +0.0 dB     2 ms  2.0 kHz
+
+NOTES  times, levels, loudness and sync offsets are measurements. Event kinds / tags are CLAP guesses: '?' = the event is less than 12 dB over its bed, so its excerpt is mostly bed and the tag a weak hint (right kind about 1 in 4 on the tuning mixes, 1 in 2 for exposed events; often wrong on music and voice). Where AST ran, its speech overrides the kind with VOICE. Section genres marked ? are weak. 'over bed' = how far the event rises over the level just before it; 'silent' = that bed was below -60 (after a gap the rise means nothing). Full data: --json.

@@ -1,0 +1,1 @@
+ep04_sound_demo_v2.mp4: 16.000 s, peak -1.4 dBFS (true peak -1.4 dBTP); -15.5 LUFS, LRA 9.7 LU; noise floor -35.7 dBFS, attack 10 ms, decay 4144 ms, brightness 5534 Hz, bandwidth 20480 Hz; bands sub -14.4 low -4.9 lowmid -4.5 mid -6.1 presence -16.0 air -19.3 top -29.0 dB.
