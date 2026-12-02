@@ -3,10 +3,10 @@
 The Physics Classroom, Forces in 2D, Legacy Problem #9: 112 kg, 692 N at 36.0 deg, mu = 0.548 -> N = 690.9 N (< mg =
 1097.6 N), a = 1.62 m/s^2. The point of the episode: pulling at an angle LIFTS the crate a little, so N < mg.
 
-  0 - 3.5 s    pulled FLAT (the crate is already sliding at frame 0): N = mg, blue squashed flat, red (friction) pulls
+  0 - 2 s      pulled FLAT (the crate is already sliding at frame 0): N = mg, blue squashed flat, red (friction) pulls
                back hard, a = (F - mu mg)/m = 0.81 m/s^2
-  3.5 - 4 s    yellow raises the rope to 36 deg (same 692 N)
-  4 s -        pulled AT AN ANGLE: N = mg - F sin 36 drops, blue is less squashed (the crate rises with it), friction
+  2 - 2.5 s    yellow raises the rope to 36 deg (same 692 N)
+  2.5 s -      pulled AT AN ANGLE: N = mg - F sin 36 drops, blue is less squashed (the crate rises with it), friction
                drops, a = 1.62 m/s^2: twice as fast (slowed-down motion, the real ratio of the two)
   green        = mg, hangs on a cord from the crate, in front of the table, hands at the mg arrow's tip
 The camera follows the crate (half its move): start and end stay in frame.
@@ -22,7 +22,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import explainer_kit as K_                       # noqa: E402
 
-FPS, NPOSE = 30, 405
+FPS, NPOSE = 30, 378
 Z, XA = K_.Z, K_.XA
 U = Vector((1, 0, 0))                            # along the table (motion)
 NN = Vector((0, 0, 1))                           # out of the table
@@ -36,7 +36,7 @@ CRATE = 0.78
 BLUE_REST, BLUE_PULL = 0.22, 0.34                # blue's thickness: squashed by mg, less by 0.63 mg (shows N < mg)
 S0 = -1.40                                       # crate centre at rest
 S_MID = S0 + 0.9
-T_TILT0, T_SW, T_TILT1, T_END = 3.5, 3.75, 4.0, 13.5   # flat pull, then the rope is raised to 36 deg
+T_TILT0, T_SW, T_TILT1, T_END = 2.0, 2.25, 2.5, 12.6   # flat pull, then the rope is raised to 36 deg
 A_FLAT = F_MG - MU                               # a / g pulling flat: 0.0825
 A_ANG = F_MG * math.cos(TH) - MU * N_MG          # a / g pulling at 36 deg: 0.1651 (2x, same 692 N)
 V0 = 0.05                                        # already sliding at frame 0 (screen m/s)
