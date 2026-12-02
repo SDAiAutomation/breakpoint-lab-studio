@@ -38,13 +38,13 @@ S_MID = S0 + 0.9
 T_PULL, T_EASE, T_END = 1.0, 0.35, 15.5
 TRAVEL = 1.30                                    # metres travelled by the end (slowed down, constant a)
 A = 2 * TRAVEL / (T_END - T_PULL) ** 2
-ROPE = 0.85                                      # yellow's rope: attach point -> hands, at 36 deg
-RROPE = 0.45                                     # red's rope: back of the crate -> red's hands, horizontal
+ROPE = 0.75                                      # yellow's rope: attach point -> hands, at 36 deg
+RROPE = 0.35                                     # red's rope: back of the crate -> red's hands, horizontal
 ATT_H = 0.17                                     # ropes attach this high above the crate's bottom face
-HANG = 0.80                                      # green's cord: crate centre -> green's hands (at the mg arrow's tip)
+HANG = 0.67                                      # green's cord: crate centre -> green's hands (at the mg arrow's tip)
 GY = -0.78                                       # green hangs in front of the table
 V_SCALE = 2.6                                    # velocity arrow: metres of arrow per m/s (slowed motion)
-CAM_K = 330                                      # close-up, as episode 01
+CAM_K = 300                                      # close-up, as episode 01
 CAMERA = dict(z=1.8, d=3200 / CAM_K, lens=60)
 PLINTH = False                                   # the logo is on the table's front face
 S = {}
@@ -85,10 +85,10 @@ def anchors(k):
 
 
 def camera_at(k):
-    """follows 85 % of the crate's move (the table slides by: motion stays visible); crate centre near x 450, y ~840"""
+    """follows 85 % of the crate's move (the table slides by: motion stays visible); crate centre near x 445, y ~860"""
     c = crate_c(k)
     c0 = crate_c(0)
-    return {"x": c0.x + (c.x - c0.x) * 0.85 + (540 - 450) / CAM_K, "z": c0.z - (960 - 840) / CAM_K}
+    return {"x": c0.x + (c.x - c0.x) * 0.85 + (540 - 445) / CAM_K, "z": c0.z - (960 - 860) / CAM_K}
 
 
 def build(K):

@@ -6,7 +6,7 @@
   "handle": "@BreakpointLabTV",
   "title": "Crate pulled at an angle",
   "npose": 465,
-  "unit": 260,
+  "unit": 220,
   "timing": {
     "forces": 0.3,
     "accel": 3.4,
@@ -265,7 +265,7 @@
         0.809017,
         0.587785
       ],
-      "r": 100,
+      "r": 70,
       "label": "θ",
       "from": 0.3
     }
