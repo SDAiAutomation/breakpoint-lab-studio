@@ -153,6 +153,16 @@ function diagram(cfg,T,t){
     const ma=m.from!=null?sm(m.from,m.from+0.3,t)*(m.to!=null?1-sm(m.to-0.3,m.to,t):1):la(0);
     mathText(m.text,p.x+dx,p.y+18+(m.dy||0),m.size||52,COL[m.col]||COL.ink,ma,m.side==='left'?'right':m.side==='center'?'center':'left');});
   (cfg.dims||[]).forEach(D=>dim(cfg,D,t));
+  // angles drawn where the text uses them (e.g. θ between the floor and the rope): a dashed reference, an arc, a badge
+  (cfg.angles||[]).forEach(G=>{if(t<(G.from??0))return;const p=anchor(cfg,t,G.at);if(!p)return;
+    const ga=sm(G.from??0,(G.from??0)+0.4,t)*(1-sm(T.remember-0.4,T.remember,t)*(G.keep?0:1)),a0=Math.atan2(-G.a[1],G.a[0]),a1=Math.atan2(-G.b[1],G.b[0]),r=G.r||95;
+    c.save();c.globalAlpha=ga;c.lineCap='round';
+    if(G.ref!==false){c.setLineDash([12,10]);c.strokeStyle=COL.sub;c.lineWidth=3.5;c.beginPath();c.moveTo(p.x,p.y);
+      c.lineTo(p.x+Math.cos(a0)*(G.ref_len||r*1.9),p.y+Math.sin(a0)*(G.ref_len||r*1.9));c.stroke();c.setLineDash([]);}
+    for(const [w,st] of [[8,'rgba(255,255,255,0.85)'],[4,COL.ink]]){c.strokeStyle=st;c.lineWidth=w;c.beginPath();c.arc(p.x,p.y,r,Math.min(a0,a1),Math.max(a0,a1));c.stroke();}
+    const am=(a0+a1)/2,bx=p.x+Math.cos(am)*(r+40),by=p.y+Math.sin(am)*(r+40);
+    c.fillStyle='rgba(255,255,255,0.95)';c.beginPath();c.arc(bx,by,26,0,7);c.fill();c.lineWidth=2.5;c.strokeStyle=COL.ink;c.stroke();c.restore();
+    mathText(G.label||'θ',bx,by+14,40,COL.ink,ga);});
   const H0=hooks(cfg)[0],CH=H0&&H0.choices;if(CH&&fx(cfg,'choices')){const p=anchor(cfg,t,CH.at);
     const ca=sm(CH.from??0.2,(CH.from??0.2)+0.3,t)*(1-sm(H0.t+0.25,H0.t+0.7,t));
     if(p&&ca>0)CH.dirs.forEach((dr,i)=>{const d=sdir(dr),right=i===CH.answer,win=right?sm(H0.t,H0.t+0.2,t):0,lose=right?0:sm(H0.t,H0.t+0.2,t);

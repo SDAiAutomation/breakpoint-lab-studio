@@ -29,19 +29,22 @@ TH = math.radians(36.0)                          # rope angle above the horizont
 DR = Vector((math.cos(TH), 0, math.sin(TH)))     # rope direction
 F_MG, MU = 692.0 / (112 * 9.8), 0.548            # F / mg = 0.630, kinetic friction
 N_MG = 1 - F_MG * math.sin(TH)                   # N / mg while pulling = 0.629
-ZC = 2.20                                        # table top centre height (green has room below)
-PT, PL = 0.28, 6.0                               # table thickness, length (s from -3.2 to 2.8)
-S_MID = -0.2
+ZC = 2.20                                        # table top centre height
+PT, PL = 0.28, 7.0                               # table thickness, length
 CRATE = 0.78
 BLUE_REST, BLUE_PULL = 0.22, 0.34                # blue's thickness: squashed by mg, less by 0.63 mg (shows N < mg)
-S0 = -1.55                                       # crate centre at rest
+S0 = -1.40                                       # crate centre at rest
+S_MID = S0 + 0.9
 T_PULL, T_EASE, T_END = 1.0, 0.35, 15.5
 TRAVEL = 1.30                                    # metres travelled by the end (slowed down, constant a)
 A = 2 * TRAVEL / (T_END - T_PULL) ** 2
-ROPE = 1.10                                      # attach point -> yellow's hands
-ATT_H = 0.17                                     # rope attach height above the crate's bottom face
+ROPE = 0.85                                      # yellow's rope: attach point -> hands, at 36 deg
+RROPE = 0.45                                     # red's rope: back of the crate -> red's hands, horizontal
+ATT_H = 0.17                                     # ropes attach this high above the crate's bottom face
+HANG = 0.80                                      # green's cord: crate centre -> green's hands (at the mg arrow's tip)
+GY = -0.78                                       # green hangs in front of the table
 V_SCALE = 2.6                                    # velocity arrow: metres of arrow per m/s (slowed motion)
-CAM_K = 240                                      # wider: yellow (ahead on the rope) stays in frame
+CAM_K = 330                                      # close-up, as episode 01
 CAMERA = dict(z=1.8, d=3200 / CAM_K, lens=60)
 PLINTH = False                                   # the logo is on the table's front face
 S = {}
@@ -82,21 +85,21 @@ def anchors(k):
 
 
 def camera_at(k):
-    """follows 60 % of the crate's move; crate centre near x 330 -> 455, y ~880 (yellow stays left of the app buttons)"""
+    """follows 85 % of the crate's move (the table slides by: motion stays visible); crate centre near x 450, y ~840"""
     c = crate_c(k)
     c0 = crate_c(0)
-    return {"x": c0.x + (c.x - c0.x) * 0.6 + (540 - 330) / CAM_K, "z": c0.z - (960 - 880) / CAM_K}
+    return {"x": c0.x + (c.x - c0.x) * 0.85 + (540 - 450) / CAM_K, "z": c0.z - (960 - 840) / CAM_K}
 
 
 def build(K):
     m = K.mats
     grey = K.X.mat("Plank", **{"Base Color": (0.55, 0.56, 0.58, 1), "Roughness": 0.55})
     K.box(Vector((0, 0, ZC)) + U * S_MID, (PL, 1.1, PT), grey, bevel=0.02)
-    for s in (-2.8, 2.4):                                        # two legs to the floor, behind green's path
+    for s in (S_MID - 3.1, S_MID + 3.1):                         # two legs to the floor
         top = on_top(s, -PT)
         K.box((top.x, 0.38, top.z / 2), (0.10, 0.10, top.z), m["frame"], bevel=0.01)
     lg = K.logo(-0.553, 0, 0.17)                                 # the logo on the table's front face, mid-travel
-    lg.location = on_top(0.95, -PT / 2 - 0.03) + Vector((0, -0.553, 0))   # right of the crate's path: the mg label never covers it
+    lg.location = on_top(S0 + 1.35, -PT / 2 - 0.03) + Vector((0, -0.553, 0))   # right of green and of the mg label
     lg.rotation_euler = Matrix.Rotation(math.pi / 2, 4, 'X').to_euler()
 
 
@@ -136,24 +139,23 @@ def pose(K, k):
     yl = (Z + U * lean_back).normalized()
     hands = (hands_mid + Vector((0, -0.07, 0)) - DR * 0.06, hands_mid + Vector((0, 0.07, 0)) + DR * 0.06)
     K.char("yellow", feet, yl, hands, "strain" if p > 0 else "happy", m, height=0.44, r=0.21)
-    # red (friction): behind the crate, pulling it back (against the motion) once it slides; idle before
-    back = c - U * (CRATE / 2 + 0.03)
-    if p <= 0:
-        rf = (on_top(s - CRATE / 2 - 0.62) + Vector((0, -0.12, 0)), on_top(s - CRATE / 2 - 0.40) + Vector((0, 0.11, 0)))
-        rh = (back - U * 0.05 - NN * 0.18 + Vector((0, -0.15, 0)), back - U * 0.05 - NN * 0.22 + Vector((0, 0.13, 0)))
-        K.char("red", rf, Z, rh, "smug", m, height=0.36, r=0.19, gaze=1.0)
-    else:
-        w2 = 0.03 * math.sin(2 * math.pi * t / 0.7)
-        rf = (on_top(s - CRATE / 2 - 0.52 + w2) + Vector((0, -0.13, 0)), on_top(s - CRATE / 2 - 0.38 - w2) + Vector((0, 0.11, 0)))
-        rl = (NN - U * 0.45 * p).normalized()
-        rh = (back - NN * 0.02 + Vector((0, -0.15, 0)), back - NN * 0.10 + Vector((0, 0.13, 0)))
-        K.char("red", rf, rl, rh, "strain", m, height=0.36, r=0.19, gaze=1.0)
-    # green (mg): hangs under the table from a trolley on the crate's vertical
-    under = Vector((c.x, -0.20, ZC - PT / 2))
-    tr = K.box(under - Vector((0, 0, 0.04)), (0.20, 0.10, 0.08), m["frame"], bevel=0.01)
-    hook = under - Vector((0, 0, 0.10))
-    K.seg(under - Vector((0, 0, 0.06)), hook, 0.02, m["alu"])
-    K.hanging_green(hook, 0.15, 0.26, "worried", sway_deg=4 * math.sin(2 * math.pi * t / 1.5) + 3 * min(1.0, p * (t - T_PULL)))
+    # red (friction): pulls the crate back with a rope, horizontal (as in episode 01: every force character pulls on
+    # the crate through a rope); relaxed before the pull, leaning back hard once the crate slides
+    ra = c - U * (CRATE / 2) - NN * (CRATE / 2 - ATT_H)
+    rh_mid = ra - U * RROPE
+    K.seg(ra + U * 0.02, rh_mid, 0.03, m["rope"])
+    K.ring(ra - U * 0.01, 0.05, 0.012, m["alu"], axis='X')
+    w2 = 0.025 * math.sin(2 * math.pi * t / 0.7) * (1 if p > 0 else 0)
+    rf = (on_top(rh_mid.x - 0.30 + w2) + Vector((0, -0.12, 0)), on_top(rh_mid.x - 0.10 - w2) + Vector((0, 0.11, 0)))
+    rl = (Z - U * (0.10 + 0.45 * p)).normalized()
+    rh = (rh_mid + Vector((0, -0.07, 0)) + U * 0.05, rh_mid + Vector((0, 0.07, 0)) - U * 0.05)
+    K.char("red", rf, rl, rh, "strain" if p > 0 else "smug", m, height=0.36, r=0.19, gaze=1.0)
+    # green (mg): hangs on a cord from the crate's bottom, in front of the table, hands at the mg arrow's tip
+    top = Vector((c.x, GY, c.z - CRATE / 2 - 0.02))
+    hook = Vector((c.x, GY, c.z - HANG))
+    K.seg(Vector((c.x, -CRATE / 2 - 0.01, top.z)), top, 0.012, m["rope"])        # under the crate, to the front
+    K.seg(top, hook, 0.012, m["rope"])
+    tr = K.hanging_green(hook, 0.15, 0.26, "worried", sway_deg=4 * math.sin(2 * math.pi * t / 1.5) + 3 * min(1.0, p * (t - T_PULL)))
     S["last"] = tr
 
 
