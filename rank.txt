@@ -1,0 +1,6 @@
+## marker_: a felt marker writing on a whiteboard
+  Ranked 4 files for 'a felt marker writing on a whiteboard'. Best: marker_1.mp3 (z +0.5, no match), marker_2.mp3 (z +0.2, no match), marker_3.mp3 (z +0.0, no match). 0 strong, 0 plausible, 0 weak match(es). Even the best is not a match: it sounds more like a snare roll (z +3.9).
+  {"path": "/tmp/fa/marker_1.mp3", "name": "marker_1.mp3", "z": 0.57, "cosine": -0.044, "vocab_percentile": 73.0, "verdict": "no match", "near_silent": false, "sounds_most_like": "a snare roll (z +3.9)"}
+  {"path": "/tmp/fa/marker_2.mp3", "name": "marker_2.mp3", "z": 0.28, "cosine": -0.059, "vocab_percentile": 64.0, "verdict": "no match", "near_silent": false, "sounds_most_like": "a snare roll (z +3.8)"}
+  {"path": "/tmp/fa/marker_3.mp3", "name": "marker_3.mp3", "z": 0.03, "cosine": -0.125, "vocab_percentile": 55.0, "verdict": "no match", "near_silent": false, "sounds_most_like": "a snare roll (z +3.8)"}
+  {"path": "/tmp/fa/marker_4.mp3", "name": "marker_4.mp3", "z": -0.39, "cosine": -0.146, "vocab_percentile": 39.4, "verdict": "no match", "near_silent": false, "sounds_most_like": "crisp hi-hats (z +3.4)"}
