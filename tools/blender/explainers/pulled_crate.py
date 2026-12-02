@@ -36,12 +36,12 @@ CRATE = 0.78
 BLUE_REST, BLUE_PULL = 0.22, 0.34                # blue's thickness: squashed by mg, less by 0.63 mg (shows N < mg)
 S0 = -1.55                                       # crate centre at rest
 T_PULL, T_EASE, T_END = 1.0, 0.35, 15.5
-TRAVEL = 1.75                                    # metres travelled by the end (slowed down, constant a)
+TRAVEL = 1.30                                    # metres travelled by the end (slowed down, constant a)
 A = 2 * TRAVEL / (T_END - T_PULL) ** 2
 ROPE = 1.10                                      # attach point -> yellow's hands
 ATT_H = 0.17                                     # rope attach height above the crate's bottom face
 V_SCALE = 2.6                                    # velocity arrow: metres of arrow per m/s (slowed motion)
-CAM_K = 300
+CAM_K = 240                                      # wider: yellow (ahead on the rope) stays in frame
 CAMERA = dict(z=1.8, d=3200 / CAM_K, lens=60)
 PLINTH = False                                   # the logo is on the table's front face
 S = {}
@@ -82,10 +82,10 @@ def anchors(k):
 
 
 def camera_at(k):
-    """follows half the crate's move; crate centre near x 470 -> 600, y ~880"""
+    """follows 60 % of the crate's move; crate centre near x 330 -> 455, y ~880 (yellow stays left of the app buttons)"""
     c = crate_c(k)
     c0 = crate_c(0)
-    return {"x": c0.x + (c.x - c0.x) * 0.5 + 0.45, "z": c0.z - (960 - 880) / CAM_K}
+    return {"x": c0.x + (c.x - c0.x) * 0.6 + (540 - 330) / CAM_K, "z": c0.z - (960 - 880) / CAM_K}
 
 
 def build(K):
@@ -131,8 +131,8 @@ def pose(K, k):
     K.ring(a0 + U * 0.01, 0.05, 0.012, m["alu"], axis='X')
     # yellow (F): stands ahead on the table, both hands on the rope, leaning back; winds up before the pull
     wob = 0.025 * math.sin(2 * math.pi * t / 0.8) * (1 if p > 0 else 0)
-    lean_back = 0.15 + 0.55 * min(1.0, t / T_PULL)
-    feet = (on_top(hands_mid.x + 0.30 + wob) + Vector((0, -0.12, 0)), on_top(hands_mid.x + 0.52 - wob) + Vector((0, 0.11, 0)))
+    lean_back = 0.10 + 0.40 * min(1.0, t / T_PULL)
+    feet = (on_top(hands_mid.x + 0.10 + wob) + Vector((0, -0.12, 0)), on_top(hands_mid.x + 0.30 - wob) + Vector((0, 0.11, 0)))
     yl = (Z + U * lean_back).normalized()
     hands = (hands_mid + Vector((0, -0.07, 0)) - DR * 0.06, hands_mid + Vector((0, 0.07, 0)) + DR * 0.06)
     K.char("yellow", feet, yl, hands, "strain" if p > 0 else "happy", m, height=0.44, r=0.21)
@@ -144,8 +144,8 @@ def pose(K, k):
         K.char("red", rf, Z, rh, "smug", m, height=0.36, r=0.19, gaze=1.0)
     else:
         w2 = 0.03 * math.sin(2 * math.pi * t / 0.7)
-        rf = (on_top(s - CRATE / 2 - 0.78 + w2) + Vector((0, -0.13, 0)), on_top(s - CRATE / 2 - 0.62 - w2) + Vector((0, 0.11, 0)))
-        rl = (NN - U * 0.65 * p).normalized()
+        rf = (on_top(s - CRATE / 2 - 0.52 + w2) + Vector((0, -0.13, 0)), on_top(s - CRATE / 2 - 0.38 - w2) + Vector((0, 0.11, 0)))
+        rl = (NN - U * 0.45 * p).normalized()
         rh = (back - NN * 0.02 + Vector((0, -0.15, 0)), back - NN * 0.10 + Vector((0, 0.13, 0)))
         K.char("red", rf, rl, rh, "strain", m, height=0.36, r=0.19, gaze=1.0)
     # green (mg): hangs under the table from a trolley on the crate's vertical
