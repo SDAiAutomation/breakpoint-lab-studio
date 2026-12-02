@@ -3,11 +3,12 @@
 The Physics Classroom, Forces in 2D, Legacy Problem #9: 112 kg, 692 N at 36.0 deg, mu = 0.548 -> N = 690.9 N (< mg =
 1097.6 N), a = 1.62 m/s^2. The point of the episode: pulling at an angle LIFTS the crate a little, so N < mg.
 
-  0 - T_PULL   the crate rests: N = mg, blue (N) squashed flat under it, red (friction) idle behind it, yellow grabs the
-               rope (winds up, leaning back more and more)
-  T_PULL -     yellow pulls (F at 36 deg): the crate slides to the right, speeding up slowly (slowed-down motion, the real
-               a = 0.165 g); blue is LESS squashed (N = mg - F sin 36), the crate rises with it; red holds it back
-  green        = mg, hangs under the table from a trolley on the crate's vertical
+  0 - 3.5 s    pulled FLAT (the crate is already sliding at frame 0): N = mg, blue squashed flat, red (friction) pulls
+               back hard, a = (F - mu mg)/m = 0.81 m/s^2
+  3.5 - 4 s    yellow raises the rope to 36 deg (same 692 N)
+  4 s -        pulled AT AN ANGLE: N = mg - F sin 36 drops, blue is less squashed (the crate rises with it), friction
+               drops, a = 1.62 m/s^2: twice as fast (slowed-down motion, the real ratio of the two)
+  green        = mg, hangs on a cord from the crate, in front of the table, hands at the mg arrow's tip
 The camera follows the crate (half its move): start and end stay in frame.
 
     blender -b -P tools/blender/explainers/pulled_crate.py -- --out work/stills --keys f000,f030,f090,f300 --samples 64
@@ -21,7 +22,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import explainer_kit as K_                       # noqa: E402
 
-FPS, NPOSE = 30, 465
+FPS, NPOSE = 30, 405
 Z, XA = K_.Z, K_.XA
 U = Vector((1, 0, 0))                            # along the table (motion)
 NN = Vector((0, 0, 1))                           # out of the table
@@ -35,9 +36,14 @@ CRATE = 0.78
 BLUE_REST, BLUE_PULL = 0.22, 0.34                # blue's thickness: squashed by mg, less by 0.63 mg (shows N < mg)
 S0 = -1.40                                       # crate centre at rest
 S_MID = S0 + 0.9
-T_PULL, T_EASE, T_END = 1.0, 0.35, 15.5
-TRAVEL = 1.30                                    # metres travelled by the end (slowed down, constant a)
-A = 2 * TRAVEL / (T_END - T_PULL) ** 2
+T_TILT0, T_SW, T_TILT1, T_END = 3.5, 3.75, 4.0, 13.5   # flat pull, then the rope is raised to 36 deg
+A_FLAT = F_MG - MU                               # a / g pulling flat: 0.0825
+A_ANG = F_MG * math.cos(TH) - MU * N_MG          # a / g pulling at 36 deg: 0.1651 (2x, same 692 N)
+V0 = 0.05                                        # already sliding at frame 0 (screen m/s)
+TRAVEL = 1.40                                    # metres travelled by the end (slowed down, real ratio of the two a)
+_q = (0.5 * T_SW ** 2 + T_SW * (T_END - T_SW)) + 0.5 * (A_ANG / A_FLAT) * (T_END - T_SW) ** 2
+KA = (TRAVEL - V0 * T_END) / _q                  # slowed-down a while pulling flat (screen m/s^2)
+A1, A2 = KA, KA * A_ANG / A_FLAT
 ROPE = 0.75                                      # yellow's rope: attach point -> hands, at 36 deg
 RROPE = 0.35                                     # red's rope: back of the crate -> red's hands, horizontal
 ATT_H = 0.17                                     # ropes attach this high above the crate's bottom face
@@ -54,19 +60,28 @@ def on_top(s, h=0.0):
     return Vector((0, 0, ZC)) + U * s + NN * (PT / 2 + h)
 
 
-def pull(k):
-    """0 before T_PULL, eased to 1 over T_EASE (same easing as the engine's arrows at a phase change)"""
-    x = min(1.0, max(0.0, (k / FPS - T_PULL) / T_EASE))
+def tilt(k):
+    """0 while pulling flat, eased to 1 while the rope is raised to 36 deg"""
+    x = min(1.0, max(0.0, (k / FPS - T_TILT0) / (T_TILT1 - T_TILT0)))
     return x * x * (3 - 2 * x)
 
 
+def rope_dir(k):
+    a = TH * tilt(k)
+    return Vector((math.cos(a), 0, math.sin(a)))
+
+
 def blue_t(k):
-    return BLUE_REST + (BLUE_PULL - BLUE_REST) * pull(k)
+    """blue's squash follows N = mg - F sin(angle): thicker (less squashed) when the rope lifts"""
+    return BLUE_REST + (BLUE_PULL - BLUE_REST) * math.sin(TH * tilt(k)) / math.sin(TH)
 
 
 def crate_s(k):
     t = k / FPS
-    return S0 if t < T_PULL else S0 + 0.5 * A * (t - T_PULL) ** 2
+    if t < T_SW:
+        return S0 + V0 * t + 0.5 * A1 * t * t
+    s1, v1, tt = S0 + V0 * T_SW + 0.5 * A1 * T_SW ** 2, V0 + A1 * T_SW, t - T_SW
+    return s1 + v1 * tt + 0.5 * A2 * tt * tt
 
 
 def crate_c(k):
@@ -106,7 +121,7 @@ def build(K):
 def pose(K, k):
     m, X = K.mats, K.X
     t = k / FPS
-    p = pull(k)
+    p = tilt(k)
     s = crate_s(k)
     c = crate_c(k)
     bt = blue_t(k)
@@ -126,36 +141,37 @@ def pose(K, k):
         hand = bc + U * sg * 1.05 + NN * (bt / 2 - 0.02) + Vector((0, -0.17, 0))
         X.seg(bc + U * sg * 0.8 + Vector((0, -0.08, 0)), hand, 0.04, m["blue"])
         X.ball(hand, 0.06, m["blue"], scale=(1.3, 1.3, 0.6))
-    X.face(bc, NN, Vector((0, -1, 0)), U, bt / 2, "happy" if p > 0.5 else "tired", m, lid=m["blue"])
+    X.face(bc, NN, Vector((0, -1, 0)), U, bt / 2, "happy" if p > 0.5 else "tired", m, lid=m["blue"])   # relieved when N drops
     # the rope: from a ring low on the crate's front face, at 36 deg, to yellow's hands
     a0 = att(k)
-    hands_mid = a0 + DR * ROPE
+    DRk = rope_dir(k)
+    hands_mid = a0 + DRk * ROPE
     K.seg(a0 - U * 0.02, hands_mid, 0.03, m["rope"])
     K.ring(a0 + U * 0.01, 0.05, 0.012, m["alu"], axis='X')
     # yellow (F): stands ahead on the table, both hands on the rope, leaning back; winds up before the pull
-    wob = 0.025 * math.sin(2 * math.pi * t / 0.8) * (1 if p > 0 else 0)
-    lean_back = 0.10 + 0.40 * min(1.0, t / T_PULL)
+    wob = 0.025 * math.sin(2 * math.pi * t / 0.8)
+    lean_back = 0.55 - 0.15 * p                                   # pulling flat: leaning far back, hands low
     feet = (on_top(hands_mid.x + 0.10 + wob) + Vector((0, -0.12, 0)), on_top(hands_mid.x + 0.30 - wob) + Vector((0, 0.11, 0)))
     yl = (Z + U * lean_back).normalized()
-    hands = (hands_mid + Vector((0, -0.07, 0)) - DR * 0.06, hands_mid + Vector((0, 0.07, 0)) + DR * 0.06)
-    K.char("yellow", feet, yl, hands, "strain" if p > 0 else "happy", m, height=0.44, r=0.21)
+    hands = (hands_mid + Vector((0, -0.07, 0)) - DRk * 0.06, hands_mid + Vector((0, 0.07, 0)) + DRk * 0.06)
+    K.char("yellow", feet, yl, hands, "happy" if p > 0.5 else "strain", m, height=0.44, r=0.21)
     # red (friction): pulls the crate back with a rope, horizontal (as in episode 01: every force character pulls on
     # the crate through a rope); relaxed before the pull, leaning back hard once the crate slides
     ra = c - U * (CRATE / 2) - NN * (CRATE / 2 - ATT_H)
     rh_mid = ra - U * RROPE
     K.seg(ra + U * 0.02, rh_mid, 0.03, m["rope"])
     K.ring(ra - U * 0.01, 0.05, 0.012, m["alu"], axis='X')
-    w2 = 0.025 * math.sin(2 * math.pi * t / 0.7) * (1 if p > 0 else 0)
+    w2 = 0.025 * math.sin(2 * math.pi * t / 0.7)
     rf = (on_top(rh_mid.x - 0.30 + w2) + Vector((0, -0.12, 0)), on_top(rh_mid.x - 0.10 - w2) + Vector((0, 0.11, 0)))
-    rl = (Z - U * (0.10 + 0.45 * p)).normalized()
+    rl = (Z - U * (0.55 - 0.15 * p)).normalized()                 # friction is smaller at an angle: red leans less
     rh = (rh_mid + Vector((0, -0.07, 0)) + U * 0.05, rh_mid + Vector((0, 0.07, 0)) - U * 0.05)
-    K.char("red", rf, rl, rh, "strain" if p > 0 else "smug", m, height=0.36, r=0.19, gaze=1.0)
+    K.char("red", rf, rl, rh, "worried" if p > 0.5 else "strain", m, height=0.36, r=0.19, gaze=1.0)
     # green (mg): hangs on a cord from the crate's bottom, in front of the table, hands at the mg arrow's tip
     top = Vector((c.x, GY, c.z - CRATE / 2 - 0.02))
     hook = Vector((c.x, GY, c.z - HANG))
     K.seg(Vector((c.x, -CRATE / 2 - 0.01, top.z)), top, 0.012, m["rope"])        # under the crate, to the front
     K.seg(top, hook, 0.012, m["rope"])
-    tr = K.hanging_green(hook, 0.15, 0.26, "worried", sway_deg=4 * math.sin(2 * math.pi * t / 1.5) + 3 * min(1.0, p * (t - T_PULL)))
+    tr = K.hanging_green(hook, 0.15, 0.26, "worried", sway_deg=4 * math.sin(2 * math.pi * t / 1.5) + 3)
     S["last"] = tr
 
 
