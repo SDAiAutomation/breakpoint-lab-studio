@@ -208,7 +208,11 @@ function overlay(cfg,T,t){
     const qa=ta*(1-sm(HS[0].t-0.25,HS[0].t,t));
     (HS[0].question||[]).forEach((l,i)=>sans(l,W/2,428+i*66,56,COL.ink,qa));
     HS.forEach((H,k)=>{const ra2=ta*sm(H.t,H.t+0.3,t)*out(k);if(ra2<=0)return;
-      (H.answer||[]).forEach((l,i)=>sans(l,W/2,428+i*66,56,COL[H.answer_color]||COL.ink,ra2));});
+      // answer_size: one size per line (e.g. a big "2×" result line), lines stacked by their own size; a pop-in for big lines
+      let y=428-66;(H.answer||[]).forEach((l,i)=>{const sz=(H.answer_size||[])[i]||56;y+=H.answer_size?(i?sz*0.55+((H.answer_size[i-1]||56)*0.63):sz*0.63+38):66;
+        c.font=`700 ${sz}px P, DJ`;const fit=Math.min(1,980/(c.measureText(l).width*1.18+1));      // never wider than the safe area
+        const pop=(sz>70?1+0.18*Math.max(0,Math.sin(Math.PI*clamp((t-H.t)/0.45,0,1))):1)*fit;
+        sans(l,W/2,y,sz*pop,COL[(H.answer_colors||[])[i]]||COL[H.answer_color]||COL.ink,ra2);});});
   } else sans(cfg.title||'',W/2,392,64,COL.ink,ta);
   let K=1;if(fx(cfg,'big_card')){let wmax=0;for(const e of (cfg.equations||[])){const mw=mathWidth(e.text,e.big?66:56);c.font='700 34px P, DJ';wmax=Math.max(wmax,mw+(e.note&&!e.big?c.measureText(e.note).width+26:0));}
     K=1+(Math.min(1.22,980/Math.max(wmax,1))-1)*sm(T.remember,T.remember+0.5,t);K=Math.max(1,K);}
