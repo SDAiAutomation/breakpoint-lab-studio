@@ -45,7 +45,7 @@ _q = (0.5 * T_SW ** 2 + T_SW * (T_END - T_SW)) + 0.5 * (A_ANG / A_FLAT) * (T_END
 KA = (TRAVEL - V0 * T_END) / _q                  # slowed-down a while pulling flat (screen m/s^2)
 A1, A2 = KA, KA * A_ANG / A_FLAT
 ROPE = 0.75                                      # yellow's rope: attach point -> hands, at 36 deg
-RROPE = 0.35                                     # red's rope: back of the crate -> red's hands, horizontal
+RROPE = 0.28                                     # red's rope: back of the crate -> red's hands, horizontal
 ATT_H = 0.17                                     # ropes attach this high above the crate's bottom face
 HANG = 0.67                                      # green's cord: crate centre -> green's hands (at the mg arrow's tip)
 GY = -0.78                                       # green hangs in front of the table
@@ -103,7 +103,7 @@ def camera_at(k):
     """follows 85 % of the crate's move (the table slides by: motion stays visible); crate centre near x 445, y ~860"""
     c = crate_c(k)
     c0 = crate_c(0)
-    return {"x": c0.x + (c.x - c0.x) * 0.85 + (540 - 445) / CAM_K, "z": c0.z - (960 - 860) / CAM_K}
+    return {"x": c0.x + (c.x - c0.x) * 0.85 + (540 - 455) / CAM_K, "z": c0.z - (960 - 860) / CAM_K}
 
 
 def build(K):
@@ -163,7 +163,7 @@ def pose(K, k):
     K.ring(ra - U * 0.01, 0.05, 0.012, m["alu"], axis='X')
     w2 = 0.025 * math.sin(2 * math.pi * t / 0.7)
     rf = (on_top(rh_mid.x - 0.30 + w2) + Vector((0, -0.12, 0)), on_top(rh_mid.x - 0.10 - w2) + Vector((0, 0.11, 0)))
-    rl = (Z - U * (0.55 - 0.15 * p)).normalized()                 # friction is smaller at an angle: red leans less
+    rl = (Z - U * (0.45 - 0.10 * p)).normalized()                 # friction is smaller at an angle: red leans less
     rh = (rh_mid + Vector((0, -0.07, 0)) + U * 0.05, rh_mid + Vector((0, 0.07, 0)) - U * 0.05)
     K.char("red", rf, rl, rh, "worried" if p > 0.5 else "strain", m, height=0.36, r=0.19, gaze=1.0)
     # green (mg): hangs on a cord from the crate's bottom, in front of the table, hands at the mg arrow's tip
