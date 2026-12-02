@@ -10,6 +10,7 @@ Generated with ElevenLabs (owned by the account, usable commercially), chosen by
 | blue.wav | normal force (blue): "oof", squashed | eleven_text_to_sound_v3 | strong (z 7.2) |
 | green.wav | weight (green): "whoa!" | eleven_text_to_sound_v3 | strong (z 6.5) |
 | yellow.wav | applied force / spring (yellow): "yay!" | eleven_text_to_sound_v3 | strong (z 6.2) |
+| pencil.wav | each equation line of the final card (fx "card_sfx"; chalk and marker takes did not match) | eleven_text_to_sound_v3 | strong (z 3.7) |
 | spring.wav | a coil spring released (physical sound, phase "sfx": "spring") | eleven_text_to_sound_v3 | plausible (z 2.8) |
 
 Flow: https://elevenlabs.io/app/flows/H61iGfLk4zEZ9XSc5Rq4 (all takes). Fetched by .github/workflows/fetch_assets.yml.

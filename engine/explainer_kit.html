@@ -42,7 +42,7 @@ function mag(cfg,expr,t){const ph=(cfg.physics||{}).phases||[];const now=ev(expr
 
 // ---------------------------------------------------------------- timeline
 // fx: improvements, each on by default and switched off one by one in the config ("fx": {"choices": false, ...})
-const FX_DEFAULT={choices:true,chime:true,flash:true,big_card:true,slide:true,phase_sfx:true,voices:true,signature:true};
+const FX_DEFAULT={card_sfx:true,pan:true,choices:true,chime:true,flash:true,big_card:true,slide:true,phase_sfx:true,voices:true,signature:true};
 const fx=(cfg,k)=>{const f=cfg.fx||{};return f[k]===undefined?FX_DEFAULT[k]:!!f[k];};
 // the moments sound can hang on, all read from the config's physics and hooks (no hard-coded times):
 //   start, phase:<label> (a phase begins), phase_end:<label>, hook:<i> (the i-th reveal), remember
@@ -56,7 +56,8 @@ function buildTimeline(cfg){
   evt({type:'whoosh',t:0.05});
   if(cfg.accel&&cfg.accel.length)evt({type:'ok',t:D.accel});
   for(const p of ((cfg.physics||{}).phases||[]))if(p.t0>0)evt({type:'card',t:p.t0});
-  (cfg.equations||[]).forEach((e,i)=>evt({type:'card',t:D.eqs+i*D.eqGap}));
+  // each equation line: a pencil writing (real recording), or the old synthesised card sound when "card_sfx" is off
+  (cfg.equations||[]).forEach((e,i)=>evt(fx(cfg,'card_sfx')?{type:'sample',t:D.eqs+i*D.eqGap,file:'assets/sound/explainers/pencil.wav',gain:0.32,src:'equation:'+i}:{type:'card',t:D.eqs+i*D.eqGap}));
   evt({type:'round',t:D.remember});
   const SD='assets/sound/explainers/',ET=eventTimes(cfg,D);
   // a satisfying chime on each reveal
@@ -66,10 +67,13 @@ function buildTimeline(cfg){
   // sliding: a soft scrape whose loudness follows the body's real speed (from the scene's velocity anchor)
   const V=cfg.velocity;if(fx(cfg,'slide')&&V&&cfg.proj&&cfg.proj.poses){const P=cfg.proj.poses,v=[],dt=0.1;
     for(let t=0;t<D.end;t+=dt){const e=P[poseKey(Math.round(t*FPS))];const a=e&&e[V.at],b=e&&e[V.tip||'_v'];v.push(a&&b?Math.hypot(b[0]-a[0],b[1]-a[1]):0);}
-    const mx=Math.max(...v)||1;evt({type:'slide',t:0,dt,v:v.map(x=>+(x/mx).toFixed(3)),from:V.slide_from??((cfg.physics.phases||[]).find(p=>p.check!==false)||{t0:0}).t0});}
+    const xs=[];for(let t=0;t<D.end;t+=dt){const e=P[poseKey(Math.round(t*FPS))];xs.push(e&&e[V.at]?+((e[V.at][0]-540)/540).toFixed(3):0);}
+    const mx=Math.max(...v)||1;evt({type:'slide',t:0,dt,v:v.map(x=>+(x/mx).toFixed(3)),x:fx(cfg,'pan')?xs:undefined,from:V.slide_from??((cfg.physics.phases||[]).find(p=>p.check!==false)||{t0:0}).t0});}
   // the characters' own voices (assets/sound/explainers/<colour>.wav), each tied to an event: {"who": "red", "on": "phase:Going up", "delay": 0.4}
   if(fx(cfg,'voices'))for(const v of (cfg.voices||[])){const t0=v.on!==undefined?ET[v.on]:v.t;if(t0===undefined)throw new Error('voice: unknown event '+v.on);
-    evt({type:'sample',t:+(t0+(v.delay||0)).toFixed(3),file:SD+v.who+'.wav',gain:v.gain??0.24,src:v.on||'t'});}
+    const tv=+(t0+(v.delay||0)).toFixed(3),pe=cfg.proj&&cfg.proj.poses&&cfg.proj.poses[poseKey(Math.round(tv*FPS))],
+      bx=pe&&cfg.velocity&&pe[cfg.velocity.at]?pe[cfg.velocity.at][0]:540;    // panned with the body the characters stand around
+    evt({type:'sample',t:tv,file:SD+v.who+'.wav',gain:v.gain??0.24,src:v.on||'t',pan:fx(cfg,'pan')?+((bx-540)/540*0.7).toFixed(3):0});}
   // the series' signature: the same "Remember this!" on every final card
   if(fx(cfg,'signature')&&cfg.signature!==false)evt({type:'sample',t:D.remember+0.1,file:SD+'remember_this.wav',gain:0.75,src:'remember'});
   return T;

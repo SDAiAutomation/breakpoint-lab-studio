@@ -50,14 +50,17 @@ def main(tl_path, out_path):
     dur = float(tl["duration"])
     n_all = int(dur * SR)
     out = np.zeros(n_all)
+    side = np.zeros(n_all)                                         # stereo: L = out + side, R = out - side (pan -1..1)
     tt = np.arange(n_all) / SR
     rng = np.random.default_rng(11)
 
-    def add(sig, t0, gain=1.0):
+    def add(sig, t0, gain=1.0, pan=0.0):
         i = int(t0 * SR)
         j = min(n_all, i + len(sig))
         if 0 <= i < n_all:
             out[i:j] += gain * sig[: j - i]
+            if pan:
+                side[i:j] += 0.6 * pan * gain * sig[: j - i]
 
     def noise(sec):
         return rng.standard_normal(int(sec * SR))
@@ -361,30 +364,37 @@ def main(tl_path, out_path):
                 tm = np.arange(m) / SR
                 bell = (np.sin(2 * np.pi * f0 * tm) + 0.35 * np.sin(2 * np.pi * 2.76 * f0 * tm) * np.exp(-tm / 0.08)) * env(m, 0.003, 0.32)
                 add(bell, e["t"] + dt, 0.16)
+            m = int(0.5 * SR)                                       # under it, a soft low thump: the reveal lands
+            tm = np.arange(m) / SR
+            add(np.sin(2 * np.pi * (72 - 22 * tm / 0.5) * tm) * np.exp(-tm / 0.14) * env(m, 0.004, 0.45), e["t"], 0.55)
         elif ty == "slide":                                        # sliding: soft scrape, loudness follows the body's speed
             v = np.asarray(e["v"], float)
             ts = e["t"] + np.arange(len(v)) * e["dt"]
             sp = np.interp(tt, ts, v, left=0, right=0) * (tt >= e.get("from", 0))
             grit = lp(rng.standard_normal(n_all), 0.18) - lp(rng.standard_normal(n_all), 0.02)
             grit *= 1 + 0.5 * (rng.random(n_all) < 0.002)           # a few grains catching
-            out += grit * lp(np.sqrt(sp), 0.002) * 0.05
+            amp = lp(np.where(sp > 0.01, 0.35 + 0.65 * np.sqrt(sp), 0.0), 0.002)   # still heard when it slides slowly
+            sig = grit * amp * 0.05
+            out += sig
+            if "x" in e:                                            # panned with the body's position on screen
+                side += 0.6 * sig * np.interp(tt, ts, np.asarray(e["x"], float), left=0, right=0)
         elif ty == "sample":                                       # a recorded sound from the repo (explainers: the
-            add(load_sample(e["file"]), e["t"], float(e.get("gain", 0.5)))   # characters' voices, the "Remember this!" signature)
+            add(load_sample(e["file"]), e["t"], float(e.get("gain", 0.5)), float(e.get("pan", 0)))   # characters' voices, the "Remember this!" signature)
         elif ty == "cta":
             m = int(0.3 * SR)
             tm = np.arange(m) / SR
             add(np.sin(2 * np.pi * (500 + 900 * tm) * tm) * env(m, 0.002, 0.07), e["t"], 0.3)
 
-    out *= np.minimum(1, tt / 0.05) * np.minimum(1, (dur - tt) / 0.4)
-    out = np.tanh(out * 1.4)
-    out /= np.max(np.abs(out)) * 1.12
-    pcm = (out * 32767).astype(np.int16)
+    fade = np.minimum(1, tt / 0.05) * np.minimum(1, (dur - tt) / 0.4)
+    L, R = np.tanh((out + side) * fade * 1.4), np.tanh((out - side) * fade * 1.4)
+    k = max(np.max(np.abs(L)), np.max(np.abs(R))) * 1.12
+    pl, pr = (L / k * 32767).astype(np.int16), (R / k * 32767).astype(np.int16)
     import wave
     with wave.open(out_path, "wb") as w:
         w.setnchannels(2)
         w.setsampwidth(2)
         w.setframerate(SR)
-        w.writeframes(np.stack([pcm, pcm], 1).tobytes())
+        w.writeframes(np.stack([pl, pr], 1).tobytes())
     print(f"audio {dur:.2f} s -> {out_path}")
 
 
