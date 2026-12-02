@@ -1,0 +1,12 @@
+## chalk_: chalk writing on a chalkboard
+  Ranked 4 files for 'chalk writing on a chalkboard'. Best: chalk_1.mp3 (z +1.0, no match), chalk_3.mp3 (z +0.8, no match), chalk_2.mp3 (z +0.3, no match). 0 strong, 0 plausible, 0 weak match(es). Even the best is not a match: it sounds more like a spray can hissing (z +3.2).
+  {"path": "/tmp/fa/chalk_1.mp3", "name": "chalk_1.mp3", "z": 1.01, "cosine": 0.033, "vocab_percentile": 85.1, "verdict": "no match", "near_silent": false, "sounds_most_like": "a spray can hissing (z +3.2)"}
+  {"path": "/tmp/fa/chalk_3.mp3", "name": "chalk_3.mp3", "z": 0.8, "cosine": 0.01, "vocab_percentile": 79.5, "verdict": "no match", "near_silent": false, "sounds_most_like": "a spray can hissing (z +4.2)"}
+  {"path": "/tmp/fa/chalk_2.mp3", "name": "chalk_2.mp3", "z": 0.3, "cosine": -0.036, "vocab_percentile": 67.4, "verdict": "no match", "near_silent": false, "sounds_most_like": "a snare roll (z +4.2)"}
+  {"path": "/tmp/fa/chalk_4.mp3", "name": "chalk_4.mp3", "z": -0.21, "cosine": -0.01, "vocab_percentile": 44.1, "verdict": "no match", "near_silent": false, "sounds_most_like": "a quick swipe (z +3.4)"}
+## pencil_: a pencil writing on paper
+  Ranked 4 files for 'a pencil writing on paper'. Best: pencil_3.mp3 (z +3.7, strong), pencil_2.mp3 (z +3.1, strong), pencil_4.mp3 (z +3.0, strong). 3 strong, 0 plausible, 0 weak match(es). In a held-out test 'strong' was right 98% of the time, 61% when a close variant (a mouth pop for a cork pop) counts as wrong.
+  {"path": "/tmp/fa/pencil_3.mp3", "name": "pencil_3.mp3", "z": 3.7, "cosine": 0.259, "vocab_percentile": 99.7, "verdict": "strong", "near_silent": false, "sounds_most_like": "a record scratch (z +4.0)"}
+  {"path": "/tmp/fa/pencil_2.mp3", "name": "pencil_2.mp3", "z": 3.18, "cosine": 0.277, "vocab_percentile": 99.4, "verdict": "strong", "near_silent": false, "sounds_most_like": "a record scratch (z +3.5)"}
+  {"path": "/tmp/fa/pencil_4.mp3", "name": "pencil_4.mp3", "z": 3.01, "cosine": 0.167, "vocab_percentile": 99.4, "verdict": "strong", "near_silent": false, "sounds_most_like": "crisp hi-hats (z +3.8)"}
+  {"path": "/tmp/fa/pencil_1.mp3", "name": "pencil_1.mp3", "z": 1.18, "cosine": 0.007, "vocab_percentile": 87.0, "verdict": "no match", "near_silent": false, "sounds_most_like": "crisp hi-hats (z +3.5)"}
