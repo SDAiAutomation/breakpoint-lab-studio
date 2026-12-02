@@ -96,7 +96,7 @@ def build(K):
         top = on_top(s, -PT)
         K.box((top.x, 0.38, top.z / 2), (0.10, 0.10, top.z), m["frame"], bevel=0.01)
     lg = K.logo(-0.553, 0, 0.17)                                 # the logo on the table's front face, mid-travel
-    lg.location = on_top(-0.75, -PT / 2 - 0.03) + Vector((0, -0.553, 0))
+    lg.location = on_top(0.95, -PT / 2 - 0.03) + Vector((0, -0.553, 0))   # right of the crate's path: the mg label never covers it
     lg.rotation_euler = Matrix.Rotation(math.pi / 2, 4, 'X').to_euler()
 
 
