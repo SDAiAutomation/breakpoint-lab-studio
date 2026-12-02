@@ -1,0 +1,49 @@
+earshot critique: ep04_sound_demo.mp4 (16.0 s) vs 7 reference films (bundled launch films)
+VERDICT: needs work - 14 of 22 scored metrics in range (weighted 62%), 2 critical and 2 major issues.
+FIX FIRST (most important first):
+  1. [critical] realness leans code-synthesized: p_real 0.48 (below 0.5 the model rates synthesized as more likely; realness calls 0.40-0.77 'uncertain'); lowest-scoring 4 s windows: 0:04.00-0:08.00 (0.50), 0:08.00-0:12.00 (0.41), 0:12.00-0:16.00 (0.18): if the film should sound recorded or produced, replace oscillator / noise layers with real recordings and produced music (skills/real-sound has the sourcing and licence workflow); judge each stem with `earshot realness stem.wav` (a finished mix is harder to judge than its sources)
+  2. [critical] music is heard in only 0% of 5 s windows (refs 67% .. 100%); no music at 0:00.00-0:16.00: run one continuous track under the whole film and duck it under VO instead of stopping it
+  3. [major] sparse: 0.9 onsets/s (refs 2.46 /s .. 8.22 /s): use music with more rhythmic drive, or add UI foley (clicks, typing, ticks) on the on-screen actions
+  4. [major] the loudest 3 s are only 0.4 LU above integrated (refs 1.1 LU .. 3.5 LU): no moment stands out; let the main reveal / logo hit rise 2-3 LU above the body or ease the limiter
+  5. [minor] nearly mono (side -40.5 dB vs mid; refs -14.5 dB .. -5.0 dB): use stereo music and ambience, pan SFX with the motion
+  6. [minor] thin bottom: add a sub layer (sub drop or kick) under reveals, or pick music with real low end (-22.5 dB share, refs -16.2 dB .. -4.1 dB)
+  7. [minor] honky or harsh mids: cut 1-3 kHz on the loudest layer by 2 dB (-4.5 dB share, refs -19.1 dB .. -10.5 dB)
+  8. [minor] weak low end: the music has no body; choose a fuller track or add a low layer (bass, low hits) (-10.7 dB share, refs -6.7 dB .. -2.1 dB)
+NOT MEASURED: cuts_with_sound (fewer than 3 visual events)
+SCORECARD                                      value   ok range                        ref median  status
+  loudness integrated loudness             -15.2 LUFS   -16.0 LUFS .. -9.0 LUFS (web)   -14.8 LUFS  ok
+  loudness true peak                        -1.3 dBTP   <= 0.0 dBTP (decoded lossy)       0.6 dBTP  ok
+  realness realness (p_real)                     0.48   >= 0.77 (realness model)                    low (critical)
+  music    music presence                          0%   >= 62%                                100%  low (critical)
+  sync     onset on visual events +-100ms        n.a.   >= 45%                                 81%  n.a.
+  loudness loudness range                      9.3 LU   0.7 LU .. 13.2 LU                   5.5 LU  ok
+  loudness loudest 3 s above integrated        0.4 LU   0.6 LU .. 4.0 LU                    2.3 LU  low (major)
+  arc      time to first sound                 0.03 s   <= 0.58 s                           0.13 s  ok
+  ending   dead air at the end                 0.02 s   <= 2.15 s                           0.04 s  ok
+  arc      longest silent gap inside           0.42 s   <= 1.91 s                           0.02 s  ok
+  ending   final moment vs integrated          6.9 LU   -3.7 LU .. 7.1 LU                   0.2 LU  ok
+  density  onset density                      0.88 /s   2.16 /s .. 8.52 /s                 5.66 /s  low (major)
+  density  salient hit density                0.88 /s   0.05 /s .. 1.86 /s                 1.25 /s  ok
+  arc      opening level (first 10%)          -5.4 LU   -19.0 LU .. 3.7 LU                 -1.1 LU  ok
+  arc      closing level (last 10%)           -5.6 LU   -15.8 LU .. 1.2 LU                 -3.0 LU  ok
+  ending   final fade / ring-out length        1.28 s   <= 3.04 s                           0.27 s  ok
+  spectrum sub 20-60 Hz share                -22.5 dB   -17.7 dB .. -2.6 dB                -6.6 dB  low (minor)
+  spectrum low 60-250 Hz share               -10.7 dB   -8.2 dB .. -0.6 dB                 -4.2 dB  low (minor)
+  spectrum low-mid 250-1k share               -3.0 dB   -18.3 dB .. -0.2 dB                -5.3 dB  ok
+  spectrum mid 1-4 kHz share                  -4.5 dB   -20.6 dB .. -9.0 dB               -12.4 dB  high (minor)
+  spectrum presence 4-8 kHz share            -14.4 dB   -31.8 dB .. -11.6 dB              -17.8 dB  ok
+  spectrum air 8-16 kHz share                -18.4 dB   -35.7 dB .. -9.7 dB               -23.6 dB  ok
+  stereo   stereo width (side vs mid)        -40.5 dB   -15.5 dB .. -4.0 dB                -8.5 dB  low (minor)
+LOUDNESS ARC (LU vs integrated at 0%, 10% .. 100% of the film; not scored):
+  this film      -5.5   -1.2   -0.8   -7.0   -2.0   -1.9   -9.7   -8.2   -0.2   +0.1   -7.9
+  refs median    -1.3   -0.8   +0.3   -0.3   -0.2   +0.2   +0.0   -0.4   +0.9   -0.3   -7.4
+NOT SCORED (style choices, shown for context):
+  voice / speech presence                                           25%   refs p10-p90 0% .. 100%
+  tempo                                                         117 BPM   refs p10-p90 115 BPM .. 136 BPM
+  position of the loudest 3 s                                      0.81   refs p10-p90 0.10 .. 0.83
+  final hit ring-out                                             3.70 s   refs p10-p90 1.06 s .. 3.58 s
+  stop-downs                                                   0.0 /min   refs p10-p90 0.0 /min .. 9.1 /min
+  visual events (cuts, big changes)                             0.00 /s   refs p10-p90 0.31 /s .. 1.42 /s
+  brightness (median spectral centroid)                         5476 Hz   refs p10-p90 1183 Hz .. 3030 Hz
+  L/R correlation                                                  1.00   refs p10-p90 0.58 .. 0.86
+realness: ep04_sound_demo.mp4: uncertain (p_real 0.48, mean of 4 4 s windows; file thresholds lo 0.4 / hi 0.77, weak calibration): 3 of 4 windows lean synthesized (p_real < 0.5); mean CLAP head score +0.1. Leaning synthesized: 0:04.00-0:16.00; none at or below the 4 s-window threshold 0.17.

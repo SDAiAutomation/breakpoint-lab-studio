@@ -1,0 +1,1 @@
+ep03_signature.mp4: 16.022 s, peak -1.4 dBFS (true peak -1.4 dBTP); -17.6 LUFS, LRA 11.0 LU; noise floor -51.4 dBFS, attack 29 ms, decay 379 ms, brightness 4807 Hz, bandwidth 20480 Hz; bands sub -22.3 low -9.5 lowmid -2.8 mid -5.4 presence -13.1 air -17.1 top -27.4 dB.

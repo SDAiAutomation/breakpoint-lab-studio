@@ -1,0 +1,1 @@
+ep03_published.mp4: 16.022 s, peak -1.3 dBFS (true peak -1.3 dBTP); -15.0 LUFS, LRA 7.0 LU; noise floor -45.2 dBFS, attack 119 ms, decay 578 ms, brightness 4939 Hz, bandwidth 20480 Hz; bands sub -16.1 low -9.2 lowmid -5.8 mid -3.1 presence -13.3 air -15.4 top -21.7 dB.
