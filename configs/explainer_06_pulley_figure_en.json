@@ -28,5 +28,6 @@
  "sound": {
   "mode": "synth"
  },
- "cx": 510
+ "cx": 585,
+ "zoom": 1.15
 }

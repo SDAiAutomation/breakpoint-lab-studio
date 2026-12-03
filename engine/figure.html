@@ -50,6 +50,9 @@ function pulley(x,y,r,ang){c.save();c.lineWidth=LW;c.strokeStyle=INK;c.fillStyle
 function mass(x,y,w,h,label){c.save();c.fillStyle=FILL;c.strokeStyle=INK;c.lineWidth=LW;c.fillRect(x-w/2,y,w,h);c.strokeRect(x-w/2,y,w,h);c.restore();math(label,x,y+h/2+16,48);}
 function hook(x,y0,y1){line(x,y0,x,y1,LW);c.save();c.fillStyle=INK;c.beginPath();c.arc(x,y0,6,0,7);c.fill();c.restore();}
 function circled(s,x,y){c.save();c.lineWidth=2.4;c.strokeStyle=INK;c.fillStyle=PAPER;c.beginPath();c.arc(x,y,24,0,7);c.fill();c.stroke();c.restore();math(s,x,y+12,34);}
+// a dimension line from y0 to y1 at x, with extension lines towards the measured point (xm), label on one side
+function dimV(x,y0,y1,label,side,xm){line(xm,y1,x+12*side,y1,1.6,SUB,[8,6]);line(x,y0,x,y1,2.4);arrowHead(x,y0,0,-1,16);arrowHead(x,y1,0,1,16);
+  line(x-12,y0,x+12,y0,2.4);math(label,x+side*16,(y0+y1)/2+14,44,INK,side>0?'left':'right');}
 function coord(x,y,len,label,side=1){arrow(x,y,x,y+len,2.6);line(x-12,y,x+12,y,2.6);math(label,x+side*18,y+len*0.55,42,INK,side>0?'left':'right');}
 
 // ---------------------------------------------------------------- systems
@@ -60,7 +63,7 @@ SYS.pulley_compound={
     return {r,yc,A:X0-r,P2x:X0,P1x:X0+2*r,P1y:yc+110,m1x:X0+3*r,y1_0:cfg.y1_0??900,y2_0:cfg.y2_0??1050};},
   state(cfg,u){const G=this.geom(cfg),d1=(cfg.travel??300)*u*u;return {G,d1,y1:G.y1_0+d1,y2:G.y2_0-d1/2};},
   draw(cfg,s){const G=s.G,r=G.r;
-    hatch(G.A-110,G.m1x+120,G.yc);
+    hatch(G.A-110,G.m1x+250,G.yc);
     // fixed pulley: bracket from the ceiling
     line(G.P1x,G.yc,G.P1x,G.P1y,LW);pulley(G.P1x,G.P1y,r,s.d1/r);
     // rope: anchor A -> down the left of the movable pulley; its right side -> up to the fixed pulley; over it; down to m1
@@ -71,10 +74,12 @@ SYS.pulley_compound={
     hook(G.P2x,s.y2,s.y2+r+46);mass(G.P2x,s.y2+r+46,150,112,'m_2');
     hook(G.m1x,s.y1,s.y1+26);mass(G.m1x,s.y1+26,120,112,'m_1');
     circled('A',G.A-44,G.yc+40);
-    // fixed axes for the positions (they do not move): x1 down for m1, x2 up for m2; gravity
-    coord(G.m1x+110,G.y1_0+20,110,'x_1');
-    arrow(G.P2x-150,G.y2_0+r+170,G.P2x-150,G.y2_0+r+60,2.6);line(G.P2x-162,G.y2_0+r+170,G.P2x-138,G.y2_0+r+170,2.6);math('x_2',G.P2x-168,G.y2_0+r+130,42,INK,'right');
-    arrow(G.m1x+150,G.yc+90,G.m1x+150,G.yc+190,2.6);math('g',G.m1x+170,G.yc+160,46,INK,'left');}
+    // the unknowns, drawn where they are measured: x1 = ceiling -> top of m1, x2 = ceiling -> axle of the movable pulley
+    // (dimension lines that grow / shrink with the motion), and the asked acceleration a1 = ? beside m1
+    dimV(G.m1x+235,G.yc,s.y1+26,'x_1',1,G.m1x+62);
+    dimV(G.P2x-150,G.yc,s.y2,'x_2',-1,G.P2x-8);
+    arrow(G.m1x+92,s.y1+40,G.m1x+92,s.y1+140,3.2,'#7A4FD0',20);math('a_1 = ?',G.m1x+108,s.y1+112,40,'#7A4FD0','left');
+    arrow(G.A-200,G.yc+60,G.A-200,G.yc+160,2.6);math('g',G.A-182,G.yc+130,46,INK,'left');}
 };
 
 // ---------------------------------------------------------------- timeline and frame

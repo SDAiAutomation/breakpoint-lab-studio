@@ -1,0 +1,94 @@
+{
+ "id": "explainer-06-pulley-solution-en",
+ "engine": "handwrite",
+ "series": "BREAKPOINT LAB · EXPLAINER 06 · SOLUTION",
+ "handle": "@BreakpointLabTV",
+ "blocks": [
+  {
+   "svg": "../assets/sheets/explainer_06/sol_1.svg",
+   "layer": "fig",
+   "clear": false,
+   "hold": 0.2
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_2.svg",
+   "layer": "fig",
+   "clear": false,
+   "hold": 1.4
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_3.svg",
+   "layer": "text",
+   "clear": false,
+   "hold": 1.0
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_4.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.2
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_5.svg",
+   "layer": "fig",
+   "clear": false,
+   "hold": 0.3
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_6.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.6
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_7.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.8
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_8.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.8
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_9.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 0.6
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_10.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 2.0
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_11.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 2.0
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_12.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 2.5
+  }
+ ],
+ "tail": 0.8,
+ "source": [
+  "Newton's 2nd law + the rope constraint x₁ + 2x₂ = const"
+ ],
+ "caption": "The solution: acceleration of m₁ in a compound pulley, step by step 👇 #physics #mechanics #engineering",
+ "send_line": "Save the method for your exam 📌",
+ "keywords": "physics, pulley system, movable pulley, Newton's second law, free body diagram, method, mechanics exam",
+ "description": [
+  "Solution of Exam figure #06, written step by step with the method: 1 System, 2 Frame, 3 Forces, 4 Constraints, 5 Newton's 2nd law, 6 Solve, 7 Check.",
+  "Rope: x₁ + 2x₂ = const, so ẍ₂ = −ẍ₁/2. m₁g − T = m₁ẍ₁ and m₂g − 2T = m₂ẍ₂ give a₁ = 2(2m₁ − m₂)g/(4m₁ + m₂); with m₁ = m₂, a₁ = 2g/5. Checks: m₂ = 0 gives free fall, m₂ = 2m₁ gives balance."
+ ],
+ "sound": {
+  "mode": "synth"
+ }
+}

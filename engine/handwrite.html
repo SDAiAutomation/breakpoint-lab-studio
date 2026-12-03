@@ -1,0 +1,85 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Handwritten solution engine (Breakpoint Lab · Explainers): a solution typeset in LaTeX (tools/sheets/*.tex, one block
+     per PDF page, all pages on the same 1080 x 1920 canvas, converted with pdftocairo -svg) is written on screen by a
+     pencil, stroke by stroke (each glyph / path of the SVG, in typesetting order, wiped in along its long side).
+       blocks  [{svg, layer: "fig"|"text", clear: bool (wipe the text layer first), hold: s after it, speed: px/s}]
+     The pencil sound is the real recording (assets/sound/explainers/pencil.wav), repeated while the pencil writes.
+     render.js API: setup(cfg) -> {duration, events, poses}, renderFrame(t), ready (waits for the SVGs to be measured). -->
+<style>
+@font-face{font-family:P;src:url("fonts/Poppins-Bold.ttf");font-weight:700}
+html,body{margin:0;background:#000}canvas{display:block}#svgs{position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:-1}
+</style></head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas><div id="svgs"></div>
+<script>
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const out=document.getElementById('out'),c=out.getContext('2d');const W=1080,H=1920,FPS=30;
+const PAPER='#fbfaf6',GOLD='#A86E00',SUB='#5b636c';
+
+let CFG=null,TL=null,BLOCKS=[];
+async function loadBlock(b,i){
+  const txt=await new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('GET',b.svg);x.onload=()=>res(x.responseText);x.onerror=()=>rej(new Error('cannot read '+b.svg));x.send();});   // file:// (fetch is refused there)
+  const sized=txt.replace(/<svg([^>]*?)width="[^"]*"\s+height="[^"]*"/,'<svg$1width="1080" height="1920"');
+  // measure each drawable element (glyph "use", path) in document order, on the 1080 x 1920 canvas
+  const box=document.createElement('div');box.style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px';
+  box.innerHTML=sized;document.getElementById('svgs').appendChild(box);
+  const svg=box.querySelector('svg'),items=[];
+  for(const el of svg.querySelectorAll('use, path, rect, line, polyline, polygon, image')){
+    if(el.closest('defs')||el.closest('symbol')||el.closest('clipPath')||el.closest('mask')||el.closest('pattern'))continue;
+    const r=el.getBoundingClientRect();if(r.width<0.5&&r.height<0.5)continue;
+    if(r.width>=W*0.99&&r.height>=H*0.99)continue;                       // a full-page background, not a stroke
+    items.push({x:r.left,y:r.top,w:Math.max(r.width,2),h:Math.max(r.height,2)});}
+  const img=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);
+    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sized);});
+  box.remove();return Object.assign({},b,{items,img,i});}
+
+// the writing schedule: each item takes its long side / speed (a glyph at least 0.045 s), the pencil jumps between items
+function schedule(cfg){let t=cfg.start??0.35;const ev=[{type:'whoosh',t:0.05}],writing=[];
+  for(const B of BLOCKS){if(B.clear){B.tClear=t;t+=0.45;}
+    B.t0=t;const sp=B.speed||(B.layer==='fig'?(CFG.fig_speed||2600):(CFG.text_speed||1700));
+    for(const it of B.items){const L=Math.max(it.w,it.h);it.d=Math.max(L/sp,CFG.min_item||0.03);it.t0=t;t+=it.d;it.t1=t;t+=B.gap??0.012;}
+    B.t1=t;writing.push([B.t0,B.t1]);t+=B.hold??1.2;}
+  // pencil: the real recording, repeated while it writes (slight gain changes, never two at once)
+  for(const [a,b] of writing)for(let s=a;s<b-0.15;s+=0.42)ev.push({type:'sample',t:+s.toFixed(3),file:'assets/sound/explainers/pencil.wav',gain:+(0.26+0.06*Math.sin(s*7.3)).toFixed(3),src:'write'});
+  const end=t+(cfg.tail??1.0);return {duration:end,events:ev};}
+
+function pencil(x,y,t){// a pencil drawn in vectors: graphite tip at (x, y), body up and to the right, a slight wobble
+  const a=-0.62+0.04*Math.sin(t*23),L=230;c.save();c.translate(x,y);c.rotate(a);
+  c.fillStyle='rgba(0,0,0,0.12)';c.beginPath();c.ellipse(L*0.55,28,L*0.55,9,0,0,7);c.fill();     // soft shadow
+  c.fillStyle='#2b2f36';c.beginPath();c.moveTo(0,0);c.lineTo(10,-4);c.lineTo(10,4);c.closePath();c.fill();          // graphite
+  c.fillStyle='#e9d3a6';c.beginPath();c.moveTo(10,-4);c.lineTo(38,-13);c.lineTo(38,13);c.lineTo(10,4);c.closePath();c.fill();   // wood
+  c.fillStyle='#E8A10C';c.fillRect(38,-13,L-70,26);c.fillStyle='rgba(255,255,255,0.25)';c.fillRect(38,-13,L-70,7);              // body
+  c.fillStyle='#c9ccd1';c.fillRect(L-32,-13,16,26);c.fillStyle='#D2362B';c.beginPath();c.roundRect(L-16,-13,22,26,6);c.fill();   // ferrule, eraser
+  c.restore();}
+
+function frame(t){
+  c.fillStyle=PAPER;c.fillRect(0,0,W,H);
+  c.save();c.font='700 24px P';c.textBaseline='middle';c.textAlign='left';const hw=c.measureText(CFG.handle).width,hx=W/2-(hw+26)/2;
+  c.fillStyle='#f5c400';c.beginPath();c.arc(hx+7,256,7,0,7);c.fill();c.lineWidth=2;c.strokeStyle='rgba(22,24,29,0.85)';c.stroke();
+  c.fillStyle='#2a2e36';c.globalAlpha=0.8;c.fillText(CFG.handle,hx+26,257);c.restore();
+  c.save();c.font='700 28px P';c.textAlign='center';c.textBaseline='middle';c.fillStyle=SUB;c.globalAlpha=0.9;c.fillText(CFG.series,W/2,292);c.restore();
+  let pen=null;
+  BLOCKS.forEach((B,bi)=>{if(!B.img||t<B.t0)return;
+    // wiped when a later block clears the text layer
+    if(B.layer!=='fig'){const nxt=BLOCKS.find((N,ni)=>ni>bi&&N.clear&&N.tClear!=null);if(nxt&&t>=nxt.tClear){const f=1-sm(nxt.tClear,nxt.tClear+0.4,t);if(f<=0)return;c.globalAlpha=f;}}
+    c.save();c.beginPath();
+    for(const it of B.items){if(t>=it.t1){c.rect(it.x-3,it.y-3,it.w+6,it.h+6);continue;}
+      if(t<it.t0)break;const f=(t-it.t0)/it.d;
+      if(it.w>=it.h){c.rect(it.x-3,it.y-3,(it.w+6)*f,it.h+6);pen={x:it.x+it.w*f,y:it.y+it.h*0.7};}
+      else{c.rect(it.x-3,it.y-3,it.w+6,(it.h+6)*f);pen={x:it.x+it.w*0.5,y:it.y+it.h*f};}}
+    c.clip();c.drawImage(B.img,0,0,W,H);c.restore();c.globalAlpha=1;
+    if(!pen&&t<B.t1+0.05){const nx=B.items.find(it=>it.t0>t);if(nx)pen={x:nx.x,y:nx.y+nx.h*0.7};}});
+  // the channel's mark
+  c.save();c.font='700 30px P';c.textBaseline='middle';const w1=c.measureText('BREAKPOINT ').width,w2=c.measureText('LAB').width,x0=W/2-(w1+w2)/2;
+  c.fillStyle='#2a2e36';c.fillText('BREAKPOINT ',x0,1425);c.fillStyle=GOLD;c.fillText('LAB',x0+w1,1425);c.restore();
+  if(pen)pencil(pen.x,pen.y,t);}
+
+window.ready=(async()=>{await document.fonts.load('700 40px P');return true;})();
+window.setup=async function(cfg){CFG=cfg;BLOCKS=[];for(let i=0;i<cfg.blocks.length;i++)BLOCKS.push(await loadBlock(cfg.blocks[i],i));
+  TL=schedule(cfg);return {duration:TL.duration,events:TL.events,poses:[]};};
+window.poseKeyAt=t=>'f000';
+window.renderFrame=async function(t,type='image/jpeg'){frame(t);return out.toDataURL(type,0.94);};
+</script>
+</body></html>

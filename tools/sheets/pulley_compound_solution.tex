@@ -1,0 +1,110 @@
+% Explainer 06 (compound pulley): the solution written by hand, one block per page, all pages on the same 1080 x 1920
+% canvas (10.8 x 19.2 cm, origin bottom left). engine/handwrite.html writes each page's strokes in order on top of what is
+% already there; "clear" in the config wipes the writing area. The method is the series' method, the same every time:
+% (1) System (2) Frame (3) Forces (4) Constraints (5) Newton's 2nd law (6) Solve (7) Check.
+%   xelatex -output-directory work/sheets tools/sheets/pulley_compound_solution.tex
+%   pdftocairo -svg -f N -l N work/sheets/pulley_compound_solution.pdf work/sheets/sol_N.svg
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+\newfontfamily\pop[Path=../../engine/fonts/]{Poppins-Bold.ttf}
+\usetikzlibrary{patterns,arrows.meta}
+\definecolor{ink}{HTML}{16181C}\definecolor{sub}{HTML}{5B636C}\definecolor{fill}{HTML}{D9D9D6}\definecolor{gold}{HTML}{A86E00}
+\definecolor{tens}{HTML}{E8A10C}\definecolor{tensT}{HTML}{A86E00}\definecolor{wgt}{HTML}{1E8E4A}\definecolor{err}{HTML}{D2362B}
+\definecolor{acc}{HTML}{7A4FD0}\definecolor{paper}{HTML}{FBFAF6}
+\tikzset{every picture/.style={line width=1.1pt,ink}, F/.style={line width=2.4pt,-{Latex[length=7pt,width=6pt]}},
+  dim/.style={line width=0.8pt,{Latex[length=5pt]}-{Latex[length=5pt]}}, ext/.style={line width=0.5pt,sub,dash pattern=on 3pt off 2pt}}
+\newcommand{\page}{\path[use as bounding box] (0,0) rectangle (10.8,19.2);}
+\newcommand{\FIG}{\begin{scope}[shift={(3.6,15.0)},scale=0.8]}
+\newcommand{\pulley}[3]{\draw[fill=paper] (#1,#2) circle (#3); \draw[line width=0.7pt] (#1,#2) circle (0.8*#3); \fill (#1,#2) circle (0.07);}
+% the writing area: a step's heading (number + name) and its lines
+\newcommand{\step}[2]{\node[anchor=west,font=\pop\fontsize{15}{15}\selectfont] at (0.7,9.45) {\textcolor{gold}{#1}\ \ #2};}
+\newcommand{\WL}[2]{\node[anchor=west,font=\LARGE] at (0.9,#1) {#2};}
+\begin{document}
+% ---------------------------------------------------------------- 1: title
+\begin{tikzpicture}\page
+  \node[font=\pop\fontsize{19}{19}\selectfont] at (5.4,15.85) {Solution};
+\end{tikzpicture}
+% ---------------------------------------------------------------- 2: the figure, every unknown drawn where it is measured
+\begin{tikzpicture}\page\FIG
+  \fill[pattern=north east lines] (-0.4,0) rectangle (5.3,0.22); \draw (-0.4,0) -- (5.3,0);
+  \draw (2.5,0) -- (2.5,-0.9); \pulley{2.5}{-0.9}{0.5}
+  \fill (1.0,0) circle (0.06);
+  \draw (1.0,0) -- (1.0,-4.0); \draw (2.0,-4.0) -- (2.0,-0.9); \draw (3.0,-0.9) -- (3.0,-3.0);
+  \pulley{1.5}{-4.0}{0.5}
+  \draw (1.5,-4.0) -- (1.5,-4.8); \draw[fill=fill] (0.95,-4.8) rectangle (2.05,-5.65); \node at (1.5,-5.22) {$m_2$};
+  \draw (3.0,-3.0) -- (3.0,-3.15); \draw[fill=fill] (2.55,-3.15) rectangle (3.45,-4.0); \node at (3.0,-3.57) {$m_1$};
+  \draw[ext] (3.45,-3.15) -- (5.05,-3.15); \draw[dim] (4.9,0) -- (4.9,-3.15); \node[right] at (4.9,-1.6) {$x_1$};
+  \draw[ext] (1.5,-4.0) -- (-0.15,-4.0); \draw[dim] (0.0,0) -- (0.0,-4.0); \node[left] at (0.0,-2.0) {$x_2$};
+  \draw[-{Latex[length=6pt]},line width=0.8pt] (-0.9,-0.4) -- (-0.9,-1.4); \node[right] at (-0.9,-0.9) {$g$};
+  \draw[F,acc] (3.75,-3.2) -- (3.75,-4.1); \node[acc,right] at (3.75,-3.75) {$a_1 = ?$};
+\end{scope}\end{tikzpicture}
+% ---------------------------------------------------------------- 3: (1) system
+\begin{tikzpicture}\page
+  \step{1}{System}
+  \node[anchor=west,font=\Large] at (0.9,8.7) {Two systems: \ $m_1$, \ and \ \{movable pulley $+\,m_2$\}};
+\end{tikzpicture}
+% ---------------------------------------------------------------- 4: (2) frame
+\begin{tikzpicture}\page
+  \step{2}{Frame}
+  \node[anchor=west,font=\Large] at (0.9,8.7) {The ground: an inertial (Galilean) frame.};
+  \node[anchor=west,font=\Large] at (0.9,7.7) {Axes $x_1$, $x_2$: from the ceiling, \textbf{down}.};
+\end{tikzpicture}
+% ---------------------------------------------------------------- 5: (3) forces: the arrows on the figure, then the list
+\begin{tikzpicture}\page\FIG
+  \draw[F,tens] (3.0,-3.3) -- (3.0,-2.2); \node[tensT,left] at (2.95,-2.35) {$T$};
+  \draw[F,wgt] (3.0,-3.75) -- (3.0,-4.95); \node[wgt,left] at (2.95,-4.8) {$m_1g$};
+  \draw[F,tens] (1.0,-4.0) -- (1.0,-2.8); \node[tensT,left] at (0.95,-2.95) {$T$};
+  \draw[F,tens] (2.0,-4.0) -- (2.0,-2.8); \node[tensT,right] at (2.05,-2.95) {$T$};
+  \draw[F,wgt] (1.5,-5.3) -- (1.5,-6.4); \node[wgt,right] at (1.55,-6.25) {$m_2g$};
+\end{scope}\end{tikzpicture}
+\begin{tikzpicture}\page
+  \step{3}{Forces}
+  \WL{8.7}{On $m_1$: \ \textcolor{tensT}{$T$} up, \ \textcolor{wgt}{$m_1g$} down}
+  \WL{7.6}{On pulley $+\,m_2$: \ \textcolor{tensT}{$2T$} up, \ \textcolor{wgt}{$m_2g$} down}
+  \node[anchor=west,font=\Large,sub] at (0.9,6.20) {Ideal rope and pulleys: the same $T$ everywhere.};
+\end{tikzpicture}
+% ---------------------------------------------------------------- 7: (4) constraint
+\begin{tikzpicture}\page
+  \step{4}{Constraints}
+  \WL{8.6}{Rope length: \ $x_1 + 2x_2 = \text{const}$}
+  \node[font=\LARGE] at (5.4,6.80) {$\Rightarrow\ \ \ddot{x}_2 = -\dfrac{\ddot{x}_1}{2}$};
+  \node[anchor=west,font=\Large,sub] at (0.9,5.95) {$m_2$ goes up half as fast as $m_1$ goes down.};
+\end{tikzpicture}
+% ---------------------------------------------------------------- 8: (5) Newton's 2nd law, projected on the axes
+\begin{tikzpicture}\page
+  \step{5}{Newton's 2nd law}
+  \WL{8.6}{$m_1$: \qquad\qquad\ \ $m_1 g - T = m_1\,\ddot{x}_1$}
+  \WL{7.3}{pulley $+\,m_2$: \ \ $m_2 g - 2T = m_2\,\ddot{x}_2$}
+\end{tikzpicture}
+% ---------------------------------------------------------------- 9: (6) solve
+\begin{tikzpicture}\page
+  \step{6}{Solve}
+  \WL{8.6}{$T = m_1(g - \ddot{x}_1)$, \ \ $\ddot{x}_2 = -\ddot{x}_1/2$}
+  \node[font=\LARGE] at (5.4,7.25) {$a_1 = \ddot{x}_1 = \dfrac{2\,(2m_1 - m_2)}{4m_1 + m_2}\,g$};
+\end{tikzpicture}
+\begin{tikzpicture}\page
+  \step{6}{Solve}
+  \node[draw=ink,line width=1.4pt,rounded corners=5pt,inner sep=9pt,font=\Huge] at (5.4,7.6) {$m_1 = m_2:\ \ a_1 = \dfrac{2g}{5}$};
+\end{tikzpicture}
+% ---------------------------------------------------------------- 11: (7) check
+\begin{tikzpicture}\page
+  \step{7}{Check}
+  \WL{8.6}{Units: \ $a_1 \propto g$ \ \ \checkmark}
+  \WL{7.5}{$m_2 = 0$: \ \ $a_1 = g$ \ (free fall) \ \checkmark}
+  \WL{6.4}{$m_2 = 2m_1$: \ \ $a_1 = 0$ \ (balance) \ \checkmark}
+  \node[font=\pop\fontsize{12}{12}\selectfont,err] at (5.4,5.55) {Common mistake: \ $a_1 = a_2$ \ (no: $a_2 = a_1/2$)};
+\end{tikzpicture}
+% ---------------------------------------------------------------- 12: the method (the card to save)
+\begin{tikzpicture}\page
+  \node[font=\pop\fontsize{15}{15}\selectfont] at (5.4,9.45) {The method, every time};
+  \node[anchor=north west,font=\Large,text width=9.6cm] at (0.8,8.80) {%
+    \textcolor{gold}{1}\ System \quad \textcolor{gold}{2}\ Frame \quad \textcolor{gold}{3}\ Forces\\[6pt]
+    \textcolor{gold}{4}\ Constraints \quad \textcolor{gold}{5}\ Newton's 2nd law\\[6pt]
+    \textcolor{gold}{6}\ Solve \quad \textcolor{gold}{7}\ Check (units, limit cases)};
+  \node[font=\pop\fontsize{12}{12}\selectfont] at (5.4,5.75) {Save it for your exam};
+\end{tikzpicture}
+\end{document}
