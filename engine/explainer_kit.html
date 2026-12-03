@@ -216,7 +216,7 @@ function overlay(cfg,T,t){
   } else sans(cfg.title||'',W/2,392,64,COL.ink,ta);
   let K=1;if(fx(cfg,'big_card')){let wmax=0;for(const e of (cfg.equations||[])){const mw=mathWidth(e.text,e.big?66:56);c.font='700 34px P, DJ';wmax=Math.max(wmax,mw+(e.note&&!e.big?c.measureText(e.note).width+26:0));}
     K=1+(Math.min(1.22,980/Math.max(wmax,1))-1)*sm(T.remember,T.remember+0.5,t);K=Math.max(1,K);}
-  let yy=412-(K-1)*60;const Y=v=>412-(K-1)*60+(v-412)*K;
+  let yy=412;const Y=v=>412+(K-1)*40+(v-412)*K;   // the bigger card grows downwards: clear of the "Remember this" pill
   (cfg.equations||[]).forEach((e,i)=>{const t0=T.eqs+i*T.eqGap;const big=!!e.big,sz=(big?66:50)*K,y0=Y(yy+(big?14:0));yy+=big?92:64;if(t<t0)return;const a=sm(t0,t0+0.25,t),dy=(1-a)*18,y=y0+dy;
     if(big){mathText(e.text,W/2,y,sz,COL.ink,a);if(e.note)sans(e.note,W/2,y+40*K,32*K,COL.sub,a);return;}   // big: its note in small below (the law's name)
     if(e.note){const w=mathWidth(e.text,56*K);c.font=`700 ${34*K}px P, DJ`;const nw=c.measureText(e.note).width+26;const x0=W/2-(w+nw)/2;

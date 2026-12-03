@@ -36,21 +36,23 @@ CRATE = 0.78
 BLUE_REST, BLUE_PULL = 0.22, 0.34                # blue's thickness: squashed by mg, less by 0.63 mg (shows N < mg)
 S0 = -1.40                                       # crate centre at rest
 S_MID = S0 + 0.9
+LOGO_S = S0 + 1.38                               # logo centre: left of the app buttons at the start, right of green at the end
 T_TILT0, T_SW, T_TILT1, T_END = 2.0, 2.25, 2.5, 12.6   # flat pull, then the rope is raised to 36 deg
 A_FLAT = F_MG - MU                               # a / g pulling flat: 0.0825
 A_ANG = F_MG * math.cos(TH) - MU * N_MG          # a / g pulling at 36 deg: 0.1651 (2x, same 692 N)
-V0 = 0.05                                        # already sliding at frame 0 (screen m/s)
-TRAVEL = 1.40                                    # metres travelled by the end (slowed down, real ratio of the two a)
+V0 = 0.025                                       # already sliding at frame 0 (screen m/s)
+TRAVEL = 0.70                                    # metres travelled by the end (slowed down, real ratio of the two a);
+                                                 # short enough that green never passes in front of the logo
 _q = (0.5 * T_SW ** 2 + T_SW * (T_END - T_SW)) + 0.5 * (A_ANG / A_FLAT) * (T_END - T_SW) ** 2
 KA = (TRAVEL - V0 * T_END) / _q                  # slowed-down a while pulling flat (screen m/s^2)
 A1, A2 = KA, KA * A_ANG / A_FLAT
 ROPE = 0.75                                      # yellow's rope: attach point -> hands, at 36 deg
 RROPE = 0.28                                     # red's rope: back of the crate -> red's hands, horizontal
 ATT_H = 0.17                                     # ropes attach this high above the crate's bottom face
-HANG = 0.67                                      # green's cord: crate centre -> green's hands (at the mg arrow's tip)
+HANG = 0.72                                      # green's cord: crate centre -> green's hands (at the mg arrow's tip)
 GY = -0.78                                       # green hangs in front of the table
-V_SCALE = 2.6                                    # velocity arrow: metres of arrow per m/s (slowed motion)
-CAM_K = 300                                      # close-up, as episode 01
+V_SCALE = 5.6                                    # velocity arrow: metres of arrow per m/s (slowed motion)
+CAM_K = 280                                      # close-up, as episode 01 (a little wider: the logo stays clear)
 CAMERA = dict(z=1.8, d=3200 / CAM_K, lens=60)
 PLINTH = False                                   # the logo is on the table's front face
 S = {}
@@ -113,8 +115,8 @@ def build(K):
     for s in (S_MID - 3.1, S_MID + 3.1):                         # two legs to the floor
         top = on_top(s, -PT)
         K.box((top.x, 0.38, top.z / 2), (0.10, 0.10, top.z), m["frame"], bevel=0.01)
-    lg = K.logo(-0.553, 0, 0.17)                                 # the logo on the table's front face, mid-travel
-    lg.location = on_top(S0 + 1.35, -PT / 2 - 0.03) + Vector((0, -0.553, 0))   # right of green and of the mg label
+    lg = K.logo(-0.553, 0, 0.14)                                 # the logo on the table's front face, right of the crate's whole travel
+    lg.location = on_top(LOGO_S, -PT / 2 - 0.03) + Vector((0, -0.553, 0))   # green (and its sway) never reaches it
     lg.rotation_euler = Matrix.Rotation(math.pi / 2, 4, 'X').to_euler()
 
 
