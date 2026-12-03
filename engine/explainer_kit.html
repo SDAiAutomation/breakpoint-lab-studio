@@ -55,7 +55,7 @@ function buildTimeline(cfg){
   const T={events:[]},evt=e=>T.events.push(e);
   Object.assign(T,D);T.duration=D.end;
   evt({type:'whoosh',t:0.05});
-  if(cfg.accel&&cfg.accel.length)evt({type:'ok',t:D.accel});
+  if(cfg.accel&&cfg.accel.length)evt({type:'ok',t:Math.max(0.3,D.accel)});   // never before 0.3 s (a sheet shows its arrows from frame 0)
   for(const p of ((cfg.physics||{}).phases||[]))if(p.t0>0)evt({type:'card',t:p.t0});
   // each equation line: a pencil writing (real recording), or the old synthesised card sound when "card_sfx" is off
   (cfg.equations||[]).forEach((e,i)=>evt(fx(cfg,'card_sfx')?{type:'sample',t:D.eqs+i*D.eqGap,file:'assets/sound/explainers/pencil.wav',gain:0.32,src:'equation:'+i}:{type:'card',t:D.eqs+i*D.eqGap}));

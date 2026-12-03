@@ -9,8 +9,8 @@
  "npose": 720,
  "unit": 120,
  "timing": {
-  "forces": 0.0,
-  "accel": 0.0,
+  "forces": -2.0,
+  "accel": -2.0,
   "names": 99,
   "eqs": 20.0,
   "eqGap": 0.8,
@@ -94,7 +94,7 @@
  "velocity": {
   "at": "c",
   "tip": "_v",
-  "from": 0.0,
+  "from": -1.0,
   "at_px": [
    200,
    -40

@@ -19,15 +19,14 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import explainer_kit as K_                       # noqa: E402
-import elevator_scene as ES                      # noqa: E402  (cast concrete of episode 016)
 
 FPS = 30
 DUR = 24.0
 NPOSE = int(DUR * FPS)
 Z, XA = K_.Z, K_.XA
 PLINTH = False                                   # no studio plinth: the logo is the car's maker plate
-CZ = 0.62                                        # camera height above the car floor
-CAMERA = dict(z=0.0 + CZ, d=8.4, lens=60)
+CZ = 0.40                                        # camera height above the car floor (green clears y 1440)
+CAMERA = dict(z=0.0 + CZ, d=7.8, lens=60)
 
 # physics (same numbers as the config): g = 1, a = +-g/4 -> N = 1.25 mg, mg, 0.75 mg
 A_REL = 0.25
@@ -93,7 +92,7 @@ def n_rel(t):
     return now
 
 
-CAB_W, CAB_D, CAB_H = 1.30, 0.80, 1.32
+CAB_W, CAB_D, CAB_H = 1.30, 0.80, 1.10
 RAIL_X = 0.82
 WALL_Y = 0.62
 BOX = 0.44
@@ -136,9 +135,19 @@ def _mats(K):
     nt.links.new(nz.outputs["Fac"], mr.inputs["Value"])
     nt.links.new(mr.outputs["Result"], b.inputs["Roughness"])
     m["tape"] = X.mat("Tape", **{"Base Color": (0.62, 0.47, 0.26, 1), "Roughness": 0.35})
-    m["concrete"] = ES.concrete()
-    m["slab"] = X.mat("Slab", **{"Base Color": (0.36, 0.37, 0.38, 1), "Roughness": 0.85})
-    m["paint"] = X.mat("FloorPaint", **{"Base Color": (0.86, 0.62, 0.05, 1), "Roughness": 0.6})
+    m["concrete"] = X.mat("ShaftPaint", **{"Base Color": (0.60, 0.60, 0.58, 1), "Roughness": 0.8})   # light painted concrete:
+    nt = m["concrete"].node_tree                                              # the coloured arrows and names read on it
+    b = nt.nodes["Principled BSDF"]
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 3.0
+    nz.inputs["Detail"].default_value = 8.0
+    cr = nt.nodes.new("ShaderNodeValToRGB")
+    cr.color_ramp.elements[0].color = (0.52, 0.52, 0.50, 1)
+    cr.color_ramp.elements[1].color = (0.66, 0.66, 0.64, 1)
+    nt.links.new(nz.outputs["Fac"], cr.inputs["Fac"])
+    nt.links.new(cr.outputs["Color"], b.inputs["Base Color"])
+    m["slab"] = X.mat("Slab", **{"Base Color": (0.40, 0.41, 0.42, 1), "Roughness": 0.85})
+    m["paint"] = X.mat("FloorPaint", **{"Base Color": (0.07, 0.07, 0.08, 1), "Roughness": 0.6})
     m["cabsteel"] = K.steel("CarSteel", (0.62, 0.63, 0.66, 1), 0.28)
     m["railsteel"] = K.steel("RailSteel", (0.30, 0.31, 0.33, 1), 0.40)
     m["plate"] = X.mat("Plate", **{"Base Color": (0.80, 0.80, 0.78, 1), "Roughness": 0.35, "Metallic": 1.0})
@@ -175,8 +184,6 @@ def build(K):
     z_lo, z_hi = ZF0 - 3.0, ZF_END + 4.0
     zc, h = (z_lo + z_hi) / 2, z_hi - z_lo
     K.box((0, WALL_Y + 0.10, zc), (6.0, 0.20, h), m["concrete"])                 # back wall of the shaft
-    for s in (-1, 1):                                                         # side walls (seen at the frame's edges)
-        K.box((s * 1.75, 0.0, zc), (0.20, 1.6, h), m["concrete"])
     for s in (-1, 1):                                                         # guide rails (steel T) on the back wall
         K.box((s * RAIL_X, WALL_Y - 0.05, zc), (0.06, 0.10, h), m["railsteel"], bevel=0.006)
         K.box((s * RAIL_X, WALL_Y - 0.10, zc), (0.12, 0.02, h), m["railsteel"], bevel=0.004)
@@ -211,7 +218,7 @@ def pose(K, k):
     zf = floor_z(k)
     _lights_follow(zf - 1.1)             # the studio lights aim at z 1.6: keep them on the box
     # car: floor plate, roof with a light, four corner posts, a handrail at the back, guide shoes on the rails
-    K.box((0, 0, zf - 0.04), (CAB_W, CAB_D, 0.08), m["cabsteel"], bevel=0.008)
+    K.box((0, 0, zf - 0.06), (CAB_W, CAB_D, 0.12), m["cabsteel"], bevel=0.008)   # floor; its front fascia carries the maker plate
     K.box((0, 0, zf + CAB_H), (CAB_W, CAB_D, 0.06), m["cabsteel"], bevel=0.008)
     K.box((0, 0, zf + CAB_H - 0.035), (CAB_W * 0.6, CAB_D * 0.5, 0.01), m["ceiling"])
     for sx in (-1, 1):
@@ -222,17 +229,17 @@ def pose(K, k):
             K.box((sx * (RAIL_X - 0.08), WALL_Y - 0.16, zz), (0.12, 0.12, 0.12), m["railsteel"], bevel=0.008)
             K.box((sx * (CAB_W / 2 + (RAIL_X - 0.08 - CAB_W / 2) / 2), (CAB_D / 2 + WALL_Y - 0.16) / 2 - 0.12, zz),
                   (RAIL_X - 0.08 - CAB_W / 2 + 0.04, 0.05, 0.05), m["railsteel"])
-    K.seg(Vector((-CAB_W / 2 + 0.03, CAB_D / 2 - 0.08, zf + 0.92)), Vector((CAB_W / 2 - 0.03, CAB_D / 2 - 0.08, zf + 0.92)),
+    K.seg(Vector((-CAB_W / 2 + 0.03, CAB_D / 2 - 0.08, zf + 0.78)), Vector((CAB_W / 2 - 0.03, CAB_D / 2 - 0.08, zf + 0.78)),
           0.018, m["cabsteel"])
     for dx in (-0.06, 0.0, 0.06):                                             # hoist ropes up out of frame
         K.seg(Vector((dx, 0.05, zf + CAB_H + 0.03)), Vector((dx, 0.05, zf + CAB_H + 6.0)), 0.009, m["railsteel"], caps=False)
-    # the maker's plate on the front lintel: the channel logo
-    K.box((0, -CAB_D / 2 - 0.005, zf + CAB_H - 0.075), (0.78, 0.012, 0.11), m["plate"], bevel=0.004)
-    lg = K.logo(-CAB_D / 2 - 0.016, zf + CAB_H - 0.075, 0.075)
+    # the maker's plate on the floor's front fascia: the channel logo (clear of the text band and of the arrows' names)
+    K.box((0, -CAB_D / 2 - 0.005, zf - 0.06), (0.92, 0.012, 0.10), m["plate"], bevel=0.004)
+    lg = K.logo(-CAB_D / 2 - 0.016, zf - 0.06, 0.085)
     lg.location.x = 0
     # floor display on the right front post: the floor number and the direction arrow (lit while moving)
     fl = int(math.floor((zf + 0.4) / LEVEL)) + 1
-    dx_, dz_ = CAB_W / 2 - 0.13, zf + 1.06
+    dx_, dz_ = CAB_W / 2 - 0.13, zf + 0.86
     K.box((dx_, -CAB_D / 2 + 0.005, dz_), (0.16, 0.02, 0.20), m["display"], bevel=0.005)
     _text(str(fl), 0.085, m["led"], (dx_ + 0.025, -CAB_D / 2 - 0.007, dz_ - 0.005), extrude=0.001)
     if speed(t) > 0.02:
@@ -254,13 +261,13 @@ def pose(K, k):
     K.box(c + Vector((0, -BOX / 2 - 0.002, 0)), (0.09, 0.004, BOX * 0.999), m["tape"])
     K.box(c + Vector((0, 0, BOX / 2 + 0.002)), (0.09, BOX * 0.999, 0.004), m["tape"])
     # green hangs under the car floor, on the box's vertical: the weight (always the same size)
-    hook = Vector((CX, -0.05, zf - 0.10))
+    hook = Vector((CX, -0.05, zf - 0.12))
     K.ring(hook + Z * 0.02, 0.03, 0.008, m["alu"])
     K.hanging_green(hook - Z * 0.01, 0.15, 0.18, "worried", sway_deg=4 * math.sin(2 * math.pi * t / 1.6))
 
 
 def extra(K):
-    return {"logo": K.px(Vector((0, -CAB_D / 2 - 0.02, ZF0 + CAB_H - 0.075)))}
+    return {"logo": K.px(Vector((0, -CAB_D / 2 - 0.02, ZF0 - 0.06)))}
 
 
 if __name__ == "__main__" and "--" in sys.argv:
