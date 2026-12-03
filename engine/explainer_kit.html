@@ -46,7 +46,8 @@ const FX_DEFAULT={card_sfx:true,pan:true,choices:true,chime:true,flash:true,big_
 const fx=(cfg,k)=>{const f=cfg.fx||{};return f[k]===undefined?FX_DEFAULT[k]:!!f[k];};
 // the moments sound can hang on, all read from the config's physics and hooks (no hard-coded times):
 //   start, phase:<label> (a phase begins), phase_end:<label>, hook:<i> (the i-th reveal), remember
-function eventTimes(cfg,D){const E={start:0,remember:D.remember};
+function steps(cfg){return cfg.steps||[];}   // the "exam sheet" format: one step at a time in the top band (see overlay)
+function eventTimes(cfg,D){const E={start:0,remember:D.remember};steps(cfg).forEach((s,i)=>{E['step:'+i]=s.t;});
   for(const p of ((cfg.physics||{}).phases||[])){if(p.label){E['phase:'+p.label]=p.t0;E['phase_end:'+p.label]=p.t1;}}
   hooks(cfg).forEach((h,i)=>{E['hook:'+i]=h.t;});return E;}
 function buildTimeline(cfg){
@@ -62,13 +63,16 @@ function buildTimeline(cfg){
   const SD='assets/sound/explainers/',ET=eventTimes(cfg,D);
   // a satisfying chime on each reveal
   if(fx(cfg,'chime'))hooks(cfg).forEach((h,i)=>evt({type:'chime',t:h.t,n:i}));
+  if(fx(cfg,'chime'))steps(cfg).forEach((s,i)=>{if(s.chime!==false)evt({type:'chime',t:s.t,n:Math.min(i,2)});});
+  // a phase can ring the elevator's arrival bell (synthesised two-tone ding)
+  for(const p of ((cfg.physics||{}).phases||[]))if(p.ding)evt({type:'ding',t:p.t0+(p.ding_delay||0)});
   // a phase can name its physical sound (e.g. the spring's release when the launch phase starts)
   if(fx(cfg,'phase_sfx'))for(const p of ((cfg.physics||{}).phases||[]))if(p.sfx)evt({type:'sample',t:p.t0,file:SD+p.sfx+'.wav',gain:p.sfx_gain??0.5,src:'phase:'+p.label});
   // sliding: a soft scrape whose loudness follows the body's real speed (from the scene's velocity anchor)
   const V=cfg.velocity;if(fx(cfg,'slide')&&V&&cfg.proj&&cfg.proj.poses){const P=cfg.proj.poses,v=[],dt=0.1;
     for(let t=0;t<D.end;t+=dt){const e=P[poseKey(Math.round(t*FPS))];const a=e&&e[V.at],b=e&&e[V.tip||'_v'];v.push(a&&b?Math.hypot(b[0]-a[0],b[1]-a[1]):0);}
     const xs=[];for(let t=0;t<D.end;t+=dt){const e=P[poseKey(Math.round(t*FPS))];xs.push(e&&e[V.at]?+((e[V.at][0]-540)/540).toFixed(3):0);}
-    const mx=Math.max(...v)||1;evt({type:'slide',t:0,dt,v:v.map(x=>+(x/mx).toFixed(3)),x:fx(cfg,'pan')?xs:undefined,from:V.slide_from??((cfg.physics.phases||[]).find(p=>p.check!==false)||{t0:0}).t0});}
+    const mx=Math.max(...v)||1;evt({type:V.sound||'slide',t:0,dt,v:v.map(x=>+(x/mx).toFixed(3)),x:fx(cfg,'pan')?xs:undefined,from:V.slide_from??((cfg.physics.phases||[]).find(p=>p.check!==false)||{t0:0}).t0});}
   // the characters' own voices (assets/sound/explainers/<colour>.wav), each tied to an event: {"who": "red", "on": "phase:Going up", "delay": 0.4}
   if(fx(cfg,'voices'))for(const v of (cfg.voices||[])){const t0=v.on!==undefined?ET[v.on]:v.t;if(t0===undefined)throw new Error('voice: unknown event '+v.on);
     const tv=+(t0+(v.delay||0)).toFixed(3),pe=cfg.proj&&cfg.proj.poses&&cfg.proj.poses[poseKey(Math.round(tv*FPS))],
@@ -213,7 +217,15 @@ function overlay(cfg,T,t){
         c.font=`700 ${sz}px P, DJ`;const fit=Math.min(1,980/(c.measureText(l).width*1.18+1));      // never wider than the safe area
         const pop=(sz>70?1+0.18*Math.max(0,Math.sin(Math.PI*clamp((t-H.t)/0.45,0,1))):1)*fit;
         sans(l,W/2,y,sz*pop,COL[(H.answer_colors||[])[i]]||COL[H.answer_color]||COL.ink,ra2);});});
-  } else sans(cfg.title||'',W/2,392,64,COL.ink,ta);
+  } else {sans(cfg.title||'',W/2,cfg.subtitle?372:392,64,COL.ink,ta);
+    if(cfg.subtitle)sans(cfg.subtitle,W/2,438,36,COL.sub,ta*(1-sm(((steps(cfg)[0]||{}).t??99)-0.3,(steps(cfg)[0]||{}).t??99,t)));
+    const ST=steps(cfg);ST.forEach((S,i)=>{const t1=i+1<ST.length?ST[i+1].t:T.eqs;const a=ta*sm(S.t,S.t+0.3,t)*(1-sm(t1-0.3,t1,t));if(a<=0)return;
+      const dy=(1-sm(S.t,S.t+0.3,t))*16;
+      if(S.wrong){c.font='700 46px P, DJ';const w=c.measureText(S.wrong).width,y=468+dy;sans(S.label||'Common mistake',W/2,y-12,30,COL.red,a);
+        sans(S.wrong,W/2,y+40,46,COL.sub,a);const st=sm(S.t+0.4,S.t+0.8,t);   // the wrong idea is struck out, then the right one
+        c.save();c.globalAlpha=a;c.strokeStyle=COL.red;c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(W/2-w/2-14,y+40);c.lineTo(W/2-w/2-14+(w+28)*st,y+40);c.stroke();c.restore();
+        const ra3=a*sm(S.t+0.9,S.t+1.2,t);if(S.right)sans(S.right,W/2,y+126,46,COL[S.right_color]||COL.green,ra3);return;}
+      const y=476+dy;if(S.text)mathText(S.text,W/2,y+18,60,COL[S.color]||COL.ink,a);if(S.note)sans(S.note,W/2,y+80,38,COL[S.note_color]||COL.sub,a);});}
   let K=1;if(fx(cfg,'big_card')){let wmax=0;for(const e of (cfg.equations||[])){const mw=mathWidth(e.text,e.big?66:56);c.font='700 34px P, DJ';wmax=Math.max(wmax,mw+(e.note&&!e.big?c.measureText(e.note).width+26:0));}
     K=1+(Math.min(1.22,980/Math.max(wmax,1))-1)*sm(T.remember,T.remember+0.5,t);K=Math.max(1,K);}
   let yy=412;const Y=v=>412+(K-1)*40+(v-412)*K;   // the bigger card grows downwards: clear of the "Remember this" pill

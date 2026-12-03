@@ -378,6 +378,22 @@ def main(tl_path, out_path):
             out += sig
             if "x" in e:                                            # panned with the body's position on screen
                 side += 0.6 * sig * np.interp(tt, ts, np.asarray(e["x"], float), left=0, right=0)
+        elif ty == "hum":                                          # elevator: motor hum + air rush, loudness and pitch follow the car's speed
+            v = np.asarray(e["v"], float)
+            ts = e["t"] + np.arange(len(v)) * e["dt"]
+            sp = lp(np.interp(tt, ts, v, left=0, right=0) * (tt >= e.get("from", 0)), 0.002)
+            f0 = 55.0 + 25.0 * sp                                   # a low drone rising slightly with speed
+            ph = 2 * np.pi * np.cumsum(f0) / SR
+            drone = np.sin(ph) + 0.45 * np.sin(2 * ph) + 0.2 * np.sin(3 * ph + 0.3)
+            air = lp(rng.standard_normal(n_all), 0.06) - lp(rng.standard_normal(n_all), 0.01)
+            amp = np.where(sp > 0.01, 0.30 + 0.70 * sp, 0.0)
+            out += (0.030 * drone + 0.05 * air * sp) * amp
+        elif ty == "ding":                                         # elevator arrival bell: two soft tones, high then low
+            for f0, dt in ((1318.5, 0.0), (1046.5, 0.32)):
+                m = int(1.4 * SR)
+                tm = np.arange(m) / SR
+                bell = (np.sin(2 * np.pi * f0 * tm) + 0.25 * np.sin(2 * np.pi * 2.0 * f0 * tm) * np.exp(-tm / 0.15)) * env(m, 0.002, 0.55)
+                add(bell, e["t"] + dt, 0.22)
         elif ty == "sample":                                       # a recorded sound from the repo (explainers: the
             add(load_sample(e["file"]), e["t"], float(e.get("gain", 0.5)), float(e.get("pan", 0)))   # characters' voices, the "Remember this!" signature)
         elif ty == "cta":

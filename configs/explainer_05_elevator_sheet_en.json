@@ -1,0 +1,198 @@
+{
+ "id": "explainer-05-elevator-sheet-en",
+ "engine": "explainer_kit",
+ "blender_scene": "tools/blender/explainers/elevator_sheet.py",
+ "series": "BREAKPOINT LAB · EXPLAINER 05",
+ "handle": "@BreakpointLabTV",
+ "title": "Forces in an elevator",
+ "subtitle": "Does your scale lie?",
+ "npose": 720,
+ "unit": 120,
+ "timing": {
+  "forces": 0.0,
+  "accel": 0.0,
+  "names": 99,
+  "eqs": 20.0,
+  "eqGap": 0.8,
+  "remember": 21.0,
+  "end": 24.0
+ },
+ "physics": {
+  "m": 1,
+  "g": 1,
+  "phases": [
+   {
+    "t0": 0.0,
+    "t1": 6.0,
+    "a": 0.25,
+    "label": "Speeding up"
+   },
+   {
+    "t0": 6.0,
+    "t1": 11.0,
+    "a": 0.0,
+    "label": "Constant speed"
+   },
+   {
+    "t0": 11.0,
+    "t1": 17.0,
+    "a": -0.25,
+    "label": "Slowing down"
+   },
+   {
+    "t0": 17.0,
+    "t1": 24.0,
+    "a": 0.0,
+    "label": "Stopped",
+    "ding": true
+   }
+  ]
+ },
+ "forces": [
+  {
+   "id": "N",
+   "at": "c",
+   "dir": [
+    0,
+    1
+   ],
+   "mag": "m*(g+a)",
+   "col": "blue",
+   "name": "Normal force",
+   "sym": "^N",
+   "side": "left"
+  },
+  {
+   "id": "W",
+   "at": "c",
+   "dir": [
+    0,
+    -1
+   ],
+   "mag": "m*g",
+   "col": "green",
+   "name": "Weight",
+   "sym": "mg",
+   "side": "left",
+   "below": true
+  }
+ ],
+ "bodies": [
+  {
+   "at": "c",
+   "m": "m",
+   "forces": [
+    "N",
+    "W"
+   ],
+   "a": [
+    0,
+    "a"
+   ]
+  }
+ ],
+ "velocity": {
+  "at": "c",
+  "tip": "_v",
+  "from": 0.0,
+  "at_px": [
+   200,
+   -40
+  ],
+  "min": 50,
+  "max": 170,
+  "col": "violet",
+  "sound": "hum",
+  "slide_from": 0.0
+ },
+ "accel": [
+  {
+   "at": "c",
+   "dir": [
+    0,
+    1
+   ],
+   "mag": "a",
+   "scale": 3,
+   "side": "right",
+   "off": 330,
+   "label_dy": -210,
+   "label_align": "center"
+  }
+ ],
+ "steps": [
+  {
+   "t": 1.8,
+   "text": "N > mg",
+   "color": "blue",
+   "note": "Speeding up: a points up"
+  },
+  {
+   "t": 6.4,
+   "text": "N = mg",
+   "color": "ink",
+   "note": "Constant speed: a = 0"
+  },
+  {
+   "t": 11.4,
+   "text": "N < mg",
+   "color": "blue",
+   "note": "Slowing down: a points down"
+  },
+  {
+   "t": 17.6,
+   "wrong": "Going up means N > mg",
+   "right": "a decides, not v",
+   "right_color": "green"
+  }
+ ],
+ "equations": [
+  {
+   "text": "N - mg = ma",
+   "color": "ink",
+   "note": "Newton's 2nd law"
+  },
+  {
+   "text": "N = m(g + a)",
+   "big": true,
+   "note": "a > 0 up: N > mg · a < 0: N < mg"
+  }
+ ],
+ "remember": "Exam sheet #05 · Remember this",
+ "voices": [
+  {
+   "who": "blue",
+   "on": "phase:Speeding up",
+   "delay": 0.7
+  },
+  {
+   "who": "green",
+   "on": "phase:Slowing down",
+   "delay": 1.2
+  }
+ ],
+ "source": [
+  "Newton's 2nd law, apparent weight in an elevator",
+  "OpenStax University Physics Vol. 1, §6.1"
+ ],
+ "sources_detail": [
+  "The box (mass m) stands on the elevator floor. Two forces act on it: the normal force N from the floor, up (what a scale under it would read), and its weight mg, down. It has the car's acceleration a (up positive).",
+  "Newton's 2nd law, up positive: N − mg = ma, so N = m(g + a) (OpenStax University Physics Vol. 1, §6.1 'Solving Problems with Newton's Laws', elevator and apparent weight).",
+  "The car goes up the whole time. Speeding up: a points up, N > mg (you feel heavier). Constant speed: a = 0, N = mg. Slowing down on the way up: a points down, N < mg (you feel lighter). The direction of motion (v) does not decide, the acceleration does.",
+  "On screen a = ±g/4 (illustrative): N = 1.25 mg, mg, 0.75 mg; the arrows are to scale and tools/explainer_check.py checks every phase. The motion is slowed down; no measured numbers are shown."
+ ],
+ "caption": "Forces in an elevator: does your scale lie? 👇 #physics #newtonslaws #studytok",
+ "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+ "keywords": "physics, elevator, apparent weight, normal force, Newton's second law, free body diagram, acceleration, exam revision",
+ "description": [
+  "Exam sheet #05: the forces on a box riding an elevator up. The normal force N (blue, squeezed under the box) pushes it up, its weight mg (green) pulls it down.",
+  "Speeding up, the acceleration points up: N > mg, the box (and you) feels heavier. At constant speed a = 0: N = mg. Slowing down, still going up, the acceleration points down: N < mg, you feel lighter. Common mistake: 'going up means N > mg'. The acceleration decides, not the velocity.",
+  "What to remember: N − mg = ma, so N = m(g + a). Animation made in 3D (Blender), slowed down, not filmed."
+ ],
+ "cover_t": 22.5,
+ "cover_question": "Forces in an elevator",
+ "cover_bet": "Exam sheet #05",
+ "sound": {
+  "mode": "synth"
+ }
+}
