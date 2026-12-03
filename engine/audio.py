@@ -378,6 +378,20 @@ def main(tl_path, out_path):
             out += sig
             if "x" in e:                                            # panned with the body's position on screen
                 side += 0.6 * sig * np.interp(tt, ts, np.asarray(e["x"], float), left=0, right=0)
+        elif ty == "spin":                                         # exam figure: pulley bearings ticking, faster as the rope speeds up
+            v = np.asarray(e["v"], float)
+            ts = e["t"] + np.arange(len(v)) * e["dt"]
+            sp = np.interp(tt, ts, v, left=0, right=0)
+            rate = 3.0 + 22.0 * sp                                  # ticks per second
+            ph = np.cumsum(rate) / SR
+            idx = np.nonzero(np.diff(np.floor(ph)) > 0)[0]
+            m = int(0.012 * SR)
+            tm = np.arange(m) / SR
+            for i in idx:
+                tick = np.sin(2 * np.pi * 2400 * tm) * np.exp(-tm / 0.0025) + 0.5 * lp(rng.standard_normal(m), 0.3) * np.exp(-tm / 0.002)
+                add(tick, i / SR, 0.04 + 0.05 * sp[i])
+            rope = lp(rng.standard_normal(n_all), 0.05) * (0.02 + 0.05 * sp)   # the rope running over the groove
+            out += rope
         elif ty == "hum":                                          # elevator: motor hum + air rush, loudness and pitch follow the car's speed
             v = np.asarray(e["v"], float)
             ts = e["t"] + np.arange(len(v)) * e["dt"]

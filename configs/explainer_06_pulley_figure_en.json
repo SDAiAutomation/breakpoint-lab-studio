@@ -1,0 +1,32 @@
+{
+ "id": "explainer-06-pulley-figure-en",
+ "engine": "figure",
+ "system": "pulley_compound",
+ "series": "BREAKPOINT LAB · EXPLAINER 06",
+ "handle": "@BreakpointLabTV",
+ "question": [
+  "Find the acceleration of m₁"
+ ],
+ "data": "m_1 = m_2 = m · ideal pulleys and rope",
+ "cycle": 4.2,
+ "cycles": 3,
+ "travel": 240,
+ "source": [
+  "Newton's 2nd law + the rope constraint x₁ + 2x₂ = const"
+ ],
+ "sources_detail": [
+  "Rope of fixed length: m1 goes down x1, the movable pulley (and m2) goes up x2 = x1/2, so a2 = a1/2. Newton's 2nd law: m1 g − T = m1 a1 for m1, 2T − m2 g = m2 a1/2 for m2 and its massless pulley. With m1 = m2 = m: a1 = 2g/5 (down), a2 = g/5 (up), T = 3mg/5. The animation is slowed down."
+ ],
+ "caption": "Can you find the acceleration of m₁? 👇 Solution in the next post #physics #mechanics #engineering",
+ "send_line": "Save it and try it before the solution 📌",
+ "keywords": "physics, pulley system, movable pulley, Newton's second law, rope constraint, mechanics exam, engineering mechanics",
+ "description": [
+  "Exam figure in motion: a movable pulley holds m₂, the rope runs from the ceiling around it, over a fixed pulley, down to m₁. Released from rest, m₁ goes down while m₂ goes up half as fast (the rope's length fixes x₁ + 2x₂).",
+  "Find the acceleration of m₁ (m₁ = m₂ = m, ideal pulleys and rope). The solution is in the next post. Animation drawn and simulated, slowed down, not filmed."
+ ],
+ "cover_t": 0.0,
+ "sound": {
+  "mode": "synth"
+ },
+ "cx": 510
+}

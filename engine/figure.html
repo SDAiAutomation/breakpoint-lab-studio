@@ -1,0 +1,109 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Exam figure engine (Breakpoint Lab · Explainers, Instagram): a textbook / exam-style line drawing of a mechanical
+     system, animated with its exact kinematics, in a loop. Black ink on paper, LaTeX-like labels, hatched supports.
+     The Reel gives the exercise (one line) and no solution; the solution goes in the carousel (mode "sheet").
+       system      the figure to draw ("pulley_compound": a movable pulley holding m2, the free end holding m1)
+       question    the exercise's line, data the givens (math), cycle (s), cycles, travel (px of m1 per cycle)
+     Kinematics of "pulley_compound": the rope's length fixes x1 + 2 x2 = const (m1 down x1, m2 up x2 = x1 / 2),
+     m1 accelerates from rest (x1 = travel (t / cycle)^2), both pulleys turn with the rope (no slip).
+     render.js API: setup(cfg) -> {duration, events, poses}, renderFrame(t), ready. -->
+<style>
+@font-face{font-family:P;src:url("fonts/Poppins-Bold.ttf");font-weight:700}
+@font-face{font-family:DJ;src:url("fonts/DejaVuSans-Bold.ttf");font-weight:700}
+@font-face{font-family:LM;src:url("fonts/lmroman10-regular.otf");font-style:normal;font-weight:400}
+@font-face{font-family:LM;src:url("fonts/lmroman10-italic.otf");font-style:italic;font-weight:400}
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script>
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const out=document.getElementById('out'),c=out.getContext('2d');const W=1080,H=1920,FPS=30;
+const INK='#16181c',SUB='#5b636c',PAPER='#fbfaf6',FILL='#d9d9d6',GOLD='#A86E00';
+const LW=4.2;   // line weight (exam figure: one weight for outlines, thinner for hatching and dimensions)
+
+// ---------------------------------------------------------------- text: italic letters, upright digits, "_1" subscript
+function runs(s){const r=[];let i=0;while(i<s.length){const ch=s[i];
+  if(ch==='_'){r.push({t:s[i+1],sub:true});i+=2;continue;}
+  if(/[A-Za-zμθ]/.test(ch)){r.push({t:ch,it:true});i++;continue;}
+  if(ch==='='||ch==='+'||ch==='·'){r.push({t:` ${ch} `});i++;continue;}
+  r.push({t:ch});i++;}return r;}
+const mf=(r,s)=>`${r.it?'italic ':''}400 ${r.sub?Math.round(s*0.68):s}px LM`;
+function mwidth(s,size){let w=0;for(const r of runs(s)){c.font=mf(r,size);w+=c.measureText(r.t).width;}return w;}
+function math(s,x,y,size,col=INK,align='center',a=1){if(a<=0)return;const w=mwidth(s,size);let px=align==='center'?x-w/2:align==='right'?x-w:x;
+  c.save();c.globalAlpha=a;c.fillStyle=col;c.textBaseline='alphabetic';
+  for(const r of runs(s)){c.font=mf(r,size);c.fillText(r.t,px,r.sub?y+size*0.24:y);px+=c.measureText(r.t).width;}c.restore();return w;}
+function sans(s,x,y,size,col=INK,a=1,align='center'){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`700 ${size}px P, DJ`;c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y);c.restore();}
+
+// ---------------------------------------------------------------- drawing primitives (exam style)
+function line(x0,y0,x1,y1,w=LW,col=INK,dash=null){c.save();c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.restore();}
+function hatch(x0,x1,y,below=false){line(x0,y,x1,y,LW);const d=below?1:-1;for(let x=x0+6;x<=x1;x+=22)line(x,y,x-16,y+d*20,2.2);}
+function arrowHead(x,y,dx,dy,size=20,col=INK){const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;c.save();c.fillStyle=col;c.beginPath();c.moveTo(x,y);
+  c.lineTo(x-dx*size-dy*size*0.38,y-dy*size+dx*size*0.38);c.lineTo(x-dx*size+dy*size*0.38,y-dy*size-dx*size*0.38);c.closePath();c.fill();c.restore();}
+function arrow(x0,y0,x1,y1,w=2.6,col=INK,size=18){line(x0,y0,x1-(x1-x0)*0.02,y1-(y1-y0)*0.02,w,col);arrowHead(x1,y1,x1-x0,y1-y0,size,col);}
+function pulley(x,y,r,ang){c.save();c.lineWidth=LW;c.strokeStyle=INK;c.fillStyle=PAPER;
+  c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();c.lineWidth=2.4;c.beginPath();c.arc(x,y,r*0.80,0,7);c.stroke();   // groove
+  for(let k=0;k<3;k++){const a=ang+k*2*Math.PI/3;line(x+Math.cos(a)*r*0.16,y+Math.sin(a)*r*0.16,x+Math.cos(a)*r*0.78,y+Math.sin(a)*r*0.78,2.4);}   // spokes: they turn with the rope
+  c.fillStyle=INK;c.beginPath();c.arc(x,y,r*0.13,0,7);c.fill();c.fillStyle=PAPER;c.beginPath();c.arc(x,y,r*0.05,0,7);c.fill();c.restore();}
+function mass(x,y,w,h,label){c.save();c.fillStyle=FILL;c.strokeStyle=INK;c.lineWidth=LW;c.fillRect(x-w/2,y,w,h);c.strokeRect(x-w/2,y,w,h);c.restore();math(label,x,y+h/2+16,48);}
+function hook(x,y0,y1){line(x,y0,x,y1,LW);c.save();c.fillStyle=INK;c.beginPath();c.arc(x,y0,6,0,7);c.fill();c.restore();}
+function circled(s,x,y){c.save();c.lineWidth=2.4;c.strokeStyle=INK;c.fillStyle=PAPER;c.beginPath();c.arc(x,y,24,0,7);c.fill();c.stroke();c.restore();math(s,x,y+12,34);}
+function coord(x,y,len,label,side=1){arrow(x,y,x,y+len,2.6);line(x-12,y,x+12,y,2.6);math(label,x+side*18,y+len*0.55,42,INK,side>0?'left':'right');}
+
+// ---------------------------------------------------------------- systems
+const SYS={};
+// a movable pulley holds m2; the rope runs from the ceiling anchor A down around it, up over the fixed pulley, down to m1
+SYS.pulley_compound={
+  geom(cfg){const X0=cfg.x0??410,r=68,yc=640;          // ceiling line
+    return {r,yc,A:X0-r,P2x:X0,P1x:X0+2*r,P1y:yc+110,m1x:X0+3*r,y1_0:cfg.y1_0??900,y2_0:cfg.y2_0??1050};},
+  state(cfg,u){const G=this.geom(cfg),d1=(cfg.travel??300)*u*u;return {G,d1,y1:G.y1_0+d1,y2:G.y2_0-d1/2};},
+  draw(cfg,s){const G=s.G,r=G.r;
+    hatch(G.A-110,G.m1x+120,G.yc);
+    // fixed pulley: bracket from the ceiling
+    line(G.P1x,G.yc,G.P1x,G.P1y,LW);pulley(G.P1x,G.P1y,r,s.d1/r);
+    // rope: anchor A -> down the left of the movable pulley; its right side -> up to the fixed pulley; over it; down to m1
+    c.save();c.fillStyle=INK;c.beginPath();c.arc(G.A,G.yc,7,0,7);c.fill();c.restore();
+    line(G.A,G.yc,G.A,s.y2,LW*0.85);line(G.P2x+r,s.y2,G.P2x+r,G.P1y,LW*0.85);line(G.m1x,G.P1y,G.m1x,s.y1,LW*0.85);
+    pulley(G.P2x,s.y2,r,-(G.y2_0-s.y2)/r);
+    // m2 hangs from the movable pulley's axle, m1 from the rope's free end
+    hook(G.P2x,s.y2,s.y2+r+46);mass(G.P2x,s.y2+r+46,150,112,'m_2');
+    hook(G.m1x,s.y1,s.y1+26);mass(G.m1x,s.y1+26,120,112,'m_1');
+    circled('A',G.A-44,G.yc+40);
+    // fixed axes for the positions (they do not move): x1 down for m1, x2 up for m2; gravity
+    coord(G.m1x+110,G.y1_0+20,110,'x_1');
+    arrow(G.P2x-150,G.y2_0+r+170,G.P2x-150,G.y2_0+r+60,2.6);line(G.P2x-162,G.y2_0+r+170,G.P2x-138,G.y2_0+r+170,2.6);math('x_2',G.P2x-168,G.y2_0+r+130,42,INK,'right');
+    arrow(G.m1x+150,G.yc+90,G.m1x+150,G.yc+190,2.6);math('g',G.m1x+170,G.yc+160,46,INK,'left');}
+};
+
+// ---------------------------------------------------------------- timeline and frame
+let CFG=null,TL=null;
+function setupTL(cfg){const cyc=cfg.cycle||4.2,n=cfg.cycles||3,D=cyc*n,ev=[];
+  // the pulleys' bearings tick faster as the rope speeds up (sound follows the real speed), soft whoosh at frame 0
+  ev.push({type:'whoosh',t:0.05});const hold=cfg.hold??0.45,dt=0.1,v=[];for(let t=0;t<D;t+=dt){const tc=t%cyc;v.push(tc<cyc-hold?+(tc/(cyc-hold)).toFixed(3):0);}
+  ev.push({type:'spin',t:0,dt,v,cycle:cyc});
+  return {duration:D,events:ev,cyc};}
+function frame(t){const cfg=CFG,cyc=TL.cyc,k=Math.floor(t/cyc),u=(t-k*cyc)/cyc,sys=SYS[cfg.system];
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fdfcf9');g.addColorStop(1,'#f3f1ea');c.fillStyle=g;c.fillRect(0,0,W,H);
+  // header: handle, series, the exercise (no solution), its data
+  c.save();c.font='700 24px P, DJ';c.textBaseline='middle';c.textAlign='left';const hw=c.measureText(cfg.handle).width,hx=W/2-(hw+26)/2;
+  c.fillStyle='#f5c400';c.beginPath();c.arc(hx+7,256,7,0,7);c.fill();c.lineWidth=2;c.strokeStyle='rgba(22,24,29,0.85)';c.stroke();c.fillStyle='#2a2e36';c.globalAlpha=0.8;c.fillText(cfg.handle,hx+26,257);c.restore();
+  sans(cfg.series,W/2,292,28,SUB,0.9);
+  (cfg.question||[]).forEach((l,i)=>sans(l,W/2,388+i*68,58,INK));
+  if(cfg.data)math(cfg.data,W/2,388+(cfg.question||[]).length*68+18,44,SUB);
+  // the figure, its motion; a short crossfade back to the start between cycles (the loop)
+  // the figure, scaled up about its ceiling (cfg.zoom); each cycle: motion, a short hold at the end, then a clean cut to
+  // the start (as an exam figure replayed); the video's own loop is the same cut
+  const hold=cfg.hold??0.45,um=clamp((t-k*cyc)/(cyc-hold),0,1),Z=cfg.zoom||1.25,top=cfg.top||560;
+  c.save();c.translate(W/2,top);c.scale(Z,Z);c.translate(-(cfg.cx||540),-640);sys.draw(cfg,sys.state(cfg,um));c.restore();
+  // the channel's mark under the figure (dark + gold, as on every set)
+  c.save();c.font='700 30px P, DJ';c.textBaseline='middle';const w1=c.measureText('BREAKPOINT ').width,w2=c.measureText('LAB').width,x0=W/2-(w1+w2)/2;
+  c.fillStyle='#2a2e36';c.fillText('BREAKPOINT ',x0,cfg.logo_y||1425);c.fillStyle=GOLD;c.fillText('LAB',x0+w1,cfg.logo_y||1425);c.restore();}
+
+window.setup=function(cfg){CFG=cfg;TL=setupTL(cfg);const N=Math.round(TL.duration*FPS),poses=[];return {duration:TL.duration,events:TL.events,poses};};
+window.poseKeyAt=t=>'f000';
+window.renderFrame=async function(t,type='image/jpeg'){frame(t);return out.toDataURL(type,0.94);};
+window.ready=Promise.all(['700 40px P','700 40px DJ','400 40px LM','italic 400 40px LM'].map(f=>document.fonts.load(f))).then(()=>true);
+</script>
+</body></html>
