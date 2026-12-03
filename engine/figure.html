@@ -31,6 +31,7 @@ function runs(s){const r=[];let i=0;while(i<s.length){const ch=s[i];
   if(ch==='='||ch==='+'||ch==='·'){r.push({t:` ${ch} `});i++;continue;}
   r.push({t:ch});i++;}return r;}
 const mf=(r,s)=>`${r.it?'italic ':''}400 ${r.sub?Math.round(s*0.68):s}px LM`;
+function mathB(s,x,y,size){let px=x;for(const r of runs(s)){c.font=(r.it?'italic ':'')+'400 '+(r.sub?Math.round(size*0.68):size)+'px LM';c.fillStyle=INK;c.fillText(r.t,px,r.sub?y+size*0.24:y);px+=c.measureText(r.t).width;}}
 function mwidth(s,size){let w=0;for(const r of runs(s)){c.font=mf(r,size);w+=c.measureText(r.t).width;}return w;}
 function math(s,x,y,size,col=INK,align='center',a=1){if(a<=0)return;const w=mwidth(s,size);let px=align==='center'?x-w/2:align==='right'?x-w:x;
   c.save();c.globalAlpha=a;c.fillStyle=col;c.textBaseline='alphabetic';
@@ -84,7 +85,7 @@ SYS.pulley_compound={
 
 // ---------------------------------------------------------------- timeline and frame
 let CFG=null,TL=null;
-function setupTL(cfg){const cyc=cfg.cycle||4.2,n=cfg.cycles||3,D=cyc*n,ev=[];
+function setupTL(cfg){const cyc=cfg.cycle||4.2,n=cfg.cycles||3,D=cfg.duration||cyc*n,ev=[];
   // the pulleys' bearings tick faster as the rope speeds up (sound follows the real speed), soft whoosh at frame 0
   ev.push({type:'whoosh',t:0.05});const hold=cfg.hold??0.45,dt=0.1,v=[];for(let t=0;t<D;t+=dt){const tc=t%cyc;v.push(tc<cyc-hold?+(tc/(cyc-hold)).toFixed(3):0);}
   ev.push({type:'spin',t:0,dt,v,cycle:cyc});
@@ -95,8 +96,16 @@ function frame(t){const cfg=CFG,cyc=TL.cyc,k=Math.floor(t/cyc),u=(t-k*cyc)/cyc,s
   c.save();c.font='700 24px P, DJ';c.textBaseline='middle';c.textAlign='left';const hw=c.measureText(cfg.handle).width,hx=W/2-(hw+26)/2;
   c.fillStyle='#f5c400';c.beginPath();c.arc(hx+7,256,7,0,7);c.fill();c.lineWidth=2;c.strokeStyle='rgba(22,24,29,0.85)';c.stroke();c.fillStyle='#2a2e36';c.globalAlpha=0.8;c.fillText(cfg.handle,hx+26,257);c.restore();
   sans(cfg.series,W/2,292,28,SUB,0.9);
-  (cfg.question||[]).forEach((l,i)=>sans(l,W/2,388+i*68,58,INK));
-  if(cfg.data)math(cfg.data,W/2,388+(cfg.question||[]).length*68+18,44,SUB);
+  // the exercise: words in Poppins, symbols in LaTeX-like math (question_math), the data upright in grey
+  if(cfg.question_math){c.font='700 58px P, DJ';const tw=c.measureText(cfg.question_math[0]+' ').width,mw=mwidth(cfg.question_math[1],66),x0=W/2-(tw+mw)/2;
+    sans(cfg.question_math[0],x0,388,58,INK,1,'left');c.save();c.font='italic 400 66px LM';c.restore();mathB(cfg.question_math[1],x0+tw,410,66);}
+  else (cfg.question||[]).forEach((l,i)=>sans(l,W/2,388+i*68,58,INK));
+  if(cfg.data_math){const a=mwidth(cfg.data_math[0],44);c.font='400 40px LM';const b=c.measureText(cfg.data_math[1]).width,x0=W/2-(a+b)/2;
+    math(cfg.data_math[0],x0,474,44,SUB,'left');c.save();c.font='400 40px LM';c.fillStyle=SUB;c.textBaseline='alphabetic';c.fillText(cfg.data_math[1],x0+a,474);c.restore();}
+  else if(cfg.data)math(cfg.data,W/2,388+(cfg.question||[]).length*68+18,44,SUB);
+  // "Pause & try": a pill under the data while the figure keeps moving (no sound with it)
+  if(cfg.pause_t!=null&&t>=cfg.pause_t){const a=sm(cfg.pause_t,cfg.pause_t+0.25,t);c.save();c.globalAlpha=a;c.font='700 34px P, DJ';const s='Pause & try it',w=c.measureText(s).width+60;
+    c.fillStyle='rgba(29,33,38,0.92)';c.beginPath();c.roundRect(W/2-w/2,520,w,58,29);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(s,W/2,550);c.restore();}
   // the figure, its motion; a short crossfade back to the start between cycles (the loop)
   // the figure, scaled up about its ceiling (cfg.zoom); each cycle: motion, a short hold at the end, then a clean cut to
   // the start (as an exam figure replayed); the video's own loop is the same cut

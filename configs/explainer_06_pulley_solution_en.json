@@ -7,77 +7,103 @@
   {
    "svg": "../assets/sheets/explainer_06/sol_1.svg",
    "layer": "fig",
-   "clear": false,
-   "hold": 0.2
+   "instant": true,
+   "hold": 0.0,
+   "gap": 0.004
   },
   {
    "svg": "../assets/sheets/explainer_06/sol_2.svg",
    "layer": "fig",
-   "clear": false,
-   "hold": 1.4
+   "instant": true,
+   "hold": 0.4,
+   "gap": 0.004
   },
   {
    "svg": "../assets/sheets/explainer_06/sol_3.svg",
    "layer": "text",
-   "clear": false,
-   "hold": 1.0
+   "hold": 1.0,
+   "gap": 0.004
   },
   {
    "svg": "../assets/sheets/explainer_06/sol_4.svg",
    "layer": "text",
    "clear": true,
-   "hold": 1.2
+   "hold": 0.8,
+   "gap": 0.004
   },
   {
    "svg": "../assets/sheets/explainer_06/sol_5.svg",
    "layer": "fig",
-   "clear": false,
-   "hold": 0.3
+   "hold": 0.2,
+   "gap": 0.004
   },
   {
    "svg": "../assets/sheets/explainer_06/sol_6.svg",
    "layer": "text",
    "clear": true,
-   "hold": 1.6
+   "hold": 1.4,
+   "gap": 0.004
   },
   {
    "svg": "../assets/sheets/explainer_06/sol_7.svg",
    "layer": "text",
    "clear": true,
-   "hold": 1.8
+   "hold": 1.0,
+   "gap": 0.004
   },
   {
    "svg": "../assets/sheets/explainer_06/sol_8.svg",
    "layer": "text",
-   "clear": true,
-   "hold": 1.8
+   "chime": 1,
+   "hold": 2.0,
+   "gap": 0.004,
+   "clear": true
   },
   {
    "svg": "../assets/sheets/explainer_06/sol_9.svg",
    "layer": "text",
    "clear": true,
-   "hold": 0.6
+   "hold": 1.4,
+   "gap": 0.004
   },
   {
    "svg": "../assets/sheets/explainer_06/sol_10.svg",
    "layer": "text",
    "clear": true,
-   "hold": 2.0
+   "hold": 1.2,
+   "gap": 0.004
   },
   {
    "svg": "../assets/sheets/explainer_06/sol_11.svg",
    "layer": "text",
    "clear": true,
-   "hold": 2.0
+   "hold": 0.8,
+   "gap": 0.004
   },
   {
    "svg": "../assets/sheets/explainer_06/sol_12.svg",
    "layer": "text",
+   "chime": 2,
+   "hold": 2.0,
+   "gap": 0.004
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_13.svg",
+   "layer": "text",
    "clear": true,
-   "hold": 2.5
+   "hold": 1.6,
+   "gap": 0.004
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_14.svg",
+   "layer": "text",
+   "clear": true,
+   "signature": true,
+   "hold": 2.6,
+   "gap": 0.004
   }
  ],
- "tail": 0.8,
+ "tail": 0.6,
  "source": [
   "Newton's 2nd law + the rope constraint x₁ + 2x₂ = const"
  ],
@@ -90,5 +116,10 @@
  ],
  "sound": {
   "mode": "synth"
- }
+ },
+ "series_suffix": "EXPLAINER 06",
+ "text_speed": 2600,
+ "fig_speed": 3500,
+ "start": 0.15,
+ "min_item": 0.02
 }

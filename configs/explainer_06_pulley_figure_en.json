@@ -29,5 +29,16 @@
   "mode": "synth"
  },
  "cx": 585,
- "zoom": 1.15
+ "zoom": 1.15,
+ "question_math": [
+  "Find the acceleration of",
+  "m_1"
+ ],
+ "data_math": [
+  "m_1 = m_2 = m",
+  "  ·  ideal pulleys and rope"
+ ],
+ "pause_t": 4.2,
+ "duration": 5.6,
+ "top": 640
 }
