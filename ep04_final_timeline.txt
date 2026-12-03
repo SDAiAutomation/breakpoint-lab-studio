@@ -1,0 +1,48 @@
+ep04_final.mp4: 0:00.00-0:12.61 (12.6 s). Loudness -15.6 LUFS integrated, true peak -1.4 dBTP, LRA 8.8 LU; loudest 0:08.50-0:11.50 (-15.0 LUFS short-term). No steady beat grid (pulse clarity 0.08 < 0.15). 2 section(s): 0:00.00-0:06.00 also: ding, pink noise (AST); 0:06.00-0:12.61 also: ding, pink noise (AST) | voice: person breathing. 37 events (2.9/s); 37 tagged (13 voice, 10 note, 7 drum, 3 whoosh, 3 foley, 1 ui; tags are hints). Strongest accents over a running bed: 0:03.01 +24 dB (glockenspiel note), 0:06.01 +22 dB (glockenspiel note), 0:00.24 +21 dB (glockenspiel note). Sync to 13 cues: 77% have an onset within 40 ms (chance 17%), 100% within 100 ms, median |offset| 10 ms; 38% land on a strong accent (>= 19 dB over the bed) within 40 ms (chance 4%).
+
+SECTIONS
+  0:00.00-0:06.00  also: ding, pink noise (AST)  -16 LUFS  [AST music 0.14, speech 0.17]
+  0:06.00-0:12.61  also: ding, pink noise (AST) | voice: person breathing  -17 LUFS  [AST music 0.12, speech 0.39]
+
+TRANSCRIPT   time  kind   what (CLAP tag / runner-up)                     peak  over bed  length  centroid  | sync
+== 0:00.00-0:06.00  also: ding, pink noise (AST)
+ 0:00.01  NOTE   glockenspiel note / notification ding            -6.1 dBFS   silent  2000 ms  2.1 kHz  [AST Ding 0.23]
+ 0:00.06  NOTE   glockenspiel note / notification ding            -6.1 dBFS +13.9 dB  2000 ms  2.2 kHz  | cue +5 ms OK
+ 0:00.18  NOTE?  glockenspiel note / notification ding            -4.8 dBFS  +1.2 dB  2000 ms  2.3 kHz
+ 0:00.24  NOTE   glockenspiel note / cork pop                    -21.4 dBFS +21.2 dB     6 ms  2.3 kHz  [AST Hoot 0.55]  | strong accent (summary)
+ 0:00.31  NOTE   glockenspiel note / notification ding            -4.8 dBFS +21.2 dB   669 ms  1.5 kHz  | cue +7 ms OK
+ 0:00.41  NOTE   glockenspiel note / notification ding            -4.8 dBFS +18.9 dB   625 ms   419 Hz  | cue +9 ms OK
+ 0:01.41  VOICE  short vocal sound / swoosh passing by            -6.3 dBFS +15.2 dB   392 ms  3.0 kHz  [AST Speech 0.33]  | cue +13 ms OK
+ 0:02.26  WHOOSH whip pan whoosh transition / toggle switch cli   -5.5 dBFS +16.2 dB   416 ms  2.9 kHz  [AST Speech 0.17]  | cue +10 ms OK; cue +10 ms OK
+ 0:03.01  NOTE   glockenspiel note / notification ding            -1.5 dBFS +23.7 dB  1130 ms   191 Hz  [AST Ding 0.32]  | cue +7 ms OK; strong accent (summary)
+ 0:03.06  NOTE   glockenspiel note / notification ding            -1.9 dBFS +22.0 dB   744 ms   581 Hz  [AST Ding 0.32]
+ 0:04.21  DRUM?  hi-hat / breath                                 -19.7 dBFS  +1.0 dB     6 ms  2.9 kHz  [AST Pink noise 0.32]
+ 0:04.54  VOICE  breath / leaves rustling                         -7.5 dBFS +14.4 dB   566 ms  3.8 kHz  [AST Speech 0.25]  | cue +36 ms OK
+== 0:06.00-0:12.61  also: ding, pink noise (AST) | voice: person breathing
+ 0:06.01  NOTE   glockenspiel note / notification ding            -1.4 dBFS +22.4 dB  1060 ms   213 Hz  [AST Ding 0.42]  | cue +7 ms OK; strong accent (summary)
+ 0:06.06  NOTE   glockenspiel note / notification ding            -1.4 dBFS +20.9 dB   687 ms   627 Hz
+ 0:08.24  VOICE? breath / paper rustling                         -10.4 dBFS  +0.9 dB  2000 ms  2.7 kHz
+ 0:08.44  VOICE? breath / fast air whoosh                        -10.4 dBFS +10.9 dB   444 ms  2.2 kHz  [AST Animal 0.08]  | cue +43 ms near
+ 0:08.60  VOICE? breath / fast air whoosh                        -10.6 dBFS  +7.3 dB     9 ms  1.3 kHz
+ 0:08.70  VOICE? breath / fast air whoosh                         -5.2 dBFS  +3.5 dB   180 ms  2.1 kHz
+ 0:08.83  WHOOSH? fast air whoosh / breath                         -5.2 dBFS  +9.5 dB    10 ms  1.6 kHz  [AST Pink noise 0.28]
+ 0:09.34  VOICE? breath / paper rustling                         -11.4 dBFS +10.3 dB   813 ms  2.3 kHz  [AST Pink noise 0.15]  | cue +43 ms near
+ 0:09.51  WHOOSH? fast air whoosh / breath                        -12.3 dBFS  +5.5 dB    50 ms  1.9 kHz  [AST Speech 0.10]
+ 0:09.60  VOICE? breath / fast air whoosh                         -5.4 dBFS  +4.4 dB   164 ms  2.7 kHz
+ 0:09.73  VOICE? breath / bubble pop                              -5.4 dBFS  +8.7 dB    26 ms  1.8 kHz
+ 0:10.64  FOLEY? leaves rustling / spoken word                    -1.5 dBFS +11.7 dB  1198 ms  2.1 kHz  | cue +42 ms near
+ 0:10.69  VOICE  spoken word / leaves rustling                    -1.4 dBFS +18.0 dB  1148 ms  1.1 kHz  [AST Speech 0.54]  | cue -8 ms OK
+ 0:11.12  UI?    chat message pop / bubble pop                    -1.5 dBFS  +5.0 dB   255 ms   479 Hz
+ 0:11.32  VOICE? short vocal sound / notification ding            -1.6 dBFS +10.1 dB    89 ms  1.0 kHz  [AST Speech 0.63]
+ 0:11.39  VOICE? breath / bubble pop                              -4.2 dBFS  +0.0 dB    25 ms  1.2 kHz
+ 0:11.51  VOICE? breath / leaves rustling                        -13.0 dBFS  +0.0 dB   188 ms  7.4 kHz
+ 0:11.91  FOLEY? leaves rustling / hi-hat                        -17.6 dBFS  +0.8 dB   387 ms  2.3 kHz
+ 0:12.04  FOLEY? leaves rustling / uplifter sweep                -17.6 dBFS  +1.2 dB   234 ms  2.8 kHz  [AST Pink noise 0.27]
+ 0:12.16  DRUM?  snare drum hit / leaves rustling                -17.9 dBFS  +1.2 dB   120 ms  2.5 kHz
+ 0:12.21  DRUM?  snare drum hit / leaves rustling                -19.3 dBFS  +0.2 dB    65 ms  2.6 kHz
+ 0:12.27  DRUM?  snare drum hit / breath                         -21.0 dBFS  +0.0 dB    31 ms  3.7 kHz
+ 0:12.36  DRUM?  snare drum hit / breath                         -24.9 dBFS  +0.0 dB    66 ms  2.0 kHz
+ 0:12.43  DRUM?  snare drum hit / breath                         -26.3 dBFS  +0.0 dB     3 ms  2.4 kHz
+ 0:12.53  DRUM?  hi-hat / small soft footstep                    -34.0 dBFS  +0.0 dB     4 ms  2.1 kHz
+
+NOTES  times, levels, loudness and sync offsets are measurements. Event kinds / tags are CLAP guesses: '?' = the event is less than 12 dB over its bed, so its excerpt is mostly bed and the tag a weak hint (right kind about 1 in 4 on the tuning mixes, 1 in 2 for exposed events; often wrong on music and voice). Where AST ran, its speech overrides the kind with VOICE. Section genres marked ? are weak. 'over bed' = how far the event rises over the level just before it; 'silent' = that bed was below -60 (after a gap the rise means nothing). Full data: --json.

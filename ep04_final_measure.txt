@@ -1,0 +1,1 @@
+ep04_final.mp4: 12.608 s, peak -1.4 dBFS (true peak -1.4 dBTP); -15.6 LUFS, LRA 8.8 LU; noise floor -32.8 dBFS, attack 4 ms, decay 9373 ms, brightness 5242 Hz, bandwidth 20480 Hz; bands sub -14.0 low -4.8 lowmid -4.6 mid -6.1 presence -15.9 air -18.9 top -28.8 dB.
