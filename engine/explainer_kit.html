@@ -1,0 +1,259 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Explainer kit engine (Breakpoint Lab · Explainers, Instagram): one engine for every system built with the kit
+     (tools/blender/explainer_kit.py + a system module in tools/blender/explainers/). Same look as Explainer 01 / 02.
+     Everything specific to a system is in the config:
+       physics  {m, g, ..., phases: [{t0, t1, a, label}]}   numbers the arrows are drawn from (to scale)
+       forces   [{id, at, dir:[x,y], mag, col, name, sym, side, below}]   arrows from an anchor (free-body convention)
+       accel    [{at, dir, mag, side, label}]               the acceleration (ink), with the phase's label
+       marks    [{at, text, side}]                           names beside a body (m1, m2...)
+       equations, title, remember, unit (px for a magnitude of 1), timing {forces, accel, names, eqs, eqGap, remember, end}
+     Magnitudes are expressions of the physics numbers ("m*(g+a)"); tools/explainer_check.py checks, for every phase, that
+     the forces on each body add up to m·a before any render.
+     The scene is NPOSE poses f000.., one per video frame (no blending); the last 0.45 s fade into frame 0 (loop). -->
+<style>
+@font-face{font-family:P;src:url("fonts/Poppins-Bold.ttf");font-weight:700}
+@font-face{font-family:DJ;src:url("fonts/DejaVuSans-Bold.ttf");font-weight:700}
+@font-face{font-family:LM;src:url("fonts/lmroman10-regular.otf");font-style:normal;font-weight:400}
+@font-face{font-family:LM;src:url("fonts/lmroman10-italic.otf");font-style:italic;font-weight:400}
+@font-face{font-family:LM;src:url("fonts/lmroman10-bold.otf");font-style:normal;font-weight:700}
+@font-face{font-family:LM;src:url("fonts/lmroman10-bolditalic.otf");font-style:italic;font-weight:700}
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script>
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const eo=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return 1-Math.pow(1-t,3);};
+const out=document.getElementById('out'),c=out.getContext('2d');const W=1080,H=1920;
+const COL={yellow:'#E8A10C',gold:'#A86E00',red:'#D2362B',blue:'#2B66D9',green:'#1E8E4A',ink:'#1d2126',sub:'#5b636c',violet:'#7A4FD0'};
+const FPS=30;
+
+// ---------------------------------------------------------------- physics numbers (same evaluation as tools/explainer_check.py)
+function phaseAt(cfg,t){const ph=(cfg.physics||{}).phases||[];for(const p of ph)if(t>=p.t0&&t<p.t1)return p;return ph[ph.length-1]||{};}
+function vars(cfg,t){const v=Object.assign({},cfg.physics||{});delete v.phases;const p=phaseAt(cfg,t);for(const k in p)if(typeof p[k]==='number')v[k]=p[k];return v;}
+const MF={sin:Math.sin,cos:Math.cos,tan:Math.tan,sqrt:Math.sqrt,pi:Math.PI};
+function ev(expr,v){if(typeof expr==='number')return expr;const w=Object.assign({},MF,v);const names=Object.keys(w).filter(n=>/^[A-Za-z_]\w*$/.test(n));try{return Function(...names,`return (${expr});`)(...names.map(n=>w[n]));}catch(e){return 0;}}
+// a magnitude that changes with the phase eases over 0.35 s (no jump of an arrow)
+function mag(cfg,expr,t){const ph=(cfg.physics||{}).phases||[];const now=ev(expr,vars(cfg,t));
+  for(const p of ph){if(p.t0>0&&t>=p.t0&&t<p.t0+0.35){const before=ev(expr,vars(cfg,p.t0-1e-3));return before+(now-before)*sm(p.t0,p.t0+0.35,t);}}
+  return now;}
+
+// ---------------------------------------------------------------- timeline
+// fx: improvements, each on by default and switched off one by one in the config ("fx": {"choices": false, ...})
+const FX_DEFAULT={card_sfx:true,pan:true,choices:true,chime:true,flash:true,big_card:true,slide:true,phase_sfx:true,voices:true,signature:true};
+const fx=(cfg,k)=>{const f=cfg.fx||{};return f[k]===undefined?FX_DEFAULT[k]:!!f[k];};
+// the moments sound can hang on, all read from the config's physics and hooks (no hard-coded times):
+//   start, phase:<label> (a phase begins), phase_end:<label>, hook:<i> (the i-th reveal), remember
+function eventTimes(cfg,D){const E={start:0,remember:D.remember};
+  for(const p of ((cfg.physics||{}).phases||[])){if(p.label){E['phase:'+p.label]=p.t0;E['phase_end:'+p.label]=p.t1;}}
+  hooks(cfg).forEach((h,i)=>{E['hook:'+i]=h.t;});return E;}
+function buildTimeline(cfg){
+  const D=Object.assign({forces:0.0,accel:2.2,names:3.2,eqs:5.0,eqGap:0.9,remember:9.0,end:12.0},cfg.timing||{});
+  const T={events:[]},evt=e=>T.events.push(e);
+  Object.assign(T,D);T.duration=D.end;
+  evt({type:'whoosh',t:0.05});
+  if(cfg.accel&&cfg.accel.length)evt({type:'ok',t:D.accel});
+  for(const p of ((cfg.physics||{}).phases||[]))if(p.t0>0)evt({type:'card',t:p.t0});
+  // each equation line: a pencil writing (real recording), or the old synthesised card sound when "card_sfx" is off
+  (cfg.equations||[]).forEach((e,i)=>evt(fx(cfg,'card_sfx')?{type:'sample',t:D.eqs+i*D.eqGap,file:'assets/sound/explainers/pencil.wav',gain:0.32,src:'equation:'+i}:{type:'card',t:D.eqs+i*D.eqGap}));
+  evt({type:'round',t:D.remember});
+  const SD='assets/sound/explainers/',ET=eventTimes(cfg,D);
+  // a satisfying chime on each reveal
+  if(fx(cfg,'chime'))hooks(cfg).forEach((h,i)=>evt({type:'chime',t:h.t,n:i}));
+  // a phase can name its physical sound (e.g. the spring's release when the launch phase starts)
+  if(fx(cfg,'phase_sfx'))for(const p of ((cfg.physics||{}).phases||[]))if(p.sfx)evt({type:'sample',t:p.t0,file:SD+p.sfx+'.wav',gain:p.sfx_gain??0.5,src:'phase:'+p.label});
+  // sliding: a soft scrape whose loudness follows the body's real speed (from the scene's velocity anchor)
+  const V=cfg.velocity;if(fx(cfg,'slide')&&V&&cfg.proj&&cfg.proj.poses){const P=cfg.proj.poses,v=[],dt=0.1;
+    for(let t=0;t<D.end;t+=dt){const e=P[poseKey(Math.round(t*FPS))];const a=e&&e[V.at],b=e&&e[V.tip||'_v'];v.push(a&&b?Math.hypot(b[0]-a[0],b[1]-a[1]):0);}
+    const xs=[];for(let t=0;t<D.end;t+=dt){const e=P[poseKey(Math.round(t*FPS))];xs.push(e&&e[V.at]?+((e[V.at][0]-540)/540).toFixed(3):0);}
+    const mx=Math.max(...v)||1;evt({type:'slide',t:0,dt,v:v.map(x=>+(x/mx).toFixed(3)),x:fx(cfg,'pan')?xs:undefined,from:V.slide_from??((cfg.physics.phases||[]).find(p=>p.check!==false)||{t0:0}).t0});}
+  // the characters' own voices (assets/sound/explainers/<colour>.wav), each tied to an event: {"who": "red", "on": "phase:Going up", "delay": 0.4}
+  if(fx(cfg,'voices'))for(const v of (cfg.voices||[])){const t0=v.on!==undefined?ET[v.on]:v.t;if(t0===undefined)throw new Error('voice: unknown event '+v.on);
+    const tv=+(t0+(v.delay||0)).toFixed(3),pe=cfg.proj&&cfg.proj.poses&&cfg.proj.poses[poseKey(Math.round(tv*FPS))],
+      bx=pe&&cfg.velocity&&pe[cfg.velocity.at]?pe[cfg.velocity.at][0]:540;    // panned with the body the characters stand around
+    evt({type:'sample',t:tv,file:SD+v.who+'.wav',gain:v.gain??0.24,src:v.on||'t',pan:fx(cfg,'pan')?+((bx-540)/540*0.7).toFixed(3):0});}
+  // the series' signature: the same "Remember this!" on every final card
+  if(fx(cfg,'signature')&&cfg.signature!==false)evt({type:'sample',t:D.remember+0.1,file:SD+'remember_this.wav',gain:0.75,src:'remember'});
+  return T;
+}
+let NPOSE=360;
+const frameAt=t=>clamp(Math.round(t*FPS),0,NPOSE-1);
+const poseKey=k=>`f${String(k).padStart(3,'0')}`;
+
+// ---------------------------------------------------------------- text: italic letters, upright digits, "^X" vector, "_1" subscript
+function mathRuns(s){const runs=[];let vec=false,i=0;
+  while(i<s.length){const ch=s[i];
+    if(ch==='^'){vec=true;i++;continue;}
+    if(ch==='_'){runs.push({t:s[i+1],sub:true});i+=2;continue;}
+    if(/[A-Za-zθμα]/.test(ch)){runs.push({t:ch,it:true,vec});vec=false;i++;continue;}
+    if(ch==='-'){runs.push({t:' − '});i++;continue;}
+    if(ch==='='||ch==='+'||ch==='<'||ch==='>'){runs.push({t:` ${ch} `});i++;continue;}
+    if(ch===' '){runs.push({t:' ',sp:true});i++;continue;}
+    runs.push({t:ch});i++;}
+  return runs;}
+const mfont=(r,size)=>`${r.it?'italic ':''}700 ${r.sub?Math.round(size*0.62):size}px LM`;
+const rw_=(r,size)=>{if(r.sp)return size*0.18;c.font=mfont(r,size);return c.measureText(r.t).width;};
+function mathWidth(s,size){let w=0;for(const r of mathRuns(s))w+=rw_(r,size);return w;}
+function mathText(s,x,y,size,color,a=1,align='center'){
+  if(a<=0)return;const runs=mathRuns(s),w=mathWidth(s,size);let px=align==='center'?x-w/2:align==='right'?x-w:x;
+  c.save();c.globalAlpha=a;c.textBaseline='alphabetic';c.lineJoin='round';
+  for(const r of runs){const rw=rw_(r,size);c.font=mfont(r,size);const yy=r.sub?y+size*0.22:y;
+    if(!r.sp){c.lineWidth=size*0.16;c.strokeStyle='rgba(255,255,255,0.92)';c.strokeText(r.t,px,yy);c.fillStyle=color;c.fillText(r.t,px,yy);}
+    if(r.vec){const ay=y-size*0.80,ax0=px+rw*0.12,ax1=px+rw*0.95;c.strokeStyle=color;c.fillStyle=color;c.lineWidth=size*0.06;
+      c.beginPath();c.moveTo(ax0,ay);c.lineTo(ax1-size*0.08,ay);c.stroke();
+      c.beginPath();c.moveTo(ax1,ay);c.lineTo(ax1-size*0.16,ay-size*0.08);c.lineTo(ax1-size*0.16,ay+size*0.08);c.closePath();c.fill();}
+    px+=rw;}
+  c.restore();return w;}
+function sans(s,x,y,size,color,a=1,align='center'){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`700 ${size}px P, DJ`;c.textAlign=align;c.textBaseline='middle';
+  c.lineJoin='round';c.lineWidth=size*0.18;c.strokeStyle='rgba(255,255,255,0.9)';c.strokeText(s,x,y);c.fillStyle=color;c.fillText(s,x,y);c.restore();}
+function rrect(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function pill(s,x,y,size,fill,ink,a=1,align='center'){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`700 ${size}px P, DJ`;const w=c.measureText(s).width+size*1.2;
+  const x0=align==='center'?x-w/2:align==='right'?x-w:x;
+  c.fillStyle=fill;rrect(x0,y-size*0.9,w,size*1.8,size*0.5);c.fill();c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';c.fillText(s,x0+w/2,y+1);c.restore();}
+function drawHandle(cfg){if(!cfg.handle)return;
+  c.save();c.font='700 24px P, DJ';c.textBaseline='middle';c.textAlign='left';
+  const tw=c.measureText(cfg.handle).width,gap=12,dot=7,y=256,x=W/2-(tw+gap+2*dot)/2;
+  c.fillStyle='#f5c400';c.beginPath();c.arc(x+dot,y,dot,0,Math.PI*2);c.fill();c.lineWidth=2;c.strokeStyle='rgba(22,24,29,0.85)';c.stroke();
+  c.globalAlpha=0.8;c.fillStyle='#2a2e36';c.fillText(cfg.handle,x+2*dot+gap,y+1);c.restore();}
+
+// ---------------------------------------------------------------- the diagram
+const P2=(x,y)=>({x,y}),add=(a,b,k=1)=>P2(a.x+b.x*k,a.y+b.y*k);
+const sdir=d=>{const l=Math.hypot(d[0],d[1])||1;return P2(d[0]/l,-d[1]/l);};      // physics (y up) -> screen (y down)
+function arrow(p,d,L,color,a=1,w=9,dash=false){
+  if(a<=0||L<2)return null;const q=add(p,d,L),hl=Math.min(30,L*0.45),hw=hl*0.55,b=add(q,d,-hl),nx=P2(-d.y,d.x);
+  c.save();c.globalAlpha=a;c.lineCap='round';if(dash)c.setLineDash([14,10]);
+  c.strokeStyle='rgba(255,255,255,0.85)';c.lineWidth=w+5;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(b.x,b.y);c.stroke();
+  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(b.x,b.y);c.stroke();
+  c.setLineDash([]);c.fillStyle=color;c.strokeStyle='rgba(255,255,255,0.85)';c.lineWidth=3;c.beginPath();c.moveTo(q.x,q.y);
+  c.lineTo(b.x+nx.x*hw,b.y+nx.y*hw);c.lineTo(b.x-nx.x*hw,b.y-nx.y*hw);c.closePath();c.stroke();c.fill();c.restore();return q;}
+function dot(p,a){if(a<=0)return;c.save();c.globalAlpha=a;c.fillStyle='#fff';c.beginPath();c.arc(p.x,p.y,9,0,7);c.fill();c.fillStyle=COL.ink;c.beginPath();c.arc(p.x,p.y,6,0,7);c.fill();c.restore();}
+function anchor(cfg,t,name){const e=cfg.proj.poses[poseKey(frameAt(t))];return e&&e[name]?P2(...e[name]):null;}
+// a dimension line between two anchors (e.g. x, d), offset off px to the right of a->b, drawn from a to b in 0.5 s, label at the middle
+function dim(cfg,D,t){if(t<D.from||(D.to!=null&&t>D.to))return;const a=anchor(cfg,t,D.a),b=anchor(cfg,t,D.b);if(!a||!b)return;
+  const al=sm(D.from,D.from+0.3,t)*(D.to!=null?1-sm(D.to-0.3,D.to,t):1),gr=eo(D.from,D.from+0.6,t);
+  const L=Math.hypot(b.x-a.x,b.y-a.y);if(L<4)return;const u=P2((b.x-a.x)/L,(b.y-a.y)/L),n=P2(-u.y,u.x),o=D.off||110,col=COL[D.col]||COL.ink;
+  const A=add(a,n,o),B=add(A,u,L*gr);
+  c.save();c.globalAlpha=al;c.lineCap='round';
+  for(const [w,st] of [[8,'rgba(255,255,255,0.85)'],[3.5,col]]){c.strokeStyle=st;c.lineWidth=w;c.beginPath();
+    c.moveTo(add(a,n,o-26).x,add(a,n,o-26).y);c.lineTo(add(a,n,o+16).x,add(a,n,o+16).y);
+    if(gr>0.98){const e=add(b,n,o-26),f=add(b,n,o+16);c.moveTo(e.x,e.y);c.lineTo(f.x,f.y);}
+    c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.stroke();}
+  c.fillStyle=col;for(const [p,d] of [[A,u],[B,P2(-u.x,-u.y)]]){if(p===B&&gr<0.98)continue;const h=add(p,d,18);c.beginPath();c.moveTo(p.x,p.y);
+    c.lineTo(h.x+n.x*8,h.y+n.y*8);c.lineTo(h.x-n.x*8,h.y-n.y*8);c.closePath();c.fill();}
+  c.restore();
+  const m=add(add(a,u,L*(D.label_at??0.5)),n,o+(D.label_off||40));mathText(D.label,m.x,m.y+18,D.size||54,col,al*sm(D.from+0.4,D.from+0.7,t));}
+function hooks(cfg){const H=cfg.hook;return !H?[]:Array.isArray(H)?H:[H];}   // one hook or a list (several reveals)
+function diagram(cfg,T,t){
+  const u=cfg.unit||100,fin=1-sm(T.remember-0.4,T.remember,t),name=1-sm(T.names,T.names+0.35,t);
+  const g=k=>eo(T.forces+k*0.14,T.forces+k*0.14+0.55,t),la=k=>clamp((t-T.forces-k*0.14-0.3)/0.25,0,1);
+  const seen=new Set();
+  (cfg.marks||[]).forEach(m=>{const p=anchor(cfg,t,m.at);if(!p)return;const dx=(m.dx??90)*(m.side==='left'?-1:1);
+    const ma=m.from!=null?sm(m.from,m.from+0.3,t)*(m.to!=null?1-sm(m.to-0.3,m.to,t):1):la(0);
+    mathText(m.text,p.x+dx,p.y+18+(m.dy||0),m.size||52,COL[m.col]||COL.ink,ma,m.side==='left'?'right':m.side==='center'?'center':'left');});
+  (cfg.dims||[]).forEach(D=>dim(cfg,D,t));
+  // angles drawn where the text uses them (e.g. θ between the floor and the rope): a dashed reference, an arc, a badge
+  (cfg.angles||[]).forEach(G=>{if(t<(G.from??0))return;const p=anchor(cfg,t,G.at);if(!p)return;
+    const ga=sm(G.from??0,(G.from??0)+0.4,t)*(1-sm(T.remember-0.4,T.remember,t)*(G.keep?0:1)),a0=Math.atan2(-G.a[1],G.a[0]),a1=Math.atan2(-G.b[1],G.b[0]),r=G.r||95;
+    c.save();c.globalAlpha=ga;c.lineCap='round';
+    if(G.ref!==false){c.setLineDash([12,10]);c.strokeStyle=COL.sub;c.lineWidth=3.5;c.beginPath();c.moveTo(p.x,p.y);
+      c.lineTo(p.x+Math.cos(a0)*(G.ref_len||r*1.9),p.y+Math.sin(a0)*(G.ref_len||r*1.9));c.stroke();c.setLineDash([]);}
+    for(const [w,st] of [[8,'rgba(255,255,255,0.85)'],[4,COL.ink]]){c.strokeStyle=st;c.lineWidth=w;c.beginPath();c.arc(p.x,p.y,r,Math.min(a0,a1),Math.max(a0,a1));c.stroke();}
+    const am=(a0+a1)/2,bx=p.x+Math.cos(am)*(r+40),by=p.y+Math.sin(am)*(r+40);
+    c.fillStyle='rgba(255,255,255,0.95)';c.beginPath();c.arc(bx,by,26,0,7);c.fill();c.lineWidth=2.5;c.strokeStyle=COL.ink;c.stroke();c.restore();
+    mathText(G.label||'θ',bx,by+14,40,COL.ink,ga);});
+  const H0=hooks(cfg)[0],CH=H0&&H0.choices;if(CH&&fx(cfg,'choices')){const p=anchor(cfg,t,CH.at);
+    const ca=sm(CH.from??0.2,(CH.from??0.2)+0.3,t)*(1-sm(H0.t+0.25,H0.t+0.7,t));
+    if(p&&ca>0)CH.dirs.forEach((dr,i)=>{const d=sdir(dr),right=i===CH.answer,win=right?sm(H0.t,H0.t+0.2,t):0,lose=right?0:sm(H0.t,H0.t+0.2,t);
+      const col=right&&win>0?(COL[CH.col]||COL.red):COL.ink,L=CH.len||150,ctr=CH.at_px?P2(p.x+CH.at_px[0],p.y+CH.at_px[1]):p,o=add(ctr,d,CH.gap??40);
+      const q=arrow(o,d,L,col,ca*(1-0.75*lose),9,!right||win<=0);   // at_px: the pair sits beside the body, off the characters
+      if(q)sans(CH.labels[i],q.x+d.x*56,q.y+d.y*56,44,col,ca*(1-0.75*lose));});}
+  const V=cfg.velocity;if(V&&t>=V.from){const p=anchor(cfg,t,V.at),q0=anchor(cfg,t,V.tip||'_v');   // the body's velocity (tip anchor from the scene)
+    if(p&&q0){const dx=q0.x-p.x,dy=q0.y-p.y;let L=Math.hypot(dx,dy);const va=sm(V.from,V.from+0.4,t)*(1-sm(T.remember-0.4,T.remember,t)),col=COL[V.col||'violet'];
+      if(L>2){const d=P2(dx/L,dy/L);L=clamp(L,V.min||45,V.max||200);const o=P2(p.x+V.at_px[0]-d.x*L/2,p.y+V.at_px[1]-d.y*L/2),q=arrow(o,d,L,col,va,6);
+        if(q)mathText('^v',q.x+(d.x>0?14:-14),q.y-10,48,col,va,d.x>0?'left':'right');}
+      else mathText('v = 0',p.x+V.at_px[0],p.y+V.at_px[1]+16,44,col,va);}}
+  const X=cfg.axis;if(X&&t>=X.from){const xa=sm(X.from,X.from+0.4,t),d=sdir(X.dir),o=P2(X.x,X.y);    // the axis the signs refer to (fixed on screen)
+    const q=arrow(o,d,X.len||130,COL.sub,xa,4);if(q)mathText(X.label||'+x',q.x+(X.label_dx??14),q.y+(X.label_dy??-6),40,COL.sub,xa,'left');}
+  (cfg.forces||[]).forEach((f,k)=>{const p=anchor(cfg,t,f.at);if(!p)return;const d=sdir(f.dir),L=Math.abs(mag(cfg,f.mag,t))*(f.u||u)*g(k);
+    const Hp=hooks(cfg).find(h=>(h.pulse||[]).includes(f.id)),pul=Hp?1+0.35*Math.max(0,Math.sin(Math.PI*clamp((t-Hp.t+0.2)/1.2,0,1)*3)):1;
+    const ga=f.from?sm(f.from,f.from+0.4,t):1;
+    if(Hp&&fx(cfg,'flash')&&L>4){const fa=Math.max(0,Math.sin(Math.PI*clamp((t-Hp.t)/0.9,0,1)));if(fa>0){const m=add(p,d,L/2),r=L*0.75+40;
+      c.save();const gr=c.createRadialGradient(m.x,m.y,0,m.x,m.y,r);gr.addColorStop(0,'rgba(255,255,255,'+(0.75*fa)+')');gr.addColorStop(1,'rgba(255,255,255,0)');
+      c.fillStyle=gr;c.beginPath();c.arc(m.x,m.y,r,0,7);c.fill();c.restore();}}
+    const q=arrow(p,d,L,COL[f.col]||COL.ink,ga,(f.dash?6:9)*pul,!!f.dash);if(!seen.has(f.at)){seen.add(f.at);dot(p,la(0));}
+    if(!q)return;const tc=f.col==='yellow'?COL.gold:(COL[f.col]||COL.ink),a=la(k)*ga,off=(f.off||62)*(f.side==='left'?-1:1),al=f.side==='left'?'right':'left';
+    const lp=add(q,d,f.below?-6:10);                                          // label beside the tip (outside the characters)
+    if(f.below){mathText(f.sym,lp.x+off,lp.y+20,56,tc,a,al);sans(f.name,lp.x+off,lp.y+58,32,tc,a*name,al);}
+    else{sans(f.name,lp.x+off,lp.y-46,32,tc,a*name,al);mathText(f.sym,lp.x+off,lp.y+18,56,tc,a,al);}});
+  const aa=eo(T.accel,T.accel+0.5,t)*fin;
+  (cfg.accel||[]).forEach(A=>{const p=anchor(cfg,t,A.at);if(!p||aa<=0)return;const v=mag(cfg,A.mag,t),d=sdir(A.dir),dd=v<0?P2(-d.x,-d.y):d;
+    const L=Math.abs(v)*u*(A.scale||1),off=(A.off||110)*(A.side==='left'?-1:1),o=A.at_px?P2(p.x+A.at_px[0]-dd.x*L/2,p.y+A.at_px[1]-dd.y*L/2):P2(p.x+off,p.y-dd.y*L/2);   // at_px: centre of the arrow, from the anchor
+    const ph=phaseAt(cfg,t);
+    if(L>3){const q=arrow(o,dd,L*aa,COL.ink,aa,6);if(q)mathText('^a',q.x+(A.label_dx||0),(dd.y<0?q.y-14:q.y+50)+(A.label_dy2||0),48,COL.ink,aa);}
+    else mathText('a = 0',o.x,o.y+16,44,COL.ink,aa);
+    if(ph.label&&A.pill!==false){const pa=aa*sm(ph.t0,ph.t0+0.3,t+(ph.t0===0?1:0)),ctr=A.label_align==='center';
+      pill(ph.label,ctr?o.x:o.x+(A.side==='left'?-1:1)*20,p.y+(A.label_dy||150),28,'rgba(29,33,38,0.88)','#fff',pa,ctr?'center':(A.side==='left'?'right':'left'));}});
+}
+function overlay(cfg,T,t){
+  const ra=t>=T.remember?sm(T.remember,T.remember+0.3,t):0;
+  sans(cfg.series,W/2,292,30,COL.sub,0.9*(1-ra));
+  drawHandle(cfg);
+  const ta=1-sm(T.eqs-0.5,T.eqs-0.1,t);
+  const HS=hooks(cfg);
+  if(HS.length){// the system's name small, its paradox in big from frame 0; at each hook's t its answer replaces the text before
+    sans(cfg.title||'',W/2,352,34,COL.sub,ta);
+    const out=i=>i+1<HS.length?1-sm(HS[i+1].t-0.25,HS[i+1].t,t):1;
+    const qa=ta*(1-sm(HS[0].t-0.25,HS[0].t,t));
+    (HS[0].question||[]).forEach((l,i)=>sans(l,W/2,428+i*66,56,COL.ink,qa));
+    HS.forEach((H,k)=>{const ra2=ta*sm(H.t,H.t+0.3,t)*out(k);if(ra2<=0)return;
+      // answer_size: one size per line (e.g. a big "2×" result line), lines stacked by their own size; a pop-in for big lines
+      let y=428-66;(H.answer||[]).forEach((l,i)=>{const sz=(H.answer_size||[])[i]||56;y+=H.answer_size?(i?sz*0.55+((H.answer_size[i-1]||56)*0.63):sz*0.63+38):66;
+        c.font=`700 ${sz}px P, DJ`;const fit=Math.min(1,980/(c.measureText(l).width*1.18+1));      // never wider than the safe area
+        const pop=(sz>70?1+0.18*Math.max(0,Math.sin(Math.PI*clamp((t-H.t)/0.45,0,1))):1)*fit;
+        sans(l,W/2,y,sz*pop,COL[(H.answer_colors||[])[i]]||COL[H.answer_color]||COL.ink,ra2);});});
+  } else sans(cfg.title||'',W/2,392,64,COL.ink,ta);
+  let K=1;if(fx(cfg,'big_card')){let wmax=0;for(const e of (cfg.equations||[])){const mw=mathWidth(e.text,e.big?66:56);c.font='700 34px P, DJ';wmax=Math.max(wmax,mw+(e.note&&!e.big?c.measureText(e.note).width+26:0));}
+    K=1+(Math.min(1.22,980/Math.max(wmax,1))-1)*sm(T.remember,T.remember+0.5,t);K=Math.max(1,K);}
+  let yy=412;const Y=v=>412+(K-1)*40+(v-412)*K;   // the bigger card grows downwards: clear of the "Remember this" pill
+  (cfg.equations||[]).forEach((e,i)=>{const t0=T.eqs+i*T.eqGap;const big=!!e.big,sz=(big?66:50)*K,y0=Y(yy+(big?14:0));yy+=big?92:64;if(t<t0)return;const a=sm(t0,t0+0.25,t),dy=(1-a)*18,y=y0+dy;
+    if(big){mathText(e.text,W/2,y,sz,COL.ink,a);if(e.note)sans(e.note,W/2,y+40*K,32*K,COL.sub,a);return;}   // big: its note in small below (the law's name)
+    if(e.note){const w=mathWidth(e.text,56*K);c.font=`700 ${34*K}px P, DJ`;const nw=c.measureText(e.note).width+26;const x0=W/2-(w+nw)/2;
+      mathText(e.text,x0,y,56*K,COL[e.color]||COL.ink,a,'left');sans(e.note,x0+w+26,y-16*K,34*K,COL.sub,a,'left');}
+    else mathText(e.text,W/2,y,sz,COL[e.color]||COL.ink,a);});
+  diagram(cfg,T,t);
+  if(ra>0)pill(cfg.remember||'Remember this',W/2,314,32,'rgba(29,33,38,0.92)','#fff',ra);
+}
+
+// ---------------------------------------------------------------- scene images: one Blender pose per video frame
+const IMG={};
+function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;});}
+async function sceneImage(key){if(!(key in IMG))IMG[key]=await loadImg((CFG.scene_dir||'../work/bscene')+'/'+key+'.jpg');return IMG[key];}
+function placeholder(key){window.PLACEHOLDER=true;
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d9dcdf');g.addColorStop(1,'#b9bdc2');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const e=CFG.proj&&CFG.proj.poses[key];if(e){c.fillStyle='#3a3d42';for(const n in e){c.beginPath();c.arc(e[n][0],e[n][1],30,0,7);c.fill();}}
+  c.save();c.font='700 22px P, DJ';c.textAlign='center';c.fillStyle='#1d2126';c.fillText(key,W/2,1500);c.restore();}
+
+// ---------------------------------------------------------------- API used by render.js
+let CFG=null,TL=null;
+window.setup=function(cfg){CFG=cfg;TL=buildTimeline(cfg);NPOSE=cfg.npose||Math.round(TL.duration*FPS);
+  const poses=[];for(let k=0;k<NPOSE;k++)poses.push({key:poseKey(k),k});
+  return {duration:TL.duration,events:TL.events,poses};};
+window.poseKeyAt=t=>poseKey(frameAt(t));
+async function drawFrame(t){
+  const key=poseKey(frameAt(t)),a=await sceneImage(key);
+  if(a){c.imageSmoothingQuality='high';c.drawImage(a,0,0,W,H);}else placeholder(key);
+  if(!window.CLEAN)overlay(CFG,TL,t);
+}
+window.renderFrame=async function(t,type='image/jpeg'){
+  const L=0.45;
+  if(t>TL.duration-L){
+    await drawFrame(0);const first=document.createElement('canvas');first.width=W;first.height=H;first.getContext('2d').drawImage(out,0,0);
+    await drawFrame(t);c.save();c.globalAlpha=clamp((t-(TL.duration-L))/L,0,1);c.drawImage(first,0,0);c.restore();
+    return out.toDataURL(type,0.93);}
+  await drawFrame(t);return out.toDataURL(type,0.93);
+};
+window.ready=Promise.all(['700 40px P','700 40px DJ','400 40px LM','italic 400 40px LM','700 40px LM','italic 700 40px LM'].map(f=>document.fonts.load(f))).then(()=>true);
+</script>
+</body></html>
