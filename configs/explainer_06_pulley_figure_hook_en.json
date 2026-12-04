@@ -46,5 +46,70 @@
   "g/2",
   "2g/5",
   "g/3"
- ]
+ ],
+ "physics": {
+  "_doc": "Single source of the physics, checked by tools/physics_check.py before any render: equations shown on screen (each = 0), the result, limits, the answer, and the real direction of every vector (each axis along the body's motion).",
+  "params": {
+   "m1": [
+    0.5,
+    3.0
+   ],
+   "m2": [
+    0.0,
+    3.0
+   ],
+   "g": 9.81
+  },
+  "unknowns": [
+   "a1",
+   "a2",
+   "T"
+  ],
+  "equations": [
+   "m1*g - T - m1*a1",
+   "2*T - m2*g - m2*a2",
+   "a2 - a1/2"
+  ],
+  "result": {
+   "a1": "2*(2*m1 - m2)*g/(4*m1 + m2)"
+  },
+  "limits": [
+   {
+    "set": {
+     "m2": "0"
+    },
+    "a1": "g",
+    "why": "free fall"
+   },
+   {
+    "set": {
+     "m2": "2*m1"
+    },
+    "a1": "0",
+    "why": "balance"
+   }
+  ],
+  "answer": {
+   "set": {
+    "m1": "1",
+    "m2": "1"
+   },
+   "a1": "2*g/5",
+   "choice": "B"
+  },
+  "vectors": {
+   "a_1": {
+    "body": "m1",
+    "unknown": "a1"
+   },
+   "a_2": {
+    "body": "m2",
+    "unknown": "a2"
+   }
+  },
+  "case": {
+   "m1": "1",
+   "m2": "1"
+  }
+ }
 }

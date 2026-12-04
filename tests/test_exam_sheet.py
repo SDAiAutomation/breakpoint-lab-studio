@@ -48,5 +48,31 @@ check(not any("overlaps" in s for s in f), "a block replacing a cleared one may 
 f, _ = X.check([blk(0, [it(100, 1000, h=20, col="rgb(170, 170, 170)")])])
 check(any("contrast" in s for s in f), "a pale small glyph fails")
 
+# the physics check (tools/physics_check.py) catches the errors made on episode 06 before they were seen by eye
+import copy  # noqa: E402
+import physics_check as PC  # noqa: E402
+for p in sorted(glob.glob(os.path.join(ROOT, "configs", "explainer_*.json"))):
+    c = json.load(open(p))
+    if c.get("engine") == "figure" and "physics" in c:
+        so = p.replace("_figure", "_solution")
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "physics_check.py"), p] + ([so] if os.path.exists(so) else []), capture_output=True, text=True)
+        check(r.returncode == 0, "%s passes the physics check %s" % (os.path.basename(p), r.stdout.strip()[-200:]))
+EX = json.load(open(os.path.join(ROOT, "configs", "explainer_06_pulley_figure_hook_en.json")))
+MOT = {"vectors": [{"name": "a_1", "dir": "down"}, {"name": "a_2", "dir": "up"}], "motion": {"m1": "down", "m2": "up"}}
+def pc(ex, mot=MOT):
+    PC.FAILS.clear()
+    return list(PC.check(ex, None, mot))
+check(pc(EX) == [], "episode 06 as published passes")
+bad = copy.deepcopy(MOT); bad["vectors"][1]["dir"] = "down"
+check(any("a_2 drawn down" in f for f in pc(EX, bad)), "a2 drawn down while m2 goes up fails (the 04/12 error)")
+e2 = copy.deepcopy(EX); e2["physics"]["equations"][1] = "m2*g - 2*T - m2*a2"
+check(any("stated result" in f for f in pc(e2)), "a sign error in Newton's law for m2 fails")
+e3 = copy.deepcopy(EX); e3["physics"]["equations"][2] = "a2 + a1/2"
+check(len(pc(e3)) > 0, "the constraint with the wrong sign fails")
+e4 = copy.deepcopy(EX); e4["physics"]["answer"]["choice"] = "A"
+check(any("the right one is B" in f for f in pc(e4)), "a wrong answer letter fails")
+e5 = copy.deepcopy(EX); m5 = copy.deepcopy(MOT); m5["vectors"] = m5["vectors"][:1]
+check(any("not drawn" in f for f in pc(e5, m5)), "an unknown missing from the figure fails (the a2 omission)")
+
 print("\n%d failure(s)" % len(FAIL))
 sys.exit(1 if FAIL else 0)

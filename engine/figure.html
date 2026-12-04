@@ -56,6 +56,8 @@ function dimV(x,y0,y1,label,side,xm){line(xm,y1,x+12*side,y1,1.6,SUB,[8,6]);line
   line(x-12,y0,x+12,y0,2.4);math(label,x+side*16,(y0+y1)/2+14,44,INK,side>0?'left':'right');}
 function coord(x,y,len,label,side=1){arrow(x,y,x,y+len,2.6);line(x-12,y,x+12,y,2.6);math(label,x+side*18,y+len*0.55,42,INK,side>0?'left':'right');}
 
+// a vertical vector of the exercise (an acceleration, violet), drawn from y0 to y1 and recorded with its direction
+function vecV(name,x,y0,y1){arrow(x,y0,x,y1,3.2,'#7A4FD0',20);VEC.push({name,dir:y1>y0?'down':'up'});}
 // ---------------------------------------------------------------- systems
 const SYS={};
 // a movable pulley holds m2; the rope runs from the ceiling anchor A down around it, up over the fixed pulley, down to m1
@@ -77,11 +79,12 @@ SYS.pulley_compound={
     circled('A',G.A-44,G.yc+40);
     // the unknowns, drawn where they are measured: x1 = ceiling -> top of m1, x2 = ceiling -> axle of the movable pulley
     // (dimension lines that grow / shrink with the motion), the asked acceleration a1 = ? beside m1, and a2 beside m2
+    VEC.length=0;
     dimV(G.m1x+235,G.yc,s.y1+26,'x_1',1,G.m1x+62);
     dimV(G.P2x-150,G.yc,s.y2,'x_2',-1,G.P2x-8);
-    arrow(G.m1x+92,s.y1+40,G.m1x+92,s.y1+140,3.2,'#7A4FD0',20);math('a_1 = ?',G.m1x+108,s.y1+112,40,'#7A4FD0','left');
+    vecV('a_1',G.m1x+92,s.y1+40,s.y1+140);math('a_1 = ?',G.m1x+108,s.y1+112,40,'#7A4FD0','left');
     // a2: the movable pulley's (and m2's) acceleration, drawn the way it really goes (up: the animation shows it)
-    {const ty=s.y2+r+46;arrow(G.P2x-98,ty+102,G.P2x-98,ty+12,3.2,'#7A4FD0',20);math('a_2',G.P2x-114,ty+70,40,'#7A4FD0','right');}
+    {const ty=s.y2+r+46;vecV('a_2',G.P2x-98,ty+102,ty+12);math('a_2',G.P2x-114,ty+70,40,'#7A4FD0','right');}
     arrow(G.A-200,G.yc+60,G.A-200,G.yc+160,2.6);math('g',G.A-182,G.yc+130,46,INK,'left');}
 };
 
@@ -124,6 +127,10 @@ function frame(t){const cfg=CFG,cyc=TL.cyc,k=Math.floor(t/cyc),u=(t-k*cyc)/cyc,s
   c.save();c.font='700 30px P, DJ';c.textBaseline='middle';const w1=c.measureText('BREAKPOINT ').width,w2=c.measureText('LAB').width,x0=W/2-(w1+w2)/2;
   c.fillStyle='#2a2e36';c.fillText('BREAKPOINT ',x0,cfg.logo_y||1425);c.fillStyle=GOLD;c.fillText('LAB',x0+w1,cfg.logo_y||1425);c.restore();}
 
+// for tools/physics_check.py: the vectors drawn on the figure and how each body really moves over one cycle
+const VEC=[];
+window.physicsReport=()=>{const sys=SYS[CFG.system],a=sys.state(CFG,0),b=sys.state(CFG,1);frame(0.5);
+  return {vectors:VEC.slice(),motion:{m1:b.y1>a.y1?'down':'up',m2:b.y2>a.y2?'down':'up'}};};
 window.setup=function(cfg){CFG=cfg;TL=setupTL(cfg);const N=Math.round(TL.duration*FPS),poses=[];return {duration:TL.duration,events:TL.events,poses};};
 window.poseKeyAt=t=>'f000';
 window.renderFrame=async function(t,type='image/jpeg'){frame(t);return out.toDataURL(type,0.94);};
