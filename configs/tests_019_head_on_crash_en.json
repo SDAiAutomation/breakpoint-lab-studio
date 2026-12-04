@@ -1,0 +1,155 @@
+{
+  "engine": "crash",
+  "id": "tests-019-head-on-crash-en",
+  "series": "CRASH TEST · TEST 019",
+  "handle": "@BreakpointLabTV",
+  "hook": [
+    "Head-on at 50 + 50 mph:",
+    "same as a wall at 100?"
+  ],
+  "hook_series": false,
+  "hook_round": 2,
+  "replay_label": "SLOW-MO",
+  "rounds": [
+    {
+      "title": "ROUND 1 · WALL AT 50 MPH",
+      "kind": "wall",
+      "mph": 50,
+      "question": "Watch the crumple zone",
+      "question_sub": "This is our reference ↓",
+      "stamp": {
+        "text": "REFERENCE: 50 MPH",
+        "color": "green"
+      },
+      "fact": [
+        "The front crumples",
+        "to absorb the energy"
+      ]
+    },
+    {
+      "title": "ROUND 2 · WALL AT 100 MPH",
+      "kind": "wall",
+      "mph": 100,
+      "question": "2x the speed: 2x the damage?",
+      "question_sub": "YES or MORE ↓",
+      "stamp": {
+        "text": "MORE: 4x THE ENERGY",
+        "color": "red"
+      },
+      "fact": [
+        "Energy = ½ m v²",
+        "2x the speed, 4x the energy"
+      ]
+    },
+    {
+      "title": "ROUND 3 · HEAD-ON 50 + 50",
+      "kind": "headon",
+      "mph": 50,
+      "question": "Like a wall at 50 or 100?",
+      "question_sub": "50 or 100 ↓",
+      "stamp": {
+        "text": "SAME AS A WALL AT 50",
+        "color": "green"
+      },
+      "fact": [
+        "Each car: round 1 damage",
+        "MythBusters, 2010: confirmed"
+      ],
+      "start": 0.55
+    }
+  ],
+  "explain": {
+    "title": "WHY?",
+    "lines": [
+      "Each car stops from 50 mph",
+      "Equal and opposite forces",
+      "Each car takes its own crash",
+      "Same as a wall at 50"
+    ]
+  },
+  "source": [
+    "MythBusters, Mythssion Control, 2010",
+    "Kinetic energy = ½ m v²",
+    "Simulated with these values"
+  ],
+  "cta": "Subscribe: you pick the next test",
+  "next_test": "How many dominoes topple a skyscraper?",
+  "caption": "Two cars crash head-on, same speed each: is it like hitting a wall at that speed, or at double? 🚗💥🚗 Place your bet before the slow-mo 👇 #physics #science #mythbusters #crashtest #cars #engineering",
+  "keywords": "Head-on collision physics: two cars at 50 mph vs a wall at 50 mph and 100 mph. Kinetic energy, Newton's third law, MythBusters crash test.",
+  "description": [
+    "Two identical cars crash head-on, each at 50 mph. Is it like hitting a wall at 50 mph, or at 100 mph? Many people add the speeds and say 100.",
+    "Round 1: a car hits a concrete wall at 50 mph. This is our reference crumple.",
+    "Round 2: the same car hits the wall at 100 mph. Twice the speed is four times the kinetic energy (½ m v²), so the crumple goes much deeper, into the cabin.",
+    "Round 3: two identical cars, 50 mph each, head-on. Each car takes the same damage as the car that hit the wall at 50 mph. MythBusters tested this with real cars in 2010 (\"Mythssion Control\") and confirmed it.",
+    "Why: the forces on the two cars are equal and opposite (Newton's third law). Each car stops from 50 mph, so each one absorbs the energy of its own 50 mph: the other car acts like a wall. The total energy is doubled, but it is shared by two cars.",
+    "This is a simulation built on the MythBusters result and on ½ m v²: the crumple depth is drawn proportional to the energy; the car shapes, debris and timings are illustrative."
+  ],
+  "sources_detail": [
+    "MythBusters, episode 'Mythssion Control' (2010): cars into a wall at 50 and 100 mph, and two cars head-on at 50 mph each; each head-on car had the same damage as the 50 mph wall crash (verdict: confirmed). https://www.mythresults.com/mythssion-control",
+    "Kinetic energy E = ½ m v²: at 100 mph, E is (100/50)² = 4 times the energy at 50 mph.",
+    "Simulation: crumple depth drawn proportional to the energy (constant crush force), so 4x deeper at 100 mph; shapes and timings illustrative."
+  ],
+  "short": {
+    "rounds": [
+      3
+    ]
+  },
+  "sound": {
+    "mode": "hybrid",
+    "find": {
+      "crash": {
+        "q": [
+          "car crash",
+          "car crash impact",
+          "metal crash",
+          "car collision",
+          "crash metal"
+        ],
+        "hear": "a car crashing into something hard: one loud crunch of metal and breaking glass, no voices, no music",
+        "role": "hit",
+        "make": "a car crash with metal crunch and glass",
+        "max_dur": 2.5
+      },
+      "drive": {
+        "q": [
+          "car pass by",
+          "car driving fast",
+          "car engine accelerate",
+          "car passing",
+          "engine rev"
+        ],
+        "hear": "a car driving fast towards the camera: engine and tyre noise building up, no horn, no voices",
+        "role": "vehicle",
+        "sustain": true,
+        "length": 6,
+        "span": {
+          "from": [
+            "drive"
+          ],
+          "to": "crash"
+        },
+        "gain_db": -2,
+        "fade_in": 0.2,
+        "fade_out": 0.03
+      },
+      "hall": {
+        "q": [
+          "warehouse ambience",
+          "large hall room tone",
+          "hangar ambience",
+          "industrial room tone"
+        ],
+        "hear": "the quiet room tone of a large indoor test hall, no voices, no music",
+        "role": "ambience",
+        "sustain": true,
+        "length": 90,
+        "bed": true,
+        "level_dbfs": -46
+      }
+    },
+    "events": {
+      "crash": "crash"
+    }
+  },
+  "lens": 1.0
+}
