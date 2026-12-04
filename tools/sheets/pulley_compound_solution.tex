@@ -32,7 +32,7 @@
   \draw[ext] (1.5,-4.0) -- (-0.15,-4.0); \draw[dim] (0.0,0) -- (0.0,-4.0); \node[left] at (0.0,-2.0) {$x_2$};
   \draw[-{Latex[length=6pt]},line width=0.8pt] (-1.0,-0.4) -- (-1.0,-1.4); \node[right] at (-1.0,-0.9) {$g$};
   \draw[F,acc] (3.8,-3.25) -- (3.8,-4.15); \node[acc,right] at (3.8,-3.7) {$a_1 = ?$};
-  \draw[F,acc] (0.68,-4.9) -- (0.68,-5.75); \node[acc,left] at (0.64,-5.35) {$a_2$};
+  \draw[F,acc] (0.68,-5.75) -- (0.68,-4.9); \node[acc,left] at (0.64,-5.35) {$a_2$};
 \end{scope}\end{tikzpicture}
 % ---------------------------------------------------------------- 3: (1) system
 \begin{tikzpicture}\page
@@ -45,7 +45,7 @@
 \begin{tikzpicture}\page
   \step{2}{Frame}
   \WL{7.0}{Ground frame, assumed inertial}
-  \WL{6.1}{Axes $x_1$, $x_2$ (and $a_1$, $a_2$): \textbf{down}}
+  \WL{6.1}{Axes along the motion: $a_1\downarrow$ $a_2\uparrow$}
 \end{tikzpicture}
 % ---------------------------------------------------------------- 5: (3) forces on the figure, one dotted outline per system
 \begin{tikzpicture}\page\FIG
@@ -67,27 +67,27 @@
 \begin{tikzpicture}\page
   \step{4}{Constraints}
   \WL{7.0}{Rope length: \ $x_1 + 2x_2 = \text{const}$}
-  \node[anchor=west,font=\LARGE] at (0.9,6.0) {$\Rightarrow\ \ a_2 = -\dfrac{a_1}{2}$};
+  \node[anchor=west,font=\LARGE] at (0.9,6.0) {$\Rightarrow\ \ a_2 = \dfrac{a_1}{2}$ \ \ ($m_2$ goes up)};
   \NL{5.15}{derive twice; 2 strands of length $x_2$}
 \end{tikzpicture}
 \begin{tikzpicture}\page
   \node[font=\pop\fontsize{15}{15}\selectfont,err] at (5.4,7.85) {Common mistake};
   \node[font=\huge,sub] (w) at (3.3,6.55) {$a_2 = a_1$}; \draw[err,line width=1.8pt] (w.west) -- (w.east);
-  \node[font=\huge] at (7.2,6.55) {$a_2 = -\dfrac{a_1}{2}$};
+  \node[font=\huge] at (7.2,6.55) {$a_2 = \dfrac{a_1}{2}$};
   \NL{5.25}{the movable pulley halves the motion}
 \end{tikzpicture}
 % ---------------------------------------------------------------- 9: (5) Newton's 2nd law, projected
 \begin{tikzpicture}\page
   \step{5}{Newton's 2nd law}
   \WL{7.0}{$m_1$: \quad\ \ $m_1 g - T = m_1 a_1$}
-  \WL{6.1}{$m_2$: \quad\ \ $m_2 g - 2T = m_2 a_2$}
-  \NL{5.25}{$\Sigma\vec F = m\vec a$, projected on the down axes}
+  \WL{6.1}{$m_2$: \quad\ \ $2T - m_2 g = m_2 a_2$}
+  \NL{5.25}{$\Sigma\vec F = m\vec a$, projected on each axis}
 \end{tikzpicture}
 % ---------------------------------------------------------------- 10: (6) solve
 \begin{tikzpicture}\page
   \step{6}{Solve}
-  \WL{7.0}{$T = m_1(g - a_1)$, \ \ $a_2 = -a_1/2$}
-  \WL{6.1}{$m_2 g - 2m_1(g - a_1) = -m_2 a_1/2$}
+  \WL{7.0}{$T = m_1(g - a_1)$, \ \ $a_2 = a_1/2$}
+  \WL{6.1}{$2m_1(g - a_1) - m_2 g = m_2 a_1/2$}
 \end{tikzpicture}
 \begin{tikzpicture}\page
   \step{6}{Solve}
@@ -107,7 +107,7 @@
 \begin{tikzpicture}\page
   \node[anchor=west,font=\pop\fontsize{14}{14}\selectfont] at (0.9,8.2) {Remember this \ \textcolor{gold}{Exam sheet \#06}};
   \node[font=\Huge] at (2.4,6.78) {$a_1 = \dfrac{2g}{5}$};
-  \node[anchor=west,font=\Large,align=left] at (4.6,6.78) {movable pulley:\\[2pt] $a_2 = -a_1/2$\\[2pt] pulled by $2T$};
+  \node[anchor=west,font=\Large,align=left] at (4.6,6.78) {movable pulley:\\[2pt] $a_2 = a_1/2\uparrow$\\[2pt] pulled by $2T$};
   \node[anchor=west,font=\large] at (0.9,5.45) {\textcolor{gold}{1}\,System \ \textcolor{gold}{2}\,Frame \ \textcolor{gold}{3}\,Forces \ \textcolor{gold}{4}\,Constraints};
   \node[anchor=west,font=\large] at (0.9,5.05) {\textcolor{gold}{5}\,Newton's 2nd law \ \textcolor{gold}{6}\,Solve \ \textcolor{gold}{7}\,Check};
 \end{tikzpicture}
