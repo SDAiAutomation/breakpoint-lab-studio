@@ -1,0 +1,148 @@
+{
+ "id": "explainer-06-pulley-solution-hook-en",
+ "engine": "handwrite",
+ "series": "BREAKPOINT LAB · EXPLAINER 06 · SOLUTION",
+ "handle": "@BreakpointLabTV",
+ "blocks": [
+  {
+   "svg": "../assets/sheets/explainer_06/sol_1.svg",
+   "layer": "fig",
+   "instant": true,
+   "hold": 0.0,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_2.svg",
+   "layer": "fig",
+   "instant": true,
+   "hold": 0.9,
+   "gap": 0.002,
+   "morph": true
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_3.svg",
+   "layer": "text",
+   "hold": 0.7,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_4.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 0.35,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_5.svg",
+   "layer": "fig",
+   "hold": 0.1,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_6.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 0.9,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_7.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 0.5,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_8.svg",
+   "layer": "text",
+   "chime": 1,
+   "hold": 1.6,
+   "gap": 0.002,
+   "clear": true
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_9.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 0.7,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_10.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 0.5,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_11.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 0.4,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_12.svg",
+   "layer": "text",
+   "chime": 2,
+   "hold": 0.2,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_15.svg",
+   "layer": "text",
+   "instant": true,
+   "chime": 3,
+   "hold": 1.3,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_13.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 0.8,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_06/sol_14.svg",
+   "layer": "text",
+   "clear": true,
+   "signature": true,
+   "hold": 2.4,
+   "gap": 0.002
+  }
+ ],
+ "tail": 0.6,
+ "source": [
+  "Newton's 2nd law + the rope constraint x₁ + 2x₂ = const"
+ ],
+ "caption": "Exam trap: find the acceleration of m₁. A, B or C? Comment your bet before the solution 👇 #physics #mechanics #studytok",
+ "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+ "keywords": "physics, pulley system, movable pulley, Newton's second law, free body diagram, method, mechanics exam",
+ "description": [
+  "Solution of Exam figure #06, written step by step with the method: 1 System, 2 Frame, 3 Forces, 4 Constraints, 5 Newton's 2nd law, 6 Solve, 7 Check.",
+  "Rope: x₁ + 2x₂ = const, so a₂ = −a₁/2. m₁g − T = m₁a₁ and m₂g − 2T = m₂a₂ give a₁ = 2(2m₁ − m₂)g/(4m₁ + m₂); with m₁ = m₂, a₁ = 2g/5. Checks: m₂ = 0 gives free fall, m₂ = 2m₁ gives balance."
+ ],
+ "sound": {
+  "mode": "synth"
+ },
+ "series_suffix": "EXPLAINER 06",
+ "text_speed": 3600,
+ "fig_speed": 4600,
+ "start": 0.0,
+ "min_item": 0.011,
+ "intro": {
+  "img": "../work/explainer_06_ex_last.png",
+  "dur": 0.9,
+  "E": [
+   161,
+   639
+  ],
+  "P": [
+   239,
+   463
+  ],
+  "S": 1.308,
+  "cut": 600
+ }
+}

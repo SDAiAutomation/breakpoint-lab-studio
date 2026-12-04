@@ -105,6 +105,13 @@ function frame(t){const cfg=CFG,cyc=TL.cyc,k=Math.floor(t/cyc),u=(t-k*cyc)/cyc,s
   if(cfg.data_math){const a=mwidth(cfg.data_math[0],44);c.font='400 40px LM';const b=c.measureText(cfg.data_math[1]).width,x0=W/2-(a+b)/2;
     math(cfg.data_math[0],x0,474,44,SUB,'left');c.save();c.font='400 40px LM';c.fillStyle=SUB;c.textBaseline='alphabetic';c.fillText(cfg.data_math[1],x0+a,474);c.restore();}
   else if(cfg.data)math(cfg.data,W/2,388+(cfg.question||[]).length*68+18,44,SUB);
+  // the stakes (cfg.kicker, small, red: "EXAM TRAP · …") and the bet (cfg.choices: A / B / C pills under the data, from
+  // frame 0; the right one is revealed with the solution, never here)
+  if(cfg.kicker)sans(cfg.kicker,W/2,338,28,'#C0392B',1);
+  if(cfg.choices){const n=cfg.choices.length,pw=200,gap=28,x0=W/2-(n*pw+(n-1)*gap)/2;
+    cfg.choices.forEach((ch,i)=>{const x=x0+i*(pw+gap);c.save();c.fillStyle='#ffffff';c.strokeStyle='rgba(22,24,28,0.55)';c.lineWidth=2.5;
+      c.beginPath();c.roundRect(x,522,pw,62,31);c.fill();c.stroke();c.restore();
+      sans(String.fromCharCode(65+i),x+38,553,32,'#6B3FC4',1);math(ch,x+pw/2+22,567,42,INK,'center');});}
   // "Pause & try": a pill under the data while the figure keeps moving (no sound with it)
   if(cfg.pause_t!=null&&t>=cfg.pause_t){const a=sm(cfg.pause_t,cfg.pause_t+0.25,t);c.save();c.globalAlpha=a;c.font='700 34px P, DJ';const s='Pause & try it',w=c.measureText(s).width+60;
     c.fillStyle='rgba(29,33,38,0.92)';c.beginPath();c.roundRect(W/2-w/2,520,w,58,29);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(s,W/2,550);c.restore();}
