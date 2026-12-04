@@ -75,6 +75,16 @@ function frame(t){
     c.save();c.globalAlpha=1-sm(0,0.45*I.dur,t);c.drawImage(IMG_INTRO,0,330,W,I.cut-330,0,330,W,I.cut-330);c.restore();      // title, data, pill
     c.save();c.globalAlpha=1-sm(0.4*I.dur,0.62*I.dur,t);c.translate(X,Y);c.scale(s/S,s/S);c.translate(-I.E[0],-I.E[1]);
     c.drawImage(IMG_INTRO,0,I.cut,W,H-I.cut,0,I.cut,W,H-I.cut);c.restore();}
+  // the force (or axes) a block talks about glows on the figure while it is written and read: B.highlight = [mark names],
+  // shown one after the other over the block's time (one point of attention at a time)
+  BLOCKS.forEach((B,bi)=>{if(!B.highlight||t<B.t0)return;const end=B.t1+(B.hold??1.2);if(t>end)return;
+    const k=Math.min(B.highlight.length-1,Math.floor((t-B.t0)/((end-B.t0)/B.highlight.length))),m=MARKS[B.highlight[k]];if(!m)return;
+    const a=sm(B.t0,B.t0+0.25,t)*(1-sm(end-0.25,end,t))*(0.55+0.45*Math.sin(t*2*Math.PI*1.6));
+    c.save();c.globalAlpha=0.22*a;c.fillStyle=m[4];c.beginPath();c.roundRect(m[0],m[1],m[2],m[3],18);c.fill();c.globalAlpha=0.55*a;c.lineWidth=3;c.strokeStyle=m[4];c.stroke();c.restore();});
+  // the method's progress: 7 dots under the series line (cfg.steps = names), the current step in gold
+  if(CFG.steps){let cur=0;for(const B of BLOCKS)if(B.step!=null&&t>=B.t0)cur=B.step;const n=CFG.steps.length,gap=40,x0=W/2-(n-1)*gap/2,y=338;
+    for(let i=0;i<n;i++){const x=x0+i*gap,on=i+1===cur,done=i+1<cur||cur>n;c.save();c.beginPath();c.arc(x,y,on?11:8,0,7);
+      if(on){c.fillStyle=GOLD;c.fill();}else if(done){c.fillStyle='#2a2e36';c.fill();}else{c.lineWidth=2;c.strokeStyle='rgba(42,46,54,0.45)';c.stroke();}c.restore();}}
   let pen=null;
   BLOCKS.forEach((B,bi)=>{if(!B.img||t<B.t0)return;
     if(B.instant&&mk!=null){c.save();if(B.morph){const S=I.S,s=S+(1-S)*mk;c.globalAlpha=sm(0.38*I.dur,0.6*I.dur,t);
@@ -93,8 +103,9 @@ function frame(t){
   if(pen)pencil(pen.x,pen.y,t);}
 
 window.ready=(async()=>{await document.fonts.load('700 40px P');return true;})();
-let IMG_INTRO=null;
-window.setup=async function(cfg){CFG=cfg;BLOCKS=[];IMG_INTRO=null;
+let IMG_INTRO=null,MARKS={};
+window.setup=async function(cfg){CFG=cfg;BLOCKS=[];IMG_INTRO=null;MARKS={};
+  if(cfg.marks)MARKS=await new Promise(res=>{const x=new XMLHttpRequest();x.open('GET',cfg.marks);x.onload=()=>res(JSON.parse(x.responseText));x.onerror=()=>res({});x.send();});
   if(cfg.intro)IMG_INTRO=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);const x=new XMLHttpRequest();x.open('GET',cfg.intro.img);x.responseType='blob';x.onload=()=>{const r=new FileReader();r.onload=()=>{im.src=r.result;};r.readAsDataURL(x.response);};x.onerror=()=>res(null);x.send();});   // as a data URL (a file:// image would taint the canvas); its paper made transparent, so no edge shows when it moves
   if(IMG_INTRO){const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d');x.drawImage(IMG_INTRO,0,0,W,H);
     const d=x.getImageData(0,0,W,H),p=d.data;for(let i=0;i<p.length;i+=4){const L=0.3*p[i]+0.59*p[i+1]+0.11*p[i+2];p[i+3]=Math.round(255*clamp((246-L)/22,0,1));}

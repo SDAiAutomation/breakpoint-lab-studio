@@ -71,7 +71,7 @@
 \begin{tikzpicture}\page
   \step{2}{Frame}
   \WL{7.0}{Ground frame, assumed inertial}
-  \WL{6.1}{$S$ slides from $A$ down to $B$}
+  \WL{6.1}{Axes: $x$ along the incline, $y \perp$}
 \end{tikzpicture}
 % 5: (3) forces on the figure
 \begin{tikzpicture}\page\FIG
@@ -135,7 +135,26 @@
   \node[anchor=west,font=\large] at (0.9,5.45) {\textcolor{gold}{1}\,System \ \textcolor{gold}{2}\,Frame \ \textcolor{gold}{3}\,Forces \ \textcolor{gold}{4}\,Work};
   \node[anchor=west,font=\large] at (0.9,5.0) {\textcolor{gold}{5}\,$\Delta K = W_{\text{net}}$ \ \textcolor{gold}{6}\,Solve \ \textcolor{gold}{7}\,Check};
 \end{tikzpicture}
-% 15: the bet's answer
+% 15: (2) the axes on the figure
+\begin{tikzpicture}\page\FIG
+  \draw[line width=1.6pt,-{Latex[length=6pt]}] (590.0,720.0) -- (685.3,775.0); \node at (692.9,797.9) {$x$};
+  \draw[line width=1.6pt,-{Latex[length=6pt]}] (590.0,720.0) -- (635.0,642.1); \node at (629.9,622.9) {$y$};
+  \fill (590.0,720.0) circle (0.05cm); \node at (568.6,733.1) {\large $O$};
+\end{scope}\end{tikzpicture}
+% 16: (3) the weight projected on the axes (figure)
+\begin{tikzpicture}\page\FIG
+  \draw[line width=0.8pt,wgt,dash pattern=on 3pt off 2pt] (445.9,887.3) -- (497.9,797.3); \draw[line width=0.8pt,wgt,dash pattern=on 3pt off 2pt] (445.9,887.3) -- (393.9,857.3);
+  \draw[line width=1.6pt,wgt,-{Latex[length=6pt]}] (445.9,767.3) -- (497.9,797.3); \draw[line width=1.6pt,wgt,-{Latex[length=6pt]}] (445.9,767.3) -- (393.9,857.3);
+  % (no labels on the components: the projections page names them while they glow on the figure)
+\end{scope}\end{tikzpicture}
+% 17: (3) projections, written
+\begin{tikzpicture}\page
+  \step{3}{Projections on $(x, y)$}
+  \WL{7.0}{$x$: \ \textcolor{wgt}{$mg\sin\alpha$}, \ \textcolor{norm}{$0$}, \ \textcolor{tensT}{$-T$}}
+  \WL{6.15}{$y$: \ \textcolor{wgt}{$-mg\cos\alpha$}, \ \textcolor{norm}{$+N$}, \ \textcolor{tensT}{$0$}}
+  \NL{5.35}{only the $x$ parts do work along $AB$}
+\end{tikzpicture}
+% 18: the bet's answer
 \begin{tikzpicture}\page
   \node[anchor=east,draw=acc,line width=1.4pt,rounded corners=12pt,inner sep=4pt,font=\pop\fontsize{14}{14}\selectfont,acc] at (8.5,8.1) {Answer C};
 \end{tikzpicture}

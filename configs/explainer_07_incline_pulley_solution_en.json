@@ -1,7 +1,7 @@
 {
  "id": "explainer-07-incline-pulley-solution-en",
  "engine": "handwrite",
- "series": "BREAKPOINT LAB · EXPLAINER 06 · SOLUTION",
+ "series": "BREAKPOINT LAB · EXPLAINER 07 · SOLUTION",
  "handle": "@BreakpointLabTV",
  "blocks": [
   {
@@ -23,85 +23,128 @@
    "svg": "../assets/sheets/explainer_07/sol_3.svg",
    "layer": "text",
    "hold": 0.7,
-   "gap": 0.002
+   "gap": 0.002,
+   "step": 1,
+   "highlight": [
+    "block"
+   ]
   },
   {
    "svg": "../assets/sheets/explainer_07/sol_4.svg",
    "layer": "text",
    "clear": true,
-   "hold": 0.35,
-   "gap": 0.002
+   "hold": 0.2,
+   "gap": 0.002,
+   "step": 2
   },
   {
    "svg": "../assets/sheets/explainer_07/sol_5.svg",
    "layer": "fig",
    "hold": 0.1,
-   "gap": 0.002
+   "gap": 0.002,
+   "step": 3
   },
   {
    "svg": "../assets/sheets/explainer_07/sol_6.svg",
    "layer": "text",
    "clear": true,
-   "hold": 0.9,
-   "gap": 0.002
+   "hold": 1.2,
+   "gap": 0.002,
+   "step": 3,
+   "highlight": [
+    "mg",
+    "N",
+    "T"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_07/sol_17.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.4,
+   "gap": 0.002,
+   "step": 3,
+   "highlight": [
+    "mg",
+    "N",
+    "T"
+   ]
   },
   {
    "svg": "../assets/sheets/explainer_07/sol_7.svg",
    "layer": "text",
    "clear": true,
-   "hold": 1.1,
-   "gap": 0.002
+   "hold": 1.5,
+   "gap": 0.002,
+   "step": 4,
+   "highlight": [
+    "mg",
+    "N",
+    "T"
+   ]
   },
   {
    "svg": "../assets/sheets/explainer_07/sol_8.svg",
    "layer": "text",
-   "chime": 1,
+   "clear": true,
    "hold": 1.6,
    "gap": 0.002,
-   "clear": true
+   "step": 4,
+   "chime": 1,
+   "highlight": [
+    "block"
+   ]
   },
   {
    "svg": "../assets/sheets/explainer_07/sol_9.svg",
    "layer": "text",
    "clear": true,
-   "hold": 1.3,
-   "gap": 0.002
+   "hold": 1.6,
+   "gap": 0.002,
+   "step": 5
   },
   {
    "svg": "../assets/sheets/explainer_07/sol_10.svg",
    "layer": "text",
    "clear": true,
-   "hold": 1.1,
-   "gap": 0.002
+   "hold": 1.4,
+   "gap": 0.002,
+   "step": 6
   },
   {
    "svg": "../assets/sheets/explainer_07/sol_11.svg",
    "layer": "text",
-   "clear": false,
    "hold": 1.0,
-   "gap": 0.002
+   "gap": 0.002,
+   "step": 6
   },
   {
    "svg": "../assets/sheets/explainer_07/sol_12.svg",
    "layer": "text",
+   "hold": 0.6,
+   "gap": 0.002,
+   "step": 6,
    "chime": 2,
-   "hold": 0.8,
-   "gap": 0.002
+   "highlight": [
+    "T"
+   ]
   },
   {
-   "svg": "../assets/sheets/explainer_07/sol_15.svg",
+   "svg": "../assets/sheets/explainer_07/sol_18.svg",
    "layer": "text",
    "instant": true,
-   "chime": 3,
    "hold": 1.3,
-   "gap": 0.002
+   "gap": 0.002,
+   "step": 6,
+   "chime": 3
   },
   {
    "svg": "../assets/sheets/explainer_07/sol_13.svg",
    "layer": "text",
    "clear": true,
-   "hold": 0.8,
-   "gap": 0.002
+   "hold": 0.9,
+   "gap": 0.002,
+   "step": 7
   },
   {
    "svg": "../assets/sheets/explainer_07/sol_14.svg",
@@ -109,14 +152,15 @@
    "clear": true,
    "signature": true,
    "hold": 2.4,
-   "gap": 0.002
+   "gap": 0.002,
+   "step": 8
   }
  ],
  "tail": 0.6,
  "source": "Work-energy theorem · OpenStax University Physics Vol. 1, §7.3",
  "caption": "Exam trap: find the rope tension T. A, B or C? Comment your bet before the solution 👇 #physics #mechanics #studytok",
  "send_line": "Save this for your physics exam 📌 and send it to a classmate",
- "keywords": "physics, pulley system, movable pulley, Newton's second law, free body diagram, method, mechanics exam",
+ "keywords": "physics, work-energy theorem, incline, pulley, tension, free body diagram, components, exam revision",
  "description": [
   "Exam-style exercise: a block S (200 g) slides from rest (v_A = 0) down a frictionless 30° incline AB (1 m) while its rope unwinds from a pulley at the top. It reaches B at 2 m/s (g = 10 m/s²). Find the rope tension T: 1 N, 0 N or 0.6 N?",
   "Work-energy theorem on S: ½mv_B² = mg·AB·sinα − T·AB (ΔK = W_net), and the normal force N does no work. T = 0.6 N (answer C). The trap: T = mg sinα = 1 N only holds if S does not speed up."
@@ -154,5 +198,15 @@
    0.55,
    0.25
   ]
- }
+ },
+ "marks": "../assets/sheets/explainer_07/marks.json",
+ "steps": [
+  "System",
+  "Frame",
+  "Forces",
+  "Work",
+  "Theorem",
+  "Solve",
+  "Check"
+ ]
 }
