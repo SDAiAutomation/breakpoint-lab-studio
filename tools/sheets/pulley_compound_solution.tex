@@ -47,6 +47,7 @@
   \draw[ext] (1.5,-4.0) -- (-0.15,-4.0); \draw[dim] (0.0,0) -- (0.0,-4.0); \node[left] at (0.0,-2.0) {$x_2$};
   \draw[-{Latex[length=6pt]},line width=0.8pt] (-1.0,-0.4) -- (-1.0,-1.4); \node[right] at (-1.0,-0.9) {$g$};
   \draw[F,acc] (3.8,-3.25) -- (3.8,-4.15); \node[acc,right] at (3.8,-3.7) {$a_1 = ?$};
+  \draw[F,acc] (0.68,-4.9) -- (0.68,-5.75); \node[acc,left] at (0.64,-5.35) {$a_2$};
 \end{scope}\end{tikzpicture}
 % ---------------------------------------------------------------- 3: (1) system
 \begin{tikzpicture}\page
@@ -59,12 +60,12 @@
 \begin{tikzpicture}\page
   \step{2}{Frame}
   \WL{7.0}{Ground frame, assumed inertial}
-  \WL{6.1}{Axes $x_1$, $x_2$: \textbf{down}}
+  \WL{6.1}{Axes $x_1$, $x_2$ (and $a_1$, $a_2$): \textbf{down}}
 \end{tikzpicture}
 % ---------------------------------------------------------------- 5: (3) forces on the figure, one dotted outline per system
 \begin{tikzpicture}\page\FIG
   \draw[ext,line width=0.9pt,rounded corners=6pt,err] (2.25,-2.1) rectangle (3.75,-4.3);
-  \draw[ext,line width=0.9pt,rounded corners=6pt,err] (0.45,-2.75) rectangle (2.55,-5.95);
+  \draw[ext,line width=0.9pt,rounded corners=6pt,err] (0.33,-2.75) -- (2.55,-2.75) -- (2.55,-5.95) -- (0.82,-5.95) -- (0.82,-4.62) -- (0.33,-4.62) -- cycle;
   \draw[F,tens] (3.0,-3.3) -- (3.0,-2.2); \node[tensT,right] at (3.08,-2.55) {$T$};
   \draw[F,wgt] (3.0,-3.8) -- (3.0,-5.0); \node[wgt,right] at (3.05,-4.85) {$m_1g$};
   \draw[F,tens] (1.0,-4.0) -- (1.0,-2.85); \node[tensT,left] at (0.94,-3.1) {$T$};

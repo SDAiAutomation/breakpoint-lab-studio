@@ -76,10 +76,12 @@ SYS.pulley_compound={
     hook(G.m1x,s.y1,s.y1+26);mass(G.m1x,s.y1+26,120,112,'m_1');
     circled('A',G.A-44,G.yc+40);
     // the unknowns, drawn where they are measured: x1 = ceiling -> top of m1, x2 = ceiling -> axle of the movable pulley
-    // (dimension lines that grow / shrink with the motion), and the asked acceleration a1 = ? beside m1
+    // (dimension lines that grow / shrink with the motion), the asked acceleration a1 = ? beside m1, and a2 beside m2
     dimV(G.m1x+235,G.yc,s.y1+26,'x_1',1,G.m1x+62);
     dimV(G.P2x-150,G.yc,s.y2,'x_2',-1,G.P2x-8);
     arrow(G.m1x+92,s.y1+40,G.m1x+92,s.y1+140,3.2,'#7A4FD0',20);math('a_1 = ?',G.m1x+108,s.y1+112,40,'#7A4FD0','left');
+    // a2: the movable pulley's (and m2's) acceleration, on the same downward axis as x2 (the sign comes out of the solution)
+    {const ty=s.y2+r+46;arrow(G.P2x-98,ty+12,G.P2x-98,ty+102,3.2,'#7A4FD0',20);math('a_2',G.P2x-114,ty+80,40,'#7A4FD0','right');}
     arrow(G.A-200,G.yc+60,G.A-200,G.yc+160,2.6);math('g',G.A-182,G.yc+130,46,INK,'left');}
 };
 
