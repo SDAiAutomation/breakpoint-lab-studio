@@ -1,0 +1,40 @@
+{
+ "_doc": "Exam Sheet design system (Breakpoint Lab \u00b7 Explainers, handwritten solutions). One source for the colours, sizes, margins and safe zones; tools/sheets/examsheet.sty holds the same values for LaTeX, tools/exam_sheet_check.py checks every page against them before a render.",
+ "canvas": [
+  1080,
+  1920
+ ],
+ "paper": "#FBFAF6",
+ "colors": {
+  "ink": "#16181C",
+  "sub": "#4A5058",
+  "gold": "#966200",
+  "tension_arrow": "#E8A10C",
+  "tension_label": "#946000",
+  "weight": "#1B7F43",
+  "accel": "#6B3FC4",
+  "error": "#C0392B"
+ },
+ "contrast_min": {
+  "glyph": 4.5,
+  "large_glyph": 3.0,
+  "stroke": 2.0
+ },
+ "large_glyph_px": 32,
+ "safe": {
+  "x_min": 70,
+  "x_max": 1010,
+  "y_min": 240,
+  "y_max": 1440,
+  "buttons": {
+   "x_max": 930,
+   "y_from": 900,
+   "y_to": 1440
+  }
+ },
+ "text": {
+  "min_glyph_px": 16,
+  "min_line_px": 30
+ },
+ "gap_px": 4
+}

@@ -7,28 +7,13 @@
 %   xelatex -output-directory work/sheets tools/sheets/pulley_compound_solution.tex
 %   pdftocairo -svg -f N -l N work/sheets/pulley_compound_solution.pdf assets/sheets/explainer_06/sol_N.svg
 \documentclass[tikz,border=0pt]{standalone}
-\usepackage{amsmath,amssymb}
-\usepackage{fontspec}
-\usepackage{unicode-math}
-\setmainfont{Latin Modern Roman}
-\setmathfont{Latin Modern Math}
+\usepackage{examsheet}
 \newfontfamily\pop[Path=../../engine/fonts/]{Poppins-Bold.ttf}
-\usetikzlibrary{patterns,arrows.meta}
-\definecolor{ink}{HTML}{16181C}\definecolor{sub}{HTML}{5B636C}\definecolor{fill}{HTML}{D9D9D6}\definecolor{gold}{HTML}{A86E00}
-\definecolor{tens}{HTML}{E8A10C}\definecolor{tensT}{HTML}{A86E00}\definecolor{wgt}{HTML}{1E8E4A}\definecolor{err}{HTML}{D2362B}
-\definecolor{acc}{HTML}{7A4FD0}\definecolor{paper}{HTML}{FBFAF6}
-\tikzset{every picture/.style={line width=1.1pt,ink}, F/.style={line width=2.4pt,-{Latex[length=7pt,width=6pt]}},
-  dim/.style={line width=0.8pt,{Latex[length=5pt]}-{Latex[length=5pt]}}, ext/.style={line width=0.5pt,sub,dash pattern=on 3pt off 2pt}}
-\newcommand{\page}{\path[use as bounding box] (0,0) rectangle (10.8,19.2);}
 % the figure: same drawing as the exercise (engine/figure.html), its first pose; labels at phone size
 \newcommand{\FIG}{\begin{scope}[shift={(2.85,14.55)},scale=0.92,every node/.style={font=\Large}]}
 \newcommand{\pulley}[4]{\draw[fill=paper] (#1,#2) circle (#3); \draw[line width=0.6pt] (#1,#2) circle (0.8*#3);
   \foreach \a in {0,120,240}{\draw[line width=0.6pt] ($(#1,#2)+(\a+#4:0.08)$) -- ($(#1,#2)+(\a+#4:0.78*#3)$);}
   \fill (#1,#2) circle (0.07); \fill[paper] (#1,#2) circle (0.025);}
-\usetikzlibrary{calc}
-\newcommand{\step}[2]{\node[anchor=west,font=\pop\fontsize{15}{15}\selectfont] at (0.9,7.85) {\textcolor{gold}{#1}\ \ #2};}
-\newcommand{\WL}[2]{\node[anchor=west,font=\LARGE] at (0.9,#1) {#2};}
-\newcommand{\NL}[2]{\node[anchor=west,font=\Large,sub] at (0.9,#1) {#2};}
 \begin{document}
 % ---------------------------------------------------------------- 1: title (shown at once)
 \begin{tikzpicture}\page
@@ -75,15 +60,15 @@
 \begin{tikzpicture}\page
   \step{3}{Forces}
   \WL{7.0}{$m_1$: \ \textcolor{tensT}{$T$} up, \ \textcolor{wgt}{$m_1g$} down}
-  \WL{6.1}{pulley$+m_2$: \ \textcolor{tensT}{$2T$} up, \ \textcolor{wgt}{$m_2g$} down}
-  \NL{5.25}{one ideal rope: the same $T$ in every strand}
+  \WL{6.1}{pulley$+m_2$: \textcolor{tensT}{$2T$} up, \textcolor{wgt}{$m_2g$} down}
+  \NL{5.25}{one ideal rope: same $T$ in every strand}
 \end{tikzpicture}
 % ---------------------------------------------------------------- 7: (4) constraint, and the common mistake
 \begin{tikzpicture}\page
   \step{4}{Constraints}
-  \WL{7.0}{Inextensible rope: \ $x_1 + 2x_2 = \text{const}$}
-  \node[anchor=west,font=\LARGE] at (0.9,6.0) {$\Rightarrow\ \ a_2 = -\dfrac{a_1}{2}$ \ \ (derive twice)};
-  \NL{5.0}{2 strands of length $x_2$ under the movable pulley}
+  \WL{7.0}{Rope length: \ $x_1 + 2x_2 = \text{const}$}
+  \node[anchor=west,font=\LARGE] at (0.9,6.0) {$\Rightarrow\ \ a_2 = -\dfrac{a_1}{2}$};
+  \NL{5.15}{derive twice; 2 strands of length $x_2$}
 \end{tikzpicture}
 \begin{tikzpicture}\page
   \node[font=\pop\fontsize{15}{15}\selectfont,err] at (5.4,7.85) {Common mistake};
@@ -102,14 +87,14 @@
 \begin{tikzpicture}\page
   \step{6}{Solve}
   \WL{7.0}{$T = m_1(g - a_1)$, \ \ $a_2 = -a_1/2$}
-  \WL{6.1}{$m_2 g - 2m_1(g - a_1) = -\,m_2\,a_1/2$}
+  \WL{6.1}{$m_2 g - 2m_1(g - a_1) = -m_2 a_1/2$}
 \end{tikzpicture}
 \begin{tikzpicture}\page
   \step{6}{Solve}
-  \node[font=\LARGE] at (4.7,6.85) {$a_1 = \dfrac{2\,(2m_1 - m_2)}{4m_1 + m_2}\;g$};
+  \node[font=\LARGE] at (4.7,7.0) {$a_1 = \dfrac{2\,(2m_1 - m_2)}{4m_1 + m_2}\;g$};
 \end{tikzpicture}
 \begin{tikzpicture}\page
-  \node[draw=ink,line width=1.4pt,rounded corners=5pt,inner sep=5pt,font=\Large] at (4.7,5.15) {$m_1 = m_2:\ \ a_1 = \dfrac{2g}{5} \approx 3.9\ \text{m/s}^2\ \downarrow$};
+  \node[draw=ink,line width=1.4pt,rounded corners=5pt,inner sep=5pt,font=\Large] at (4.7,5.55) {$m_1 = m_2:\ \ a_1 = \dfrac{2g}{5} \approx 3.9\ \text{m/s}^2\ \downarrow$};
 \end{tikzpicture}
 % ---------------------------------------------------------------- 13: (7) check
 \begin{tikzpicture}\page
@@ -120,10 +105,10 @@
 \end{tikzpicture}
 % ---------------------------------------------------------------- 14: the exam sheet (the card to save)
 \begin{tikzpicture}\page
-  \node[font=\pop\fontsize{14}{14}\selectfont] at (5.4,8.2) {Remember this \ \textcolor{gold}{Exam sheet \#06}};
+  \node[anchor=west,font=\pop\fontsize{14}{14}\selectfont] at (0.9,8.2) {Remember this \ \textcolor{gold}{Exam sheet \#06}};
   \node[font=\Huge] at (2.4,6.78) {$a_1 = \dfrac{2g}{5}$};
   \node[anchor=west,font=\Large,align=left] at (4.6,6.78) {movable pulley:\\[2pt] $a_2 = -a_1/2$\\[2pt] pulled by $2T$};
-  \node[anchor=west,font=\Large] at (0.9,5.45) {\textcolor{gold}{1}\,System \ \textcolor{gold}{2}\,Frame \ \textcolor{gold}{3}\,Forces \ \textcolor{gold}{4}\,Constraints};
-  \node[anchor=west,font=\Large] at (0.9,5.0) {\textcolor{gold}{5}\,Newton's 2nd law \ \textcolor{gold}{6}\,Solve \ \textcolor{gold}{7}\,Check};
+  \node[anchor=west,font=\large] at (0.9,5.45) {\textcolor{gold}{1}\,System \ \textcolor{gold}{2}\,Frame \ \textcolor{gold}{3}\,Forces \ \textcolor{gold}{4}\,Constraints};
+  \node[anchor=west,font=\large] at (0.9,5.05) {\textcolor{gold}{5}\,Newton's 2nd law \ \textcolor{gold}{6}\,Solve \ \textcolor{gold}{7}\,Check};
 \end{tikzpicture}
 \end{document}

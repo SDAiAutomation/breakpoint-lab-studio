@@ -30,7 +30,8 @@ async function loadBlock(b,i){
     if(el.closest('defs')||el.closest('symbol')||el.closest('clipPath')||el.closest('mask')||el.closest('pattern'))continue;
     const r=el.getBoundingClientRect();if(r.width<0.5&&r.height<0.5)continue;
     if(r.width>=W*0.99&&r.height>=H*0.99)continue;                       // a full-page background, not a stroke
-    items.push({x:r.left,y:r.top,w:Math.max(r.width,2),h:Math.max(r.height,2)});}
+    const cs=getComputedStyle(el),f=cs.fill&&cs.fill!=='none'?cs.fill:(cs.stroke&&cs.stroke!=='none'?cs.stroke:'');
+    items.push({x:r.left,y:r.top,w:Math.max(r.width,2),h:Math.max(r.height,2),tag:el.tagName,col:f,glyph:el.tagName==='use'});}
   const img=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);
     im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sized);});
   box.remove();return Object.assign({},b,{items,img,i});}
@@ -99,6 +100,11 @@ window.setup=async function(cfg){CFG=cfg;BLOCKS=[];IMG_INTRO=null;
     x.putImageData(d,0,0);IMG_INTRO=k;}
   for(let i=0;i<cfg.blocks.length;i++)BLOCKS.push(await loadBlock(cfg.blocks[i],i));
   TL=schedule(cfg);return {duration:TL.duration,events:TL.events,poses:[]};};
+// layout report for tools/exam_sheet_check.py: every block's items (boxes on the 1080 x 1920 canvas, colour, glyph or
+// stroke) and when the block is on screen (fig blocks stay; a text block until the next block that clears the text layer)
+window.layoutReport=()=>BLOCKS.map((B,bi)=>{const nxt=BLOCKS.find((N,ni)=>ni>bi&&N.clear);
+  return {i:bi,svg:B.svg,layer:B.layer||'text',t0:B.t0,t1:B.t1,until:B.layer==='fig'||!nxt?TL.duration:nxt.tClear,
+    items:B.items.map(it=>({x:it.x,y:it.y,w:it.w,h:it.h,col:it.col,glyph:it.glyph}))};});
 window.poseKeyAt=t=>'f000';
 window.renderFrame=async function(t,type='image/jpeg'){frame(t);return out.toDataURL(type,0.94);};
 </script>

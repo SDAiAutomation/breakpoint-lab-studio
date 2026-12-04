@@ -4,6 +4,8 @@
 #   tools/merge_parts.sh configs/<exercise>.json configs/<solution>.json out.mp4
 set -euo pipefail
 EX=$1; SO=$2; OUT=$3; W=$(mktemp -d); E=${NODE_PATH:-/opt/npm-tools/node_modules}
+# layout gate: a solution page that overflows, overlaps, lacks contrast or leaves the safe zone is never rendered
+python3 tools/exam_sheet_check.py "$SO" || { echo "merge_parts: exam sheet check failed, nothing rendered" >&2; exit 1; }
 for k in ex so; do cfg=$EX; [ $k = so ] && cfg=$SO
   NODE_PATH=$E node engine/render.js timeline "$cfg" $W/$k.json >/dev/null
   NODE_PATH=$E node engine/render.js video "$cfg" $W/${k}_v.mp4 >/dev/null

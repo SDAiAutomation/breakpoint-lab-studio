@@ -25,3 +25,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Tests
         run: python3 tests/test_explainer_kit.py
+      - name: Exam sheet layout (tools/exam_sheet_check.py)
+        run: |
+          pip install -q playwright==1.50.0 && python3 -m playwright install chromium
+          python3 tests/test_exam_sheet.py

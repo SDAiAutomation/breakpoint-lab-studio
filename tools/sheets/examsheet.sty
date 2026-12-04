@@ -1,0 +1,18 @@
+% Exam Sheet design system for LaTeX (Breakpoint Lab · Explainers): the same values as engine/exam_sheet.json.
+% Canvas 10.8 x 19.2 cm = 1080 x 1920 px (y_px = 1920 - 100 y). Writing lines from x 0.9 to 8.5 (the app buttons start
+% at x 9.3 between y 4.8 and 10.2), never under y 5.0 (the app caption). tools/exam_sheet_check.py enforces all of it.
+\ProvidesPackage{examsheet}
+\RequirePackage{amsmath,amssymb,fontspec,unicode-math,tikz}
+\usetikzlibrary{patterns,arrows.meta,calc}
+\setmainfont{Latin Modern Roman}\setmathfont{Latin Modern Math}
+% colours (contrast on the paper: text >= 4.5:1, large text >= 3:1)
+\definecolor{ink}{HTML}{16181C}\definecolor{sub}{HTML}{4A5058}\definecolor{gold}{HTML}{966200}\definecolor{paper}{HTML}{FBFAF6}
+\definecolor{fill}{HTML}{D9D9D6}\definecolor{tens}{HTML}{E8A10C}\definecolor{tensT}{HTML}{946000}
+\definecolor{wgt}{HTML}{1B7F43}\definecolor{err}{HTML}{C0392B}\definecolor{acc}{HTML}{6B3FC4}
+\tikzset{every picture/.style={line width=1.1pt,ink}, F/.style={line width=2.6pt,-{Latex[length=7pt,width=6pt]}},
+  dim/.style={line width=0.8pt,{Latex[length=5pt]}-{Latex[length=5pt]}}, ext/.style={line width=0.5pt,sub,dash pattern=on 3pt off 2pt}}
+\newcommand{\page}{\path[use as bounding box] (0,0) rectangle (10.8,19.2);}
+% type scale: step title (Poppins 15 pt), lines \LARGE, notes \Large, the key result \Huge; at most 2 sizes per screen + title
+\newcommand{\step}[2]{\node[anchor=west,font=\pop\fontsize{15}{15}\selectfont] at (0.9,7.85) {\textcolor{gold}{#1}\ \ #2};}
+\newcommand{\WL}[2]{\node[anchor=west,font=\LARGE] at (0.9,#1) {#2};}
+\newcommand{\NL}[2]{\node[anchor=west,font=\Large,sub] at (0.9,#1) {#2};}
