@@ -583,7 +583,7 @@ def place_car(sc, tag, front, dirn, c, wheel_ang, show):
             r = ch["rest"]
             if r[0] > fx - 0.05:                      # front parts: pushed back into the crush, lamps break off
                 ch.location = (fx - 0.06, r[1] * (1.0 + 0.05 * min(c, 1.0)), r[2] + 0.03 * min(c, 1.0))
-                ch.hide_render = c > 0.35 and ("Head" in ch.name or "Plate" in ch.name)
+                ch.hide_render = c > 0.35                 # lamps, plate, mirrors in the crushed zone: torn off
             else:
                 ch.location = r
                 ch.hide_render = False
