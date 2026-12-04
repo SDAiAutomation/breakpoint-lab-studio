@@ -72,18 +72,23 @@ const hookRound=(T,cfg)=>T.rounds[clamp((cfg.hook_round||T.rounds.length)-1,0,T.
 // ---------------------------------------------------------------- scene pose (what Blender renders for this frame)
 const q=(x,s)=>Math.round(x/s)*s;
 const HIT_HOLD=0.9;
+function aimX(cam,S,f){                            // where the camera looks along the track (x, m)
+  if(cam==='car_hero') return S.x0-2.3+5.0;          // hero shot: offset of the rig to the car at its start line
+  if(cam==='wall_wide') return Math.min(-1.6,f-2.3); // pans with the car, settles on car + barrier
+  if(cam==='head_wide') return Math.min(0,(f-2.3)*0.55);   // pans with the red car, settles between both cars
+  return 0;}
 function pose(R,u,cam,du=1/FPS){
   const S=R.S, f=S.front(u), cr=S.crush(u), d=S.dist(u);
   const mb=(u>-RUN&&u<0)?S.v*du*(du<1/FPS?0.4:1):0;  // travel during the shutter (slow motion = high-speed camera)
   return {kind:S.head?'headon':'wall',mph:S.mph,ax:f,ac:cr,aw:-d/WR,bx:S.head?-f:0,bc:S.head?cr:0,bw:S.head?-d/WR:0,
-          hit:u>=0?Math.min(u,HIT_HOLD):-1,mb,cam,x0:S.x0-2.3+5.0,k:0,v:S.speed(u),head:S.head};
+          hit:u>=0?Math.min(u,HIT_HOLD):-1,mb,cam,x0:aimX(cam,S,f),k:0,v:S.speed(u),head:S.head};
 }
 const STEP=RP_SLOW/FPS, slowU=k=>RP_A+Math.min(Math.max(0,Math.round(k)),Math.round((RP_B-RP_A)/STEP))*STEP;
 const realU=u=>Math.round(u*FPS)/FPS;
 function poseAt(T,t){
   const HR=hookRound(T,CFG), hc=HR.S.head?'head_wide':'wall_wide', sc=HR.S.head?'head_slow':'wall_slow';
   if(t<T.hook[1]){                                     // hook: the run-up of the hook round from frame 0 (its real frames,
-    const u=lerp(-1.25,-1/FPS,t/T.hook[1]);           //  shown a little slowed), frozen one frame before contact
+    const u=lerp(-RUN+0.05,-1/FPS,t/T.hook[1]);       //  shown at 2/3 speed, the camera panning with them), frozen one frame before contact
     return pose(HR,realU(u),hc);}
   if(t>=T.explain[0]){                                 // WHY: the head-on replays in slow motion behind the text (loops)
     if(t>=T.outro[0]) return pose(HR,HIT_HOLD+1,sc);

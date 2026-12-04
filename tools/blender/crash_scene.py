@@ -110,7 +110,18 @@ def glass_mat(cracked=False):
         rp.color_ramp.elements[1].position = 0.015
         rp.color_ramp.elements[1].color = (0.05, 0.06, 0.07, 1)
         nt.links.new(vo.outputs["Distance"], rp.inputs["Fac"])
-        nt.links.new(rp.outputs["Color"], b.inputs["Base Color"])
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(tc.outputs["Object"], sep.inputs[0])
+        msk = nt.nodes.new("ShaderNodeMapRange")       # only the windscreen (front of the glasshouse) cracks
+        msk.inputs["From Min"].default_value = 0.15
+        msk.inputs["From Max"].default_value = 0.45
+        nt.links.new(sep.outputs[0], msk.inputs["Value"])
+        mx = nt.nodes.new("ShaderNodeMix")
+        mx.data_type = 'RGBA'
+        mx.inputs[6].default_value = (0.05, 0.06, 0.07, 1)
+        nt.links.new(msk.outputs["Result"], mx.inputs[0])
+        nt.links.new(rp.outputs["Color"], mx.inputs[7])
+        nt.links.new(mx.outputs[2], b.inputs["Base Color"])
     return m
 
 
@@ -457,13 +468,10 @@ def build(res=(1080, 1920)):
         o["barrier"] = 1
     # the lab base with the logo, beside the track (camera side), facing the camera rigs
     base = add_logo_base(sc, width=4.6, height=0.62, depth=1.3, top_z=0.62)
-    bpy.context.view_layer.update()
-    lg = sc.objects.get("Logo")
-    if lg:                                          # the logo rides on the base
-        lg.parent = base
-        lg.matrix_parent_inverse = base.matrix_world.inverted()
-    base.location = (-6.5, -3.6, base.location.z)
-    base.rotation_euler = (0, 0, math.radians(-12))
+    for o in (base, sc.objects.get("Logo")):        # base and logo moved together beside the track (logo faces -y)
+        if o:
+            o.location.x += -2.2
+            o.location.y += -3.4
     # lights: banks of overhead softboxes along the track, a big key from the camera side, rim from behind
     for k in range(-6, 3):
         area(sc, f"Over{k}", 6.0, 900, (k * 7.0, 0, 11), sy=2.0)
@@ -531,9 +539,9 @@ def crush_body(sc, tag, c):
         amp = min(1.0, c / 0.6) ** 0.7
         dd = d * sel
         nz = 0.5 + 0.5 * np.sin(B0[:, 0] * 17.0 + B0[:, 2] * 9.0) * np.sin(B0[:, 1] * 11.0 + B0[:, 0] * 5.0)
-        folds = np.sin(dd * math.pi * (3.0 + 2.0 * min(c, 2.0))) * (0.035 + 0.05 * amp) * dd
+        folds = np.sin(dd * math.pi * 3.0) * (0.03 + 0.02 * amp) * dd
         top = np.clip((B0[:, 2] - 0.70) / 0.25, 0, 1)
-        V[:, 2] += top * (folds + 0.16 * amp * np.sin(dd * math.pi) * (1 - 0.6 * dd))     # hood buckles up
+        V[:, 2] += top * (folds + 0.14 * min(amp, 1.0) * np.sin(dd * math.pi) * (1 - 0.6 * dd))     # hood buckles up
         V[:, 1] *= 1.0 + dd * (0.05 * amp) * np.sin(dd * math.pi)                         # wings bulge
         V[:, 2] -= (1 - top) * 0.04 * amp * dd * (nz - 0.5)
         V[:, 1] += np.sign(V[:, 1]) * 0.03 * amp * dd * np.sin(B0[:, 0] * 23.0 + B0[:, 2] * 13.0)
@@ -606,10 +614,10 @@ def place_debris(sc, hit, sides, mph):
 # ---------------------------------------------------------------- cameras (fixed rigs; the engine picks one per shot)
 CAMS = {
     # name: (location, target, lens mm)
-    "wall_wide": ((2.5, -12.5, 3.4), (-4.5, 0.0, 0.6), 28),       # 3/4 front: the car comes from the far left, barrier right
-    "wall_slow": ((-0.6, -6.2, 1.30), (-1.9, 0.0, 0.70), 30),     # high-speed camera beside the impact, barrier at the right edge
-    "car_hero": ((-1.5, -6.8, 1.25), (-5.0, 0.0, 0.70), 40),      # the car idling at its start line (offset by x0)
-    "head_wide": ((7.0, -17.0, 5.0), (0.0, 0.0, 0.6), 22),        # elevated 3/4: both cars coming in
+    "wall_wide": ((1.5, -11.0, 2.4), (-1.6, 0.0, 0.7), 32),       # pans with the car, ends framing car + barrier
+    "wall_slow": ((0.9, -6.6, 1.30), (-0.9, 0.0, 0.70), 28),      # high-speed camera beside the impact, barrier on the right
+    "car_hero": ((-1.0, -8.2, 1.35), (-5.0, 0.0, 0.70), 35),      # the car idling at its start line (offset by x0)
+    "head_wide": ((0.0, -15.0, 2.6), (0.0, 0.0, 0.7), 28),        # pans with the red car, ends framing both cars
     "head_slow": ((1.2, -8.0, 1.35), (0.0, 0.0, 0.70), 30),       # side-on at the contact plane
 }
 
@@ -621,6 +629,8 @@ def set_camera(sc, name, x0=0.0, k=0.0):
     if name == "car_hero":                          # the hero shot follows the car's start line
         loc.x += x0
         tgt.x += x0
+    elif name in ("wall_wide", "head_wide"):        # tracking: the camera stays, it turns to follow the car (x0 = aim x)
+        tgt.x = x0
     loc = loc + (tgt - loc).normalized() * (0.6 * k)    # a slow push-in
     cam.location = loc
     cam.rotation_euler = (tgt - loc).to_track_quat('-Z', 'Y').to_euler()
