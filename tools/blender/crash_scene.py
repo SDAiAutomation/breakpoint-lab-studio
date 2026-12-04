@@ -467,11 +467,13 @@ def build(res=(1080, 1920)):
     for o in (bar, fp, hz):
         o["barrier"] = 1
     # the lab base with the logo, beside the track (camera side), facing the camera rigs
-    base = add_logo_base(sc, width=4.6, height=0.62, depth=1.3, top_z=0.62)
-    for o in (base, sc.objects.get("Logo")):        # base and logo moved together beside the track (logo faces -y)
+    # the lab base stands on the far side of the track, its logo band above the car roofs, facing the cameras
+    base = add_logo_base(sc, width=4.2, height=0.55, depth=1.0, top_z=2.15)
+    for o in (base, sc.objects.get("Logo")):
         if o:
-            o.location.x += -2.2
-            o.location.y += -3.4
+            o.location.x += -1.4
+            o.location.y += 3.7
+    box(sc, "LabPost", (3.9, 0.9, 1.60), (-1.4, 3.7, 0.80), mat("BL_LabPost", **{"Base Color": (0.42, 0.43, 0.44, 1), "Roughness": 0.8}), 0.01)
     # lights: banks of overhead softboxes along the track, a big key from the camera side, rim from behind
     for k in range(-6, 3):
         area(sc, f"Over{k}", 6.0, 900, (k * 7.0, 0, 11), sy=2.0)
@@ -538,13 +540,14 @@ def crush_body(sc, tag, c):
         V[sel, 0] = s0 + (x[sel] - s0) * k
         amp = min(1.0, c / 0.6) ** 0.7
         dd = d * sel
-        nz = 0.5 + 0.5 * np.sin(B0[:, 0] * 17.0 + B0[:, 2] * 9.0) * np.sin(B0[:, 1] * 11.0 + B0[:, 0] * 5.0)
-        folds = np.sin(dd * math.pi * 3.0) * (0.03 + 0.02 * amp) * dd
+        X = V[:, 0]                                   # after the compression: patterns keep a real-world size
+        nz = 0.5 + 0.5 * np.sin(X * 9.0 + B0[:, 2] * 7.0) * np.sin(B0[:, 1] * 6.0 + X * 4.0)
+        folds = np.sin((X - s0) * 7.0) * (0.03 + 0.02 * amp) * dd
         top = np.clip((B0[:, 2] - 0.70) / 0.25, 0, 1)
         V[:, 2] += top * (folds + 0.14 * min(amp, 1.0) * np.sin(dd * math.pi) * (1 - 0.6 * dd))     # hood buckles up
         V[:, 1] *= 1.0 + dd * (0.05 * amp) * np.sin(dd * math.pi)                         # wings bulge
         V[:, 2] -= (1 - top) * 0.04 * amp * dd * (nz - 0.5)
-        V[:, 1] += np.sign(V[:, 1]) * 0.03 * amp * dd * np.sin(B0[:, 0] * 23.0 + B0[:, 2] * 13.0)
+        V[:, 1] += np.sign(V[:, 1]) * 0.03 * amp * dd * np.sin(X * 11.0 + B0[:, 2] * 8.0)
         if c > 1.4:                                   # 100 mph: the cabin itself is pushed in, the roof folds
             cab = np.clip((B0[:, 0] - (s0 - 0.8)) / 0.8, 0, 1) * (B0[:, 2] > 1.0)
             V[:, 2] -= cab * 0.22 * min(1.0, (c - 1.4) / 0.8) * np.sin(np.clip((B0[:, 0] + 1.3) / 2.0, 0, 1) * math.pi)

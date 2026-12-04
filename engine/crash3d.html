@@ -75,7 +75,7 @@ const HIT_HOLD=0.9;
 function aimX(cam,S,f){                            // where the camera looks along the track (x, m)
   if(cam==='car_hero') return S.x0-2.3+5.0;          // hero shot: offset of the rig to the car at its start line
   if(cam==='wall_wide') return Math.min(-1.6,f-2.3); // pans with the car, settles on car + barrier
-  if(cam==='head_wide') return Math.min(0,(f-2.3)*0.55);   // pans with the red car, settles between both cars
+  if(cam==='head_wide') return (f-2.3)*(1-sm(-7,0,f));   // pans with the red car, settles on the contact point
   return 0;}
 function pose(R,u,cam,du=1/FPS){
   const S=R.S, f=S.front(u), cr=S.crush(u), d=S.dist(u);
