@@ -15,8 +15,9 @@
    "svg": "../assets/sheets/explainer_06/sol_2.svg",
    "layer": "fig",
    "instant": true,
-   "hold": 0.4,
-   "gap": 0.004
+   "hold": 1.0,
+   "gap": 0.004,
+   "morph": true
   },
   {
    "svg": "../assets/sheets/explainer_06/sol_3.svg",
@@ -112,7 +113,7 @@
  "keywords": "physics, pulley system, movable pulley, Newton's second law, free body diagram, method, mechanics exam",
  "description": [
   "Solution of Exam figure #06, written step by step with the method: 1 System, 2 Frame, 3 Forces, 4 Constraints, 5 Newton's 2nd law, 6 Solve, 7 Check.",
-  "Rope: x₁ + 2x₂ = const, so ẍ₂ = −ẍ₁/2. m₁g − T = m₁ẍ₁ and m₂g − 2T = m₂ẍ₂ give a₁ = 2(2m₁ − m₂)g/(4m₁ + m₂); with m₁ = m₂, a₁ = 2g/5. Checks: m₂ = 0 gives free fall, m₂ = 2m₁ gives balance."
+  "Rope: x₁ + 2x₂ = const, so a₂ = −a₁/2. m₁g − T = m₁a₁ and m₂g − 2T = m₂a₂ give a₁ = 2(2m₁ − m₂)g/(4m₁ + m₂); with m₁ = m₂, a₁ = 2g/5. Checks: m₂ = 0 gives free fall, m₂ = 2m₁ gives balance."
  ],
  "sound": {
   "mode": "synth"
@@ -120,6 +121,20 @@
  "series_suffix": "EXPLAINER 06",
  "text_speed": 2600,
  "fig_speed": 3500,
- "start": 0.15,
- "min_item": 0.02
+ "start": 0.0,
+ "min_item": 0.02,
+ "intro": {
+  "img": "../work/explainer_06_ex_last.png",
+  "dur": 0.9,
+  "E": [
+   161,
+   639
+  ],
+  "P": [
+   239,
+   463
+  ],
+  "S": 1.308,
+  "cut": 600
+ }
 }

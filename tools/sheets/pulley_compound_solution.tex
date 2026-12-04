@@ -65,10 +65,10 @@
 \begin{tikzpicture}\page\FIG
   \draw[ext,line width=0.9pt,rounded corners=6pt,err] (2.25,-2.1) rectangle (3.75,-4.3);
   \draw[ext,line width=0.9pt,rounded corners=6pt,err] (0.45,-2.75) rectangle (2.55,-5.95);
-  \draw[F,tens] (3.0,-3.3) -- (3.0,-2.2); \node[tensT,right] at (3.05,-2.4) {$T$};
+  \draw[F,tens] (3.0,-3.3) -- (3.0,-2.2); \node[tensT,right] at (3.08,-2.55) {$T$};
   \draw[F,wgt] (3.0,-3.8) -- (3.0,-5.0); \node[wgt,right] at (3.05,-4.85) {$m_1g$};
-  \draw[F,tens] (1.0,-4.0) -- (1.0,-2.85); \node[tensT,left] at (0.92,-3.0) {$T$};
-  \draw[F,tens] (2.0,-4.0) -- (2.0,-2.85); \node[tensT,right] at (2.08,-3.0) {$T$};
+  \draw[F,tens] (1.0,-4.0) -- (1.0,-2.85); \node[tensT,left] at (0.94,-3.1) {$T$};
+  \draw[F,tens] (2.0,-4.0) -- (2.0,-2.85); \node[tensT,left] at (1.94,-3.1) {$T$};
   \draw[F,wgt] (1.5,-5.35) -- (1.5,-6.45); \node[wgt,right] at (1.55,-6.3) {$m_2g$};
 \end{scope}\end{tikzpicture}
 \begin{tikzpicture}\page
@@ -81,8 +81,8 @@
 \begin{tikzpicture}\page
   \step{4}{Constraints}
   \WL{7.0}{Inextensible rope: \ $x_1 + 2x_2 = \text{const}$}
-  \node[anchor=west,font=\LARGE] at (0.9,6.0) {$\Rightarrow\ \ \ddot{x}_2 = -\dfrac{\ddot{x}_1}{2}$};
-  \NL{5.25}{2 strands of length $x_2$ under the movable pulley}
+  \node[anchor=west,font=\LARGE] at (0.9,6.0) {$\Rightarrow\ \ a_2 = -\dfrac{a_1}{2}$ \ \ (derive twice)};
+  \NL{5.0}{2 strands of length $x_2$ under the movable pulley}
 \end{tikzpicture}
 \begin{tikzpicture}\page
   \node[font=\pop\fontsize{15}{15}\selectfont,err] at (5.4,7.85) {Common mistake};
@@ -93,14 +93,14 @@
 % ---------------------------------------------------------------- 9: (5) Newton's 2nd law, projected
 \begin{tikzpicture}\page
   \step{5}{Newton's 2nd law}
-  \WL{7.0}{$m_1$: \quad\ \ $m_1 g - T = m_1\,\ddot{x}_1$}
-  \WL{6.1}{$m_2$: \quad\ \ $m_2 g - 2T = m_2\,\ddot{x}_2$}
+  \WL{7.0}{$m_1$: \quad\ \ $m_1 g - T = m_1 a_1$}
+  \WL{6.1}{$m_2$: \quad\ \ $m_2 g - 2T = m_2 a_2$}
   \NL{5.25}{$\Sigma\vec F = m\vec a$, projected on the down axes}
 \end{tikzpicture}
 % ---------------------------------------------------------------- 10: (6) solve
 \begin{tikzpicture}\page
   \step{6}{Solve}
-  \WL{7.0}{$T = m_1(g - a_1)$, \ \ $\ddot{x}_2 = -a_1/2$}
+  \WL{7.0}{$T = m_1(g - a_1)$, \ \ $a_2 = -a_1/2$}
   \WL{6.1}{$m_2 g - 2m_1(g - a_1) = -\,m_2\,a_1/2$}
 \end{tikzpicture}
 \begin{tikzpicture}\page
@@ -108,7 +108,7 @@
   \node[font=\LARGE] at (4.7,6.85) {$a_1 = \dfrac{2\,(2m_1 - m_2)}{4m_1 + m_2}\;g$};
 \end{tikzpicture}
 \begin{tikzpicture}\page
-  \node[draw=ink,line width=1.4pt,rounded corners=5pt,inner sep=7pt,font=\huge] at (4.7,5.45) {$m_1 = m_2:\ a_1 = \dfrac{2g}{5} \approx 3.9\ \text{m/s}^2\downarrow$};
+  \node[draw=ink,line width=1.4pt,rounded corners=5pt,inner sep=5pt,font=\Large] at (4.7,5.15) {$m_1 = m_2:\ \ a_1 = \dfrac{2g}{5} \approx 3.9\ \text{m/s}^2\ \downarrow$};
 \end{tikzpicture}
 % ---------------------------------------------------------------- 13: (7) check
 \begin{tikzpicture}\page
@@ -119,10 +119,10 @@
 \end{tikzpicture}
 % ---------------------------------------------------------------- 14: the exam sheet (the card to save)
 \begin{tikzpicture}\page
-  \node[font=\pop\fontsize{14}{14}\selectfont] at (5.4,7.95) {Remember this \ \textcolor{gold}{Exam sheet \#06}};
-  \node[font=\Huge] at (2.5,6.85) {$a_1 = \dfrac{2g}{5}$};
-  \node[anchor=west,font=\large,align=left] at (4.7,6.85) {movable pulley:\\[2pt] $a_2 = -a_1/2$\\[2pt] pulled by $2T$};
-  \node[anchor=west,font=\large] at (0.9,5.6) {\textcolor{gold}{1}\,System \ \ \textcolor{gold}{2}\,Frame \ \ \textcolor{gold}{3}\,Forces \ \ \textcolor{gold}{4}\,Constraints};
-  \node[anchor=west,font=\large] at (0.9,5.1) {\textcolor{gold}{5}\,Newton's 2nd law \ \ \textcolor{gold}{6}\,Solve \ \ \textcolor{gold}{7}\,Check};
+  \node[font=\pop\fontsize{14}{14}\selectfont] at (5.4,8.2) {Remember this \ \textcolor{gold}{Exam sheet \#06}};
+  \node[font=\Huge] at (2.4,6.78) {$a_1 = \dfrac{2g}{5}$};
+  \node[anchor=west,font=\Large,align=left] at (4.6,6.78) {movable pulley:\\[2pt] $a_2 = -a_1/2$\\[2pt] pulled by $2T$};
+  \node[anchor=west,font=\Large] at (0.9,5.45) {\textcolor{gold}{1}\,System \ \textcolor{gold}{2}\,Frame \ \textcolor{gold}{3}\,Forces \ \textcolor{gold}{4}\,Constraints};
+  \node[anchor=west,font=\Large] at (0.9,5.0) {\textcolor{gold}{5}\,Newton's 2nd law \ \textcolor{gold}{6}\,Solve \ \textcolor{gold}{7}\,Check};
 \end{tikzpicture}
 \end{document}

@@ -91,7 +91,7 @@ function setupTL(cfg){const cyc=cfg.cycle||4.2,n=cfg.cycles||3,D=cfg.duration||c
   ev.push({type:'spin',t:0,dt,v,cycle:cyc});
   return {duration:D,events:ev,cyc};}
 function frame(t){const cfg=CFG,cyc=TL.cyc,k=Math.floor(t/cyc),u=(t-k*cyc)/cyc,sys=SYS[cfg.system];
-  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fdfcf9');g.addColorStop(1,'#f3f1ea');c.fillStyle=g;c.fillRect(0,0,W,H);
+  if(cfg.paper)c.fillStyle=cfg.paper;else{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fdfcf9');g.addColorStop(1,'#f3f1ea');c.fillStyle=g;}c.fillRect(0,0,W,H);   // cfg.paper: flat, the solution's paper (the morph)
   // header: handle, series, the exercise (no solution), its data
   c.save();c.font='700 24px P, DJ';c.textBaseline='middle';c.textAlign='left';const hw=c.measureText(cfg.handle).width,hx=W/2-(hw+26)/2;
   c.fillStyle='#f5c400';c.beginPath();c.arc(hx+7,256,7,0,7);c.fill();c.lineWidth=2;c.strokeStyle='rgba(22,24,29,0.85)';c.stroke();c.fillStyle='#2a2e36';c.globalAlpha=0.8;c.fillText(cfg.handle,hx+26,257);c.restore();

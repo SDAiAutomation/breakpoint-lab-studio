@@ -38,7 +38,7 @@ async function loadBlock(b,i){
 // the writing schedule: each item takes its long side / speed (a glyph at least 0.045 s), the pencil jumps between items
 function schedule(cfg){let t=cfg.start??0.35;const ev=[{type:'whoosh',t:0.05}],writing=[];
   for(const B of BLOCKS){if(B.clear){B.tClear=t;t+=0.45;}
-    if(B.instant){B.t0=t;for(const it of B.items){it.d=0.001;it.t0=t;it.t1=t;}B.t1=t;continue;}
+    if(B.instant){B.t0=t;for(const it of B.items){it.d=0.001;it.t0=t;it.t1=t;}B.t1=t;t+=B.hold??0;continue;}
     B.t0=t;const sp=B.speed||(B.layer==='fig'?(CFG.fig_speed||2600):(CFG.text_speed||1700));
     for(const it of B.items){const L=Math.max(it.w,it.h);it.d=Math.max(L/sp,CFG.min_item||0.03);it.t0=t;t+=it.d;it.t1=t;t+=B.gap??0.012;}
     B.t1=t;writing.push([B.t0,B.t1]);t+=B.hold??1.2;}
@@ -66,8 +66,19 @@ function frame(t){
   // the channel's mark (dark + gold) and the episode, under the handle: the writing area can use the whole lower band
   c.save();c.font='700 30px P';c.textBaseline='middle';const sfx=' · '+(CFG.series_suffix||''),w1=c.measureText('BREAKPOINT ').width,w2=c.measureText('LAB').width,w3=c.measureText(sfx).width,x0=W/2-(w1+w2+w3)/2;
   c.fillStyle='#2a2e36';c.fillText('BREAKPOINT ',x0,296);c.fillStyle=GOLD;c.fillText('LAB',x0+w1,296);c.fillStyle=SUB;c.fillText(sfx,x0+w1+w2,296);c.restore();
+  // intro (cfg.intro): the exercise's last frame (img) morphs into the solution: its figure slides and shrinks onto the
+  // solution's figure (point P of the solution <- point E of the exercise, scale S), the exercise fades out, the figure in
+  const I=CFG.intro,mk=I&&IMG_INTRO&&t<I.dur?sm(0,I.dur,t):null;
+  if(mk!=null){const S=I.S,s=S+(1-S)*mk,X=I.E[0]+(I.P[0]-I.E[0])*mk,Y=I.E[1]+(I.P[1]-I.E[1])*mk;
+    c.save();c.globalAlpha=1-sm(0,0.45*I.dur,t);c.drawImage(IMG_INTRO,0,330,W,I.cut-330,0,330,W,I.cut-330);c.restore();      // title, data, pill
+    c.save();c.globalAlpha=1-sm(0.4*I.dur,0.62*I.dur,t);c.translate(X,Y);c.scale(s/S,s/S);c.translate(-I.E[0],-I.E[1]);
+    c.drawImage(IMG_INTRO,0,I.cut,W,H-I.cut,0,I.cut,W,H-I.cut);c.restore();}
   let pen=null;
   BLOCKS.forEach((B,bi)=>{if(!B.img||t<B.t0)return;
+    if(B.instant&&mk!=null){c.save();if(B.morph){const S=I.S,s=S+(1-S)*mk;c.globalAlpha=sm(0.38*I.dur,0.6*I.dur,t);
+        c.translate(I.E[0]+(I.P[0]-I.E[0])*mk,I.E[1]+(I.P[1]-I.E[1])*mk);c.scale(s,s);c.translate(-I.P[0],-I.P[1]);}
+      else c.globalAlpha=sm(0.4*I.dur,I.dur,t);
+      c.drawImage(B.img,0,0,W,H);c.restore();return;}
     // wiped when a later block clears the text layer
     if(B.layer!=='fig'){const nxt=BLOCKS.find((N,ni)=>ni>bi&&N.clear&&N.tClear!=null);if(nxt&&t>=nxt.tClear){const f=1-sm(nxt.tClear,nxt.tClear+0.4,t);if(f<=0)return;c.globalAlpha=f;}}
     c.save();c.beginPath();
@@ -80,7 +91,13 @@ function frame(t){
   if(pen)pencil(pen.x,pen.y,t);}
 
 window.ready=(async()=>{await document.fonts.load('700 40px P');return true;})();
-window.setup=async function(cfg){CFG=cfg;BLOCKS=[];for(let i=0;i<cfg.blocks.length;i++)BLOCKS.push(await loadBlock(cfg.blocks[i],i));
+let IMG_INTRO=null;
+window.setup=async function(cfg){CFG=cfg;BLOCKS=[];IMG_INTRO=null;
+  if(cfg.intro)IMG_INTRO=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);const x=new XMLHttpRequest();x.open('GET',cfg.intro.img);x.responseType='blob';x.onload=()=>{const r=new FileReader();r.onload=()=>{im.src=r.result;};r.readAsDataURL(x.response);};x.onerror=()=>res(null);x.send();});   // as a data URL (a file:// image would taint the canvas); its paper made transparent, so no edge shows when it moves
+  if(IMG_INTRO){const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d');x.drawImage(IMG_INTRO,0,0,W,H);
+    const d=x.getImageData(0,0,W,H),p=d.data;for(let i=0;i<p.length;i+=4){const L=0.3*p[i]+0.59*p[i+1]+0.11*p[i+2];p[i+3]=Math.round(255*clamp((246-L)/22,0,1));}
+    x.putImageData(d,0,0);IMG_INTRO=k;}
+  for(let i=0;i<cfg.blocks.length;i++)BLOCKS.push(await loadBlock(cfg.blocks[i],i));
   TL=schedule(cfg);return {duration:TL.duration,events:TL.events,poses:[]};};
 window.poseKeyAt=t=>'f000';
 window.renderFrame=async function(t,type='image/jpeg'){frame(t);return out.toDataURL(type,0.94);};
