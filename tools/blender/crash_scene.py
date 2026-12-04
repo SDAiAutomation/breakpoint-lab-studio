@@ -31,7 +31,7 @@ from lab_set import add_logo_base   # noqa: E402  (the BREAKPOINT LAB base, same
 SCENE = "BL_crash"
 L, HW = 4.60, 0.90            # car length, half width (m) - a mid-size sedan
 AXF, AXR = 1.42, -1.33        # front / rear axle x (car frame, origin at mid length)
-WR = 0.325                    # wheel radius
+WR = 0.335                    # wheel radius
 
 
 # ---------------------------------------------------------------- materials
@@ -102,12 +102,12 @@ def glass_mat(cracked=False):
         tc = nt.nodes.new("ShaderNodeTexCoord")
         vo = nt.nodes.new("ShaderNodeTexVoronoi")
         vo.feature = 'DISTANCE_TO_EDGE'
-        vo.inputs["Scale"].default_value = 9.0
+        vo.inputs["Scale"].default_value = 14.0
         nt.links.new(tc.outputs["Object"], vo.inputs["Vector"])
         rp = nt.nodes.new("ShaderNodeValToRGB")
         rp.color_ramp.elements[0].position = 0.0
         rp.color_ramp.elements[0].color = (0.75, 0.78, 0.80, 1)
-        rp.color_ramp.elements[1].position = 0.04
+        rp.color_ramp.elements[1].position = 0.015
         rp.color_ramp.elements[1].color = (0.05, 0.06, 0.07, 1)
         nt.links.new(vo.outputs["Distance"], rp.inputs["Fac"])
         nt.links.new(rp.outputs["Color"], b.inputs["Base Color"])
@@ -116,7 +116,7 @@ def glass_mat(cracked=False):
 
 def concrete_floor():
     m = mat("BL_HallFloor", **{"Roughness": 0.55})
-    return rough_var(m, 0.35, 0.65, 0.35, 0.02, ((0.30, 0.30, 0.29, 1), (0.40, 0.39, 0.37, 1)))
+    return rough_var(m, 0.35, 0.65, 0.35, 0.02, ((0.16, 0.16, 0.155, 1), (0.24, 0.235, 0.225, 1)))
 
 
 def concrete_block():
@@ -227,11 +227,11 @@ def _profile(x):
     half width, glasshouse half width at the roof"""
     h = L / 2
     u = x / h                                       # -1 rear .. +1 front
-    zb = 0.24 + 0.06 * max(0.0, abs(u) - 0.75) / 0.25
+    zb = 0.21 + 0.07 * max(0.0, abs(u) - 0.72) / 0.28
     if u > 0:                                       # bonnet falls to the nose
-        belt = 0.92 - 0.20 * max(0.0, (u - 0.35) / 0.65) ** 1.6
+        belt = 0.90 - 0.20 * max(0.0, (u - 0.25) / 0.75) ** 1.4
     else:                                           # boot deck stays high, a short drop at the tail
-        belt = 0.95 - 0.10 * max(0.0, (-u - 0.80) / 0.20) ** 2
+        belt = 0.93 - 0.09 * max(0.0, (-u - 0.80) / 0.20) ** 2
     # glasshouse: A-pillar base x=+0.62, roof x in [-0.55, 0.05], C-pillar base x=-1.30
     if -1.30 < x < 0.62:
         if x > 0.05:
@@ -422,12 +422,13 @@ def build(res=(1080, 1920)):
     try:
         sc.view_settings.view_transform = 'AgX'
         sc.view_settings.look = 'AgX - Medium High Contrast'
+        sc.view_settings.exposure = -0.6
     except Exception:
         pass
     world = bpy.data.worlds.get("BL_CrashWorld") or bpy.data.worlds.new("BL_CrashWorld")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (0.20, 0.21, 0.23, 1)
-    world.node_tree.nodes["Background"].inputs[1].default_value = 0.35
+    world.node_tree.nodes["Background"].inputs[1].default_value = 0.18
     sc.world = world
 
     # floor (large), lane lines, impact grid
@@ -465,12 +466,12 @@ def build(res=(1080, 1920)):
     base.rotation_euler = (0, 0, math.radians(-12))
     # lights: banks of overhead softboxes along the track, a big key from the camera side, rim from behind
     for k in range(-6, 3):
-        area(sc, f"Over{k}", 6.0, 2600, (k * 7.0, 0, 11), sy=2.0)
-    area(sc, "Key", 10.0, 9000, (-4, -16, 8), rot=(math.radians(62), 0, math.radians(-8)))
-    area(sc, "Rim", 8.0, 5000, (-6, 18, 6), rot=(math.radians(-70), 0, math.radians(180)))
+        area(sc, f"Over{k}", 6.0, 900, (k * 7.0, 0, 11), sy=2.0)
+    area(sc, "Key", 10.0, 2600, (-4, -16, 8), rot=(math.radians(62), 0, math.radians(-8)))
+    area(sc, "Rim", 8.0, 2200, (-6, 18, 6), rot=(math.radians(-70), 0, math.radians(180)))
     # cars
-    A = build_car(sc, "A", (0.55, 0.04, 0.03, 1))      # deep red
-    B = build_car(sc, "B", (0.04, 0.12, 0.45, 1))      # dark blue
+    A = build_car(sc, "A", (0.32, 0.012, 0.010, 1))    # deep red
+    B = build_car(sc, "B", (0.012, 0.045, 0.22, 1))    # dark blue
     # debris: glass and plastic bits
     gl = glass_mat()
     pl = mat("BL_Plastic", **{"Base Color": (0.04, 0.04, 0.045, 1), "Roughness": 0.5})
@@ -529,13 +530,13 @@ def crush_body(sc, tag, c):
         V[sel, 0] = s0 + (x[sel] - s0) * k
         amp = min(1.0, c / 0.6) ** 0.7
         dd = d * sel
-        nz = np.abs(np.modf(np.sin(B0[:, 0] * 31.0 + B0[:, 1] * 17.0) * 437.0)[0])
+        nz = 0.5 + 0.5 * np.sin(B0[:, 0] * 17.0 + B0[:, 2] * 9.0) * np.sin(B0[:, 1] * 11.0 + B0[:, 0] * 5.0)
         folds = np.sin(dd * math.pi * (3.0 + 2.0 * min(c, 2.0))) * (0.035 + 0.05 * amp) * dd
         top = np.clip((B0[:, 2] - 0.70) / 0.25, 0, 1)
         V[:, 2] += top * (folds + 0.16 * amp * np.sin(dd * math.pi) * (1 - 0.6 * dd))     # hood buckles up
         V[:, 1] *= 1.0 + dd * (0.05 * amp) * np.sin(dd * math.pi)                         # wings bulge
         V[:, 2] -= (1 - top) * 0.04 * amp * dd * (nz - 0.5)
-        V[:, 1] += np.sign(V[:, 1]) * 0.025 * amp * dd * (_hash(B0) - 0.5)
+        V[:, 1] += np.sign(V[:, 1]) * 0.03 * amp * dd * np.sin(B0[:, 0] * 23.0 + B0[:, 2] * 13.0)
         if c > 1.4:                                   # 100 mph: the cabin itself is pushed in, the roof folds
             cab = np.clip((B0[:, 0] - (s0 - 0.8)) / 0.8, 0, 1) * (B0[:, 2] > 1.0)
             V[:, 2] -= cab * 0.22 * min(1.0, (c - 1.4) / 0.8) * np.sin(np.clip((B0[:, 0] + 1.3) / 2.0, 0, 1) * math.pi)
@@ -605,11 +606,11 @@ def place_debris(sc, hit, sides, mph):
 # ---------------------------------------------------------------- cameras (fixed rigs; the engine picks one per shot)
 CAMS = {
     # name: (location, target, lens mm)
-    "wall_wide": ((9.5, -13.0, 3.2), (-10.0, 0.0, 0.7), 35),      # 3/4 front, the track recedes, barrier near right
-    "wall_slow": ((4.2, -6.5, 1.35), (-1.6, 0.0, 0.75), 45),      # high-speed camera close to the impact
+    "wall_wide": ((2.5, -12.5, 3.4), (-4.5, 0.0, 0.6), 28),       # 3/4 front: the car comes from the far left, barrier right
+    "wall_slow": ((-0.6, -6.2, 1.30), (-1.9, 0.0, 0.70), 30),     # high-speed camera beside the impact, barrier at the right edge
     "car_hero": ((-1.5, -6.8, 1.25), (-5.0, 0.0, 0.70), 40),      # the car idling at its start line (offset by x0)
-    "head_wide": ((22.0, -15.0, 6.5), (0.0, 0.0, 0.5), 35),       # 3/4 along the track: both cars in depth
-    "head_slow": ((2.2, -7.2, 1.30), (0.0, 0.0, 0.75), 40),       # side-on close to the contact plane
+    "head_wide": ((7.0, -17.0, 5.0), (0.0, 0.0, 0.6), 22),        # elevated 3/4: both cars coming in
+    "head_slow": ((1.2, -8.0, 1.35), (0.0, 0.0, 0.70), 30),       # side-on at the contact plane
 }
 
 
