@@ -27,7 +27,7 @@
   "T"
  ],
  "data_lines": [
-  "m = 200{ g} · AB = 1{ m} · α = 30°",
+  "m = 200{ g} · AB = 1{ m} · α = 30° · v_A = 0",
   "v_B = 2{ m/s} · g = 10{ m/s²} · {no friction}"
  ],
  "data_y": 462,
@@ -111,11 +111,12 @@
    "vB": "2"
   }
  },
- "sources_detail": "Work-energy theorem on S from A (rest) to B: ½mv_B² = mg·AB·sinα − T·AB (R does no work, perpendicular to the motion). T = m(g sinα − v_B²/(2AB)) = 0.2 × (10 × 0.5 − 4/2) = 0.6 N. Check: a = v_B²/(2AB) = 2 m/s² < g sinα = 5 m/s² (the rope holds S back). OpenStax University Physics Vol. 1, §7.3 (work-energy theorem).",
+ "sources_detail": "Work-energy theorem on S from A (rest) to B: ½mv_B² = mg·AB·sinα − T·AB (the normal force N does no work, perpendicular to the motion). T = m(g sinα − v_B²/(2AB)) = 0.2 × (10 × 0.5 − 4/2) = 0.6 N. Check: a = v_B²/(2AB) = 2 m/s² < g sinα = 5 m/s² (the rope holds S back). OpenStax University Physics Vol. 1, §7.3 (work-energy theorem).",
  "description": [
-  "Exam-style exercise: a block S (200 g) slides from rest down a frictionless 30° incline AB (1 m) while its rope unwinds from a pulley at the top. It reaches B at 2 m/s (g = 10 m/s²). Find the rope tension T: 1 N, 0 N or 0.6 N?",
-  "Work-energy theorem on S: ½mv_B² = mg·AB·sinα − T·AB, and the normal force does no work. T = 0.6 N (answer C). The trap: T = mg sinα = 1 N only holds if S does not speed up."
+  "Exam-style exercise: a block S (200 g) slides from rest (v_A = 0) down a frictionless 30° incline AB (1 m) while its rope unwinds from a pulley at the top. It reaches B at 2 m/s (g = 10 m/s²). Find the rope tension T: 1 N, 0 N or 0.6 N?",
+  "Work-energy theorem on S: ½mv_B² = mg·AB·sinα − T·AB (ΔK = W_net), and the normal force N does no work. T = 0.6 N (answer C). The trap: T = mg sinα = 1 N only holds if S does not speed up."
  ],
  "caption": "Exam trap: find the rope tension T. A, B or C? Comment your bet before the solution 👇 #physics #mechanics #studytok",
- "send_line": "Save this for your physics exam 📌 and send it to a classmate"
+ "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+ "data_size": 36
 }

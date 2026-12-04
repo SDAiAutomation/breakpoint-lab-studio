@@ -148,7 +148,7 @@ function frame(t){const cfg=CFG,cyc=TL.cyc,k=Math.floor(t/cyc),u=(t-k*cyc)/cyc,s
   else (cfg.question||[]).forEach((l,i)=>sans(l,W/2,388+i*68,58,INK));
   if(cfg.data_math){const a=mwidth(cfg.data_math[0],44);c.font='400 40px LM';const b=c.measureText(cfg.data_math[1]).width,x0=W/2-(a+b)/2;
     math(cfg.data_math[0],x0,474,44,SUB,'left');c.save();c.font='400 40px LM';c.fillStyle=SUB;c.textBaseline='alphabetic';c.fillText(cfg.data_math[1],x0+a,474);c.restore();}
-  else if(cfg.data_lines)cfg.data_lines.forEach((l,i)=>math(l,W/2,(cfg.data_y||462)+i*48,40,SUB));
+  else if(cfg.data_lines)cfg.data_lines.forEach((l,i)=>math(l,W/2,(cfg.data_y||462)+i*46,cfg.data_size||40,SUB));
   else if(cfg.data)math(cfg.data,W/2,388+(cfg.question||[]).length*68+18,44,SUB);
   // the stakes (cfg.kicker, small, red: "EXAM TRAP · …") and the bet (cfg.choices: A / B / C pills under the data, from
   // frame 0; the right one is revealed with the solution, never here)

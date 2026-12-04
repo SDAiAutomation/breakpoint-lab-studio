@@ -45,8 +45,8 @@ FIG = r"""\newcommand{\FIGBASE}{%%
             oa=f(add((1, o), (-10, u))), ob=f(add((1, o), (110, u))), olab=f(add((1, o), (50, u), (30, n), (-2, (0, 1)))))
 # forces on S, from its centre (course convention): weight P down, normal R perpendicular to the incline
 FORCES = r"""\draw[ext,line width=0.9pt,rounded corners=6pt,err] %(d0)s -- %(d1)s -- %(d2)s -- %(d3)s -- cycle;
-  \draw[F,wgt] %(C)s -- %(Pt)s; \node[wgt,right] at %(Plab)s {$\vec P$};
-  \draw[F,norm] %(C)s -- %(Rt)s; \node[norm,right] at %(Rlab)s {$\vec R$};""" % dict(
+  \draw[F,wgt] %(C)s -- %(Pt)s; \node[wgt,right] at %(Plab)s {$m\vec g$};
+  \draw[F,norm] %(C)s -- %(Rt)s; \node[norm,right] at %(Rlab)s {$\vec N$};""" % dict(
     d0=f(add((1, C), (-w / 2 - 22, u), (-h / 2 - 16, n))), d1=f(add((1, C), (w / 2 + 22, u), (-h / 2 - 16, n))),
     d2=f(add((1, C), (w / 2 + 22, u), (h / 2 + 16, n))), d3=f(add((1, C), (-w / 2 - 22, u), (h / 2 + 16, n))),
     C=f(C), Pt=f(add((1, C), (120, (0, 1)))), Plab=f(add((1, C), (108, (0, 1)), (6, (1, 0)))),
@@ -87,15 +87,15 @@ TEX = r"""%% Explainer 07 (block on an incline, rope unwinding from a pulley wit
 %% 6: (3) forces, written
 \begin{tikzpicture}\page
   \step{3}{Forces}
-  \WL{7.0}{$S$: \textcolor{wgt}{$\vec P$}, \textcolor{norm}{$\vec R$}, \textcolor{tensT}{$\vec T$}}
-  \NL{6.15}{no friction: $\vec R \perp$ incline}
+  \WL{7.0}{$S$: weight \textcolor{wgt}{$m\vec g$}, \textcolor{norm}{$\vec N$}, \textcolor{tensT}{$\vec T$}}
+  \NL{6.15}{no friction: normal force $\vec N \perp$ incline}
 \end{tikzpicture}
 %% 7: (4) work of each force from A to B
 \begin{tikzpicture}\page
   \step{4}{Work}
-  \WL{7.0}{$W(\vec P) = mg \cdot AB \sin\alpha$}
-  \WL{6.15}{$W(\vec R) = 0$ \ \ ($\vec R \perp$ motion)}
-  \WL{5.3}{$W(\vec T) = -\,T \cdot AB$}
+  \WL{7.0}{$W_g = mg \cdot AB \sin\alpha$}
+  \WL{6.15}{$W_N = 0$ \ \ ($\vec N \perp$ motion)}
+  \WL{5.3}{$W_T = -\,T \cdot AB$}
 \end{tikzpicture}
 %% 8: the common mistake
 \begin{tikzpicture}\page
@@ -108,7 +108,7 @@ TEX = r"""%% Explainer 07 (block on an incline, rope unwinding from a pulley wit
 \begin{tikzpicture}\page
   \step{5}{Work–energy theorem}
   \node[anchor=west,font=\LARGE] at (0.9,6.85) {$\tfrac{1}{2}mv_B^2 = mg\,AB\sin\alpha - T\,AB$};
-  \NL{5.55}{$\Delta E_c = \Sigma W$ from $A$ (rest) to $B$}
+  \NL{5.55}{$\Delta K = W_{\text{net}}$ from $A$ (rest) to $B$}
 \end{tikzpicture}
 %% 10: (6) solve, letters
 \begin{tikzpicture}\page
@@ -135,10 +135,10 @@ TEX = r"""%% Explainer 07 (block on an incline, rope unwinding from a pulley wit
 %% 14: the exam sheet
 \begin{tikzpicture}\page
   \node[anchor=west,font=\pop\fontsize{14}{14}\selectfont] at (0.9,8.2) {Remember this \ \textcolor{gold}{Exam sheet \#07}};
-  \node[font=\Huge] at (2.95,6.78) {$\Delta E_c = \Sigma W$};
-  \node[anchor=west,font=\Large,align=left] at (5.3,6.78) {$W(\vec R) = 0$ ($\perp$)\\[2pt] $W(\vec T) = -T \cdot AB$\\[2pt] $T < mg\sin\alpha$};
+  \node[font=\Huge] at (2.97,6.78) {$\Delta K = W_{\text{net}}$};
+  \node[anchor=west,font=\Large,align=left] at (5.38,6.78) {$W_N = 0$ ($\perp$)\\[2pt] $W_T = -T \cdot AB$\\[2pt] $T < mg\sin\alpha$};
   \node[anchor=west,font=\large] at (0.9,5.45) {\textcolor{gold}{1}\,System \ \textcolor{gold}{2}\,Frame \ \textcolor{gold}{3}\,Forces \ \textcolor{gold}{4}\,Work};
-  \node[anchor=west,font=\large] at (0.9,5.0) {\textcolor{gold}{5}\,$\Delta E_c = \Sigma W$ \ \textcolor{gold}{6}\,Solve \ \textcolor{gold}{7}\,Check};
+  \node[anchor=west,font=\large] at (0.9,5.0) {\textcolor{gold}{5}\,$\Delta K = W_{\text{net}}$ \ \textcolor{gold}{6}\,Solve \ \textcolor{gold}{7}\,Check};
 \end{tikzpicture}
 %% 15: the bet's answer
 \begin{tikzpicture}\page

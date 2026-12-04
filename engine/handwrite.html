@@ -45,7 +45,8 @@ function schedule(cfg){let t=cfg.start??0.35;const ev=[{type:'whoosh',t:0.05}],w
     B.t1=t;writing.push([B.t0,B.t1]);t+=B.hold??1.2;}
   // pencil: the real recording, repeated while it writes (slight gain changes, never two at once)
   let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
-  for(const [a,b] of writing)for(let s=a;s<b-0.15;s+=0.36+0.16*rnd())ev.push({type:'sample',t:+s.toFixed(3),file:'assets/sound/explainers/pencil.wav',gain:+(0.20+0.12*rnd()).toFixed(3),src:'write'});
+  const pg=(CFG.pencil&&CFG.pencil.gain)||[0.20,0.12],pd=(CFG.pencil&&CFG.pencil.gap)||[0.36,0.16];   // cfg.pencil: softer, sparser scratching
+  for(const [a,b] of writing)for(let s=a;s<b-0.15;s+=pd[0]+pd[1]*rnd())ev.push({type:'sample',t:+s.toFixed(3),file:'assets/sound/explainers/pencil.wav',gain:+(pg[0]+pg[1]*rnd()).toFixed(3),src:'write'});
   // a chime when a block that matters appears (the result, the common mistake); the series' signature on the exam sheet
   for(const B of BLOCKS){if(B.chime)ev.push({type:'chime',t:+B.t0.toFixed(3),n:B.chime-1});if(B.signature)ev.push({type:'sample',t:+(B.t0+0.1).toFixed(3),file:'assets/sound/explainers/remember_this.wav',gain:0.75,src:'remember'});}
   const end=t+(cfg.tail??1.0);return {duration:end,events:ev};}
