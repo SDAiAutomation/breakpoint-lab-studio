@@ -1,0 +1,121 @@
+{
+ "id": "explainer-07-incline-pulley-figure-en",
+ "engine": "figure",
+ "system": "incline_pulley",
+ "series": "BREAKPOINT LAB · EXPLAINER 07",
+ "handle": "@BreakpointLabTV",
+ "question": [
+  "Find the acceleration of m₁"
+ ],
+ "data": "m_1 = m_2 = m · ideal pulleys and rope",
+ "cycle": 4.2,
+ "cycles": 3,
+ "travel": 310,
+ "source": "Work-energy theorem · OpenStax University Physics Vol. 1, §7.3",
+ "cover_t": 0.0,
+ "sound": {
+  "mode": "synth"
+ },
+ "cx": 510,
+ "zoom": 1.1,
+ "duration": 4.8,
+ "top": 758,
+ "paper": "#FBFAF6",
+ "kicker": "EXAM TRAP · WORK–ENERGY THEOREM",
+ "question_math": [
+  "Find the rope tension",
+  "T"
+ ],
+ "data_lines": [
+  "m = 200{ g} · AB = 1{ m} · α = 30°",
+  "v_B = 2{ m/s} · g = 10{ m/s²} · {no friction}"
+ ],
+ "data_y": 462,
+ "choices": [
+  "1{ N}",
+  "0{ N}",
+  "0.6{ N}"
+ ],
+ "choices_y": 540,
+ "alpha_deg": 30,
+ "L": 520,
+ "physics": {
+  "_doc": "Single source of the physics (tools/physics_check.py). Work-energy theorem on S between A and B.",
+  "params": {
+   "m": [
+    0.1,
+    0.5
+   ],
+   "AB": [
+    0.5,
+    2.0
+   ],
+   "vB": [
+    0.5,
+    2.5
+   ],
+   "g": 10,
+   "alpha": 0.5235987755982988
+  },
+  "unknowns": [
+   "T",
+   "a"
+  ],
+  "equations": [
+   "m*g*sin(alpha)*AB - T*AB - 0.5*m*vB**2",
+   "vB**2 - 2*a*AB"
+  ],
+  "result": {
+   "T": "m*(g*sin(alpha) - vB**2/(2*AB))",
+   "a": "vB**2/(2*AB)"
+  },
+  "limits": [
+   {
+    "set": {
+     "vB": "sqrt(2*g*AB*sin(alpha))"
+    },
+    "T": "0",
+    "why": "free slide (pulley without inertia)"
+   },
+   {
+    "set": {
+     "vB": "0"
+    },
+    "T": "m*g*sin(alpha)",
+    "why": "at rest: T balances the slope"
+   }
+  ],
+  "answer": {
+   "set": {
+    "m": "0.2",
+    "AB": "1",
+    "vB": "2"
+   },
+   "T": "0.6",
+   "choice": "C",
+   "choice_values": [
+    1,
+    0,
+    0.6
+   ]
+  },
+  "vectors": {
+   "a": {
+    "body": "S",
+    "unknown": "a"
+   }
+  },
+  "case": {
+   "m": "0.2",
+   "AB": "1",
+   "vB": "2"
+  }
+ },
+ "sources_detail": "Work-energy theorem on S from A (rest) to B: ½mv_B² = mg·AB·sinα − T·AB (R does no work, perpendicular to the motion). T = m(g sinα − v_B²/(2AB)) = 0.2 × (10 × 0.5 − 4/2) = 0.6 N. Check: a = v_B²/(2AB) = 2 m/s² < g sinα = 5 m/s² (the rope holds S back). OpenStax University Physics Vol. 1, §7.3 (work-energy theorem).",
+ "description": [
+  "Exam-style exercise: a block S (200 g) slides from rest down a frictionless 30° incline AB (1 m) while its rope unwinds from a pulley at the top. It reaches B at 2 m/s (g = 10 m/s²). Find the rope tension T: 1 N, 0 N or 0.6 N?",
+  "Work-energy theorem on S: ½mv_B² = mg·AB·sinα − T·AB, and the normal force does no work. T = 0.6 N (answer C). The trap: T = mg sinα = 1 N only holds if S does not speed up."
+ ],
+ "caption": "Exam trap: find the rope tension T. A, B or C? Comment your bet before the solution 👇 #physics #mechanics #studytok",
+ "send_line": "Save this for your physics exam 📌 and send it to a classmate"
+}

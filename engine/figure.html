@@ -26,8 +26,9 @@ const LW=4.2;   // line weight (exam figure: one weight for outlines, thinner fo
 
 // ---------------------------------------------------------------- text: italic letters, upright digits, "_1" subscript
 function runs(s){const r=[];let i=0;while(i<s.length){const ch=s[i];
+  if(ch==='{'){const j=s.indexOf('}',i);r.push({t:s.slice(i+1,j)});i=j+1;continue;}       // {upright: units, words}
   if(ch==='_'){r.push({t:s[i+1],sub:true});i+=2;continue;}
-  if(/[A-Za-zμθ]/.test(ch)){r.push({t:ch,it:true});i++;continue;}
+  if(/[A-Za-zμθαω]/.test(ch)){r.push({t:ch,it:true});i++;continue;}
   if(ch==='='||ch==='+'||ch==='·'){r.push({t:` ${ch} `});i++;continue;}
   r.push({t:ch});i++;}return r;}
 const mf=(r,s)=>`${r.it?'italic ':''}400 ${r.sub?Math.round(s*0.68):s}px LM`;
@@ -57,7 +58,8 @@ function dimV(x,y0,y1,label,side,xm){line(xm,y1,x+12*side,y1,1.6,SUB,[8,6]);line
 function coord(x,y,len,label,side=1){arrow(x,y,x,y+len,2.6);line(x-12,y,x+12,y,2.6);math(label,x+side*18,y+len*0.55,42,INK,side>0?'left':'right');}
 
 // a vertical vector of the exercise (an acceleration, violet), drawn from y0 to y1 and recorded with its direction
-function vecV(name,x,y0,y1){arrow(x,y0,x,y1,3.2,'#7A4FD0',20);VEC.push({name,dir:y1>y0?'down':'up'});}
+function vecV(name,x,y0,y1){arrow(x,y0,x,y1,3.2,'#7A4FD0',20);VEC.push({name,dir:y1>y0?'down':'up',dx:0,dy:Math.sign(y1-y0)});}
+function vec(name,x0,y0,x1,y1,col='#7A4FD0'){arrow(x0,y0,x1,y1,3.2,col,20);const l=Math.hypot(x1-x0,y1-y0);VEC.push({name,dx:(x1-x0)/l,dy:(y1-y0)/l});}
 // ---------------------------------------------------------------- systems
 const SYS={};
 // a movable pulley holds m2; the rope runs from the ceiling anchor A down around it, up over the fixed pulley, down to m1
@@ -65,6 +67,7 @@ SYS.pulley_compound={
   geom(cfg){const X0=cfg.x0??410,r=68,yc=640;          // ceiling line
     return {r,yc,A:X0-r,P2x:X0,P1x:X0+2*r,P1y:yc+110,m1x:X0+3*r,y1_0:cfg.y1_0??900,y2_0:cfg.y2_0??1050};},
   state(cfg,u){const G=this.geom(cfg),d1=(cfg.travel??300)*u*u;return {G,d1,y1:G.y1_0+d1,y2:G.y2_0-d1/2};},
+  bodies(s){return {m1:[s.G.m1x,s.y1],m2:[s.G.P2x,s.y2]};},
   draw(cfg,s){const G=s.G,r=G.r;
     hatch(G.A-110,G.m1x+250,G.yc);
     // fixed pulley: bracket from the ceiling
@@ -88,6 +91,44 @@ SYS.pulley_compound={
     arrow(G.A-200,G.yc+60,G.A-200,G.yc+160,2.6);math('g',G.A-182,G.yc+130,46,INK,'left');}
 };
 
+// a block S slides down a frictionless incline AB (angle alpha) from rest at A; a rope parallel to the incline unwinds from
+// a pulley (radius r, inertia J) at the top, so the pulley spins as S goes down. Engine units: px of the 1080 canvas.
+SYS.incline_pulley={
+  geom(cfg){const al=(cfg.alpha_deg??30)*Math.PI/180,A=[300,720],L=cfg.L??520,u=[Math.cos(al),Math.sin(al)],n=[Math.sin(al),-Math.cos(al)],
+      w=100,h=64,r=56,yg=A[1]+L*u[1];
+    // the pulley sits up-slope of A, the rope leaving its top tangentially, parallel to the incline (as in exam figures)
+    const Pc=[A[0]+n[0]*(h/2-r)-u[0]*(r+50),A[1]+n[1]*(h/2-r)-u[1]*(r+50)];
+    return {al,A,L,u,n,w,h,r,yg,B:[A[0]+L*u[0],yg],Pc,s0:150};},
+  state(cfg,k){const G=this.geom(cfg),s=G.s0+(cfg.travel??290)*k*k;
+    return {G,s,C:[G.A[0]+G.u[0]*s+G.n[0]*G.h/2,G.A[1]+G.u[1]*s+G.n[1]*G.h/2]};},
+  bodies(st){return {S:st.C};},
+  draw(cfg,st){const G=st.G,{A,B,u,n,w,h,r,Pc}=G,C=st.C;
+    // the support: incline AB, the wedge's back, the ground (hatched below), the pulley's post
+    hatch(A[0]-150,B[0]+110,G.yg,true);line(A[0],A[1],B[0],B[1],LW);line(A[0],A[1],A[0],G.yg,LW);
+    line(Pc[0],Pc[1],Pc[0],G.yg,LW*0.8);line(Pc[0]-26,G.yg,Pc[0]+26,G.yg,LW);
+    // rope: from the pulley's bottom tangent, parallel to the incline, to the block's up-slope face
+    const T0=[Pc[0]+n[0]*r,Pc[1]+n[1]*r],Q=[C[0]-u[0]*w/2,C[1]-u[1]*w/2];line(T0[0],T0[1],Q[0],Q[1],LW*0.85);
+    pulley(Pc[0],Pc[1],r,(st.s-G.s0)/r);   // the rope leaves the top going down the incline: the pulley turns clockwise
+    // the block (rotated with the incline)
+    c.save();c.translate(C[0],C[1]);c.rotate(G.al);c.fillStyle=FILL;c.strokeStyle=INK;c.lineWidth=LW;c.fillRect(-w/2,-h/2,w,h);c.strokeRect(-w/2,-h/2,w,h);c.restore();
+    math('S',C[0],C[1]+16,44);
+    // points, angle, pulley
+    // A = where S starts (a tick on the incline under its back face), B = the bottom
+    {const a0=[A[0]+u[0]*(G.s0-w/2),A[1]+u[1]*(G.s0-w/2)];line(a0[0]-n[0]*14,a0[1]-n[1]*14,a0[0]+n[0]*10,a0[1]+n[1]*10,3);math('A',a0[0]-n[0]*44-u[0]*30,a0[1]-n[1]*44-u[1]*30+16,46);}
+    math('B',B[0]+6,B[1]+52,46);
+    c.save();c.lineWidth=2.4;c.strokeStyle=INK;c.beginPath();c.arc(B[0],B[1],78,Math.PI,Math.PI+G.al);c.stroke();c.restore();
+    math('α',B[0]-112,B[1]-14,44);
+    math('J',Pc[0]-r-34,Pc[1]+14,46);
+    // the unknown tension T = ? (orange, along the rope, towards the pulley) and the block's acceleration a (violet,
+    // down the incline: the way S really goes)
+    VEC.length=0;
+    arrow(Q[0],Q[1],Q[0]-u[0]*120,Q[1]-u[1]*120,3.4,'#E8A10C',20);math('T = ?',Q[0]-u[0]*92+n[0]*58,Q[1]-u[1]*92+n[1]*58,42,'#946000');
+    // (under the incline, so that the forces drawn on S in the solution never cross it)
+    // a is constant: its arrow stays put, above the incline's lower half (clear of the forces drawn on S in the solution)
+    {const o=[A[0]+u[0]*420+n[0]*170,A[1]+u[1]*420+n[1]*170];vec('a',o[0]-u[0]*10,o[1]-u[1]*10,o[0]+u[0]*110,o[1]+u[1]*110);math('a',o[0]+u[0]*50+n[0]*30,o[1]+u[1]*50+n[1]*30+14,42,'#7A4FD0');}
+    arrow(B[0]+100,A[1]-80,B[0]+100,A[1]+20,2.6);math('g',B[0]+82,A[1]-10,46,INK,'right');}
+};
+
 // ---------------------------------------------------------------- timeline and frame
 let CFG=null,TL=null;
 function setupTL(cfg){const cyc=cfg.cycle||4.2,n=cfg.cycles||3,D=cfg.duration||cyc*n,ev=[];
@@ -107,14 +148,15 @@ function frame(t){const cfg=CFG,cyc=TL.cyc,k=Math.floor(t/cyc),u=(t-k*cyc)/cyc,s
   else (cfg.question||[]).forEach((l,i)=>sans(l,W/2,388+i*68,58,INK));
   if(cfg.data_math){const a=mwidth(cfg.data_math[0],44);c.font='400 40px LM';const b=c.measureText(cfg.data_math[1]).width,x0=W/2-(a+b)/2;
     math(cfg.data_math[0],x0,474,44,SUB,'left');c.save();c.font='400 40px LM';c.fillStyle=SUB;c.textBaseline='alphabetic';c.fillText(cfg.data_math[1],x0+a,474);c.restore();}
+  else if(cfg.data_lines)cfg.data_lines.forEach((l,i)=>math(l,W/2,(cfg.data_y||462)+i*48,40,SUB));
   else if(cfg.data)math(cfg.data,W/2,388+(cfg.question||[]).length*68+18,44,SUB);
   // the stakes (cfg.kicker, small, red: "EXAM TRAP · …") and the bet (cfg.choices: A / B / C pills under the data, from
   // frame 0; the right one is revealed with the solution, never here)
   if(cfg.kicker)sans(cfg.kicker,W/2,338,28,'#C0392B',1);
-  if(cfg.choices){const n=cfg.choices.length,pw=200,gap=28,x0=W/2-(n*pw+(n-1)*gap)/2;
+  if(cfg.choices){const n=cfg.choices.length,pw=200,gap=28,x0=W/2-(n*pw+(n-1)*gap)/2,cy=cfg.choices_y||522;
     cfg.choices.forEach((ch,i)=>{const x=x0+i*(pw+gap);c.save();c.fillStyle='#ffffff';c.strokeStyle='rgba(22,24,28,0.55)';c.lineWidth=2.5;
-      c.beginPath();c.roundRect(x,522,pw,62,31);c.fill();c.stroke();c.restore();
-      sans(String.fromCharCode(65+i),x+38,553,32,'#6B3FC4',1);math(ch,x+pw/2+22,567,42,INK,'center');});}
+      c.beginPath();c.roundRect(x,cy,pw,62,31);c.fill();c.stroke();c.restore();
+      sans(String.fromCharCode(65+i),x+38,cy+31,32,'#6B3FC4',1);math(ch,x+pw/2+22,cy+45,42,INK,'center');});}
   // "Pause & try": a pill under the data while the figure keeps moving (no sound with it)
   if(cfg.pause_t!=null&&t>=cfg.pause_t){const a=sm(cfg.pause_t,cfg.pause_t+0.25,t);c.save();c.globalAlpha=a;c.font='700 34px P, DJ';const s='Pause & try it',w=c.measureText(s).width+60;
     c.fillStyle='rgba(29,33,38,0.92)';c.beginPath();c.roundRect(W/2-w/2,520,w,58,29);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(s,W/2,550);c.restore();}
@@ -129,8 +171,9 @@ function frame(t){const cfg=CFG,cyc=TL.cyc,k=Math.floor(t/cyc),u=(t-k*cyc)/cyc,s
 
 // for tools/physics_check.py: the vectors drawn on the figure and how each body really moves over one cycle
 const VEC=[];
-window.physicsReport=()=>{const sys=SYS[CFG.system],a=sys.state(CFG,0),b=sys.state(CFG,1);frame(0.5);
-  return {vectors:VEC.slice(),motion:{m1:b.y1>a.y1?'down':'up',m2:b.y2>a.y2?'down':'up'}};};
+window.physicsReport=()=>{const sys=SYS[CFG.system],A=sys.bodies(sys.state(CFG,0)),B=sys.bodies(sys.state(CFG,1));frame(0.5);const motion={};
+  for(const k in A){const dx=B[k][0]-A[k][0],dy=B[k][1]-A[k][1],l=Math.hypot(dx,dy)||1;motion[k]={dx:dx/l,dy:dy/l,dir:dy>0?'down':'up'};}
+  return {vectors:VEC.slice(),motion};};
 window.setup=function(cfg){CFG=cfg;TL=setupTL(cfg);const N=Math.round(TL.duration*FPS),poses=[];return {duration:TL.duration,events:TL.events,poses};};
 window.poseKeyAt=t=>'f000';
 window.renderFrame=async function(t,type='image/jpeg'){frame(t);return out.toDataURL(type,0.94);};
