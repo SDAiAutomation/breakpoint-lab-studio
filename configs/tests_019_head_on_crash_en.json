@@ -24,7 +24,8 @@
       "fact": [
         "The front crumples",
         "to absorb the energy"
-      ]
+      ],
+      "bet": false
     },
     {
       "title": "ROUND 2 · WALL AT 100 MPH",
@@ -182,5 +183,6 @@
     }
   },
   "lens": 1.0,
-  "blender_scene": "tools/blender/crash_scene.py"
+  "blender_scene": "tools/blender/crash_scene.py",
+  "pinned_comment": "Head-on at 50 + 50 mph: like a wall at 50 or at 100? 🤔\nTeam 50 🚗 or Team 100 💥 ? Comment your bet 👇\n(Most liked idea = a future test)"
 }

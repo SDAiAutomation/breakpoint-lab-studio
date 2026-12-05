@@ -159,7 +159,8 @@ function overlay(cfg,T,t,p){
     else if(t<R.qStart){}
     else if(t<R.go-0.05){const a=fade(R.qStart,t)*(1-fade(R.go-0.2,t,0.15));
       ctxt(r.question,W/2,415,fitText(r.question,960,90),COL.red,a);
-      ctxt(r.question_sub,W/2,515,fitText(r.question_sub,900,40),COL.ink,a);}
+      ctxt(r.question_sub,W/2,515,fitText(r.question_sub,900,40),COL.ink,a);
+      if(cfg.bet_line!==false&&r.bet!==false) ctxt(cfg.bet_line||'Comment your bet 👇',W/2,575,fitText(cfg.bet_line||'Comment your bet 👇',900,32),COL.sub,a);}   // makes people write their bet (comments)
     if(r.meter&&t>=R.titleEnd&&t<R.go) pill(r.meter,W/2,628,30,'rgba(91,99,108,0.92)',fade(R.titleEnd,t)*(1-fade(R.go-0.2,t,0.2)));
     if(!stampOn&&t>=R.go-0.2) speedo(175,770,p,fade(R.go-0.2,t,0.25)*(1-fade(R.stampT-0.2,t,0.2)));
     if(inRp){const a=fade(R.replayT0,t,0.15)*(1-fade(R.replayT1-0.15,t,0.15));
