@@ -104,6 +104,8 @@ def check(ex_cfg, so_cfg=None, motion=None):
     D = {"up": (0, -1), "down": (0, 1)}
     if motion:
         for v in motion["vectors"]:
+            if "rot" in v:                                       # a curved arrow: its sense (+1 clockwise on screen)
+                dvec[v["name"]] = ("rot", v["rot"]); drawn[v["name"]] = "rot"; continue
             dvec[v["name"]] = (v["dx"], v["dy"]) if "dx" in v else D[v["dir"]]
             drawn[v["name"]] = v.get("dir") or ("down" if dvec[v["name"]][1] > 0 else "up")
         for name, V in P.get("vectors", {}).items():
@@ -111,13 +113,16 @@ def check(ex_cfg, so_cfg=None, motion=None):
                 fail("vector %s is in the physics but not drawn on the exercise figure (every unknown on the figure)" % name)
                 continue
             real = motion["motion"].get(V["body"])
-            if isinstance(real, dict):
+            if dvec[name][0] == "rot":
+                if not real or real.get("rot", 0) * dvec[name][1] <= 0:
+                    fail("curved arrow %s turns %s, but %s turns %s in the animation" % (name, dvec[name][1], V["body"], (real or {}).get("rot")))
+            elif isinstance(real, dict):
                 rv = (real["dx"], real["dy"])
                 if dvec[name][0] * rv[0] + dvec[name][1] * rv[1] <= 0.2:
                     fail("vector %s drawn (%.2f, %.2f) on the exercise, but %s moves (%.2f, %.2f) in the animation" % (name, dvec[name][0], dvec[name][1], V["body"], rv[0], rv[1]))
             elif real and drawn[name] != real:
                 fail("vector %s drawn %s on the exercise, but %s moves %s in the animation" % (name, drawn[name], V["body"], real))
-            if sc and sc[V["unknown"]] < 0:
+            if sc and V.get("unknown") and sc[V["unknown"]] < 0:
                 fail("vector %s: the solved %s = %.3g is negative along the drawn arrow (draw it the way it really goes)" % (name, V["unknown"], sc[V["unknown"]]))
     if so_cfg and so_cfg.get("tex"):
         tex = open(os.path.join(ROOT, so_cfg["tex"])).read()
@@ -128,7 +133,7 @@ def check(ex_cfg, so_cfg=None, motion=None):
             l = math.hypot(dx, dy) or 1
             if name in dvec and (dx * dvec[name][0] + dy * dvec[name][1]) / l <= 0.2:
                 fail("solution figure: %s points (%.2f, %.2f), the exercise draws it (%.2f, %.2f)" % (name, dx / l, dy / l, dvec[name][0], dvec[name][1]))
-            elif name not in dvec and motion:
+            elif name not in dvec and motion and name != "alpha":
                 fail("solution figure: %s is drawn but not on the exercise figure" % name)
     return FAILS
 

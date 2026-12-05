@@ -1,0 +1,214 @@
+{
+ "id": "explainer-08-rolling-sphere-solution-en",
+ "engine": "handwrite",
+ "series": "BREAKPOINT LAB · EXPLAINER 08 · SOLUTION",
+ "handle": "@BreakpointLabTV",
+ "blocks": [
+  {
+   "svg": "../assets/sheets/explainer_08b/sol_1.svg",
+   "layer": "fig",
+   "instant": true,
+   "hold": 0.0,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_08b/sol_2.svg",
+   "layer": "fig",
+   "instant": true,
+   "hold": 0.9,
+   "gap": 0.002,
+   "morph": true
+  },
+  {
+   "svg": "../assets/sheets/explainer_08b/sol_3.svg",
+   "layer": "text",
+   "hold": 1.0,
+   "gap": 0.002,
+   "step": 1,
+   "highlight": [
+    "ball"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_08b/sol_4.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.0,
+   "gap": 0.002,
+   "step": 2,
+   "highlight": [
+    "h"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_08b/sol_5.svg",
+   "layer": "fig",
+   "hold": 0.1,
+   "gap": 0.002,
+   "step": 3
+  },
+  {
+   "svg": "../assets/sheets/explainer_08b/sol_6.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.6,
+   "gap": 0.002,
+   "step": 3,
+   "highlight": [
+    "mg",
+    "N",
+    "f"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_08b/sol_7.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.3,
+   "gap": 0.002,
+   "step": 4,
+   "highlight": [
+    "ball",
+    "f"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_08b/sol_8.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.8,
+   "gap": 0.002,
+   "step": 4,
+   "chime": 1,
+   "highlight": [
+    "ball"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_08b/sol_9.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.6,
+   "gap": 0.002,
+   "step": 5,
+   "highlight": [
+    "mg",
+    "N",
+    "f"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_08b/sol_10.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.5,
+   "gap": 0.002,
+   "step": 6
+  },
+  {
+   "svg": "../assets/sheets/explainer_08b/sol_11.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 0.8,
+   "gap": 0.002,
+   "step": 6
+  },
+  {
+   "svg": "../assets/sheets/explainer_08b/sol_12.svg",
+   "layer": "text",
+   "hold": 0.5,
+   "gap": 0.002,
+   "step": 6
+  },
+  {
+   "svg": "../assets/sheets/explainer_08b/sol_13.svg",
+   "layer": "text",
+   "hold": 0.6,
+   "gap": 0.002,
+   "step": 6,
+   "chime": 2,
+   "highlight": [
+    "v"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_08b/sol_14.svg",
+   "layer": "text",
+   "instant": true,
+   "hold": 1.3,
+   "gap": 0.002,
+   "step": 6,
+   "chime": 3
+  },
+  {
+   "svg": "../assets/sheets/explainer_08b/sol_15.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.2,
+   "gap": 0.002,
+   "step": 7
+  },
+  {
+   "svg": "../assets/sheets/explainer_08b/sol_16.svg",
+   "layer": "text",
+   "clear": true,
+   "signature": true,
+   "hold": 2.4,
+   "gap": 0.002,
+   "step": 8
+  }
+ ],
+ "tail": 0.6,
+ "source": "Rolling without slipping · OpenStax University Physics Vol. 1, §11.1 (rolling motion) & §10.5 (I = 2/5 MR²)",
+ "caption": "Exam trap: a ball rolls down. Speed at B: A, B or C? Comment your bet before the solution 👇 #physics #mechanics #studytok",
+ "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+ "keywords": "physics, rolling without slipping, rotational kinetic energy, moment of inertia, incline, energy conservation, exam revision",
+ "description": [
+  "Exam-style exercise: a solid sphere rolls without slipping from rest at A, h = 0.7 m above B (g = 10 m/s²). Its speed at B: 3.2, 3.7 or 2.6 m/s?",
+  "A rolling ball has two kinetic energies: translation ½Mv² and rotation ½Iω². With v = Rω and I = 2/5 MR²: 7/10 Mv² = Mgh, v = √(10gh/7) ≈ 3.2 m/s (answer A): 5/7 of the energy in translation, 2/7 in rotation. The trap: K = ½Mv² alone gives √(2gh) ≈ 3.7 m/s, the speed of a sliding block."
+ ],
+ "sound": {
+  "mode": "synth"
+ },
+ "series_suffix": "EXPLAINER 08",
+ "text_speed": 3600,
+ "fig_speed": 4600,
+ "start": 0.0,
+ "min_item": 0.011,
+ "intro": {
+  "img": "../work/explainer_08b_ex_last.png",
+  "dur": 0.9,
+  "E": [
+   265,
+   788
+  ],
+  "P": [
+   260,
+   530
+  ],
+  "S": 1.1,
+  "cut": 650
+ },
+ "tex": "tools/sheets/rolling_sphere_solution.tex",
+ "sources_detail": "Energy from A (rest) to B: the weight does Mgh, N does no work, static friction does no work (the contact point does not slide). K = ½Mv² + ½Iω² with v = Rω and I = 2/5 MR² (solid sphere): K = 7/10 Mv² = Mgh, so v = √(10gh/7) = √(10 × 10 × 0.7/7) = √10 ≈ 3.16 m/s. Translation 5/7 of K, rotation 2/7. Without rotation (sliding): √(2gh) = √14 ≈ 3.74 m/s. OpenStax University Physics Vol. 1, §11.1.",
+ "pencil": {
+  "gain": [
+   0.1,
+   0.06
+  ],
+  "gap": [
+   0.55,
+   0.25
+  ]
+ },
+ "marks": "../assets/sheets/explainer_08b/marks.json",
+ "steps": [
+  "System",
+  "Frame",
+  "Forces",
+  "Constraint",
+  "Energy",
+  "Solve",
+  "Check"
+ ]
+}
