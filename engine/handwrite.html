@@ -62,6 +62,11 @@ function pencil(x,y,t){// a pencil drawn in vectors: graphite tip at (x, y), bod
 
 function frame(t){
   c.fillStyle=PAPER;c.fillRect(0,0,W,H);
+  // cfg.paper_style: 'grid' (graph paper, 5 mm squares) or 'lined' (notebook: ruled lines + red margin); default plain
+  if(CFG.paper_style==='grid'){c.save();for(let x=0;x<=W;x+=36){c.strokeStyle=x%180===0?'rgba(70,120,190,0.22)':'rgba(70,120,190,0.11)';c.lineWidth=x%180===0?1.6:1;c.beginPath();c.moveTo(x+0.5,0);c.lineTo(x+0.5,H);c.stroke();}
+    for(let y=0;y<=H;y+=36){c.strokeStyle=y%180===0?'rgba(70,120,190,0.22)':'rgba(70,120,190,0.11)';c.lineWidth=y%180===0?1.6:1;c.beginPath();c.moveTo(0,y+0.5);c.lineTo(W,y+0.5);c.stroke();}c.restore();}
+  else if(CFG.paper_style==='lined'){c.save();c.strokeStyle='rgba(70,120,190,0.20)';c.lineWidth=1.4;for(let y=420;y<=H;y+=54){c.beginPath();c.moveTo(0,y+0.5);c.lineTo(W,y+0.5);c.stroke();}
+    c.strokeStyle='rgba(210,60,60,0.35)';c.lineWidth=2;c.beginPath();c.moveTo(66.5,0);c.lineTo(66.5,H);c.stroke();c.restore();}
   c.save();c.font='700 24px P';c.textBaseline='middle';c.textAlign='left';const hw=c.measureText(CFG.handle).width,hx=W/2-(hw+26)/2;
   c.fillStyle='#f5c400';c.beginPath();c.arc(hx+7,256,7,0,7);c.fill();c.lineWidth=2;c.strokeStyle='rgba(22,24,29,0.85)';c.stroke();
   c.fillStyle='#2a2e36';c.globalAlpha=0.8;c.fillText(CFG.handle,hx+26,257);c.restore();
