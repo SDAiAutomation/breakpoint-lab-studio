@@ -185,6 +185,56 @@ SYS.rolling_sphere={
     arrow(B[0]+100,A[1]-80,B[0]+100,A[1]+20,2.6);math('g',B[0]+82,A[1]-10,46,INK,'right');}
 };
 
+// a staircase timer (Bac S Polynésie 2005): generator E, switch K, resistor R, capacitor C, push button P across C,
+// and the module M that keeps the lamp on while u_C < U; under it, the graph u_C(t) traced live (no time scale: E and
+// U only), the lamp lit until the curve crosses U. One cycle = 4 τ of charging (u_C = E(1 − e^(−t/τ))).
+SYS.rc_timer={
+  geom(cfg){return {E:cfg.E??30,U:cfg.U??20,span:cfg.span_tau??4,
+    yt:748,yb:928,xg:200,xr:600,xp:730,ox:190,oy:1296,gw:660,gh:210};},
+  state(cfg,k){const G=this.geom(cfg),x=G.span*k;return {G,x,u:G.E*(1-Math.exp(-x)),k};},
+  bodies(st){return {};},
+  draw(cfg,st){const G=st.G,{yt,yb,xg,xr,xp}=G,ym=(yt+yb)/2,on=st.u<G.U;
+    // loop: top wire through K and R, generator on the left, C and P on the right
+    line(xg,yt,290,yt);line(370,yt,440,yt);line(540,yt,xp,yt);line(xg,yb,xp,yb);
+    // generator: long thin plate (+) over the short thick one
+    line(xg,yt,xg,ym-12);line(xg,ym+12,xg,yb);line(xg-40,ym-12,xg+40,ym-12,3.2);line(xg-20,ym+12,xg+20,ym+12,9);
+    math('E',xg-58,ym+16,48,INK,'right');sans('+',xg+56,ym-30,30,SUB);
+    // K: closes at the start of each run
+    const a=-0.5*(1-sm(0,0.035,st.k));c.save();c.strokeStyle=INK;c.lineWidth=LW;c.lineCap='round';c.beginPath();c.moveTo(290,yt);
+    c.lineTo(290+80*Math.cos(a),yt+80*Math.sin(a));c.stroke();c.fillStyle=INK;c.beginPath();c.arc(290,yt,6,0,7);c.arc(370,yt,6,0,7);c.fill();c.restore();
+    math('K',330,yt-46,46);
+    // R
+    c.save();c.fillStyle=PAPER;c.strokeStyle=INK;c.lineWidth=LW;c.fillRect(440,yt-20,100,40);c.strokeRect(440,yt-20,100,40);c.restore();math('R',490,yt+62,46);
+    // C, its charges appearing as it charges, and u_C (arrow from the lower to the upper plate)
+    line(xr,yt,xr,ym-12);line(xr,ym+12,xr,yb);line(xr-40,ym-12,xr+40,ym-12,5);line(xr-40,ym+12,xr+40,ym+12,5);
+    const q=st.u/G.E;if(q>0.02){sans('+',xr+16,ym-38,26,INK,q);sans('−',xr+16,ym+40,26,INK,q);}
+    math('C',xr+52,ym+16,48,INK,'left');
+    arrow(xr-62,ym+62,xr-62,ym-6,2.6,'#2F6DB5',16);math('u_C',xr-76,ym+48,40,'#2F6DB5','right');
+    // P: a push button across C (open: a bar over a gap)
+    line(xp,yt,xp,ym-22);line(xp,ym+22,xp,yb);c.save();c.fillStyle=INK;c.beginPath();c.arc(xp,ym-22,5.5,0,7);c.arc(xp,ym+22,5.5,0,7);c.fill();c.restore();
+    line(xp+20,ym-30,xp+20,ym+30,3.6);line(xp+20,ym,xp+44,ym,2.6);
+    math('P',xp+38,ym+74,44,INK,'center');
+    // M reads u_C (thin leads) and powers the lamp
+    c.save();c.setLineDash([7,6]);line(xp,yt,865,yt,2,SUB);line(865,yt,865,ym-34,2,SUB);line(xp,yb,865,yb,2,SUB);line(865,yb,865,ym+34,2,SUB);c.restore();
+    c.save();c.fillStyle=PAPER;c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.roundRect(830,ym-34,70,68,8);c.fill();c.stroke();c.restore();math('M',865,ym+15,40);
+    line(900,ym,947,ym,2.6);
+    if(on){c.save();c.fillStyle='rgba(255,205,40,0.55)';c.beginPath();c.arc(975,ym,44,0,7);c.fill();c.restore();
+      for(let i=0;i<8;i++){const t=i*Math.PI/4;line(975+38*Math.cos(t),ym+38*Math.sin(t),975+50*Math.cos(t),ym+50*Math.sin(t),2.4,'#D99A00');}}
+    c.save();c.fillStyle=on?'#FFD84A':PAPER;c.strokeStyle=INK;c.lineWidth=3.2;c.beginPath();c.arc(975,ym,28,0,7);c.fill();c.stroke();c.restore();
+    line(975-20,ym-20,975+20,ym+20,3);line(975-20,ym+20,975+20,ym-20,3);
+    // the graph u_C(t): E and U marked (no time scale), the curve traced live, a dot on it
+    const {ox,oy,gw,gh}=G,X=x=>ox+gw*x/G.span,Y=u=>oy-gh*u/G.E,x0=-Math.log(1-G.U/G.E);
+    arrow(ox,oy,ox+gw+40,oy,2.6);arrow(ox,oy,ox,oy-gh-70,2.6);math('t',ox+gw+34,oy+44,42);math('u_C',ox-14,oy-gh-56,40,INK,'right');math('0',ox-14,oy+36,36,INK,'right');
+    line(ox,Y(G.E),ox+gw,Y(G.E),2,SUB,[10,8]);math('E',ox-16,Y(G.E)+14,40,INK,'right');
+    line(ox,Y(G.U),ox+gw,Y(G.U),2,'#C0392B',[10,8]);math('U',ox-16,Y(G.U)+14,40,'#C0392B','right');
+    c.save();c.strokeStyle=INK;c.lineWidth=3.4;c.lineJoin='round';c.beginPath();for(let i=0;i<=120;i++){const x=st.x*i/120;const px=X(x),py=Y(G.E*(1-Math.exp(-x)));i?c.lineTo(px,py):c.moveTo(px,py);}c.stroke();
+    c.fillStyle='#2F6DB5';c.beginPath();c.arc(X(st.x),Y(st.u),9,0,7);c.fill();c.restore();
+    // asked: t0, the lamp's time on (from 0 to the crossing with U), violet under the time axis
+    VEC.length=0;{const xa=X(x0),yv=oy+40;line(ox,yv,xa,yv,3.2,'#7A4FD0');line(ox,yv-12,ox,yv+12,3.2,'#7A4FD0');line(xa,yv-12,xa,yv+12,3.2,'#7A4FD0');
+      c.save();c.setLineDash([6,6]);line(xa,Y(G.U),xa,oy,1.8,'#7A4FD0');c.restore();math('t_0 = ?',xa+22,yv+14,40,'#7A4FD0','left');
+      VEC.push({name:'t0',dx:1,dy:0});}}
+};
+
 // ---------------------------------------------------------------- timeline and frame
 let CFG=null,TL=null;
 function setupTL(cfg){const cyc=cfg.cycle||4.2,n=cfg.cycles||3,D=cfg.duration||cyc*n,ev=[];

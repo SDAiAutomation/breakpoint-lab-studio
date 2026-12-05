@@ -1,0 +1,239 @@
+{
+ "id": "explainer-09-rc-timer-solution-en",
+ "engine": "handwrite",
+ "series": "BREAKPOINT LAB · EXPLAINER 09 · SOLUTION",
+ "handle": "@BreakpointLabTV",
+ "tail": 0.6,
+ "source": "Bac S Polynésie 2005, Exercise I (staircase timer) · charging of a capacitor, u_C = E(1 − e^(−t/RC))",
+ "caption": "Exam trap: the staircase light timer. How long is the light on: A, B or C? Comment your bet before the solution 👇 #physics #electricity #studytok",
+ "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+ "keywords": "physics, RC circuit, capacitor charging, time constant, staircase timer, exponential, exam revision, bac",
+ "description": [
+  "Real exam exercise (Bac S Polynésie, June 2005): a staircase light timer. E = 30 V, R = 100 kΩ, C = 200 µF; the switch K closes at t = 0 with the capacitor empty, and the lamp stays on while u_C < U = 20 V. How long is the light on: 20, 22 or 100 s?",
+  "Loop law E = u_R + u_C with u_R = Ri and i = C du_C/dt gives RC du_C/dt + u_C = E, so u_C = E(1 − e^(−t/τ)) with τ = RC = 20 s. The light goes off when u_C = U: t₀ = τ ln(E/(E − U)) = 20 ln 3 ≈ 22 s (answer B). The traps: 20 s is τ itself (u_C = 0.63E = 19 V, still under 20 V), and 100 s is 5τ, when the capacitor is nearly full. Pressing P shorts the capacitor (u_C = 0): the timer restarts."
+ ],
+ "sound": {
+  "mode": "synth"
+ },
+ "series_suffix": "EXPLAINER 09",
+ "text_speed": 3600,
+ "fig_speed": 4600,
+ "start": 0.0,
+ "min_item": 0.011,
+ "intro": {
+  "img": "../work/explainer_09_ex_last.png",
+  "dur": 0.9,
+  "E": [
+   540,
+   960
+  ],
+  "P": [
+   540,
+   689
+  ],
+  "S": 1.1111,
+  "cut": 680
+ },
+ "tex": "tools/sheets/rc_timer_solution.tex",
+ "sources_detail": "Bac S Polynésie, June 2005, Exercise I 'Principe de fonctionnement d'une minuterie' and its official correction (labolycee.org): E = 30 V, R = 100 kΩ, C = 200 µF, lamp on while u_C < U = 20 V. Loop law E = u_R + u_C, u_R = Ri, i = C du_C/dt: RC du_C/dt + u_C = E, u_C = E(1 − e^(−t/τ)), τ = RC = 100×10³ × 200×10⁻⁶ = 20.0 s. u_C(t0) = U: t0 = τ ln(E/(E − U)) = 20 ln 3 = 21.97 ≈ 22 s (correction: 22 s, checked on the graph). Traps: t0 = τ = 20 s (true only if U = 0.63 E), 5τ = 100 s (C nearly full).",
+ "pencil": {
+  "gain": [
+   0.1,
+   0.06
+  ],
+  "gap": [
+   0.55,
+   0.25
+  ]
+ },
+ "marks": "../assets/sheets/explainer_09/marks.json",
+ "paper_style": "grid",
+ "ink": {
+  "ink": "#1E2F6E",
+  "sub": "#3A4E86"
+ },
+ "hand_img": {
+  "img": "../assets/hand/hand_drawn_3.png",
+  "tip": [
+   247.5,
+   255.3
+  ],
+  "scale": 0.72
+ },
+ "steps": [
+  "Circuit",
+  "Conventions",
+  "Laws",
+  "Equation",
+  "Solution",
+  "Solve",
+  "Check"
+ ],
+ "blocks": [
+  {
+   "svg": "../assets/sheets/explainer_09/sol_1.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "instant": true,
+   "hold": 0.0
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_2.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "instant": true,
+   "hold": 0.0,
+   "morph": true
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_3.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "instant": true,
+   "hold": 0.9,
+   "morph": true
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_4.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "hold": 1.0,
+   "step": 1,
+   "highlight": [
+    "circuit"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_5.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "hold": 0.1,
+   "step": 2
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_6.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.3,
+   "step": 2,
+   "highlight": [
+    "Ri",
+    "C"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_7.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.5,
+   "step": 3
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_8.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.5,
+   "step": 4
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_9.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.5,
+   "step": 5,
+   "highlight": [
+    "curve"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_10.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.8,
+   "step": 5,
+   "chime": 1,
+   "highlight": [
+    "cross"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_11.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.4,
+   "step": 6,
+   "highlight": [
+    "cross"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_12.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 0.8,
+   "step": 6
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_13.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "hold": 0.5,
+   "step": 6
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_14.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "hold": 0.4,
+   "step": 6,
+   "chime": 2
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_15.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "hold": 0.6,
+   "step": 6,
+   "highlight": [
+    "t0"
+   ],
+   "replaces": 3
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_16.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "instant": true,
+   "hold": 1.3,
+   "step": 6,
+   "chime": 3
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_17.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.3,
+   "step": 7,
+   "highlight": [
+    "lamp"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_09/sol_18.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "signature": true,
+   "hold": 2.4,
+   "step": 8
+  }
+ ]
+}

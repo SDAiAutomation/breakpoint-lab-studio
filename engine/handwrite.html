@@ -121,6 +121,7 @@ function frame(t){
       if(on){c.fillStyle=GOLD;c.fill();}else if(done){c.fillStyle='#2a2e36';c.fill();}else{c.lineWidth=2;c.strokeStyle='rgba(42,46,54,0.45)';c.stroke();}c.restore();}}
   let pen=null;
   BLOCKS.forEach((B,bi)=>{if(!B.img||t<B.t0)return;
+    if(BLOCKS.some((N,ni)=>ni>bi&&N.replaces===bi+1&&t>=N.t0))return;   // a later fig block with "replaces": N (1-based) takes this one's place (e.g. "t0 = ?" -> "t0 = 22 s")
     if(B.instant&&mk!=null){c.save();if(B.morph){const S=I.S,s=S+(1-S)*mk;c.globalAlpha=sm(0.38*I.dur,0.6*I.dur,t);
         c.translate(I.E[0]+(I.P[0]-I.E[0])*mk,I.E[1]+(I.P[1]-I.E[1])*mk);c.scale(s,s);c.translate(-I.P[0],-I.P[1]);}
       else c.globalAlpha=sm(0.4*I.dur,I.dur,t);

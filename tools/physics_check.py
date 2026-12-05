@@ -30,17 +30,47 @@ def fail(m):
 
 
 def ev(expr, env):
-    return eval(expr, {"__builtins__": {}, "sqrt": math.sqrt, "sin": math.sin, "cos": math.cos, "pi": math.pi}, dict(env))
+    return eval(expr, {"__builtins__": {}, "sqrt": math.sqrt, "sin": math.sin, "cos": math.cos, "pi": math.pi, "exp": math.exp, "log": math.log}, dict(env))
 
 
 def solve(P, env):
-    """the equations are linear in the unknowns: build A x = b by finite differences, solve by Gaussian elimination"""
+    """the equations are linear in the unknowns: build A x = b by finite differences, solve by Gaussian elimination;
+    "nonlinear": true (exp, log...): Newton's method from "guess" (each step is the same linear solve)"""
+    if P.get("nonlinear"):
+        U = P["unknowns"]
+        x = {u: ev(P.get("guess", {}).get(u, "1"), env) for u in U}
+        for _ in range(100):
+            f = [ev(e, dict(env, **x)) for e in P["equations"]]
+            J = []
+            for i, e in enumerate(P["equations"]):
+                row = []
+                for u in U:
+                    h = 1e-7 * max(1.0, abs(x[u]))
+                    row.append((ev(e, dict(env, **dict(x, **{u: x[u] + h}))) - f[i]) / h)
+                J.append(row)
+            d = solve({"unknowns": U, "equations": None, "_A": J, "_b": [-v for v in f]}, {})
+            if d is None:
+                return None
+            x = {u: x[u] + d[u] for u in U}
+            if max(abs(d[u]) for u in U) < 1e-12 * max(1.0, max(abs(v) for v in x.values())):
+                break
+        return x
     U, E = P["unknowns"], P["equations"]
+    if "_A" in P:
+        A, b = P["_A"], P["_b"]
+        n = len(U)
+        M = [A[i] + [b[i]] for i in range(n)]
+        return _gauss(U, M)
     z = dict(env, **{u: 0.0 for u in U})
     b = [-ev(e, z) for e in E]
     A = [[ev(e, dict(z, **{u: 1.0})) + b[i] for u in U] for i, e in enumerate(E)]
     n = len(U)
     M = [A[i] + [b[i]] for i in range(n)]
+    return _gauss(U, M)
+
+
+def _gauss(U, M):
+    n = len(U)
     for c in range(n):
         p = max(range(c, n), key=lambda r: abs(M[r][c]))
         if abs(M[p][c]) < 1e-12:

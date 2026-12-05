@@ -1,0 +1,117 @@
+{
+ "id": "explainer-09-rc-timer-figure-en",
+ "engine": "figure",
+ "system": "rc_timer",
+ "series": "BREAKPOINT LAB · EXPLAINER 09",
+ "handle": "@BreakpointLabTV",
+ "kicker": "EXAM TRAP · STAIRCASE TIMER",
+ "question": [
+  "How long is the light on?"
+ ],
+ "data_lines": [
+  "E = 30{ V} · R = 100{ kΩ} · C = 200{ μF}",
+  "{K closed at} t = 0{, } u_C(0) = 0",
+  "{Lamp ON while} u_C < U = 20{ V}"
+ ],
+ "data_y": 462,
+ "data_size": 36,
+ "choices": [
+  "20{ s}",
+  "22{ s}",
+  "100{ s}"
+ ],
+ "choices_y": 598,
+ "choices_w": 240,
+ "E": 30,
+ "U": 20,
+ "span_tau": 4,
+ "cycle": 4.6,
+ "cycles": 1,
+ "duration": 4.6,
+ "hold": 0.6,
+ "zoom": 1.0,
+ "cx": 540,
+ "top": 640,
+ "paper": "#FBFAF6",
+ "cover_t": 0.0,
+ "sound": {
+  "mode": "synth"
+ },
+ "source": "Bac S Polynésie 2005, Exercise I (staircase timer) · charging of a capacitor, u_C = E(1 − e^(−t/RC))",
+ "sources_detail": "Bac S Polynésie, June 2005, Exercise I 'Principe de fonctionnement d'une minuterie' and its official correction (labolycee.org): E = 30 V, R = 100 kΩ, C = 200 µF, lamp on while u_C < U = 20 V. Loop law E = u_R + u_C, u_R = Ri, i = C du_C/dt: RC du_C/dt + u_C = E, u_C = E(1 − e^(−t/τ)), τ = RC = 100×10³ × 200×10⁻⁶ = 20.0 s. u_C(t0) = U: t0 = τ ln(E/(E − U)) = 20 ln 3 = 21.97 ≈ 22 s (correction: 22 s, checked on the graph). Traps: t0 = τ = 20 s (true only if U = 0.63 E), 5τ = 100 s (C nearly full).",
+ "description": [
+  "Real exam exercise (Bac S Polynésie, June 2005): a staircase light timer. E = 30 V, R = 100 kΩ, C = 200 µF; the switch K closes at t = 0 with the capacitor empty, and the lamp stays on while u_C < U = 20 V. How long is the light on: 20, 22 or 100 s?",
+  "Loop law E = u_R + u_C with u_R = Ri and i = C du_C/dt gives RC du_C/dt + u_C = E, so u_C = E(1 − e^(−t/τ)) with τ = RC = 20 s. The light goes off when u_C = U: t₀ = τ ln(E/(E − U)) = 20 ln 3 ≈ 22 s (answer B). The traps: 20 s is τ itself (u_C = 0.63E = 19 V, still under 20 V), and 100 s is 5τ, when the capacitor is nearly full. Pressing P shorts the capacitor (u_C = 0): the timer restarts."
+ ],
+ "caption": "Exam trap: the staircase light timer. How long is the light on: A, B or C? Comment your bet before the solution 👇 #physics #electricity #studytok",
+ "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+ "physics": {
+  "_doc": "Single source of the physics (tools/physics_check.py). Nonlinear (exp): solved by Newton from 'guess'. U = q·E.",
+  "nonlinear": true,
+  "params": {
+   "R": [
+    1000.0,
+    1000000.0
+   ],
+   "C": [
+    1e-06,
+    0.001
+   ],
+   "E": [
+    5,
+    50
+   ],
+   "q": [
+    0.1,
+    0.95
+   ]
+  },
+  "unknowns": [
+   "tau",
+   "t0"
+  ],
+  "equations": [
+   "tau - R*C",
+   "q*E - E*(1 - exp(-t0/tau))"
+  ],
+  "guess": {
+   "tau": "R*C",
+   "t0": "R*C"
+  },
+  "result": {
+   "t0": "R*C*log(1/(1 - q))"
+  },
+  "limits": [
+   {
+    "set": {
+     "q": "1 - exp(-1)"
+    },
+    "t0": "R*C",
+    "why": "U = 0.63 E: t0 = tau (the 63 % rule)"
+   }
+  ],
+  "answer": {
+   "set": {
+    "R": "1e5",
+    "C": "2e-4",
+    "E": "30",
+    "q": "2/3"
+   },
+   "t0": "20*log(3)",
+   "choice": "B",
+   "choice_values": [
+    20,
+    21.972245773362197,
+    100
+   ],
+   "_doc": "t0 = 20 ln 3 = 21.97 ≈ 22 s; 20 s = tau; 100 s = 5 tau"
+  },
+  "case": {
+   "R": "1e5",
+   "C": "2e-4",
+   "E": "30",
+   "q": "2/3"
+  }
+ },
+ "logo_y": 1402
+}
