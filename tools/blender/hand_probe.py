@@ -10,9 +10,15 @@ samples = int(argv[argv.index("--samples") + 1]) if "--samples" in argv else 32
 os.makedirs(out, exist_ok=True)
 URL = "https://www.blender.org/download/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.2.0.zip"
 Z = "/tmp/hbm.zip"
-if not os.path.exists(Z):
-    req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0"})
-    open(Z, "wb").write(urllib.request.urlopen(req, timeout=300).read())
+import subprocess
+URLS = [URL, "https://download.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.2.0.zip",
+        "https://mirrors.ocf.berkeley.edu/blender/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.2.0.zip",
+        "https://ftp.halifax.rwth-aachen.de/blender/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.2.0.zip"]
+for u in URLS:
+    if os.path.exists(Z) and os.path.getsize(Z) > 1e6:
+        break
+    r = subprocess.run(["curl", "-sSfL", "--retry", "3", "-A", "Mozilla/5.0 (X11; Linux x86_64)", "-o", Z, u])
+    print("download", u, r.returncode, os.path.getsize(Z) if os.path.exists(Z) else 0)
 zipfile.ZipFile(Z).extractall("/tmp/hbm")
 blends = glob.glob("/tmp/hbm/**/*.blend", recursive=True)
 log = ["files: " + ", ".join(os.path.relpath(b, "/tmp/hbm") for b in blends)]
