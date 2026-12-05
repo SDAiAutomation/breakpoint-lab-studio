@@ -134,11 +134,22 @@ function frame(t){
       else{c.rect(it.x-3,it.y-3,it.w+6,(it.h+6)*f);pen={x:it.x+it.w*0.5,y:it.y+it.h*f};}}
     c.clip();c.drawImage(B.img,0,0,W,H);c.restore();c.globalAlpha=1;
     if(!pen&&t<B.t1+0.05){const nx=B.items.find(it=>it.t0>t);if(nx)pen={x:nx.x,y:nx.y+nx.h*0.7};}});
-  if(pen){if(CFG.hand)hand(pen.x,pen.y,t);else pencil(pen.x,pen.y,t);}}
+  if(pen){if(HAND)handImg(pen.x,pen.y,t);else if(CFG.hand)hand(pen.x,pen.y,t);else pencil(pen.x,pen.y,t);}}
+
+// cfg.hand_img {img, tip:[x,y], scale}: a drawn hand (PNG, transparent background) whose pen tip sits on the writing
+// point; it sways a little around the tip and casts a soft shadow on the paper (below-right, the light from the top-left)
+function handImg(x,y,t){const H0=HAND,s=H0.scale,a=0.025*Math.sin(t*17)+0.015*Math.sin(t*6.1);
+  c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);
+  c.globalAlpha=0.16;c.drawImage(H0.shadow,-H0.tip[0]-30+20,-H0.tip[1]-30+26);c.globalAlpha=1;
+  c.drawImage(H0.img,-H0.tip[0],-H0.tip[1]);c.restore();}
 
 window.ready=(async()=>{await document.fonts.load('700 40px P');return true;})();
-let IMG_INTRO=null,MARKS={};
-window.setup=async function(cfg){CFG=cfg;BLOCKS=[];IMG_INTRO=null;MARKS={};
+let IMG_INTRO=null,MARKS={},HAND=null;
+function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);const x=new XMLHttpRequest();x.open('GET',src);x.responseType='blob';x.onload=()=>{const r=new FileReader();r.onload=()=>{im.src=r.result;};r.readAsDataURL(x.response);};x.onerror=()=>res(null);x.send();});}
+window.setup=async function(cfg){CFG=cfg;BLOCKS=[];IMG_INTRO=null;MARKS={};HAND=null;
+  if(cfg.hand_img){const im=await loadImg(cfg.hand_img.img);if(im){const k=document.createElement('canvas');k.width=im.width+60;k.height=im.height+60;const x=k.getContext('2d');
+    x.filter='blur(14px)';x.drawImage(im,30,30);x.globalCompositeOperation='source-in';x.fillStyle='#1a1d22';x.fillRect(0,0,k.width,k.height);
+    HAND={img:im,shadow:k,tip:[cfg.hand_img.tip[0],cfg.hand_img.tip[1]],scale:cfg.hand_img.scale||0.8};}}
   if(cfg.marks)MARKS=await new Promise(res=>{const x=new XMLHttpRequest();x.open('GET',cfg.marks);x.onload=()=>res(JSON.parse(x.responseText));x.onerror=()=>res({});x.send();});
   if(cfg.intro)IMG_INTRO=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);const x=new XMLHttpRequest();x.open('GET',cfg.intro.img);x.responseType='blob';x.onload=()=>{const r=new FileReader();r.onload=()=>{im.src=r.result;};r.readAsDataURL(x.response);};x.onerror=()=>res(null);x.send();});   // as a data URL (a file:// image would taint the canvas); its paper made transparent, so no edge shows when it moves
   if(IMG_INTRO){const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d');x.drawImage(IMG_INTRO,0,0,W,H);
