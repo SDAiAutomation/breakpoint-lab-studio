@@ -177,14 +177,14 @@
   "dur": 0.9,
   "E": [
    265,
-   788
+   828
   ],
   "P": [
    260,
    530
   ],
   "S": 1.1,
-  "cut": 650
+  "cut": 690
  },
  "tex": "tools/sheets/rolling_sphere_solution.tex",
  "sources_detail": "Energy from A (rest) to B: the weight does Mg·AB·sinα (drop h = AB sinα = 1.4 × 0.5 = 0.7 m), N does no work, static friction does no work (the contact point does not slide). K = ½Mv² + ½Iω² with v = Rω and I = 2/5 MR² (solid sphere): K = 7/10 Mv² = Mgh, so v_B = √(10g·AB·sinα/7) = √(10 × 10 × 1.4 × 0.5/7) = √10 ≈ 3.16 m/s. Translation 5/7 of K, rotation 2/7. Without rotation (sliding): √(2gh) = √14 ≈ 3.74 m/s. OpenStax University Physics Vol. 1, §11.1.",

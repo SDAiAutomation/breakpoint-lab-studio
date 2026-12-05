@@ -19,7 +19,7 @@
  "cx": 510,
  "zoom": 1.1,
  "duration": 4.8,
- "top": 700,
+ "top": 740,
  "paper": "#FBFAF6",
  "kicker": "EXAM TRAP · ROLLING BALL",
  "question_math": [
@@ -28,7 +28,8 @@
  ],
  "data_lines": [
   "{Solid sphere} M, R · {rolls WITHOUT slipping}",
-  "AB = 1.4{ m} · α = 30° · g = 10{ m/s²} · v_A = 0"
+  "AB = 1.4{ m} · α = 30° · v_A = 0",
+  "g = 10{ m/s²}"
  ],
  "data_y": 462,
  "choices": [
@@ -36,7 +37,7 @@
   "3.7{ m/s}",
   "2.6{ m/s}"
  ],
- "choices_y": 540,
+ "choices_y": 598,
  "alpha_deg": 30,
  "L": 560,
  "sources_detail": "Energy from A (rest) to B: the weight does Mg·AB·sinα (drop h = AB sinα = 1.4 × 0.5 = 0.7 m), N does no work, static friction does no work (the contact point does not slide). K = ½Mv² + ½Iω² with v = Rω and I = 2/5 MR² (solid sphere): K = 7/10 Mv² = Mgh, so v_B = √(10g·AB·sinα/7) = √(10 × 10 × 1.4 × 0.5/7) = √10 ≈ 3.16 m/s. Translation 5/7 of K, rotation 2/7. Without rotation (sliding): √(2gh) = √14 ≈ 3.74 m/s. OpenStax University Physics Vol. 1, §11.1.",
