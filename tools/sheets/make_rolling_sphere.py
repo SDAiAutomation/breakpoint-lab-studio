@@ -73,7 +73,7 @@ TEX = r"""%% Explainer 08 (solid sphere rolling without slipping: translational 
 \begin{tikzpicture}\page
   \step{2}{Frame}
   \WL{7.0}{Ground frame, assumed inertial}
-  \WL{6.1}{From $A$ (rest) to $B$: it drops $h$}
+  \WL{6.1}{From $A$ ($v_A = 0$) to $B$: drop $h$}
 \end{tikzpicture}
 %% 5: (3) forces on the figure
 \begin{tikzpicture}\page\FIG
@@ -88,9 +88,9 @@ TEX = r"""%% Explainer 08 (solid sphere rolling without slipping: translational 
 %% 7: (4) constraint
 \begin{tikzpicture}\page
   \step{4}{Constraint}
-  \WL{7.0}{Rolling without slipping:}
-  \node[anchor=west,font=\LARGE] at (0.9,6.1) {$v = R\,\omega$};
-  \NL{5.25}{contact point at rest, so $W_f = 0$}
+  \WL{7.0}{Rolling \textbf{without} slipping:}
+  \WL{6.15}{$v_B = R\,\omega_B$, \ contact point at rest}
+  \NL{5.3}{so $W_f = 0$ \ (if it slipped: $W_f < 0$)}
 \end{tikzpicture}
 %% 8: the common mistake
 \begin{tikzpicture}\page
@@ -103,27 +103,27 @@ TEX = r"""%% Explainer 08 (solid sphere rolling without slipping: translational 
 \begin{tikzpicture}\page
   \step{5}{Energy}
   \WL{7.0}{$W_g = Mgh$, \ $W_N = 0$, \ $W_f = 0$}
-  \WL{6.1}{$\tfrac{1}{2}Mv^2 + \tfrac{1}{2}I\omega^2 = Mgh$}
-  \NL{5.25}{$\Delta K = W_{\text{net}}$, from rest at $A$}
+  \WL{6.1}{$\tfrac{1}{2}Mv_B^2 + \tfrac{1}{2}I\omega_B^2 - 0 = Mgh$}
+  \NL{5.25}{$\Delta K = W_{\text{net}}$, \ $v_A = 0$}
 \end{tikzpicture}
 %% 10: (6) solve
 \begin{tikzpicture}\page
   \step{6}{Solve}
-  \WL{7.0}{$\tfrac{1}{2}I\omega^2 = \tfrac{1}{2}\cdot\tfrac{2}{5}MR^2\cdot\tfrac{v^2}{R^2} = \tfrac{1}{5}Mv^2$}
-  \WL{6.1}{$\tfrac{7}{10}Mv^2 = Mgh$}
+  \WL{7.0}{$\tfrac{1}{2}I\omega_B^2 = \tfrac{1}{2}\cdot\tfrac{2}{5}MR^2\cdot\tfrac{v_B^2}{R^2} = \tfrac{1}{5}Mv_B^2$}
+  \WL{6.1}{$\tfrac{7}{10}Mv_B^2 = Mgh$}
 \end{tikzpicture}
 %% 11: (6) the formula
 \begin{tikzpicture}\page
   \step{6}{Solve}
-  \node[font=\LARGE] at (4.7,6.85) {$v = \sqrt{\dfrac{10\,gh}{7}}$};
+  \node[font=\LARGE] at (4.7,6.85) {$v_B = \sqrt{\dfrac{10\,gh}{7}}$};
 \end{tikzpicture}
 %% 12: numbers
 \begin{tikzpicture}\page
-  \node[anchor=west,font=\LARGE] at (0.9,5.5) {$v = \sqrt{10}$};
+  \node[anchor=west,font=\LARGE] at (0.9,5.5) {$v_B = \sqrt{10}$};
 \end{tikzpicture}
 %% 13: the result
 \begin{tikzpicture}\page
-  \node[anchor=west,font=\LARGE] (ph) at (0.9,5.5) {\phantom{$v = \sqrt{10}$}};
+  \node[anchor=west,font=\LARGE] (ph) at (0.9,5.5) {\phantom{$v_B = \sqrt{10}$}};
   \node[anchor=west,font=\LARGE] (eq) at (ph.east) {$\approx$};
   \node[anchor=west,draw=ink,line width=1.4pt,rounded corners=5pt,inner sep=5pt,font=\LARGE] at (eq.east) {$3.2\ \text{m/s}$};
 \end{tikzpicture}
@@ -135,14 +135,14 @@ TEX = r"""%% Explainer 08 (solid sphere rolling without slipping: translational 
 \begin{tikzpicture}\page
   \step{7}{Check}
   \WL{7.0}{$K$: \ $\tfrac{5}{7}$ translation, \ $\tfrac{2}{7}$ rotation}
-  \WL{6.15}{$v < \sqrt{2gh}$ (sliding block) \checkmark}
+  \WL{6.15}{$v_B < \sqrt{2gh}$ (sliding block) \checkmark}
   \WL{5.3}{$M$ and $R$ cancel: any solid ball \checkmark}
 \end{tikzpicture}
 %% 16: the exam sheet
 \begin{tikzpicture}\page
   \node[anchor=west,font=\pop\fontsize{14}{14}\selectfont] at (0.9,8.2) {Remember this \ \textcolor{gold}{Exam sheet \#08}};
   \node[font=\huge] at (4.7,7.05) {$K = \tfrac{1}{2}Mv^2 + \tfrac{1}{2}I\omega^2$};
-  \node[anchor=west,font=\Large] at (0.9,6.05) {$v = R\omega$ \ \ $I_{\text{sphere}} = \tfrac{2}{5}MR^2$ \ \ $W_f = 0$};
+  \node[anchor=west,font=\large] at (0.9,6.05) {$v = R\omega$ \ \ $I_{\text{sphere}} = \tfrac{2}{5}MR^2$ \ \ no slip: $W_f = 0$};
   \node[anchor=west,font=\large] at (0.9,5.45) {\textcolor{gold}{1}\,System \ \textcolor{gold}{2}\,Frame \ \textcolor{gold}{3}\,Forces \ \textcolor{gold}{4}\,Constraint};
   \node[anchor=west,font=\large] at (0.9,5.02) {\textcolor{gold}{5}\,Energy \ \textcolor{gold}{6}\,Solve \ \textcolor{gold}{7}\,Check};
 \end{tikzpicture}
