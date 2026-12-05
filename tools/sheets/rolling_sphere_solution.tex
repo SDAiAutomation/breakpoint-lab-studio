@@ -42,8 +42,6 @@
   \draw[line width=1.2pt] (850,1000.0) -- (834,1020.0);
   \draw[line width=2.3pt] (260.0,720.0) -- (745.0,1000.0); \draw[line width=2.3pt] (260.0,720.0) -- (260.0,1000.0);
   \draw[line width=1.5pt] (382.9,807.1) -- (394.9,786.3); \node at (345.4,820.1) {$A$};
-  \draw[line width=0.8pt,sub,dash pattern=on 3pt off 2pt] (190.0,795.0) -- (381.9,795.0);
-  \draw[dim] (210.0,795.0) -- (210.0,1000.0); \node at (178.0,897.5) {$h$};
   \node at (751.0,1036.0) {$B$}; \draw[line width=1.2pt] (667.0,1000.0) -- (667.0,996.6) -- (667.3,993.2) -- (667.6,989.8) -- (668.2,986.5) -- (668.8,983.1) -- (669.6,979.8) -- (670.6,976.5) -- (671.7,973.3) -- (672.9,970.2) -- (674.3,967.0) -- (675.8,964.0) -- (677.4,961.0); \node at (633.0,970.0) {$\alpha$};
   \draw[line width=2.3pt,fill=fill] (413.9,753.4) circle (0.48cm); \draw[line width=1.3pt] (413.9,753.4) -- (413.9,705.4); \fill (413.9,753.4) circle (0.05cm);
   \node[sub,font=\large] at (393.9,729.4) {$R$};
@@ -67,7 +65,7 @@
 \begin{tikzpicture}\page
   \step{2}{Frame}
   \WL{7.0}{Ground frame, assumed inertial}
-  \WL{6.1}{From $A$ ($v_A = 0$) to $B$: drop $h$}
+  \WL{6.1}{From $A$ ($v_A = 0$) down to $B$}
 \end{tikzpicture}
 % 5: (3) forces on the figure
 \begin{tikzpicture}\page\FIG
@@ -99,28 +97,28 @@
 % 9: (5) energy
 \begin{tikzpicture}\page
   \step{5}{Energy}
-  \WL{7.0}{$W_g = Mgh$, \ $W_N = 0$, \ $W_f = 0$}
-  \WL{6.1}{$\tfrac{1}{2}Mv_B^2 + \tfrac{1}{2}I\omega_B^2 - 0 = Mgh$}
-  \NL{5.25}{$\Delta K = W_{\text{net}}$, \ $v_A = 0$}
+  \node[anchor=west,font=\Large] at (0.9,7.0) {$W_g = Mg\,AB\sin\alpha$, \ \ $W_N = W_f = 0$};
+  \WL{6.1}{$K_B - K_A = W_g$, \ \ $K_A = 0$}
+  \NL{5.25}{$K_B = \tfrac{1}{2}Mv_B^2 + \tfrac{1}{2}I\omega_B^2$}
 \end{tikzpicture}
 % 10: (6) solve
 \begin{tikzpicture}\page
   \step{6}{Solve}
   \WL{7.0}{$\tfrac{1}{2}I\omega_B^2 = \tfrac{1}{2}\cdot\tfrac{2}{5}MR^2\cdot\tfrac{v_B^2}{R^2} = \tfrac{1}{5}Mv_B^2$}
-  \WL{6.1}{$\tfrac{7}{10}Mv_B^2 = Mgh$}
+  \WL{6.1}{$\tfrac{7}{10}Mv_B^2 = Mg\,AB\sin\alpha$}
 \end{tikzpicture}
 % 11: (6) the formula
 \begin{tikzpicture}\page
   \step{6}{Solve}
-  \node[font=\LARGE] at (4.7,6.85) {$v_B = \sqrt{\dfrac{10\,gh}{7}}$};
+  \node[font=\LARGE] at (4.7,6.85) {$v_B = \sqrt{\dfrac{10\,g\,AB\sin\alpha}{7}}$};
 \end{tikzpicture}
 % 12: numbers
 \begin{tikzpicture}\page
-  \node[anchor=west,font=\LARGE] at (0.9,5.5) {$v_B = \sqrt{10}$};
+  \node[anchor=west,font=\LARGE] at (0.9,5.5) {$v_B = \sqrt{70/7}$};
 \end{tikzpicture}
 % 13: the result
 \begin{tikzpicture}\page
-  \node[anchor=west,font=\LARGE] (ph) at (0.9,5.5) {\phantom{$v_B = \sqrt{10}$}};
+  \node[anchor=west,font=\LARGE] (ph) at (0.9,5.5) {\phantom{$v_B = \sqrt{70/7}$}};
   \node[anchor=west,font=\LARGE] (eq) at (ph.east) {$\approx$};
   \node[anchor=west,draw=ink,line width=1.4pt,rounded corners=5pt,inner sep=5pt,font=\LARGE] at (eq.east) {$3.2\ \text{m/s}$};
 \end{tikzpicture}
@@ -132,7 +130,7 @@
 \begin{tikzpicture}\page
   \step{7}{Check}
   \WL{7.0}{$K$: \ $\tfrac{5}{7}$ translation, \ $\tfrac{2}{7}$ rotation}
-  \WL{6.15}{$v_B < \sqrt{2gh}$ (sliding block) \checkmark}
+  \WL{6.15}{$v_B < \sqrt{2g\,AB\sin\alpha}$ (sliding) \checkmark}
   \WL{5.3}{$M$ and $R$ cancel: any solid ball \checkmark}
 \end{tikzpicture}
 % 16: the exam sheet

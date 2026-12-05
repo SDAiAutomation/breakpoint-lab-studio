@@ -172,8 +172,6 @@ SYS.rolling_sphere={
     hatch(A[0]-120,B[0]+110,G.yg,true);line(A[0],A[1],B[0],B[1],LW);line(A[0],A[1],A[0],G.yg,LW);
     // A = where the ball starts (a tick under it), its height h above B (dimension on the left)
     const a0=[A[0]+u[0]*G.s0,A[1]+u[1]*G.s0];line(a0[0]-n[0]*14,a0[1]-n[1]*14,a0[0]+n[0]*10,a0[1]+n[1]*10,3);math('A',a0[0]-n[0]*44-u[0]*26,a0[1]-n[1]*44-u[1]*26+16,46);
-    line(A[0]-70,a0[1],a0[0]-8,a0[1],1.6,SUB,[6,5]);
-    arrow(A[0]-50,(a0[1]+G.yg)/2,A[0]-50,a0[1]+2,1.8,INK,14);arrow(A[0]-50,(a0[1]+G.yg)/2,A[0]-50,G.yg-2,1.8,INK,14);math('h',A[0]-82,(a0[1]+G.yg)/2+14,46);
     math('B',B[0]+6,B[1]+52,46);
     c.save();c.lineWidth=2.4;c.strokeStyle=INK;c.beginPath();c.arc(B[0],B[1],78,Math.PI,Math.PI+G.al);c.stroke();c.restore();math('α',B[0]-112,B[1]-14,44);
     // the ball, with a radius mark turning with it (R rides on it)

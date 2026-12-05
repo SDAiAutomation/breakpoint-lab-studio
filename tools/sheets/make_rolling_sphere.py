@@ -20,8 +20,6 @@ FIG = r"""\newcommand{\FIGBASE}{%%
 %(hatch)s
   \draw[line width=2.3pt] %(A)s -- %(B)s; \draw[line width=2.3pt] %(A)s -- (%(Ax).1f,%(yg).1f);
   \draw[line width=1.5pt] %(t0)s -- %(t1)s; \node at %(Alab)s {$A$};
-  \draw[line width=0.8pt,sub,dash pattern=on 3pt off 2pt] (%(hx0).1f,%(ay).1f) -- (%(hx1).1f,%(ay).1f);
-  \draw[dim] (%(hx).1f,%(ay).1f) -- (%(hx).1f,%(yg).1f); \node at (%(hlx).1f,%(hly).1f) {$h$};
   \node at (%(bx).1f,%(by).1f) {$B$}; \draw[line width=1.2pt] %(arc)s; \node at (%(alx).1f,%(aly).1f) {$\alpha$};
   \draw[line width=2.3pt,fill=fill] %(C)s circle (0.48cm); \draw[line width=1.3pt] %(C)s -- (%(Cx).1f,%(Ctop).1f); \fill %(C)s circle (0.05cm);
   \node[sub,font=\large] at (%(rx).1f,%(ry).1f) {$R$};
@@ -44,7 +42,7 @@ def box(pts, col, pad=16):
     return [min(xs) - pad, min(ys) - pad, max(xs) - min(xs) + 2 * pad, max(ys) - min(ys) + 2 * pad, col]
 MARKS = {"ball": box([add((1, C), (-R, (1, 0)), (-R, (0, 1))), add((1, C), (R, (1, 0)), (R, (0, 1)))], "#C0392B"),
          "mg": box([C, (C[0] + 60, C[1] + 120)], "#1B7F43"), "N": box([C, add((1, C), (112, n))], "#2A62A8"),
-         "f": box([P, add((1, P), (-96, u))], "#C0392B"), "h": box([(A[0] - 95, a0[1]), (A[0] - 40, yg)], "#16181C"),
+         "f": box([P, add((1, P), (-96, u))], "#C0392B"), 
          "v": box([o, add((1, o), (90, u)), (o[0] - 150, o[1] + 10)], "#6B3FC4")}
 os.makedirs(os.path.join(HERE, "..", "..", "assets", "sheets", "explainer_08b"), exist_ok=True)
 json.dump(MARKS, open(os.path.join(HERE, "..", "..", "assets", "sheets", "explainer_08b", "marks.json"), "w"), indent=1)
@@ -73,7 +71,7 @@ TEX = r"""%% Explainer 08 (solid sphere rolling without slipping: translational 
 \begin{tikzpicture}\page
   \step{2}{Frame}
   \WL{7.0}{Ground frame, assumed inertial}
-  \WL{6.1}{From $A$ ($v_A = 0$) to $B$: drop $h$}
+  \WL{6.1}{From $A$ ($v_A = 0$) down to $B$}
 \end{tikzpicture}
 %% 5: (3) forces on the figure
 \begin{tikzpicture}\page\FIG
@@ -102,28 +100,28 @@ TEX = r"""%% Explainer 08 (solid sphere rolling without slipping: translational 
 %% 9: (5) energy
 \begin{tikzpicture}\page
   \step{5}{Energy}
-  \WL{7.0}{$W_g = Mgh$, \ $W_N = 0$, \ $W_f = 0$}
-  \WL{6.1}{$\tfrac{1}{2}Mv_B^2 + \tfrac{1}{2}I\omega_B^2 - 0 = Mgh$}
-  \NL{5.25}{$\Delta K = W_{\text{net}}$, \ $v_A = 0$}
+  \node[anchor=west,font=\Large] at (0.9,7.0) {$W_g = Mg\,AB\sin\alpha$, \ \ $W_N = W_f = 0$};
+  \WL{6.1}{$K_B - K_A = W_g$, \ \ $K_A = 0$}
+  \NL{5.25}{$K_B = \tfrac{1}{2}Mv_B^2 + \tfrac{1}{2}I\omega_B^2$}
 \end{tikzpicture}
 %% 10: (6) solve
 \begin{tikzpicture}\page
   \step{6}{Solve}
   \WL{7.0}{$\tfrac{1}{2}I\omega_B^2 = \tfrac{1}{2}\cdot\tfrac{2}{5}MR^2\cdot\tfrac{v_B^2}{R^2} = \tfrac{1}{5}Mv_B^2$}
-  \WL{6.1}{$\tfrac{7}{10}Mv_B^2 = Mgh$}
+  \WL{6.1}{$\tfrac{7}{10}Mv_B^2 = Mg\,AB\sin\alpha$}
 \end{tikzpicture}
 %% 11: (6) the formula
 \begin{tikzpicture}\page
   \step{6}{Solve}
-  \node[font=\LARGE] at (4.7,6.85) {$v_B = \sqrt{\dfrac{10\,gh}{7}}$};
+  \node[font=\LARGE] at (4.7,6.85) {$v_B = \sqrt{\dfrac{10\,g\,AB\sin\alpha}{7}}$};
 \end{tikzpicture}
 %% 12: numbers
 \begin{tikzpicture}\page
-  \node[anchor=west,font=\LARGE] at (0.9,5.5) {$v_B = \sqrt{10}$};
+  \node[anchor=west,font=\LARGE] at (0.9,5.5) {$v_B = \sqrt{70/7}$};
 \end{tikzpicture}
 %% 13: the result
 \begin{tikzpicture}\page
-  \node[anchor=west,font=\LARGE] (ph) at (0.9,5.5) {\phantom{$v_B = \sqrt{10}$}};
+  \node[anchor=west,font=\LARGE] (ph) at (0.9,5.5) {\phantom{$v_B = \sqrt{70/7}$}};
   \node[anchor=west,font=\LARGE] (eq) at (ph.east) {$\approx$};
   \node[anchor=west,draw=ink,line width=1.4pt,rounded corners=5pt,inner sep=5pt,font=\LARGE] at (eq.east) {$3.2\ \text{m/s}$};
 \end{tikzpicture}
@@ -135,7 +133,7 @@ TEX = r"""%% Explainer 08 (solid sphere rolling without slipping: translational 
 \begin{tikzpicture}\page
   \step{7}{Check}
   \WL{7.0}{$K$: \ $\tfrac{5}{7}$ translation, \ $\tfrac{2}{7}$ rotation}
-  \WL{6.15}{$v_B < \sqrt{2gh}$ (sliding block) \checkmark}
+  \WL{6.15}{$v_B < \sqrt{2g\,AB\sin\alpha}$ (sliding) \checkmark}
   \WL{5.3}{$M$ and $R$ cancel: any solid ball \checkmark}
 \end{tikzpicture}
 %% 16: the exam sheet
