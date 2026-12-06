@@ -169,7 +169,7 @@ function liveX(t){const L=LIVE;let x=null,tag=null,press=0,run=false;
     const u=sm(t0+(q.reset?0.3:0),t1,t);x=q.from+(q.to-q.from)*u;run=t<t1;tag=t>=t1?q.tag||null:null;}
   return {x,tag,press,run};}
 function liveRC(t){const L=LIVE,G=L.geom,st=liveX(t);if(st.x==null)return;
-  const X=x=>G.ox+G.gw*x/G.span,Y=u=>G.oy-G.gh*u/G.E,x=st.x,u=G.E*(1-Math.exp(-x)),x0=-Math.log(1-G.U/G.E),on=x<x0-1e-9;
+  const X=x=>G.ox+G.gw*x/G.span,Y=u=>G.oy-G.gh*u/G.E,x=st.x,u=G.E*(1-Math.exp(-x)),x0=-Math.log(1-G.U/G.E),on=x<x0-1e-4;
   // charges moving along the wires while C charges (deterministic: position = charge gained)
   if(st.run){const ph=(1-Math.exp(-x))*G.flow;c.save();c.fillStyle='#6B3FC4';
     for(const path of G.paths){let len=0;const segs=[];for(let i=1;i<path.length;i++){const d=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);segs.push([path[i-1],path[i],len,d]);len+=d;}

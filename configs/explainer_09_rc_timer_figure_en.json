@@ -113,5 +113,7 @@
    "q": "2/3"
   }
  },
- "logo_y": 1402
+ "logo_y": 1402,
+ "cover_question": "How long is the light on?",
+ "cover_bet": "20 s, 22 s or 100 s?"
 }
