@@ -10,10 +10,11 @@
  "watermark": "@BreakpointLabTV",
  "captions": "karaoke",
  "voice": {
-  "engine": "edge",
-  "voice_id": "en-US-AndrewNeural",
-  "speed": 1.08,
-  "pad": 0.2
+  "engine": "take",
+  "take": "voice_take.mp3",
+  "words": "voice_words.json",
+  "voice_id": "wL5XZMjDi4k4GNoG3ZFW",
+  "voice_name": "Miles - Clear Explainer Narrator (ElevenLabs eleven_v4)"
  },
  "music": "assets/music.mp3",
  "sources": [
@@ -43,10 +44,10 @@
    "camera": {
     "preset": "medium",
     "target": "barrel",
-    "zoom": 1.1,
+    "zoom": 1.4,
+    "elev": 6,
     "yaw0": -30,
-    "yaw1": -15,
-    "elev": 6
+    "yaw1": -15
    },
    "anim": [
     {
@@ -83,10 +84,10 @@
    "camera": {
     "preset": "medium",
     "target": "barrel",
-    "zoom": 1.1,
+    "zoom": 1.4,
+    "elev": 6,
     "yaw0": -15,
-    "yaw1": -5,
-    "elev": 6
+    "yaw1": -5
    },
    "anim": [
     {
@@ -143,7 +144,7 @@
     "preset": "medium",
     "target": "lid",
     "follow": true,
-    "zoom": 2.2,
+    "zoom": 3.0,
     "elev": 2
    },
    "anim": [
@@ -199,8 +200,7 @@
     "preset": "low_up",
     "target": "lid",
     "follow": true,
-    "zoom": 1.3,
-    "elev": 6
+    "zoom": 2.0
    },
    "anim": [
     {
@@ -240,10 +240,10 @@
    "camera": {
     "preset": "medium",
     "target": "barrel",
-    "zoom": 1.1,
+    "zoom": 1.4,
+    "elev": 6,
     "yaw0": 20,
-    "yaw1": 0,
-    "elev": 6
+    "yaw1": 0
    },
    "anim": [
     {
@@ -289,13 +289,25 @@
    "camera": {
     "preset": "medium",
     "target": "engine_chamber",
-    "zoom": 1.04,
+    "zoom": 1.7,
     "offset": [
      0,
      0,
-     -0.4
+     -0.3
     ],
-    "elev": 6
+    "elev": 6,
+    "shots": [
+     {
+      "at": "piston",
+      "target": "engine_piston",
+      "zoom": 1.3,
+      "offset": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
    },
    "anim": [
     {
@@ -344,11 +356,11 @@
    "camera": {
     "preset": "medium",
     "target": "engine_chamber",
-    "zoom": 1.04,
+    "zoom": 1.7,
     "offset": [
      0,
      0,
-     -0.4
+     -0.5
     ],
     "elev": 6
    },
@@ -395,13 +407,25 @@
    "camera": {
     "preset": "medium",
     "target": "engine",
+    "zoom": 1.0,
     "offset": [
      0,
      0,
-     -0.18
+     -0.11
     ],
-    "zoom": 0.61,
-    "elev": 6
+    "elev": 6,
+    "shots": [
+     {
+      "at": "crank",
+      "target": "engine_crank",
+      "zoom": 1.2,
+      "offset": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
    },
    "anim": [
     {
@@ -463,12 +487,12 @@
    "camera": {
     "preset": "orbit",
     "target": "engine",
+    "zoom": 1.0,
     "offset": [
      0,
      0,
-     -0.18
+     -0.11
     ],
-    "zoom": 0.61,
     "elev": 6
    },
    "anim": [
@@ -515,13 +539,35 @@
    "camera": {
     "preset": "medium",
     "target": "engine",
+    "zoom": 1.0,
     "offset": [
      0,
      0,
-     -0.18
+     -0.11
     ],
-    "zoom": 0.65,
-    "elev": 6
+    "elev": 6,
+    "shots": [
+     {
+      "at": "flywheel",
+      "target": "engine_flywheel",
+      "zoom": 1.0,
+      "offset": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "at": "spinning",
+      "target": "engine",
+      "zoom": 1.0,
+      "offset": [
+       0,
+       0,
+       -0.11
+      ]
+     }
+    ]
    },
    "anim": [
     {
@@ -575,12 +621,12 @@
    "camera": {
     "preset": "medium",
     "target": "engine",
+    "zoom": 1.0,
     "offset": [
      0,
      0,
-     -0.18
+     -0.11
     ],
-    "zoom": 0.65,
     "elev": 6
    },
    "anim": [
@@ -623,14 +669,26 @@
    ],
    "camera": {
     "preset": "medium",
-    "target": "engine_top",
-    "zoom": 0.8,
+    "target": "engine",
+    "zoom": 1.0,
     "offset": [
      0,
      0,
-     -0.5
+     -0.11
     ],
-    "elev": 6
+    "elev": 6,
+    "shots": [
+     {
+      "at": "valve",
+      "target": "engine_intake",
+      "zoom": 1.2,
+      "offset": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
    },
    "anim": [
     {
@@ -710,12 +768,12 @@
    ],
    "camera": {
     "preset": "medium",
-    "target": "engine_top",
-    "zoom": 0.8,
+    "target": "engine",
+    "zoom": 1.0,
     "offset": [
      0,
      0,
-     -0.5
+     -0.11
     ],
     "elev": 6
    },
@@ -768,12 +826,12 @@
    ],
    "camera": {
     "preset": "medium",
-    "target": "engine_top",
-    "zoom": 0.8,
+    "target": "engine",
+    "zoom": 1.0,
     "offset": [
      0,
      0,
-     -0.5
+     -0.11
     ],
     "elev": 6
    },
@@ -828,14 +886,36 @@
    ],
    "camera": {
     "preset": "medium",
-    "target": "engine_top",
-    "zoom": 0.8,
+    "target": "engine",
+    "zoom": 1.0,
     "offset": [
      0,
      0,
-     -0.5
+     -0.11
     ],
-    "elev": 6
+    "elev": 6,
+    "shots": [
+     {
+      "at": "spark",
+      "target": "engine_plug",
+      "zoom": 1.5,
+      "offset": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "at": "blast",
+      "target": "engine",
+      "zoom": 1.0,
+      "offset": [
+       0,
+       0,
+       -0.11
+      ]
+     }
+    ]
    },
    "tag": "3 · Power",
    "anim": [
@@ -907,14 +987,36 @@
    ],
    "camera": {
     "preset": "medium",
-    "target": "engine_top",
-    "zoom": 0.8,
+    "target": "engine",
+    "zoom": 1.0,
     "offset": [
      0,
      0,
-     -0.5
+     -0.11
     ],
-    "elev": 6
+    "elev": 6,
+    "shots": [
+     {
+      "at": "valve",
+      "target": "engine_exhaust",
+      "zoom": 1.2,
+      "offset": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "at": "pushes",
+      "target": "engine",
+      "zoom": 1.0,
+      "offset": [
+       0,
+       0,
+       -0.11
+      ]
+     }
+    ]
    },
    "tag": "4 · Exhaust",
    "anim": [
@@ -975,12 +1077,12 @@
    ],
    "camera": {
     "preset": "orbit",
-    "target": "engine_top",
-    "zoom": 0.8,
+    "target": "engine",
+    "zoom": 1.0,
     "offset": [
      0,
      0,
-     -0.5
+     -0.11
     ],
     "elev": 6
    },
@@ -1025,14 +1127,26 @@
    ],
    "camera": {
     "preset": "medium",
-    "target": "engine_top",
-    "zoom": 1.05,
+    "target": "engine",
+    "zoom": 1.0,
     "offset": [
      0,
      0,
-     -0.5
+     -0.11
     ],
-    "elev": 6
+    "elev": 6,
+    "shots": [
+     {
+      "at": "springs",
+      "target": "engine_spring",
+      "zoom": 1.6,
+      "offset": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
    },
    "anim": [
     {
@@ -1093,14 +1207,36 @@
    ],
    "camera": {
     "preset": "medium",
-    "target": "engine_top",
-    "zoom": 0.8,
+    "target": "engine",
+    "zoom": 1.0,
     "offset": [
      0,
      0,
-     -0.5
+     -0.11
     ],
-    "elev": 6
+    "elev": 6,
+    "shots": [
+     {
+      "at": "camshafts",
+      "target": "engine_cam_in",
+      "zoom": 1.8,
+      "offset": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "at": "one",
+      "target": "engine",
+      "zoom": 1.0,
+      "offset": [
+       0,
+       0,
+       -0.11
+      ]
+     }
+    ]
    },
    "anim": [
     {
@@ -1162,12 +1298,12 @@
    "camera": {
     "preset": "orbit",
     "target": "engine",
+    "zoom": 1.0,
     "offset": [
      0,
      0,
-     -0.18
+     -0.11
     ],
-    "zoom": 0.68,
     "elev": 6
    },
    "anim": [
@@ -1210,15 +1346,15 @@
    "camera": {
     "preset": "medium",
     "target": "engine",
+    "zoom": 1.0,
     "offset": [
      0,
      0,
-     -0.18
+     -0.11
     ],
+    "elev": 6,
     "yaw0": -35,
-    "yaw1": -15,
-    "zoom": 0.68,
-    "elev": 6
+    "yaw1": -15
    },
    "anim": [
     {
@@ -1267,15 +1403,15 @@
    "camera": {
     "preset": "medium",
     "target": "engine",
+    "zoom": 1.15,
     "offset": [
      0,
      0,
-     -0.18
+     -0.11
     ],
-    "zoom": 0.78,
+    "elev": 6,
     "yaw0": 25,
-    "yaw1": 5,
-    "elev": 6
+    "yaw1": 5
    },
    "anim": [
     {

@@ -110,6 +110,49 @@ def silence(path, dur):
                     "-t", f"{dur:.3f}", "-c:a", "libmp3lame", "-q:a", "6", path], check=True)
 
 
+def norm(w):
+    return re.sub(r"[^a-z0-9]", "", w.lower())
+
+
+def split_take(proj, project, vdir):
+    """Une seule prise pour toute la narration (ex. générée par ElevenLabs depuis Claude) :
+    voice.take = mp3 de la prise, voice.words = JSON [{text,start,end}] (horodatage mot à mot).
+    Découpe la prise en un fichier par beat, au milieu du silence entre deux phrases."""
+    voice = proj["voice"]
+    take = os.path.join(project, voice["take"])
+    if not os.path.exists(take):
+        sys.exit(f"prise introuvable : {take} (la télécharger avant, ex. input voice_url du workflow)")
+    with open(os.path.join(project, voice["words"])) as fh:
+        words = [w for w in json.load(fh) if w.get("type", "word") == "word"]
+    total = probe(take)
+    i, spans = 0, []
+    for b in proj["beats"]:
+        toks = [norm(t) for t in b.get("text", "").split() if norm(t)]
+        first = i
+        for t in toks:
+            while i < len(words) and norm(words[i]["text"]) != t:
+                i += 1
+            if i >= len(words):
+                sys.exit(f"{b['id']} : mot '{t}' introuvable dans la prise")
+            i += 1
+        spans.append((first, i - 1))
+    cuts = [0.0]
+    for (a0, a1), (b0, _) in zip(spans, spans[1:]):
+        cuts.append((words[a1]["end"] + words[b0]["start"]) / 2)
+    cuts.append(min(total, words[spans[-1][1]]["end"] + 0.8))
+    beats, t = {}, 0.0
+    for k, b in enumerate(proj["beats"]):
+        s0, s1 = cuts[k], cuts[k + 1]
+        path = os.path.join(vdir, b["id"] + ".mp3")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s0:.3f}", "-to", f"{s1:.3f}", "-i", take,
+                        "-c:a", "libmp3lame", "-q:a", "2", path], check=True)
+        a0, a1 = spans[k]
+        ws = [{"w": w["text"], "s": round(w["start"] - s0, 3), "e": round(w["end"] - s0, 3)} for w in words[a0:a1 + 1]]
+        beats[b["id"]] = {"start": round(s0, 3), "dur": round(s1 - s0, 3), "speech": round(s1 - s0, 3),
+                          "audio": os.path.relpath(path, project), "hash": "take", "words": ws}
+    return beats, cuts[-1]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("project")
@@ -129,6 +172,12 @@ def main():
         with open(tpath) as fh:
             old = json.load(fh).get("beats", {})
 
+    if engine == "take":
+        beats, t = split_take(proj, a.project, vdir)
+        with open(tpath, "w") as fh:
+            json.dump({"engine": engine, "total": round(t, 3), "beats": beats}, fh, indent=1)
+        print(f"prise découpée : {t:.1f} s ({len(beats)} beats)")
+        return
     beats, t = {}, 0.0
     for b in proj["beats"]:
         text = b.get("text", "").strip()
