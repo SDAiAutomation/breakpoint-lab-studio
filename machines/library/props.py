@@ -252,7 +252,7 @@ def make_piston_cylinder(ctx, name, pos=(0, 0, 0), bore=0.5, stroke=0.8, rot_z=0
     r = _root(ctx, name, pos, rot_z)
     crank_r = stroke / 2
     rod_len = stroke * 1.8
-    glass = M("glass", "white", rough=0.05, alpha=0.18)
+    glass = M("glass", (0.55, 0.62, 0.70), rough=0.0, alpha=0.09)
     steel = M("piston_steel", "steel", metal=0.9, rough=0.25)
     dark = M("crank_dark", "steel_dark", metal=0.8, rough=0.4)
     top_dead = crank_r + rod_len
