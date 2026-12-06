@@ -3,7 +3,7 @@ import math
 import random
 import bpy
 
-from core import material as M, box, cyl, srgb, PALETTE
+from core import material as M, box, cyl, srgb, PALETTE, brick_material
 from props import make_cone
 
 
@@ -101,6 +101,71 @@ def set_studio_dark(ctx, **_):
     _world_gradient(top=(0.01, 0.01, 0.012), horizon=(0.05, 0.045, 0.05))
     _area("key", (3, -4, 5), 900, 4, (math.radians(45), 0, math.radians(35)))
     _area("warm", (-4, -1, 1), 300, 3, (math.radians(80), 0, math.radians(-75)))
+
+
+def _world_clouds():
+    """Ciel bleu vif + nuages blancs procéduraux (comme une photo de ciel d'été)."""
+    w = bpy.data.worlds.get("sky_world") or bpy.data.worlds.new("sky_world")
+    bpy.context.scene.world = w
+    w.use_nodes = True
+    nt = w.node_tree
+    nt.nodes.clear()
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    grad = nt.nodes.new("ShaderNodeValToRGB")
+    grad.color_ramp.elements[0].position = 0.5
+    grad.color_ramp.elements[0].color = srgb((0.62, 0.78, 0.95))
+    grad.color_ramp.elements[1].position = 0.75
+    grad.color_ramp.elements[1].color = srgb((0.16, 0.45, 0.88))
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    mr.inputs["From Min"].default_value = -1
+    mr.inputs["From Max"].default_value = 1
+    # nuages : bruit étiré sur la direction de vue, seuil doux
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (1.0, 1.0, 3.0)
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 2.2
+    noise.inputs["Detail"].default_value = 8.0
+    noise.inputs["Roughness"].default_value = 0.6
+    cr = nt.nodes.new("ShaderNodeValToRGB")
+    cr.color_ramp.elements[0].position = 0.52
+    cr.color_ramp.elements[0].color = (0, 0, 0, 1)
+    cr.color_ramp.elements[1].position = 0.68
+    cr.color_ramp.elements[1].color = (1, 1, 1, 1)
+    horizon = nt.nodes.new("ShaderNodeMapRange")       # pas de nuages sous l'horizon
+    horizon.inputs["From Min"].default_value = 0.02
+    horizon.inputs["From Max"].default_value = 0.15
+    mul = nt.nodes.new("ShaderNodeMath")
+    mul.operation = "MULTIPLY"
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix_a, mix_b = [i for i in mix.inputs if i.type == "RGBA"][:2]
+    mix_out = [o for o in mix.outputs if o.type == "RGBA"][0]
+    mix_b.default_value = srgb((0.98, 0.98, 1.0))
+    bg = nt.nodes.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = 1.0
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    L = nt.links.new
+    L(tc.outputs["Generated"], sep.inputs[0])
+    L(sep.outputs["Z"], mr.inputs["Value"])
+    L(mr.outputs["Result"], grad.inputs["Fac"])
+    L(tc.outputs["Generated"], mp.inputs["Vector"])
+    L(mp.outputs["Vector"], noise.inputs["Vector"])
+    L(noise.outputs["Fac"], cr.inputs["Fac"])
+    L(sep.outputs["Z"], horizon.inputs["Value"])
+    L(cr.outputs["Color"], mul.inputs[0])
+    L(horizon.outputs["Result"], mul.inputs[1])
+    L(mul.outputs["Value"], mix.inputs["Factor"])
+    L(grad.outputs["Color"], mix_a)
+    L(mix_out, bg.inputs["Color"])
+    L(bg.outputs["Background"], out.inputs["Surface"])
+
+
+def set_sky(ctx, **_):
+    """Ciel d'été + sol de pavés gris clair (style « explainer 3D » lumineux)."""
+    _world_clouds()
+    _sun(energy=4.0, elev=55, azim=40, angle=2.0)
+    box("ground", (400, 400, 1), (0, 0, -0.5), brick_material("paving"))
 
 
 SETS = {k[4:]: v for k, v in globals().items() if k.startswith("set_")}

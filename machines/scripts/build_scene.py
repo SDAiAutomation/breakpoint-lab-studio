@@ -20,9 +20,13 @@ sys.path.insert(0, HERE)
 from core import Ctx  # noqa: E402
 from sets import SETS  # noqa: E402
 from props import PROPS  # noqa: E402
+from props_v2 import PROPS as PROPS_V2  # noqa: E402
 from anims import ANIMS  # noqa: E402
 from camera import setup_camera  # noqa: E402
 from common import load_project, beat_durations  # noqa: E402
+
+
+PROPS.update(PROPS_V2)
 
 
 def parse():
@@ -120,7 +124,7 @@ def build_beat(beat, proj, n, args, out_dir):
     bpy.ops.render.render(animation=True)
 
     # position écran des ancres utilisées par les étiquettes (x,y en 0..1, y vers le bas)
-    wanted = {lab["anchor"] for lab in beat.get("labels", []) if lab.get("anchor")}
+    wanted = {lab["anchor"] for lab in beat.get("labels", []) + beat.get("arrows", []) if lab.get("anchor")}
     anchors = {}
     cam = scene.camera
     for name in wanted:

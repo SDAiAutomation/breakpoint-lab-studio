@@ -4,6 +4,8 @@ Unités : mètres, z vers le haut, sol à z = 0. Temps des anims : fractions du 
 
 ## Décors (`set`)
 
+`sky` (style v2, recommandé) : ciel d'été à nuages + sol de pavés gris clair.
+
 | set | Description |
 |---|---|
 | `site` | Chantier : sable, ciel, barrière à l'horizon, plots, cônes |
@@ -73,3 +75,21 @@ Unités : mètres, z vers le haut, sol à z = 0. Temps des anims : fractions du 
 | `tag` | `"Exploded view"`, `"Slow motion"`, `"Cutaway"` |
 | `sfx` | `{"file": "assets/sfx/impact.wav", "at": 0.55, "gain": -6}` |
 | `duration` | force la durée (s) au lieu de la voix |
+
+## Style v2 (`props_v2.py`)
+
+| type | Paramètres | Ancres / pièces animables |
+|---|---|---|
+| `barrel` | radius, height, cut, bottom | `<name>`, `_top`, `_inside` |
+| `lid` | radius, height (couvercle à rainures = futur piston) | `<name>` |
+| `firecracker` | length, radius | `<name>`, `_fuse` |
+| `fire_burst` | radius, count (caché : anim `flash`) | `<name>` |
+| `arrow3d` | length, rot, color | `<name>` |
+| `engine_v2` | parts (barrel, piston, rod, crank, flywheel, valves, springs, cams, plug, ports, gas) | ancres `_piston _chamber _crank _flywheel _intake _exhaust _spring _cam_in _cam_ex _plug _top` ; pièces pour `fly_in` : `_piston _rod _crank _fly _intake _exhaust _port_in _port_ex _spring_in _spring_ex _cam_in _cam_ex _plug_g` |
+
+Anims v2 : `fly_in` (target, dx, dy, dz, rx, ry, rz, t0, t1, ease, hide_before) — la pièce arrive en volant ;
+`fly_out` (target, dx, dy, dz, rx, ry, rz, t0, t1) — elle s'envole. `four_stroke` sur `engine_v2` anime aussi
+les cames (demi-vitesse) et les gaz (vert = mélange, brun = brûlés).
+
+Habillage v2 : `"captions": "karaoke"` dans le projet (1-3 mots à la fois, calés sur la voix) ;
+`arrows: [{"anchor": "...", "from": "right|left|up|down|up_left|…", "t0": 0.3}]` = flèche jaune qui pointe.

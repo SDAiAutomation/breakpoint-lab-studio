@@ -206,8 +206,13 @@ def anim_four_stroke(ctx, target, cycles=1.0, phase=0.0, t0=0.0, t1=1.0, spark=T
     m = ctx.meta[target]
     f0, f1 = ctx.frames(t0, t1)
     span = 720.0 * cycles
-    fuel_tr = ctx.scale_track(m["fuel"])
-    smoke_tr = ctx.scale_track(m["smoke"])
+    fuel_tr = ctx.scale_track(m["fuel"]) if m.get("fuel") is not None else None
+    smoke_tr = ctx.scale_track(m["smoke"]) if m.get("smoke") is not None else None
+    gas = None
+    if m.get("gas_fresh") is not None:
+        gas = (ctx.scale_track(m["gas_fresh"]), ctx.scale3_track(m["gas_fresh"]),
+               ctx.scale_track(m["gas_burnt"]), ctx.scale3_track(m["gas_burnt"]))
+    cams = [(ctx.rot_track(c), th0) for c, th0 in m.get("cams", [])]
     flash_tr = ctx.scale_track(m["flash"])
     in_tr = ctx.loc_track(m["intake"])
     ex_tr = ctx.loc_track(m["exhaust"])
@@ -222,10 +227,24 @@ def anim_four_stroke(ctx, target, cycles=1.0, phase=0.0, t0=0.0, t1=1.0, spark=T
             in_tr[f] += Vector((0, 0, -lift * math.sin(math.pi * c / 180)))
         if c >= 540:
             ex_tr[f] += Vector((0, 0, -lift * math.sin(math.pi * (c - 540) / 180)))
-        if "fuel" in show:
+        if "fuel" in show and fuel_tr is not None:
             fuel_tr[f] = (min(1.0, c / 90) if c < 360 else 0.0)
-        if "smoke" in show:
+        if "smoke" in show and smoke_tr is not None:
             smoke_tr[f] = (1.0 if 360 <= c < 540 else (max(0.0, 1 - (c - 540) / 180) if c >= 540 else 0.0))
+        for tr, th0 in cams:
+            tr[f][1] += math.radians(th0 + deg / 2)
+        if gas is not None:
+            r_, l_ = m["r"], m["l"]
+            th = math.radians(deg)
+            px = r_ * math.sin(th)
+            zp = r_ * math.cos(th) + math.sqrt(max(0.0, l_ * l_ - px * px))
+            hgt = max(0.02, m["zh"] - (zp + m["ptop"]))
+            f_s, f_3, b_s, b_3 = gas
+            fresh = "fuel" in show and c < 360
+            f_s[f] = 1.0 if fresh else 0.0
+            b_s[f] = 1.0 if ("smoke" in show and c >= 360) else 0.0
+            f_3[f] = Vector((1, 1, hgt))
+            b_3[f] = Vector((1, 1, hgt))
         # étincelle : quand on franchit 360° (mod 720)
         if spark and prev is not None:
             a, b = (prev - 360) % 720, (deg - 360) % 720
@@ -246,6 +265,41 @@ def anim_shake(ctx, at=(0.5,), amp=0.05, **_):
             if fc + k < ctx.n:
                 a = amp * (1 - k / 8)
                 ctr[fc + k] += Vector((rnd.uniform(-a, a), 0, rnd.uniform(-a, a)))
+
+
+def anim_fly_in(ctx, target, dx=0.0, dy=0.0, dz=3.0, rx=0.0, ry=0.0, rz=0.0, t0=0.0, t1=0.4, hide_before=True,
+                ease="out", **_):
+    """La pièce arrive en volant depuis un décalage (dx,dy,dz) en tournant (rx,ry,rz en degrés)
+    et se pose à sa place à t1. Cachée avant t0 si hide_before."""
+    f0, f1 = ctx.frames(t0, t1)
+    e = EASES[ease]
+    d = Vector((dx, dy, dz))
+    rot = Vector((math.radians(rx), math.radians(ry), math.radians(rz)))
+    for o in _targets(ctx, target):
+        lt, rt = ctx.loc_track(o), ctx.rot_track(o)
+        st = ctx.scale_track(o) if hide_before else None
+        for f in range(ctx.n):
+            p = 0 if f < f0 else (1 if f > f1 else (f - f0) / max(1, f1 - f0))
+            k = 1 - e(p)
+            lt[f] += d * k
+            rt[f] += rot * k
+            if st is not None and f < f0:
+                st[f] = 0.0
+
+
+def anim_fly_out(ctx, target, dx=0.0, dy=0.0, dz=12.0, rx=0.0, ry=0.0, rz=0.0, t0=0.0, t1=0.6, ease="in", **_):
+    """La pièce s'envole (ex. couvercle projeté dans le ciel) : départ lent puis accélération."""
+    f0, f1 = ctx.frames(t0, t1)
+    e = EASES[ease] if ease != "blast" else EASES["out"]
+    d = Vector((dx, dy, dz))
+    rot = Vector((math.radians(rx), math.radians(ry), math.radians(rz)))
+    for o in _targets(ctx, target):
+        lt, rt = ctx.loc_track(o), ctx.rot_track(o)
+        for f in range(ctx.n):
+            p = 0 if f < f0 else (f - f0) / max(1, f1 - f0)
+            k = e(min(p, 1.0)) + max(0.0, p - 1.0)       # continue au-delà de t1
+            lt[f] += d * k
+            rt[f] += rot * k
 
 
 ANIMS = {k[5:]: v for k, v in globals().items() if k.startswith("anim_")}
