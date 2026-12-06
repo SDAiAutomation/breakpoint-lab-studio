@@ -155,7 +155,7 @@
    "gap": 0.002,
    "layer": "text",
    "clear": true,
-   "hold": 0.8,
+   "hold": 1.6,
    "step": 6,
    "highlight": [
     "hoop"
@@ -166,15 +166,16 @@
    "gap": 0.002,
    "layer": "text",
    "clear": true,
-   "hold": 0.8,
+   "hold": 1.8,
    "step": 6
   },
   {
    "svg": "../assets/sheets/explainer_10/sol_12.svg",
    "gap": 0.002,
    "layer": "text",
-   "hold": 0.4,
-   "step": 6
+   "hold": 0.8,
+   "step": 6,
+   "clear": true
   },
   {
    "svg": "../assets/sheets/explainer_10/sol_13.svg",

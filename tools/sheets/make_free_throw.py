@@ -100,23 +100,26 @@ TEX = r"""%% Explainer 10 (basketball free throw, Bac 2024 Métropole J2 Exo 1).
   \NL{6.05}{that is for a hoop at hand height}
   \NL{5.3}{here it is $0.75$ m higher: too short}
 \end{tikzpicture}
-%% 10: (6) solve
+%% 10: (6) solve: the perfect shot's condition, written with y(x)
 \begin{tikzpicture}\page
   \step{6}{Solve}
   \WL{7.0}{Perfect shot: \ $y(L) = H_a$}
+  \node[font=\Large] at (4.7,5.85) {$H_a = -\dfrac{g\,L^2}{2v_0^2\cos^2\alpha} + L\tan\alpha + H_m$};
 \end{tikzpicture}
-%% 11: (6) the formula
+%% 11: (6) isolate v0^2
 \begin{tikzpicture}\page
   \step{6}{Solve}
-  \node[font=\Large] at (4.7,6.65) {$v_0 = \sqrt{\dfrac{g\,L^2}{2\cos^2\!\alpha\,\left(L\tan\alpha + H_m - H_a\right)}}$};
+  \node[font=\Large] at (4.7,6.85) {$\dfrac{g\,L^2}{2v_0^2\cos^2\alpha} = L\tan\alpha + H_m - H_a$};
+  \node[font=\Large] at (4.7,5.6) {$v_0^2 = \dfrac{g\,L^2}{2\cos^2\!\alpha\,\left(L\tan\alpha + H_m - H_a\right)}$};
 \end{tikzpicture}
 %% 12: numbers
 \begin{tikzpicture}\page
-  \node[anchor=west,font=\LARGE] at (0.9,5.45) {$v_0 = \sqrt{53.0}$};
+  \step{6}{Solve}
+  \node[font=\Large] at (4.7,6.85) {$v_0^2 = \dfrac{9.8 \times 4.6^2}{2\cos^2 49.5^\circ \times 4.64} = 53.0$};
 \end{tikzpicture}
 %% 13: the result
 \begin{tikzpicture}\page
-  \node[anchor=west,font=\LARGE] (ph) at (0.9,5.45) {\phantom{$v_0 = \sqrt{53.0}$}};
+  \node[anchor=west,font=\LARGE] (ph) at (0.9,5.55) {$v_0 = \sqrt{53.0}$};
   \node[anchor=west,font=\LARGE] (eq) at (ph.east) {$\approx$};
   \node[anchor=west,draw=ink,line width=1.4pt,rounded corners=5pt,inner sep=5pt,font=\LARGE] at (eq.east) {$7.3\ \text{m/s}$};
 \end{tikzpicture}
