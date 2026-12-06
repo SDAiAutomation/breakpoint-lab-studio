@@ -114,9 +114,9 @@ def _world_clouds():
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     grad = nt.nodes.new("ShaderNodeValToRGB")
     grad.color_ramp.elements[0].position = 0.5
-    grad.color_ramp.elements[0].color = srgb((0.62, 0.78, 0.95))
-    grad.color_ramp.elements[1].position = 0.75
-    grad.color_ramp.elements[1].color = srgb((0.16, 0.45, 0.88))
+    grad.color_ramp.elements[0].color = srgb((0.50, 0.70, 0.95))
+    grad.color_ramp.elements[1].position = 0.65
+    grad.color_ramp.elements[1].color = srgb((0.10, 0.40, 0.88))
     mr = nt.nodes.new("ShaderNodeMapRange")
     mr.inputs["From Min"].default_value = -1
     mr.inputs["From Max"].default_value = 1

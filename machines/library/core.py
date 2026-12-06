@@ -78,8 +78,8 @@ PALETTE = {
     "gas_fresh2": (0.10, 0.55, 0.45),
     "gas_burnt": (0.55, 0.30, 0.12),
     "gas_burnt2": (0.30, 0.15, 0.06),
-    "paving": (0.80, 0.80, 0.79),
-    "mortar": (0.66, 0.66, 0.66),
+    "paving": (0.74, 0.74, 0.73),
+    "mortar": (0.58, 0.58, 0.58),
     "cracker": (0.88, 0.08, 0.10),
 }
 
@@ -122,7 +122,7 @@ def brick_material(name, c1="paving", c2="mortar", scale=0.6):
     mp.inputs["Scale"].default_value = (scale, scale * 2.0, scale)
     br = nt.nodes.new("ShaderNodeTexBrick")
     br.inputs["Color1"].default_value = srgb(PALETTE[c1])
-    br.inputs["Color2"].default_value = srgb((0.76, 0.76, 0.75))
+    br.inputs["Color2"].default_value = srgb((0.70, 0.70, 0.69))
     br.inputs["Mortar"].default_value = srgb(PALETTE[c2])
     br.inputs["Mortar Size"].default_value = 0.015
     nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])

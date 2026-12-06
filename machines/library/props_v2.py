@@ -101,17 +101,18 @@ def make_firecracker(ctx, name, pos=(0, 0, 0), length=1.0, radius=0.12, **_):
     return r
 
 
-def make_fire_burst(ctx, name, pos=(0, 0, 0), radius=0.5, count=70, **_):
+def make_fire_burst(ctx, name, pos=(0, 0, 0), radius=0.5, count=140, **_):
     """Gerbe de feu + éclats (cachée : la jouer avec l'anim `flash`)."""
     r = _root(ctx, name, pos)
     rnd = random.Random(3)
-    mats = [M("burst_yellow", (1.0, 0.85, 0.3), emit=18.0), M("burst_orange", "fire", emit=12.0),
-            M("burst_red", (0.9, 0.15, 0.05), emit=6.0), M("burst_soot", (0.06, 0.05, 0.05), rough=0.9)]
+    mats = [M("burst_yellow", (1.0, 0.80, 0.20), emit=25.0), M("burst_orange", (1.0, 0.45, 0.05), emit=18.0),
+            M("burst_orange", (1.0, 0.45, 0.05), emit=18.0), M("burst_red", (0.85, 0.12, 0.03), emit=8.0),
+            M("burst_soot", (0.06, 0.05, 0.05), rough=0.9)]
     for i in range(count):
         a, e = rnd.uniform(0, 2 * math.pi), rnd.uniform(-0.2, 1.2)
         d = radius * rnd.uniform(0.15, 1.0)
         p = (math.cos(a) * math.cos(e) * d, math.sin(a) * math.cos(e) * d, abs(math.sin(e)) * d * 0.8)
-        sphere(name + f"_p{i}", rnd.uniform(0.03, 0.09) * radius / 0.5, p, mats[i % 4], r, sub=1)
+        sphere(name + f"_p{i}", rnd.uniform(0.03, 0.11) * radius / 0.5, p, mats[i % 5], r, sub=1)
     tr = ctx.scale_track(r)
     for i in range(len(tr)):
         tr[i] = 0.0
@@ -204,16 +205,21 @@ def make_engine_v2(ctx, name, pos=(0, 0, 0), stroke=0.8, bore=0.5, parts=ALL_PAR
             box(name + f"_{key}_lobe_mid", (0.12, 0.14, 0.14), (0.06, 0, 0), _metal("v2_cam", "steel", 0.25), cam)
         pg = ctx.reg(name + f"_port_{key[:2]}", empty(name + f"_port_{key[:2]}", (0, 0, 0), r))
         if "ports" in parts:
+            # coude lisse : quart de tore (rayon 0.55) coupé en deux (vue en coupe)
             pipe = _metal("v2_pipe", (0.72, 0.73, 0.75), 0.3)
-            cutter = _cutter(name + f"_{key}_pcut", pg, (3, 2, 3), (side * (vx + 0.6), -1.0, zh + 1.0))
-            pts = [Vector((side * (vx + 0.55 - 0.55 * math.cos(a)), 0, zh + 0.12 + 0.55 * math.sin(a)))
-                   for a in ((math.pi / 2) * k / 7 for k in range(8))]
-            for k in range(len(pts) - 1):
-                seg = rod(name + f"_{key}_pipe{k}", pts[k], pts[k + 1], 0.16, pipe, pg, verts=32)
-                _cut(seg, cutter)
-            flange = cyl(name + f"_{key}_flange", 0.22, 0.05, tuple(pts[-1] + Vector((side * 0.02, 0, 0))), pipe, pg,
-                         verts=32, rot=(0, math.pi / 2, 0))
-            _cut(flange, cutter)
+            Rb, rp = 0.55, 0.16
+            cx, cz = side * (vx + Rb), zh + 0.12
+            elbow = torus(name + f"_{key}_elbow", Rb, rp, (cx, 0, cz), pipe, pg, rot=(math.pi / 2, 0, 0))
+            elbow.data.update()
+            # garde seulement le quart côté soupape et au-dessus du centre, puis retire la moitié avant
+            _cut(elbow, _cutter(name + f"_{key}_c1", pg, (3, 3, 2), (cx, 0, cz - 1.0)))
+            _cut(elbow, _cutter(name + f"_{key}_c2", pg, (2, 3, 3), (cx + side * 1.0, 0, cz)))
+            _cut(elbow, _cutter(name + f"_{key}_c3", pg, (4, 2, 4), (cx, -1.0, cz)))
+            stub = cyl(name + f"_{key}_stub", rp, 0.14, (side * vx, 0, zh + 0.06), pipe, pg, verts=32)
+            _cut(stub, _cutter(name + f"_{key}_c4", pg, (1, 1, 1), (side * vx, -0.5, zh + 0.06)))
+            flange = cyl(name + f"_{key}_flange", 0.22, 0.05, (cx + side * 0.01, 0, cz + Rb), pipe, pg, verts=32,
+                         rot=(0, math.pi / 2, 0))
+            _cut(flange, _cutter(name + f"_{key}_c5", pg, (1, 1, 1), (cx, -0.5, cz + Rb)))
     plug = ctx.reg(name + "_plug_g", empty(name + "_plug_g", (0, 0, zh), r))
     if "plug" in parts:
         ceramic = M("v2_ceramic", (0.95, 0.94, 0.9), rough=0.25)
