@@ -1,0 +1,256 @@
+{
+ "id": "explainer-10-free-throw-solution-en",
+ "engine": "handwrite",
+ "series": "BREAKPOINT LAB · EXPLAINER 10 · SOLUTION",
+ "handle": "@BreakpointLabTV",
+ "tail": 0.6,
+ "source": "Bac 2024 Métropole (day 2), Exercise 1 'Autour du basket-ball' · projectile motion, Newton's 2nd law",
+ "caption": "Exam trap 🏀 Free throw: what launch speed for a swish? A, B or C? Comment your bet before the solution 👇 #physics #basketball #studytok",
+ "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+ "keywords": "physics, projectile motion, free throw, basketball, Newton's second law, trajectory, exam revision, bac",
+ "description": [
+  "Real exam exercise (Bac 2024, France, Métropole day 2): a basketball free throw. The ball leaves the hand at 2.30 m, the rim's centre is 3.05 m high and 4.6 m away, launch angle 49.5°, g = 9.8 m/s², no air. What launch speed for a perfect shot (the ball's centre through the rim's centre)?",
+  "Only the weight acts, so a_x = 0 and a_y = −g: x = v₀cos α·t and y = −½gt² + v₀sin α·t + H_m, so the trajectory is y = −gx²/(2v₀²cos²α) + x tan α + H_m. A perfect shot means y(L) = H_a: v₀ = √(gL²/(2cos²α(L tan α + H_m − H_a))) ≈ 7.3 m/s (answer B). The trap: the range formula √(gL/sin 2α) = 6.8 m/s assumes the hoop is at hand height; it is 0.75 m higher, so that ball falls short."
+ ],
+ "sound": {
+  "mode": "synth"
+ },
+ "series_suffix": "EXPLAINER 10",
+ "text_speed": 4000,
+ "fig_speed": 4600,
+ "start": 0.0,
+ "min_item": 0.011,
+ "intro": {
+  "img": "../work/explainer_10_ex_last.png",
+  "dur": 0.9,
+  "E": [
+   540,
+   960
+  ],
+  "P": [
+   540,
+   670.0
+  ],
+  "S": 1.1111,
+  "cut": 680
+ },
+ "tex": "tools/sheets/free_throw_solution.tex",
+ "sources_detail": "Bac 2024 Métropole Jour 2, Exercice 1 'Autour du basket-ball' (Q1-Q6) and its official correction (labolycee.org): ball released at Hm = 2.30 m, rim centre C at Ha = 3.05 m and L = 4.6 m, alpha = 49.5°, g = 9.8 m/s², only the weight (no air). Newton: a_x = 0, a_y = -g; x = v0 cos(alpha) t, y = -g t²/2 + v0 sin(alpha) t + Hm; trajectory y = -g x²/(2 v0² cos²alpha) + x tan(alpha) + Hm. Perfect shot y(L) = Ha: v0 = sqrt(g L²/(2 cos²alpha (L tan alpha + Hm - Ha))) = 7.28 ≈ 7.3 m/s (correction: 7.3 m/s). Traps: the same-height range formula v0 = sqrt(gL/sin 2alpha) = 6.8 m/s (ball 0.75 m short), forgetting cos²alpha = 4.7 m/s.",
+ "pencil": {
+  "gain": [
+   0.1,
+   0.06
+  ],
+  "gap": [
+   0.55,
+   0.25
+  ]
+ },
+ "marks": "../assets/sheets/explainer_10/marks.json",
+ "paper_style": "grid",
+ "ink": {
+  "ink": "#1E2F6E",
+  "sub": "#3A4E86"
+ },
+ "hand_img": {
+  "img": "../assets/hand/hand_drawn_3.png",
+  "tip": [
+   247.5,
+   255.3
+  ],
+  "scale": 0.42
+ },
+ "steps": [
+  "System",
+  "Newton",
+  "Velocity",
+  "Position",
+  "Trajectory",
+  "Solve",
+  "Check"
+ ],
+ "blocks": [
+  {
+   "svg": "../assets/sheets/explainer_10/sol_1.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "instant": true,
+   "hold": 0
+  },
+  {
+   "svg": "../assets/sheets/explainer_10/sol_2.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "instant": true,
+   "hold": 0,
+   "morph": true
+  },
+  {
+   "svg": "../assets/sheets/explainer_10/sol_3.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "instant": true,
+   "hold": 0.6,
+   "morph": true
+  },
+  {
+   "svg": "../assets/sheets/explainer_10/sol_4.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "hold": 1.7,
+   "step": 1,
+   "highlight": [
+    "v0"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_10/sol_5.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.1,
+   "step": 2
+  },
+  {
+   "svg": "../assets/sheets/explainer_10/sol_6.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.1,
+   "step": 3
+  },
+  {
+   "svg": "../assets/sheets/explainer_10/sol_7.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.2,
+   "step": 4,
+   "highlight": [
+    "Hm"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_10/sol_8.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.4,
+   "step": 5
+  },
+  {
+   "svg": "../assets/sheets/explainer_10/sol_9.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 2.0,
+   "step": 5,
+   "chime": 1,
+   "highlight": [
+    "hoop"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_10/sol_10.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 0.8,
+   "step": 6,
+   "highlight": [
+    "hoop"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_10/sol_11.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 0.8,
+   "step": 6
+  },
+  {
+   "svg": "../assets/sheets/explainer_10/sol_12.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "hold": 0.4,
+   "step": 6
+  },
+  {
+   "svg": "../assets/sheets/explainer_10/sol_13.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "hold": 1.7,
+   "step": 6,
+   "chime": 2
+  },
+  {
+   "svg": "../assets/sheets/explainer_10/sol_14.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "hold": 0.3,
+   "step": 6,
+   "replaces": 3,
+   "highlight": [
+    "v0"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_10/sol_15.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "instant": true,
+   "hold": 1.2,
+   "step": 6,
+   "chime": 3
+  },
+  {
+   "svg": "../assets/sheets/explainer_10/sol_16.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.3,
+   "step": 7
+  },
+  {
+   "svg": "../assets/sheets/explainer_10/sol_17.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "clear_fig": true,
+   "signature": true,
+   "hold": 2.8,
+   "step": 8
+  }
+ ],
+ "cover_question": "Launch speed for a swish?",
+ "cover_bet": "6.8, 7.3 or 4.7 m/s?",
+ "text_bold": 0.7,
+ "grid_alpha": 0.6,
+ "live": {
+  "geom": "../assets/sheets/explainer_10/live.json",
+  "cues": [
+   {
+    "after": 4,
+    "delay": 0.15,
+    "v0": 7.281888941664106,
+    "show_v0": false,
+    "dur": 1.3
+   },
+   {
+    "after": 9,
+    "delay": 0.15,
+    "v0": 6.755880984040732,
+    "dur": 1.3,
+    "tag": "short"
+   },
+   {
+    "after": 13,
+    "delay": 0.1,
+    "v0": 7.281888941664106,
+    "dur": 1.3,
+    "tag": "swish"
+   }
+  ]
+ }
+}

@@ -140,7 +140,7 @@ function frame(t){
     if(B.layer!=='fig'&&CFG.text_bold){const b=CFG.text_bold;c.drawImage(B.img,b,0,W,H);c.drawImage(B.img,0,b*0.6,W,H);}   // a touch heavier strokes (phone)
     c.restore();c.globalAlpha=1;
     if(!pen&&t<B.t1+0.05){const nx=B.items.find(it=>it.t0>t);if(nx)pen={x:nx.x,y:nx.y+nx.h*0.7};}});
-  if(CFG.live&&LIVE){const fa=figAlpha(t);if(fa>0){c.save();c.globalAlpha=fa;liveRC(t);c.restore();}}
+  if(CFG.live&&LIVE){const fa=figAlpha(t);if(fa>0){c.save();c.globalAlpha=fa;(LIVE.geom.kind==='proj'?liveProj:liveRC)(t);c.restore();}}
   if(HAND){const P=penAt(t);if(P)handImg(P.x,P.y,t,P.lift);}
   else if(pen){if(CFG.hand)hand(pen.x,pen.y,t);else pencil(pen.x,pen.y,t);}}
 
@@ -194,6 +194,35 @@ function liveRC(t){const L=LIVE,G=L.geom,st=liveX(t);if(st.x==null)return;
   c.textAlign='right';c.fillText((x*G.tau).toFixed(1)+' s',R[0]+R[2]-18,R[1]+R[3]*0.3);
   c.textAlign='left';c.fillStyle='#2F6DB5';c.fillText('u',R[0]+18,R[1]+R[3]*0.72);c.font='700 22px P';c.fillText('C',R[0]+39,R[1]+R[3]*0.72+9);
   c.font='700 34px P';c.textAlign='right';c.fillText(u.toFixed(1)+' V',R[0]+R[2]-18,R[1]+R[3]*0.72);c.restore();}
+
+// cfg.live kind 'proj' (a projectile, e.g. a free throw): the ball waits at M, then each cue {after, delay, dur, v0,
+// show_v0, tag} flies it from M until x = L along y = H_m + x tan(al) - g x^2/(2 v0^2 cos^2 al), its path dashed (red
+// for a wrong v0, blue for the right one), its weight on it, a readout (v0, x, y); it stays where it ended until the
+// next cue. tag 'short': the gap to the rim's centre C, measured; tag 'swish': the ball's centre through C.
+function liveProj(t){const G=LIVE.geom;let q=null,u=0;
+  for(const Q of LIVE.cues){const B=BLOCKS[Q.after-1];if(!B)continue;const t0=B.t1+(Q.delay??0.1);if(t<t0)break;q=Q;u=sm(t0,t0+Q.dur,t);if(u<1&&q){q._t0=t0;}}
+  const P=(x,y)=>[G.x0+G.s*x,G.yg-G.s*y],ca=Math.cos(G.al),ta=Math.tan(G.al);
+  let x=0,y=G.Hm,v=q?q.v0:null;
+  const Y=(x,v)=>G.Hm+x*ta-G.g*x*x/(2*v*v*ca*ca);
+  if(q){x=G.L*u;y=Y(x,v);   // x is linear in time: u = t/T
+    const col=q.tag==='short'?'#C0392B':'#2F6DB5';c.save();c.strokeStyle=col;c.lineWidth=3;c.setLineDash([10,8]);c.beginPath();
+    for(let i=0;i<=80;i++){const xi=x*i/80,p=P(xi,Y(xi,v));i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);}c.stroke();c.restore();}
+  const B=P(x,y),R=G.R;
+  c.save();c.fillStyle='#E07A2E';c.strokeStyle='#16181D';c.lineWidth=2.6;c.beginPath();c.arc(B[0],B[1],R,0,7);c.fill();c.stroke();
+  c.lineWidth=1.5;c.beginPath();c.moveTo(B[0]-R,B[1]);c.lineTo(B[0]+R,B[1]);c.moveTo(B[0],B[1]-R);c.lineTo(B[0],B[1]+R);c.stroke();
+  // its weight, always vertical
+  c.strokeStyle='#2E8B57';c.fillStyle='#2E8B57';c.lineWidth=3;c.beginPath();c.moveTo(B[0],B[1]);c.lineTo(B[0],B[1]+62);c.stroke();
+  c.beginPath();c.moveTo(B[0],B[1]+76);c.lineTo(B[0]-8,B[1]+58);c.lineTo(B[0]+8,B[1]+58);c.closePath();c.fill();
+  c.font='italic 32px serif';c.textAlign='left';c.fillText('mg',B[0]+10,B[1]+72);c.restore();
+  if(q&&u>=1&&q.tag==='short'){const C=G.C;c.save();c.strokeStyle='#C0392B';c.lineWidth=2.4;c.setLineDash([6,6]);c.beginPath();c.moveTo(B[0]-40,B[1]);c.lineTo(B[0]-40,C[1]);c.stroke();c.setLineDash([]);
+    c.beginPath();c.moveTo(B[0]-52,C[1]);c.lineTo(B[0]-28,C[1]);c.moveTo(B[0]-52,B[1]);c.lineTo(B[0]-28,B[1]);c.stroke();
+    c.font='700 28px P';c.fillStyle='#C0392B';c.textAlign='right';c.textBaseline='middle';c.fillText('0.75 m short',B[0]-58,(B[1]+C[1])/2);c.restore();}
+  if(q&&u>=1&&q.tag==='swish'){c.save();c.font='700 30px P';c.fillStyle='#16845B';c.textAlign='right';c.textBaseline='middle';c.fillText('swish ✓',G.C[0]-46,G.C[1]+70);c.restore();}
+  // the readout
+  if(q){const Rd=G.readout;c.save();c.fillStyle='rgba(255,255,255,0.92)';c.strokeStyle='#2a2e36';c.lineWidth=2.4;c.beginPath();c.roundRect(Rd[0],Rd[1],Rd[2],Rd[3],14);c.fill();c.stroke();
+    c.font='700 32px P';c.textBaseline='middle';const rows=[['v',q.show_v0===false?'?':v.toFixed(1)+' m/s','#7A4FD0','0'],['x',x.toFixed(2)+' m','#16181D'],['y',y.toFixed(2)+' m','#16181D']];
+    rows.forEach((r,i)=>{const yy=Rd[1]+Rd[3]*(i+0.5)/3;c.fillStyle=r[2];c.textAlign='left';c.font='700 32px P';c.fillText(r[0],Rd[0]+18,yy);if(r[3]){c.font='700 20px P';c.fillText(r[3],Rd[0]+36,yy+9);}
+      c.font='700 32px P';c.textAlign='right';c.fillText(r[1],Rd[0]+Rd[2]-18,yy);});c.restore();}}
 
 let SEGS=[];
 function buildSegs(){SEGS=[];for(const B of BLOCKS){if(B.instant||!B.items)continue;for(const it of B.items){

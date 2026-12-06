@@ -235,6 +235,39 @@ SYS.rc_timer={
       VEC.push({name:'t0',dx:1,dy:0});}}
 };
 
+// a basketball free throw (Bac 2024 Métropole J2, Exo 1): the ball leaves the hand at M (height Hm) with v0 at alpha
+// and flies on its parabola to the rim's centre C (height Ha, L further); only mg acts (no air). Side view, metres
+// scaled to px; one cycle = the flight from M to C (k = 0 -> 1, x linear in time like the real motion).
+SYS.free_throw={
+  geom(cfg){const s=cfg.px_per_m??140,x0=cfg.x0??150,yg=cfg.ground_y??1310,Hm=cfg.Hm??2.30,Ha=cfg.Ha??3.05,L=cfg.L??4.6,al=(cfg.alpha_deg??49.5)*Math.PI/180,g=cfg.g??9.8;
+    const v0=Math.sqrt(g*L*L/(2*Math.cos(al)**2*(L*Math.tan(al)+Hm-Ha)));
+    return {s,x0,yg,Hm,Ha,L,al,g,v0,P:(x,y)=>[x0+s*x,yg-s*y],R:cfg.ball_r??22};},
+  state(cfg,k){const G=this.geom(cfg),T=G.L/(G.v0*Math.cos(G.al)),t=T*k,x=G.v0*Math.cos(G.al)*t,y=G.Hm+G.v0*Math.sin(G.al)*t-0.5*G.g*t*t;return {G,k,x,y,C:G.P(x,y)};},
+  bodies(st){return {B:st.C};},
+  draw(cfg,st){const G=st.G,P=G.P,M=P(0,G.Hm),C=P(G.L,G.Ha),r=0.225*G.s;
+    hatch(G.x0-110,C[0]+0.375*G.s+24,G.yg,true);
+    // the hoop: rim (side view: a segment 0.45 m wide), net, backboard and its pole
+    const xb=C[0]+0.375*G.s;line(xb,P(0,3.95)[1],xb,P(0,2.90)[1],7);line(xb+22,P(0,2.95)[1],xb+22,G.yg,6,SUB);line(xb,P(0,3.0)[1],xb+22,P(0,3.0)[1],4,SUB);
+    line(C[0]+r,C[1],xb,C[1],3.2,'#C8551E');
+    c.save();c.strokeStyle='#8a8f96';c.lineWidth=1.8;for(let i=0;i<=4;i++){const xa=C[0]-r+i*2*r/4,xb2=C[0]-r*0.6+i*1.2*r/4;c.beginPath();c.moveTo(xa,C[1]);c.lineTo(xb2,C[1]+0.42*G.s);c.stroke();}
+    c.beginPath();c.moveTo(C[0]-r*0.6,C[1]+0.42*G.s);c.lineTo(C[0]+r*0.6,C[1]+0.42*G.s);c.stroke();c.restore();
+    line(C[0]-r,C[1],C[0]+r,C[1],5,'#C8551E');
+    c.save();c.fillStyle=INK;c.beginPath();c.arc(C[0],C[1],5,0,7);c.fill();c.restore();math('C',C[0]-6,C[1]-30,44,INK,'right');
+    // M (the hand releases the ball here): a tick, the launch height as a dimension on the left
+    c.save();c.fillStyle=INK;c.beginPath();c.arc(M[0],M[1],5,0,7);c.fill();c.restore();math('M',M[0]-30,M[1]+14,44,INK,'right');
+    line(M[0]-74,M[1],M[0]-74,G.yg,2,SUB,[8,7]);arrow(M[0]-74,G.yg-60,M[0]-74,M[1]+4,2.2,SUB,14);math('H_m',M[0]-62,(M[1]+G.yg)/2+14,38,SUB,'left');
+    // the path so far (dashed) and the ball with its weight
+    c.save();c.strokeStyle='rgba(22,24,28,0.45)';c.lineWidth=2.4;c.setLineDash([9,8]);c.beginPath();
+    for(let i=0;i<=60;i++){const T=G.L/(G.v0*Math.cos(G.al))*st.k*i/60,x=G.v0*Math.cos(G.al)*T,y=G.Hm+G.v0*Math.sin(G.al)*T-0.5*G.g*T*T,p=P(x,y);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);}c.stroke();c.restore();
+    const B=st.C;c.save();c.fillStyle='#E07A2E';c.strokeStyle=INK;c.lineWidth=2.6;c.beginPath();c.arc(B[0],B[1],G.R,0,7);c.fill();c.stroke();
+    c.lineWidth=1.6;c.beginPath();c.moveTo(B[0]-G.R,B[1]);c.lineTo(B[0]+G.R,B[1]);c.moveTo(B[0],B[1]-G.R);c.lineTo(B[0],B[1]+G.R);c.stroke();c.restore();
+    arrow(B[0],B[1],B[0],B[1]+84,3,'#2E8B57',18);math('mg',B[0]+14,B[1]+80,38,'#2E8B57','left');
+    // asked: v0 at M (violet), its angle alpha with the horizontal
+    VEC.length=0;{const l=130,e=[M[0]+l*Math.cos(G.al),M[1]-l*Math.sin(G.al)];line(M[0],M[1],M[0]+110,M[1],1.8,SUB,[6,6]);
+      c.save();c.strokeStyle=INK;c.lineWidth=2.2;c.beginPath();c.arc(M[0],M[1],62,-G.al,0);c.stroke();c.restore();math('α',M[0]+84,M[1]-16,40);
+      vec('v_0',M[0],M[1],e[0],e[1]);math('v_0 = ?',e[0]+28,e[1]-26,42,'#7A4FD0','right');}}
+};
+
 // ---------------------------------------------------------------- timeline and frame
 let CFG=null,TL=null;
 function setupTL(cfg){const cyc=cfg.cycle||4.2,n=cfg.cycles||3,D=cfg.duration||cyc*n,ev=[];
