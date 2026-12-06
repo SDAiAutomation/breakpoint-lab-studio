@@ -9,6 +9,8 @@ Les fichiers déjà générés pour un texte identique sont réutilisés (cache)
 """
 import argparse
 import asyncio
+import base64
+import re
 import hashlib
 import json
 import os
@@ -26,6 +28,36 @@ def probe(path):
     return float(out.strip())
 
 
+def words_from_chars(chars, starts, ends):
+    """Alignement caractère par caractère (ElevenLabs) -> mots avec temps."""
+    words, cur, s0, e0 = [], "", None, None
+    for ch, a, b in zip(chars, starts, ends):
+        if ch.isspace():
+            if cur:
+                words.append({"w": cur, "s": round(s0, 3), "e": round(e0, 3)})
+            cur, s0 = "", None
+            continue
+        if s0 is None:
+            s0 = a
+        cur += ch
+        e0 = b
+    if cur:
+        words.append({"w": cur, "s": round(s0, 3), "e": round(e0, 3)})
+    return words
+
+
+def even_words(text, dur):
+    """Pas d'horodatage : mots répartis selon leur longueur."""
+    ws = text.split()
+    total = sum(len(w) + 2 for w in ws) or 1
+    t, out = 0.0, []
+    for w in ws:
+        d = dur * (len(w) + 2) / total
+        out.append({"w": w, "s": round(t, 3), "e": round(t + d, 3)})
+        t += d
+    return out
+
+
 def tts_elevenlabs(text, path, voice):
     key = os.environ.get("ELEVENLABS_API_KEY")
     if not key:
@@ -37,17 +69,40 @@ def tts_elevenlabs(text, path, voice):
         "voice_settings": {"stability": 0.5, "similarity_boost": 0.75, "speed": voice.get("speed", 1.0)},
     }).encode()
     req = urllib.request.Request(
-        f"https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_128",
+        f"https://api.elevenlabs.io/v1/text-to-speech/{vid}/with-timestamps?output_format=mp3_44100_128",
         data=body, headers={"xi-api-key": key, "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=120) as r, open(path, "wb") as fh:
-        fh.write(r.read())
+    with urllib.request.urlopen(req, timeout=120) as r:
+        data = json.loads(r.read())
+    with open(path, "wb") as fh:
+        fh.write(base64.b64decode(data["audio_base64"]))
+    al = data.get("normalized_alignment") or data.get("alignment") or {}
+    if not al:
+        return None
+    return words_from_chars(al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"])
 
 
 def tts_edge(text, path, voice):
+    """edge-tts (gratuit) + horodatage mot par mot (WordBoundary)."""
     import edge_tts
     speed = voice.get("speed", 1.0)
     rate = f"{round((speed - 1) * 100):+d}%"
-    asyncio.run(edge_tts.Communicate(text, voice.get("voice_id", "en-US-GuyNeural"), rate=rate).save(path))
+    vid = voice.get("voice_id", "en-US-GuyNeural")
+    try:
+        comm = edge_tts.Communicate(text, vid, rate=rate, boundary="WordBoundary")
+    except TypeError:
+        comm = edge_tts.Communicate(text, vid, rate=rate)
+    words = []
+
+    async def run():
+        with open(path, "wb") as fh:
+            async for chunk in comm.stream():
+                if chunk["type"] == "audio":
+                    fh.write(chunk["data"])
+                elif chunk["type"] == "WordBoundary":
+                    s0 = chunk["offset"] / 1e7
+                    words.append({"w": chunk["text"], "s": round(s0, 3), "e": round(s0 + chunk["duration"] / 1e7, 3)})
+    asyncio.run(run())
+    return words or None
 
 
 def silence(path, dur):
@@ -80,20 +135,23 @@ def main():
         h = hashlib.sha1(f"{engine}|{voice.get('voice_id')}|{voice.get('speed', 1)}|{text}".encode()).hexdigest()[:12]
         path = os.path.join(vdir, b["id"] + ".mp3")
         cached = (not a.force and old.get(b["id"], {}).get("hash") == h and os.path.exists(path))
+        words = old.get(b["id"], {}).get("words") if cached else None
         if not cached:
             if engine == "none" or not text:
                 silence(path, max(0.1, estimate(text, 0) if text else 0.5))
             elif engine == "elevenlabs":
-                tts_elevenlabs(text, path, voice)
+                words = tts_elevenlabs(text, path, voice)
             elif engine == "edge":
-                tts_edge(text, path, voice)
+                words = tts_edge(text, path, voice)
             else:
                 sys.exit(f"moteur inconnu : {engine}")
             print(f"  voix {b['id']} : {text[:60]}")
         speech = probe(path)
+        if text and not words:
+            words = even_words(text, speech if engine != "none" else estimate(text, 0))
         dur = float(b["duration"]) if "duration" in b else max(1.0, speech + pad)
         beats[b["id"]] = {"start": round(t, 3), "dur": round(dur, 3), "speech": round(speech, 3),
-                          "audio": os.path.relpath(path, a.project), "hash": h}
+                          "audio": os.path.relpath(path, a.project), "hash": h, "words": words or []}
         t += dur
     with open(tpath, "w") as fh:
         json.dump({"engine": engine, "total": round(t, 3), "beats": beats}, fh, indent=1)

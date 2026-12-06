@@ -36,6 +36,38 @@ Y_CAPTION = 0.175
 Y_MARK = 0.715
 SAFE_TOP, SAFE_BOTTOM = 250 / 1920, 1440 / 1920
 RIGHT_ZONE = (864 / 1080, 900 / 1920, 1440 / 1920)  # x min, y min, y max
+Y_KARAOKE = 0.215          # légende mot à mot (style v2), centre vertical, dans le bandeau du haut
+KARAOKE_FILL = (255, 200, 40, 255)
+KARAOKE_STROKE = (60, 25, 0, 255)
+
+
+def karaoke_chunks(text, words, max_words=3):
+    """Regroupe les mots horodatés en morceaux de 1 à 3 mots (coupure après la ponctuation)."""
+    toks = text.split()
+    if len(toks) == len(words):
+        words = [dict(w, w=t) for w, t in zip(words, toks)]
+    chunks, cur = [], []
+    for w in words:
+        cur.append(w)
+        if len(cur) >= max_words or w["w"][-1:] in ",.?!:;":
+            chunks.append(cur)
+            cur = []
+    if cur:
+        chunks.append(cur)
+    return [(" ".join(x["w"] for x in c).upper(), c[0]["s"]) for c in chunks]
+
+
+def arrow_img(length, color=(255, 214, 0, 255), s=1.0):
+    """Flèche jaune pointant vers +x (pointe à droite), contour sombre."""
+    L, W, H = int(length * s), int(26 * s), int(58 * s)
+    img = Image.new("RGBA", (L + 12, H + 12), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    cy = (H + 12) / 2
+    head = int(L * 0.42)
+    poly = [(6, cy - W / 2), (L - head + 6, cy - W / 2), (L - head + 6, cy - H / 2), (L + 6, cy),
+            (L - head + 6, cy + H / 2), (L - head + 6, cy + W / 2), (6, cy + W / 2)]
+    d.polygon(poly, fill=color, outline=(60, 25, 0, 255), width=max(2, int(4 * s)))
+    return img
 
 
 def font(weight, size):
@@ -173,6 +205,10 @@ def main():
     st = Style(W)
     build = os.path.join(a.project, "build")
     durs = beat_durations(a.project, proj)
+    timings = {}
+    if os.path.exists(os.path.join(build, "timings.json")):
+        with open(os.path.join(build, "timings.json")) as fh:
+            timings = json.load(fh)["beats"]
     out = os.path.join(build, "video_silent.mp4")
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                            "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
@@ -192,7 +228,20 @@ def main():
             sys.exit(f"images manquantes pour {beat['id']} : lancer build_scene.py ou utiliser --animatic")
         rendered = sorted(os.listdir(fdir)) if not a.animatic else []
 
-        cap = caption_img(beat.get("text", ""), st) if beat.get("text") else None
+        style = proj.get("captions", "box")
+        karaoke = []
+        if style == "karaoke" and beat.get("text"):
+            tb = timings.get(beat["id"], {})
+            words = tb.get("words") or []
+            if not words:
+                ws = beat["text"].split()
+                dd = durs[beat["id"]] * 0.92 / max(1, len(ws))
+                words = [{"w": w, "s": i * dd, "e": (i + 1) * dd} for i, w in enumerate(ws)]
+            kfont = font("ExtraBold", round(60 * st.s))
+            karaoke = [(text_img(t, kfont, KARAOKE_FILL, stroke=round(6 * st.s), stroke_fill=KARAOKE_STROKE,
+                                 shadow=True), t0) for t, t0 in karaoke_chunks(beat["text"], words)]
+        cap = caption_img(beat.get("text", ""), st) if beat.get("text") and style != "karaoke" else None
+        arrows = [(ar, arrow_img(ar.get("length", 130), s=st.s)) for ar in beat.get("arrows", [])]
         labels = [(lab, text_img(lab["text"].upper(), st.label, YELLOW, stroke=round(3 * st.s)))
                   for lab in beat.get("labels", [])]
         badge = beat.get("badge")
@@ -206,7 +255,10 @@ def main():
             q = {}
         qimg = text_img("?", st.question, (240, 214, 170, 255), stroke=round(4 * st.s)) if q is not None and q is not False else None
         # badge et gros chiffre se placent sous la légende (qui fait 1 à 3 lignes)
-        below = (int(H * Y_CAPTION) + (cap.height if cap else 0) + round(16 * st.s)) / H
+        if style == "karaoke":
+            below = Y_KARAOKE + (karaoke[0][0].height / 2 / H if karaoke else 0.03) + 12 * st.s / H
+        else:
+            below = (int(H * Y_CAPTION) + (cap.height if cap else 0) + round(16 * st.s)) / H
         tag = beat.get("tag")
         timg = text_img(tag.upper(), st.tag, (255, 255, 255, 230), stroke=1, stroke_fill=(0, 0, 0, 160)) if tag else None
 
@@ -271,6 +323,38 @@ def main():
                     px, py = q.get("pos", (0.74, 0.40))
                     bob = math.sin(f / fps * 4) * 8 * st.s
                     layer.alpha_composite(fade(qimg, k), (int(px * W), int(py * H + bob)))
+            for ar, img in arrows:
+                k = appear(f, n, ar.get("t0", 0.1), 5)
+                if k <= 0:
+                    continue
+                pts = anchors.get(ar.get("anchor"))
+                if pts:
+                    x, y, vis = pts[min(f, len(pts) - 1)]
+                    if not vis:
+                        continue
+                else:
+                    x, y = ar.get("pos", (0.5, 0.5))
+                ang = {"right": 180, "left": 0, "up": 90, "down": -90, "up_right": 135, "up_left": 45,
+                       "down_right": -135, "down_left": -45}.get(ar.get("from", "right"), 180)
+                bob = (math.sin(f / fps * 7) + 1) * 10 * st.s
+                rimg = fade(img, k).rotate(-ang, expand=True, resample=Image.BICUBIC)
+                gap = 24 * st.s + bob
+                cx = x * W - math.cos(math.radians(ang)) * (img.width / 2 + gap)
+                cy = y * H - math.sin(math.radians(ang)) * (img.width / 2 + gap)
+                layer.alpha_composite(rimg, (int(cx - rimg.width / 2), int(cy - rimg.height / 2)))
+            if karaoke:
+                tl = f / fps
+                cur = None
+                for img, t0 in karaoke:
+                    if tl + 1e-3 >= t0:
+                        cur = (img, t0)
+                if cur is None:
+                    cur = karaoke[0]
+                img, t0 = cur
+                pop = min(1.0, max(0.0, (tl - t0) * fps / 3 + 0.4))
+                im = img if pop >= 1 else img.resize((max(1, int(img.width * (0.9 + 0.1 * pop))),
+                                                      max(1, int(img.height * (0.9 + 0.1 * pop)))))
+                layer.alpha_composite(im, ((W - im.width) // 2, int(H * Y_KARAOKE - im.height / 2)))
             if timg:
                 layer.alpha_composite(timg, (int(W * 0.08), int(H * Y_TAG)))
             if cap:

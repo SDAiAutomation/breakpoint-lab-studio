@@ -71,7 +71,64 @@ PALETTE = {
     "cone": (0.98, 0.42, 0.05),
     "fuel": (1.00, 0.92, 0.65),
     "fire": (1.00, 0.50, 0.12),
+    "barrel": (0.16, 0.16, 0.17),
+    "valve_red": (0.86, 0.10, 0.12),
+    "spring": (0.92, 0.66, 0.18),
+    "gas_fresh": (0.25, 0.85, 0.65),
+    "gas_fresh2": (0.10, 0.55, 0.45),
+    "gas_burnt": (0.55, 0.30, 0.12),
+    "gas_burnt2": (0.30, 0.15, 0.06),
+    "paving": (0.80, 0.80, 0.79),
+    "mortar": (0.66, 0.66, 0.66),
+    "cracker": (0.88, 0.08, 0.10),
 }
+
+
+def noise_material(name, c1, c2, scale=3.0, emit=0.0, alpha=1.0, rough=0.6):
+    """Couleur marbrée (nuage de gaz, fumée) : bruit procédural entre deux teintes."""
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    m = material(name, c1, 0.0, rough, alpha=alpha)
+    nt = m.node_tree
+    b = _bsdf(m)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = scale
+    noise.inputs["Detail"].default_value = 6.0
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = srgb(PALETTE.get(c1, c1) if isinstance(c1, str) else c1)
+    ramp.color_ramp.elements[1].color = srgb(PALETTE.get(c2, c2) if isinstance(c2, str) else c2)
+    nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
+    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+    if emit:
+        for n in ("Emission Color", "Emission"):
+            if n in b.inputs:
+                nt.links.new(ramp.outputs["Color"], b.inputs[n])
+                break
+        _set_input(b, ["Emission Strength"], emit)
+    return m
+
+
+def brick_material(name, c1="paving", c2="mortar", scale=0.6):
+    """Pavés gris (sol du décor « sky »)."""
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    m = material(name, c1, 0.0, 0.8)
+    nt = m.node_tree
+    b = _bsdf(m)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (scale, scale * 2.0, scale)
+    br = nt.nodes.new("ShaderNodeTexBrick")
+    br.inputs["Color1"].default_value = srgb(PALETTE[c1])
+    br.inputs["Color2"].default_value = srgb((0.76, 0.76, 0.75))
+    br.inputs["Mortar"].default_value = srgb(PALETTE[c2])
+    br.inputs["Mortar Size"].default_value = 0.015
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    nt.links.new(mp.outputs["Vector"], br.inputs["Vector"])
+    nt.links.new(br.outputs["Color"], b.inputs["Base Color"])
+    return m
 
 
 # ---------------------------------------------------------------- matériaux
@@ -214,7 +271,7 @@ class Ctx:
         self.objs = {}
         self.anchors = {}      # nom -> (empty, taille caractéristique)
         self.meta = {}         # infos propres à un prop (pièces, dimensions)
-        self._loc, self._rot, self._scl = {}, {}, {}
+        self._loc, self._rot, self._scl, self._scl3 = {}, {}, {}, {}
 
     # --- registre
     def reg(self, name, obj):
@@ -255,9 +312,14 @@ class Ctx:
     def scale_track(self, obj):
         return self._scl.setdefault(obj.name, (obj, [1.0] * self.n))[1]
 
+    def scale3_track(self, obj):
+        """Multiplicateur d'échelle par axe (ex. gaz qui suit le piston)."""
+        return self._scl3.setdefault(obj.name, (obj, [Vector((1, 1, 1)) for _ in range(self.n)]))[1]
+
     def bake(self):
         objs = {}
-        for name, (o, _) in list(self._loc.items()) + list(self._rot.items()) + list(self._scl.items()):
+        for name, (o, _) in (list(self._loc.items()) + list(self._rot.items()) + list(self._scl.items())
+                             + list(self._scl3.items())):
             objs[name] = o
         for name, o in objs.items():
             base_loc = o.location.copy()
@@ -266,6 +328,7 @@ class Ctx:
             loc = self._loc.get(name, (None, None))[1]
             rot = self._rot.get(name, (None, None))[1]
             scl = self._scl.get(name, (None, None))[1]
+            scl3 = self._scl3.get(name, (None, None))[1]
             for f in range(self.n):
                 frame = f + 1
                 if loc:
@@ -274,7 +337,9 @@ class Ctx:
                 if rot and base_rot is not None:
                     o.rotation_euler = Euler(base_rot + rot[f])
                     o.keyframe_insert("rotation_euler", frame=frame)
-                if scl:
-                    s = max(1e-4, scl[f])
-                    o.scale = base_scl * s
+                if scl or scl3:
+                    s = max(1e-4, scl[f]) if scl else 1.0
+                    v = scl3[f] if scl3 else Vector((1, 1, 1))
+                    o.scale = Vector((max(1e-4, base_scl.x * s * v.x), max(1e-4, base_scl.y * s * v.y),
+                                      max(1e-4, base_scl.z * s * v.z)))
                     o.keyframe_insert("scale", frame=frame)
