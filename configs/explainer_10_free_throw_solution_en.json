@@ -97,7 +97,7 @@
    "svg": "../assets/sheets/explainer_10/sol_4.svg",
    "gap": 0.002,
    "layer": "text",
-   "hold": 1.7,
+   "hold": 1.0,
    "step": 1,
    "highlight": [
     "v0"
@@ -116,7 +116,7 @@
    "gap": 0.002,
    "layer": "text",
    "clear": true,
-   "hold": 1.1,
+   "hold": 2.2,
    "step": 3
   },
   {
@@ -124,7 +124,7 @@
    "gap": 0.002,
    "layer": "text",
    "clear": true,
-   "hold": 1.2,
+   "hold": 2.6,
    "step": 4,
    "highlight": [
     "Hm"
@@ -135,7 +135,7 @@
    "gap": 0.002,
    "layer": "text",
    "clear": true,
-   "hold": 1.4,
+   "hold": 1.6,
    "step": 5
   },
   {
@@ -231,11 +231,20 @@
   "geom": "../assets/sheets/explainer_10/live.json",
   "cues": [
    {
-    "after": 4,
+    "after": 6,
     "delay": 0.15,
     "v0": 7.281888941664106,
     "show_v0": false,
-    "dur": 1.3
+    "rows": "v",
+    "dur": 1.6
+   },
+   {
+    "after": 7,
+    "delay": 0.15,
+    "v0": 7.281888941664106,
+    "show_v0": false,
+    "rows": "txy",
+    "dur": 1.6
    },
    {
     "after": 9,

@@ -73,22 +73,25 @@ TEX = r"""%% Explainer 10 (basketball free throw, Bac 2024 Métropole J2 Exo 1).
   \WL{7.0}{$m\vec a = m\vec g \ \Rightarrow\ \vec a = \vec g$}
   \WL{6.15}{$a_x = 0$, \quad $a_y = -g$ \ \ ($y$ up)}
 \end{tikzpicture}
-%% 6: (3) velocity
+%% 6: (3) velocity: integrate a, with the initial velocity v0 (its two components)
 \begin{tikzpicture}\page
   \step{3}{Velocity}
-  \WL{7.0}{$v_x = v_0\cos\alpha$}
-  \WL{6.15}{$v_y = -g\,t + v_0\sin\alpha$}
+  \NL{7.05}{integrate, with \ $\vec v(0) = \vec v_0$:}
+  \WL{6.15}{$v_x(t) = v_0\cos\alpha$ \ \ (constant)}
+  \WL{5.3}{$v_y(t) = -g\,t + v_0\sin\alpha$}
 \end{tikzpicture}
-%% 7: (4) position
+%% 7: (4) position: integrate again, with the initial position (0, Hm): THE two equations to know
 \begin{tikzpicture}\page
   \step{4}{Position}
-  \WL{7.0}{$x = v_0\cos\alpha\; t$}
-  \WL{6.15}{$y = -\tfrac{1}{2}g\,t^2 + v_0\sin\alpha\; t + H_m$}
+  \NL{7.1}{again, with \ $x(0) = 0$, \ $y(0) = H_m$:}
+  \node[anchor=west,draw=gold,line width=1.4pt,rounded corners=6pt,inner sep=6pt,font=\Large] at (0.9,6.3) {$x(t) = v_0\cos\alpha\; t$};
+  \node[anchor=west,draw=gold,line width=1.4pt,rounded corners=6pt,inner sep=6pt,font=\Large] at (0.9,5.45) {$y(t) = -\tfrac{1}{2}g\,t^2 + v_0\sin\alpha\; t + H_m$};
 \end{tikzpicture}
-%% 8: (5) trajectory
+%% 8: (5) trajectory: t from x(t), into y(t)
 \begin{tikzpicture}\page
   \step{5}{Trajectory}
-  \node[font=\Large] at (4.7,6.75) {$y = -\dfrac{g\,x^2}{2v_0^2\cos^2\alpha} + x\tan\alpha + H_m$};
+  \NL{7.05}{$t = x/(v_0\cos\alpha)$ \ into \ $y(t)$:}
+  \node[font=\Large] at (4.7,5.75) {$y = -\dfrac{g\,x^2}{2v_0^2\cos^2\alpha} + x\tan\alpha + H_m$};
 \end{tikzpicture}
 %% 9: the common mistake
 \begin{tikzpicture}\page
@@ -138,9 +141,9 @@ TEX = r"""%% Explainer 10 (basketball free throw, Bac 2024 Métropole J2 Exo 1).
   \node[font=\pop\fontsize{12}{12}\selectfont,gold] at (5.4,13.85) {Exam sheet \#10 \ $\cdot$ \ Projectile};
   \node[anchor=west,font=\large,sub] at (0.9,12.75) {Only the weight};
   \node[font=\huge] at (4.7,11.95) {$a_x = 0, \quad a_y = -g$};
-  \node[anchor=west,font=\large,sub] at (0.9,10.9) {Position};
-  \node[font=\LARGE] at (4.7,10.2) {$x = v_0\cos\alpha\; t$};
-  \node[font=\LARGE] at (4.7,9.35) {$y = -\tfrac12 g t^2 + v_0\sin\alpha\; t + y_0$};
+  \node[anchor=west,font=\large,sub] at (0.9,10.9) {Position: the two to know};
+  \node[draw=gold,line width=1.4pt,rounded corners=6pt,inner sep=6pt,font=\LARGE] at (4.7,10.15) {$x(t) = v_0\cos\alpha\; t$};
+  \node[draw=gold,line width=1.4pt,rounded corners=6pt,inner sep=6pt,font=\LARGE] at (4.7,9.2) {$y(t) = -\tfrac12 g t^2 + v_0\sin\alpha\; t + y_0$};
   \node[anchor=west,font=\large,sub] at (0.9,8.4) {Trajectory};
   \node[font=\LARGE] at (4.7,7.55) {$y = -\dfrac{g x^2}{2v_0^2\cos^2\alpha} + x\tan\alpha + y_0$};
   \node[draw=err,line width=1.4pt,rounded corners=8pt,inner sep=7pt,font=\large,err] at (4.7,6.25) {Trap: $\sqrt{gL/\sin 2\alpha}$ only at equal heights};
