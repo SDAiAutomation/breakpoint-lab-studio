@@ -31,6 +31,9 @@ on:
         default: "0"
       blender_version:
         default: "5.3.0"
+      voice_url:
+        description: "Lien de la prise de voix (mp3) générée par ElevenLabs depuis Claude (projets avec voice.engine = take)"
+        default: ""
       from_run:
         description: "Refaire seulement l'habillage + montage à partir des images d'un run précédent (id du run)"
         default: ""
@@ -47,6 +50,11 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install -q pillow edge-tts
+      - name: Prise de voix (lien)
+        if: ${{ inputs.voice_url != '' }}
+        run: |
+          T=$(python3 -c "import json;print(json.load(open('machines/projets/${{ inputs.project }}/script.json'))['voice'].get('take','voice_take.mp3'))")
+          curl -sSfL --retry 3 -o "machines/projets/${{ inputs.project }}/$T" "${{ inputs.voice_url }}"
       - name: Voix + timings
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}

@@ -106,7 +106,12 @@ def build_beat(beat, proj, n, args, out_dir):
         if parent:
             root.parent = ctx.get(parent)
 
-    setup_camera(ctx, beat.get("camera"))
+    words = []
+    tpath = os.path.join(out_dir, "timings.json")
+    if os.path.exists(tpath):
+        with open(tpath) as fh:
+            words = json.load(fh)["beats"].get(beat["id"], {}).get("words", [])
+    setup_camera(ctx, beat.get("camera"), words, proj["fps"])
 
     for a in beat.get("anim", []):
         a = dict(a)
