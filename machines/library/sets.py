@@ -75,7 +75,7 @@ def set_site(ctx, stubs=14, cones=4, fence=True, seed=3, **_):
         for y in (140,):
             box("fence_rail", (900, 0.6, 0.6), (0, y, 4.0), rail)
             box("fence_deck", (900, 3.0, 0.8), (0, y + 2, 5.0), rail)
-            for x in range(-450, 451, 12):
+            for x in range(-450, 451, 30):
                 box(f"fence_post{x}", (0.4, 0.4, 4.0), (x, y, 2.0), rail)
 
 

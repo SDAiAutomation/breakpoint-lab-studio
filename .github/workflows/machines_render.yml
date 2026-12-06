@@ -8,6 +8,7 @@ name: Machines explainer render
 
 permissions:
   contents: write
+  actions: read
 
 on:
   workflow_dispatch:
@@ -30,9 +31,13 @@ on:
         default: "0"
       blender_version:
         default: "5.3.0"
+      from_run:
+        description: "Refaire seulement l'habillage + montage à partir des images d'un run précédent (id du run)"
+        default: ""
 
 jobs:
   prepare:
+    if: ${{ inputs.from_run == '' }}
     runs-on: ubuntu-24.04
     outputs:
       groups: ${{ steps.groups.outputs.groups }}
@@ -63,6 +68,7 @@ jobs:
 
   render:
     needs: prepare
+    if: ${{ inputs.from_run == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     strategy:
@@ -110,7 +116,7 @@ jobs:
 
   assemble:
     needs: render
-    if: ${{ inputs.beats == '' }}
+    if: ${{ always() && inputs.beats == '' && (inputs.from_run != '' || needs.render.result == 'success') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -121,11 +127,15 @@ jobs:
         with:
           name: voice
           path: machines/projets/${{ inputs.project }}/build/
+          run-id: ${{ inputs.from_run || github.run_id }}
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
           pattern: frames-*
           merge-multiple: true
           path: machines/projets/${{ inputs.project }}/build/
+          run-id: ${{ inputs.from_run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Habillage + montage
         run: |
           python machines/scripts/overlays.py "machines/projets/${{ inputs.project }}"
