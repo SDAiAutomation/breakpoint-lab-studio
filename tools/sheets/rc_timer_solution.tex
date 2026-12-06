@@ -130,12 +130,18 @@
   \WL{6.15}{Graph: meets $U$ at $22$ s \checkmark}
   \WL{5.3}{Press $P$: $u_C = 0$, timer restarts}
 \end{tikzpicture}
-% 17: the exam sheet
+% 18: the exam sheet, on the whole page (the figure fades out: "clear_fig")
 \begin{tikzpicture}\page
-  \node[anchor=west,font=\pop\fontsize{14}{14}\selectfont] at (0.9,8.2) {Remember this \ \textcolor{gold}{Exam sheet \#09}};
-  \node[font=\huge] at (4.7,7.05) {$u_C = E\left(1 - e^{-t/\tau}\right)$};
-  \node[anchor=west,font=\large] at (0.9,6.05) {$\tau = RC$ \ \ $u_C(\tau) = 0.63E$ \ \ $t_0 = \tau\ln\frac{E}{E-U}$};
-  \node[anchor=west,font=\large] at (0.9,5.45) {\textcolor{gold}{1}\,Circuit \ \textcolor{gold}{2}\,Conventions \ \textcolor{gold}{3}\,Laws};
-  \node[anchor=west,font=\large] at (0.9,5.02) {\textcolor{gold}{4}\,Equation \ \textcolor{gold}{5}\,Solution \ \textcolor{gold}{6}\,Solve \ \textcolor{gold}{7}\,Check};
+  \node[font=\pop\fontsize{16}{16}\selectfont] at (5.4,14.55) {Remember this};
+  \node[font=\pop\fontsize{12}{12}\selectfont,gold] at (5.4,13.85) {Exam sheet \#09 \ $\cdot$ \ RC charging};
+  \node[anchor=west,font=\large,sub] at (0.9,12.7) {Time constant};
+  \node[font=\huge] at (4.7,11.85) {$\tau = RC$};
+  \node[anchor=west,font=\large,sub] at (0.9,10.75) {Capacitor voltage};
+  \node[font=\huge] at (4.7,9.8) {$u_C = E\left(1 - e^{-t/\tau}\right)$};
+  \node[anchor=west,font=\large,sub] at (0.9,8.6) {Reaches $U$ at};
+  \node[font=\huge] at (4.7,7.6) {$t_0 = \tau\,\ln\dfrac{E}{E - U}$};
+  \node[draw=err,line width=1.4pt,rounded corners=8pt,inner sep=7pt,font=\Large,err] at (4.7,6.25) {Trap: $u_C(\tau) \approx 0.63\,E$, not $U$};
+  \node[font=\large] at (4.7,5.45) {\textcolor{gold}{1}\,Circuit \ \textcolor{gold}{2}\,Conventions \ \textcolor{gold}{3}\,Laws \ \textcolor{gold}{4}\,Equation};
+  \node[font=\large] at (4.7,5.0) {\textcolor{gold}{5}\,Solution \ \textcolor{gold}{6}\,Solve \ \textcolor{gold}{7}\,Check};
 \end{tikzpicture}
 \end{document}

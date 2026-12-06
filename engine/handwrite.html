@@ -92,7 +92,7 @@ function hand(x,y,t){const a=0.55+0.035*Math.sin(t*19)+0.02*Math.sin(t*7.3),S=CF
 function frame(t){
   c.fillStyle=PAPER;c.fillRect(0,0,W,H);
   // cfg.paper_style: 'grid' (graph paper, 5 mm squares) or 'lined' (notebook: ruled lines + red margin); default plain
-  if(CFG.paper_style==='grid'){c.save();for(let x=0;x<=W;x+=36){c.strokeStyle=x%180===0?'rgba(70,120,190,0.22)':'rgba(70,120,190,0.11)';c.lineWidth=x%180===0?1.6:1;c.beginPath();c.moveTo(x+0.5,0);c.lineTo(x+0.5,H);c.stroke();}
+  if(CFG.paper_style==='grid'){c.save();c.globalAlpha=CFG.grid_alpha??1;for(let x=0;x<=W;x+=36){c.strokeStyle=x%180===0?'rgba(70,120,190,0.22)':'rgba(70,120,190,0.11)';c.lineWidth=x%180===0?1.6:1;c.beginPath();c.moveTo(x+0.5,0);c.lineTo(x+0.5,H);c.stroke();}
     for(let y=0;y<=H;y+=36){c.strokeStyle=y%180===0?'rgba(70,120,190,0.22)':'rgba(70,120,190,0.11)';c.lineWidth=y%180===0?1.6:1;c.beginPath();c.moveTo(0,y+0.5);c.lineTo(W,y+0.5);c.stroke();}c.restore();}
   else if(CFG.paper_style==='lined'){c.save();c.strokeStyle='rgba(70,120,190,0.20)';c.lineWidth=1.4;for(let y=420;y<=H;y+=54){c.beginPath();c.moveTo(0,y+0.5);c.lineTo(W,y+0.5);c.stroke();}
     c.strokeStyle='rgba(210,60,60,0.35)';c.lineWidth=2;c.beginPath();c.moveTo(66.5,0);c.lineTo(66.5,H);c.stroke();c.restore();}
@@ -114,6 +114,7 @@ function frame(t){
   BLOCKS.forEach((B,bi)=>{if(!B.highlight||t<B.t0)return;const end=B.t1+(B.hold??1.2);if(t>end)return;
     const k=Math.min(B.highlight.length-1,Math.floor((t-B.t0)/((end-B.t0)/B.highlight.length))),m=MARKS[B.highlight[k]];if(!m)return;
     const a=sm(B.t0,B.t0+0.25,t)*(1-sm(end-0.25,end,t))*(0.55+0.45*Math.sin(t*2*Math.PI*1.6));
+    if(figAlpha(t)<=0)return;
     c.save();c.globalAlpha=0.22*a;c.fillStyle=m[4];c.beginPath();c.roundRect(m[0],m[1],m[2],m[3],18);c.fill();c.globalAlpha=0.55*a;c.lineWidth=3;c.strokeStyle=m[4];c.stroke();c.restore();});
   // the method's progress: 7 dots under the series line (cfg.steps = names), the current step in gold
   if(CFG.steps){let cur=0;for(const B of BLOCKS)if(B.step!=null&&t>=B.t0)cur=B.step;const n=CFG.steps.length,gap=40,x0=W/2-(n-1)*gap/2,y=338;
@@ -126,6 +127,8 @@ function frame(t){
         c.translate(I.E[0]+(I.P[0]-I.E[0])*mk,I.E[1]+(I.P[1]-I.E[1])*mk);c.scale(s,s);c.translate(-I.P[0],-I.P[1]);}
       else c.globalAlpha=sm(0.4*I.dur,I.dur,t);
       c.drawImage(B.img,0,0,W,H);c.restore();return;}
+    // a fig block fades out when a later block has "clear_fig" (the final card takes the whole page)
+    if(B.layer==='fig'){const fa=figAlpha(t);if(fa<=0)return;c.globalAlpha=fa;}
     // wiped when a later block clears the text layer
     if(B.layer!=='fig'){const nxt=BLOCKS.find((N,ni)=>ni>bi&&N.clear&&N.tClear!=null);if(nxt&&t>=nxt.tClear){const f=1-sm(nxt.tClear,nxt.tClear+0.4,t);if(f<=0)return;c.globalAlpha=f;}}
     c.save();c.beginPath();
@@ -133,8 +136,11 @@ function frame(t){
       if(t<it.t0)break;const f=(t-it.t0)/it.d;
       if(it.w>=it.h){c.rect(it.x-3,it.y-3,(it.w+6)*f,it.h+6);pen={x:it.x+it.w*f,y:it.y+it.h*0.7};}
       else{c.rect(it.x-3,it.y-3,it.w+6,(it.h+6)*f);pen={x:it.x+it.w*0.5,y:it.y+it.h*f};}}
-    c.clip();c.drawImage(B.img,0,0,W,H);c.restore();c.globalAlpha=1;
+    c.clip();c.drawImage(B.img,0,0,W,H);
+    if(B.layer!=='fig'&&CFG.text_bold){const b=CFG.text_bold;c.drawImage(B.img,b,0,W,H);c.drawImage(B.img,0,b*0.6,W,H);}   // a touch heavier strokes (phone)
+    c.restore();c.globalAlpha=1;
     if(!pen&&t<B.t1+0.05){const nx=B.items.find(it=>it.t0>t);if(nx)pen={x:nx.x,y:nx.y+nx.h*0.7};}});
+  if(CFG.live&&LIVE){const fa=figAlpha(t);if(fa>0){c.save();c.globalAlpha=fa;liveRC(t);c.restore();}}
   if(HAND){const P=penAt(t);if(P)handImg(P.x,P.y,t,P.lift);}
   else if(pen){if(CFG.hand)hand(pen.x,pen.y,t);else pencil(pen.x,pen.y,t);}}
 
@@ -149,6 +155,46 @@ function handImg(x,y,t,lift=0){const H0=HAND,s=H0.scale,a=0.025*Math.sin(t*17)+0
 // the hand's path (cfg.hand_img), a function of t only (frames render in any order): on the stroke while writing; in a
 // short pause it glides to the next stroke with the pen lifted; in a long one it moves back off the text (down-right)
 // and returns; it slides in before the first stroke and out after the last
+// final card: a block with "clear_fig" (and "clear") fades the figure, its highlights and the live overlay out
+function figEnd(){const N=BLOCKS.find(B=>B.clear_fig&&B.tClear!=null);return N?N.tClear+0.4:TL.duration;}
+function figAlpha(t){const N=BLOCKS.find(B=>B.clear_fig&&B.tClear!=null);return N?1-sm(N.tClear,N.tClear+0.4,t):1;}
+// cfg.live (kind 'rc'): the solution's figure comes alive in the pauses, never while the hand writes. A simulation time
+// x (in tau) is driven by cues {after: block (1-based), delay, from, to, dur, reset, tag}: a dot runs on the curve, a
+// readout shows t and u_C like an instrument, the lamp is lit while u_C < U, charges flow while C charges (their path
+// length = the charge gained, 1 - e^-x), "reset" presses P first. tag "tau": tau's point + "still ON" until the next cue.
+let LIVE=null;
+function liveX(t){const L=LIVE;let x=null,tag=null,press=0,run=false;
+  for(const q of L.cues){const B=BLOCKS[q.after-1];if(!B)continue;const t0=B.t1+(q.delay??0.1),t1=t0+q.dur;if(t<t0)break;
+    if(q.reset)press=t<t0+0.3?Math.sin(Math.PI*(t-t0)/0.3):0;
+    const u=sm(t0+(q.reset?0.3:0),t1,t);x=q.from+(q.to-q.from)*u;run=t<t1;tag=t>=t1?q.tag||null:null;}
+  return {x,tag,press,run};}
+function liveRC(t){const L=LIVE,G=L.geom,st=liveX(t);if(st.x==null)return;
+  const X=x=>G.ox+G.gw*x/G.span,Y=u=>G.oy-G.gh*u/G.E,x=st.x,u=G.E*(1-Math.exp(-x)),x0=-Math.log(1-G.U/G.E),on=x<x0-1e-9;
+  // charges moving along the wires while C charges (deterministic: position = charge gained)
+  if(st.run){const ph=(1-Math.exp(-x))*G.flow;c.save();c.fillStyle='#6B3FC4';
+    for(const path of G.paths){let len=0;const segs=[];for(let i=1;i<path.length;i++){const d=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);segs.push([path[i-1],path[i],len,d]);len+=d;}
+      for(let k=0;k<G.dots;k++){let s=((k/G.dots)*len+ph)%len;for(const [a,b,l0,d] of segs){if(s<=l0+d){const f=(s-l0)/d;c.globalAlpha=0.85;c.beginPath();c.arc(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,5,0,7);c.fill();break;}}}}
+    c.restore();}
+  // P pressed (reset)
+  if(st.press>0){c.save();c.strokeStyle='#C0392B';c.lineWidth=3.2;c.beginPath();c.moveTo(G.P[0]-8*st.press,G.P[1]-24);c.lineTo(G.P[0]-8*st.press,G.P[1]+24);c.stroke();c.restore();}
+  // the lamp
+  if(on){c.save();c.fillStyle='rgba(255,205,40,0.5)';c.beginPath();c.arc(G.lamp[0],G.lamp[1],G.lamp[2]*1.6,0,7);c.fill();
+    c.fillStyle='#FFD84A';c.strokeStyle='#16181D';c.lineWidth=3;c.beginPath();c.arc(G.lamp[0],G.lamp[1],G.lamp[2],0,7);c.fill();c.stroke();
+    const r=G.lamp[2]*0.7;c.beginPath();c.moveTo(G.lamp[0]-r,G.lamp[1]-r);c.lineTo(G.lamp[0]+r,G.lamp[1]+r);c.moveTo(G.lamp[0]-r,G.lamp[1]+r);c.lineTo(G.lamp[0]+r,G.lamp[1]-r);c.stroke();c.restore();}
+  // tau's point (the trap): still ON at 0.63 E
+  if(st.tag==='tau'){const xt=X(1),yt=Y(G.E*(1-Math.exp(-1)));c.save();c.strokeStyle='#2F6DB5';c.lineWidth=2;c.setLineDash([6,6]);c.beginPath();c.moveTo(xt,yt);c.lineTo(xt,G.oy);c.stroke();c.restore();
+    c.save();c.font='italic 34px serif';c.fillStyle='#2F6DB5';c.textAlign='left';c.fillText('τ',xt+8,G.oy-10);c.restore();
+    c.save();c.font='700 30px P';c.textAlign='center';c.textBaseline='middle';const w=c.measureText('still ON').width+26;c.fillStyle='#FFF3C4';c.strokeStyle='#D99A00';c.lineWidth=2;
+    c.beginPath();c.roundRect(Math.min(G.lamp[0]-w/2,1005-w),G.lamp[1]+G.lamp[2]+14,w,42,21);c.fill();c.stroke();c.fillStyle='#8A5A00';c.fillText('still ON',Math.min(G.lamp[0],1005-w/2),G.lamp[1]+G.lamp[2]+36);c.restore();}
+  // the dot on the curve
+  c.save();c.fillStyle=on?'#2F6DB5':'#C0392B';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(X(x),Y(u),10,0,7);c.fill();c.stroke();c.restore();
+  // the readout (an instrument): t and u_C, live
+  const R=G.readout;c.save();c.fillStyle='rgba(255,255,255,0.92)';c.strokeStyle='#2a2e36';c.lineWidth=2.4;c.beginPath();c.roundRect(R[0],R[1],R[2],R[3],14);c.fill();c.stroke();
+  c.font='700 34px P';c.textBaseline='middle';c.textAlign='left';c.fillStyle='#16181D';c.fillText('t',R[0]+18,R[1]+R[3]*0.3);
+  c.textAlign='right';c.fillText((x*G.tau).toFixed(1)+' s',R[0]+R[2]-18,R[1]+R[3]*0.3);
+  c.textAlign='left';c.fillStyle='#2F6DB5';c.fillText('u',R[0]+18,R[1]+R[3]*0.72);c.font='700 22px P';c.fillText('C',R[0]+39,R[1]+R[3]*0.72+9);
+  c.font='700 34px P';c.textAlign='right';c.fillText(u.toFixed(1)+' V',R[0]+R[2]-18,R[1]+R[3]*0.72);c.restore();}
+
 let SEGS=[];
 function buildSegs(){SEGS=[];for(const B of BLOCKS){if(B.instant||!B.items)continue;for(const it of B.items){
   const hz=it.w>=it.h,p0=hz?[it.x,it.y+it.h*0.7]:[it.x+it.w*0.5,it.y],p1=hz?[it.x+it.w,it.y+it.h*0.7]:[it.x+it.w*0.5,it.y+it.h];
@@ -161,7 +207,7 @@ function penAt(t){if(!SEGS.length)return null;const F=SEGS[0],L=SEGS[SEGS.length
   const A=SEGS[lo];if(t<=A.t1){const u=(t-A.t0)/Math.max(1e-6,A.t1-A.t0);const p=lerp(A.p0,A.p1,u);return {x:p[0],y:p[1],lift:0};}
   const N=SEGS[lo+1],g=N.t0-A.t1,u=(t-A.t1)/g;
   if(g<0.6){const p=lerp(A.p1,N.p0,sm(0,1,u));const d=Math.hypot(N.p0[0]-A.p1[0],N.p0[1]-A.p1[1]);return {x:p[0],y:p[1],lift:Math.sin(Math.PI*u)*clamp(d/30,0,1)};}
-  const R=[A.p1[0]+70,A.p1[1]+130],tt=t-A.t1,mv=0.3;
+  const far=g>=(CFG.hand_out_after??0.9),R=far?[W+220,H*0.62+0.25*A.p1[1]]:[A.p1[0]+70,A.p1[1]+130],tt=t-A.t1,mv=far?0.32:0.3;   // long pause: out of frame (never resting on what was just written)
   if(tt<mv){const v=sm(0,mv,tt);const p=lerp(A.p1,R,v);return {x:p[0],y:p[1],lift:Math.min(1,v*2)};}
   if(tt>g-mv){const v=sm(g-mv,g,tt);const p=lerp(R,N.p0,v);return {x:p[0],y:p[1],lift:Math.min(1,(1-v)*2)};}
   return {x:R[0],y:R[1]+3*Math.sin(t*1.7),lift:1};}
@@ -170,6 +216,7 @@ window.ready=(async()=>{await document.fonts.load('700 40px P');return true;})()
 let IMG_INTRO=null,MARKS={},HAND=null;
 function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);const x=new XMLHttpRequest();x.open('GET',src);x.responseType='blob';x.onload=()=>{const r=new FileReader();r.onload=()=>{im.src=r.result;};r.readAsDataURL(x.response);};x.onerror=()=>res(null);x.send();});}
 window.setup=async function(cfg){CFG=cfg;BLOCKS=[];IMG_INTRO=null;MARKS={};HAND=null;
+  LIVE=null;if(cfg.live){const r=await new Promise(res=>{const x=new XMLHttpRequest();x.open('GET',cfg.live.geom);x.onload=()=>res(JSON.parse(x.responseText));x.onerror=()=>res(null);x.send();});if(r)LIVE={geom:r,cues:cfg.live.cues};}
   if(cfg.hand_img){const im=await loadImg(cfg.hand_img.img);if(im){const k=document.createElement('canvas');k.width=im.width+60;k.height=im.height+60;const x=k.getContext('2d');
     x.filter='blur(14px)';x.drawImage(im,30,30);x.globalCompositeOperation='source-in';x.fillStyle='#1a1d22';x.fillRect(0,0,k.width,k.height);
     HAND={img:im,shadow:k,tip:[cfg.hand_img.tip[0],cfg.hand_img.tip[1]],scale:cfg.hand_img.scale||0.8};}}
@@ -183,7 +230,7 @@ window.setup=async function(cfg){CFG=cfg;BLOCKS=[];IMG_INTRO=null;MARKS={};HAND=
 // layout report for tools/exam_sheet_check.py: every block's items (boxes on the 1080 x 1920 canvas, colour, glyph or
 // stroke) and when the block is on screen (fig blocks stay; a text block until the next block that clears the text layer)
 window.layoutReport=()=>BLOCKS.map((B,bi)=>{const nxt=BLOCKS.find((N,ni)=>ni>bi&&N.clear);
-  return {i:bi,svg:B.svg,layer:B.layer||'text',t0:B.t0,t1:B.t1,until:B.layer==='fig'||!nxt?TL.duration:nxt.tClear,
+  return {i:bi,svg:B.svg,layer:B.layer||'text',t0:B.t0,t1:B.t1,until:B.layer==='fig'?figEnd():!nxt?TL.duration:nxt.tClear,
     items:B.items.map(it=>({x:it.x,y:it.y,w:it.w,h:it.h,col:it.col,glyph:it.glyph}))};});
 window.poseKeyAt=t=>'f000';
 window.renderFrame=async function(t,type='image/jpeg'){frame(t);return out.toDataURL(type,0.94);};
