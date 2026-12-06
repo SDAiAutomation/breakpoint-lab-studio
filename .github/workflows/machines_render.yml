@@ -6,6 +6,9 @@ name: Machines explainer render
 # 2) render  : un job par lot (Blender, Cycles CPU)
 # 3) assemble: habillage 2D + montage, MP4 en artefact
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
     inputs:
@@ -127,6 +130,14 @@ jobs:
         run: |
           python machines/scripts/overlays.py "machines/projets/${{ inputs.project }}"
           python machines/scripts/assemble.py "machines/projets/${{ inputs.project }}"
+      - name: Aperçu sur la branche previews/machines-<run>
+        run: |
+          B="previews/machines-${{ github.run_id }}"
+          D=machines/projets/${{ inputs.project }}/build
+          mkdir -p /tmp/pv && cp "$D/${{ inputs.project }}.mp4" "$D/contact_sheet.jpg" /tmp/pv/
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git checkout --orphan "$B" && git rm -rfq . && git clean -fdxq && cp /tmp/pv/* . && git add -A \
+            && git commit -qm "Machines preview ${{ github.run_id }}" && git push -q origin "$B"
       - uses: actions/upload-artifact@v4
         with:
           name: video-${{ inputs.project }}
