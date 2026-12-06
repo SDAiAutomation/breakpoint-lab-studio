@@ -219,16 +219,17 @@ def make_cone(ctx, name, pos=(0, 0, 0), **_):
     return r
 
 
-def make_fuel_spray(ctx, name, pos=(0, 0, 0), radius=0.7, count=60, **_):
-    """Gouttelettes de carburant (à animer avec appear/vanish)."""
+def make_fuel_spray(ctx, name, pos=(0, 0, 0), radius=0.7, count=60, height=0.35, size=1.0, color="fuel",
+                    emit=2.0, **_):
+    """Gouttelettes / fumée (à animer avec appear/vanish/spray)."""
     r = _root(ctx, name, pos)
-    mat = M("fuel_drop", "fuel", rough=0.2, emit=2.0)
+    mat = M("drop_" + color, color, rough=0.2, emit=emit)
     rnd = random.Random(7)
     for i in range(count):
         a = rnd.uniform(0, 2 * math.pi)
         d = rnd.uniform(0, radius) * rnd.uniform(0.3, 1)
-        z = rnd.uniform(0, 0.35)
-        sphere(name + f"_d{i}", rnd.uniform(0.025, 0.05), (math.cos(a) * d, math.sin(a) * d, z), mat, r, sub=1)
+        z = rnd.uniform(0, height)
+        sphere(name + f"_d{i}", rnd.uniform(0.025, 0.05) * size, (math.cos(a) * d, math.sin(a) * d, z), mat, r, sub=1)
     ctx.anchor(name, r, (0, 0, 0.15), size=1.5)
     return r
 
@@ -245,9 +246,10 @@ def make_flash(ctx, name, pos=(0, 0, 0), radius=1.0, **_):
     return r
 
 
-def make_piston_cylinder(ctx, name, pos=(0, 0, 0), bore=0.5, stroke=0.8, **_):
-    """Cylindre transparent + piston + bielle + vilebrequin (anim `crank`)."""
-    r = _root(ctx, name, pos)
+def make_piston_cylinder(ctx, name, pos=(0, 0, 0), bore=0.5, stroke=0.8, rot_z=0.0, **_):
+    """Cylindre transparent + piston + bielle + vilebrequin (anim `crank`).
+    rot_z=90 : axe du vilebrequin le long de x (moteur en ligne vu de côté)."""
+    r = _root(ctx, name, pos, rot_z)
     crank_r = stroke / 2
     rod_len = stroke * 1.8
     glass = M("glass", "white", rough=0.05, alpha=0.18)
@@ -264,6 +266,62 @@ def make_piston_cylinder(ctx, name, pos=(0, 0, 0), bore=0.5, stroke=0.8, **_):
     ctx.meta[name] = {"piston": piston, "crank": crank, "rod": conrod, "r": crank_r, "l": rod_len}
     ctx.anchor(name, r, (0, 0, top_dead), size=stroke * 4)
     ctx.anchor(name + "_piston", piston, (0, 0, 0.2), size=1.5)
+    return r
+
+
+def make_engine_cylinder(ctx, name, pos=(0, 0, 0), bore=0.5, stroke=0.8, head=True, rot_z=0.0, **_):
+    """Cylindre de moteur 4 temps en coupe : piston, bielle, vilebrequin, culasse hachurée,
+    soupape d'admission (gauche, conduit bleu), d'échappement (droite, conduit rouge), bougie.
+    Crée aussi <name>_flash, <name>_fuel, <name>_smoke (cachés) pour l'anim `four_stroke`."""
+    r = make_piston_cylinder(ctx, name, pos, bore, stroke, rot_z)
+    m = ctx.meta[name]
+    top_dead = m["r"] + m["l"]
+    zh = top_dead + 0.2 + 0.07                      # dessous de culasse
+    steel = M("valve_steel", "steel", metal=1.0, rough=0.3)
+    ceramic = M("plug_ceramic", "white", rough=0.3)
+    vx = bore * 0.45
+    valves = {}
+    for side, key, col in ((-1, "intake", (0.25, 0.55, 0.95)), (1, "exhaust", (0.85, 0.30, 0.15))):
+        v = empty(name + "_" + key, (side * vx, 0, zh), r)
+        cyl(name + f"_{key}_disc", bore * 0.32, 0.035, (0, 0, 0.018), steel, v, verts=32)
+        cyl(name + f"_{key}_stem", 0.025, 0.6, (0, 0, 0.32), steel, v, verts=12)
+        valves[key] = v
+        if head:
+            port = M("port_" + key, col, rough=0.5, alpha=0.55)
+            rod(name + f"_{key}_port", (side * vx, -0.02, zh + 0.12), (side * (vx + 0.55), -0.02, zh + 0.55), bore * 0.3,
+                port, r, verts=24)
+    if head:
+        cut = BM("cutaway_orange", "orange", "orange_line", scale=14)
+        box(name + "_head", (bore * 2.4, bore * 1.2, 0.55), (0, bore * 0.6 + 0.04, zh + 0.275), cut, r, bevel=0.01)
+    cyl(name + "_plug", 0.06, 0.45, (0, 0, zh + 0.22), ceramic, r, verts=16)
+    cyl(name + "_plug_hex", 0.09, 0.08, (0, 0, zh + 0.5), M("plug_hex", "steel_dark", metal=1.0, rough=0.35), r,
+        verts=6)
+    piston = m["piston"]
+    fuel = make_fuel_spray(ctx, name + "_fuel", (0, 0, 0.22), radius=bore * 0.8, count=45, height=0.04, size=0.8)
+    fuel.parent = piston
+    smoke = make_fuel_spray(ctx, name + "_smoke", (0, 0, 0.22), radius=bore * 0.8, count=45, height=0.04, size=1.1,
+                            color="steel_dark", emit=0.0)
+    smoke.parent = piston
+    flash = make_flash(ctx, name + "_flash", (0, 0, zh - 0.04), radius=bore * 0.75)
+    flash.parent = r
+    for o in (fuel, smoke):
+        tr = ctx.scale_track(o)
+        for i in range(len(tr)):
+            tr[i] = 0.0
+    m.update({"intake": valves["intake"], "exhaust": valves["exhaust"], "flash": flash, "fuel": fuel, "smoke": smoke,
+              "lift": 0.09})
+    ctx.anchor(name + "_plug", r, (0, 0, zh + 0.3), size=1.2)
+    ctx.anchor(name + "_intake", r, (-vx - 0.35, 0, zh + 0.4), size=1.2)
+    ctx.anchor(name + "_exhaust", r, (vx + 0.35, 0, zh + 0.4), size=1.2)
+    ctx.anchor(name + "_crank", m["crank"], (0, 0, 0), size=1.5)
+    return r
+
+
+def make_bar(ctx, name, p1=(0, 0, 0), p2=(1, 0, 0), radius=0.08, color="steel_dark", metal=1.0, **_):
+    """Barre/arbre entre deux points (ex. arbre du vilebrequin d'un 4 cylindres)."""
+    r = _root(ctx, name, (0, 0, 0))
+    rod(name + "_bar", p1, p2, radius, M("bar_" + str(color), color, metal=metal, rough=0.35), r, verts=24)
+    ctx.anchor(name, r, tuple((a + b) / 2 for a, b in zip(p1, p2)), size=max(1.0, abs(p2[0] - p1[0])))
     return r
 
 

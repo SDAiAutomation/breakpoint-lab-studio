@@ -30,9 +30,11 @@ Unités : mètres, z vers le haut, sol à z = 0. Temps des anims : fractions du 
 | `hook_block` | cable=80 (câble hors champ) — origine = bas du crochet | `<name>` |
 | `crane` | rot_z, boom=30, angle=72, hoist | `<name>`, `<name>_tip` |
 | `cone` | — | — |
-| `fuel_spray` | radius, count | `<name>` |
+| `fuel_spray` | radius, count, height, size, color, emit | `<name>` |
 | `flash` | radius — caché sauf anim `flash` | `<name>` |
-| `piston_cylinder` | bore=0.5, stroke=0.8 | `<name>`, `<name>_piston` |
+| `piston_cylinder` | bore=0.5, stroke=0.8, rot_z | `<name>`, `<name>_piston` |
+| `engine_cylinder` | bore, stroke, head=true (culasse en coupe + conduits), rot_z=90 pour un moteur en ligne vu de côté | `<name>`, `<name>_piston`, `_plug`, `_intake`, `_exhaust`, `_crank` |
+| `bar` | p1, p2, radius, color (ex. arbre de vilebrequin) | `<name>` |
 | `soil_section` | width, depth | `<name>` |
 
 ## Animations (`anim: [{type, ...}]`)
@@ -50,7 +52,8 @@ Unités : mètres, z vers le haut, sol à z = 0. Temps des anims : fractions du 
 | `strike_cycle` | ram, pile, follow=[…], n, h, step, t0, t1, flash, shake |
 | `flash` | target (prop flash), at=[t…], dur |
 | `spray` | target (fuel_spray), t0, t1 |
-| `crank` | target (piston_cylinder), turns |
+| `crank` | target (piston_cylinder / engine_cylinder), turns, phase (°) |
+| `four_stroke` | target (engine_cylinder), cycles, phase (°, 0 = début admission), spark=true — soupapes, mélange, étincelle et gaz brûlés synchronisés |
 | `shake` | at=[t…], amp (secoue la caméra) |
 
 ## Caméra (`camera`)
