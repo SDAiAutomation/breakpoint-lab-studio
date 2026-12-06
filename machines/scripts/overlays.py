@@ -240,7 +240,7 @@ def main():
                 tx = ax + sgn * dx
                 ty = ay + dy
                 bx = tx if sgn > 0 else tx - img.width
-                by = int(max(SAFE_TOP * H, min(SAFE_BOTTOM * H - img.height, ty - img.height / 2)))
+                by = int(max(below * H + 70 * st.s, min(SAFE_BOTTOM * H - img.height, ty - img.height / 2)))
                 in_right_zone = (bx + img.width > RIGHT_ZONE[0] * W
                                  and by + img.height > RIGHT_ZONE[1] * H and by < RIGHT_ZONE[2] * H)
                 if sgn > 0 and in_right_zone:  # boutons de l'appli : étiquette à gauche
