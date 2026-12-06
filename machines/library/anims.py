@@ -175,26 +175,65 @@ def anim_strike_cycle(ctx, ram, pile=None, follow=(), n=3, h=2.5, step=0.25, t0=
                     ctr[fi + k] += Vector((rnd.uniform(-amp, amp), 0, rnd.uniform(-amp, amp)))
 
 
-def anim_crank(ctx, target, turns=2.0, t0=0.0, t1=1.0, **_):
-    """Vilebrequin + bielle + piston cohérents (prop piston_cylinder)."""
-    m = ctx.meta[target]
+def _crank_pose(ctx, m, f, th):
+    """Place vilebrequin, bielle et piston pour l'angle th (rad, 0 = point mort haut)."""
     r, l = m["r"], m["l"]
+    px, pz = r * math.sin(th), r * math.cos(th)
+    zp = pz + math.sqrt(max(0.0, l * l - px * px))
+    ctx.rot_track(m["crank"])[f][1] += th
+    ctx.loc_track(m["piston"])[f] += Vector((0, 0, zp - (r + l)))
+    mid = Vector((px / 2, 0, (pz + zp) / 2))
+    ctx.loc_track(m["rod"])[f] += mid - Vector((0, 0, r + l / 2))
+    ctx.rot_track(m["rod"])[f][1] += math.atan2(-px, zp - pz)
+
+
+def anim_crank(ctx, target, turns=2.0, t0=0.0, t1=1.0, phase=0.0, **_):
+    """Vilebrequin + bielle + piston cohérents (prop piston_cylinder / engine_cylinder).
+    phase en degrés de vilebrequin."""
+    m = ctx.meta[target]
     f0, f1 = ctx.frames(t0, t1)
-    crank_tr = ctx.rot_track(m["crank"])
-    pis_tr = ctx.loc_track(m["piston"])
-    rod_loc = ctx.loc_track(m["rod"])
-    rod_rot = ctx.rot_track(m["rod"])
-    top = r + l
     for f in range(ctx.n):
         p = 0 if f < f0 else (1 if f > f1 else (f - f0) / max(1, f1 - f0))
-        th = turns * 2 * math.pi * p
-        px, pz = r * math.sin(th), r * math.cos(th)
-        zp = pz + math.sqrt(max(0.0, l * l - px * px))
-        crank_tr[f][1] += th
-        pis_tr[f] += Vector((0, 0, zp - top))
-        mid = Vector((px / 2, 0, (pz + zp) / 2))
-        rod_loc[f] += mid - Vector((0, 0, r + l / 2))
-        rod_rot[f][1] += math.atan2(-px, zp - pz)
+        _crank_pose(ctx, m, f, math.radians(phase) + turns * 2 * math.pi * p)
+
+
+def anim_four_stroke(ctx, target, cycles=1.0, phase=0.0, t0=0.0, t1=1.0, spark=True, show=("fuel", "smoke"),
+                     **_):
+    """Cycle 4 temps complet sur un engine_cylinder (720° de vilebrequin par cycle) :
+    0-180° admission (soupape gauche ouverte, mélange qui entre), 180-360° compression,
+    étincelle à 360°, 360-540° combustion-détente, 540-720° échappement (soupape droite, gaz brûlés).
+    phase = angle de départ en degrés (ex. 180 pour le 2e cylindre)."""
+    m = ctx.meta[target]
+    f0, f1 = ctx.frames(t0, t1)
+    span = 720.0 * cycles
+    fuel_tr = ctx.scale_track(m["fuel"])
+    smoke_tr = ctx.scale_track(m["smoke"])
+    flash_tr = ctx.scale_track(m["flash"])
+    in_tr = ctx.loc_track(m["intake"])
+    ex_tr = ctx.loc_track(m["exhaust"])
+    lift = m["lift"]
+    prev = None
+    for f in range(ctx.n):
+        p = 0 if f < f0 else (1 if f > f1 else (f - f0) / max(1, f1 - f0))
+        deg = phase + span * p
+        _crank_pose(ctx, m, f, math.radians(deg))
+        c = deg % 720.0
+        if c < 180:
+            in_tr[f] += Vector((0, 0, -lift * math.sin(math.pi * c / 180)))
+        if c >= 540:
+            ex_tr[f] += Vector((0, 0, -lift * math.sin(math.pi * (c - 540) / 180)))
+        if "fuel" in show:
+            fuel_tr[f] = (min(1.0, c / 90) if c < 360 else 0.0)
+        if "smoke" in show:
+            smoke_tr[f] = (1.0 if 360 <= c < 540 else (max(0.0, 1 - (c - 540) / 180) if c >= 540 else 0.0))
+        # étincelle : quand on franchit 360° (mod 720)
+        if spark and prev is not None:
+            a, b = (prev - 360) % 720, (deg - 360) % 720
+            if deg > prev and (b < a or deg - prev >= 720):
+                for k in range(4):
+                    if f + k < ctx.n:
+                        flash_tr[f + k] = max(flash_tr[f + k], math.sin(math.pi * (k + 1) / 5))
+        prev = deg
 
 
 def anim_shake(ctx, at=(0.5,), amp=0.05, **_):

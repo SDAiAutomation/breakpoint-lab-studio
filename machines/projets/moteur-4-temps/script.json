@@ -1,0 +1,1388 @@
+{
+ "title": "How a car engine works",
+ "slug": "moteur-4-temps",
+ "lang": "en",
+ "fps": 30,
+ "resolution": [
+  1080,
+  1920
+ ],
+ "watermark": "@BreakpointLabTV",
+ "voice": {
+  "engine": "none",
+  "voice_id": "en-US-GuyNeural",
+  "speed": 1.05,
+  "pad": 0.35
+ },
+ "music": "assets/music.mp3",
+ "sources": [
+  "Britannica — Nikolaus Otto: four-stroke internal-combustion engine built in 1876 — https://www.britannica.com/biography/Nikolaus-August-Otto",
+  "Wikipedia — Four-stroke engine (intake, compression, power, exhaust; 2 crank turns per cycle) — https://en.wikipedia.org/wiki/Four-stroke_engine",
+  "Wikipedia — Firing order (inline-4: 1-3-4-2, one firing every 180°) — https://en.wikipedia.org/wiki/Firing_order",
+  "Calcul : 800 tr/min ÷ 2 tours par cycle = 400 allumages par minute et par cylindre ; ralenti typique 600-1000 tr/min"
+ ],
+ "beats": [
+  {
+   "id": "b01",
+   "text": "Inside every car engine, fuel explodes thousands of times a minute.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "c1",
+     "pos": [
+      -1.875,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c2",
+     "pos": [
+      -0.625,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c3",
+     "pos": [
+      0.625,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c4",
+     "pos": [
+      1.875,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "bar",
+     "name": "shaft",
+     "p1": [
+      -2.7,
+      0,
+      0
+     ],
+     "p2": [
+      2.7,
+      0,
+      0
+     ],
+     "radius": 0.08
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": [
+     0,
+     0,
+     1.3
+    ],
+    "size": 5,
+    "elev": 14,
+    "yaw0": -35,
+    "yaw1": -15
+   },
+   "anim": [
+    {
+     "type": "four_stroke",
+     "target": "c1",
+     "phase": 0,
+     "cycles": 2,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c2",
+     "phase": 180,
+     "cycles": 2,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c3",
+     "phase": 540,
+     "cycles": 2,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c4",
+     "phase": 360,
+     "cycles": 2,
+     "t0": 0.0,
+     "t1": 1.0
+    }
+   ]
+  },
+  {
+   "id": "b02",
+   "text": "Let's build one from scratch.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "c1",
+     "pos": [
+      -1.875,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c2",
+     "pos": [
+      -0.625,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c3",
+     "pos": [
+      0.625,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c4",
+     "pos": [
+      1.875,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "bar",
+     "name": "shaft",
+     "p1": [
+      -2.7,
+      0,
+      0
+     ],
+     "p2": [
+      2.7,
+      0,
+      0
+     ],
+     "radius": 0.08
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": [
+     0,
+     0,
+     1.3
+    ],
+    "size": 5,
+    "elev": 14,
+    "yaw0": -15,
+    "yaw1": 10
+   },
+   "anim": [
+    {
+     "type": "four_stroke",
+     "target": "c1",
+     "phase": 0,
+     "cycles": 1,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c2",
+     "phase": 180,
+     "cycles": 1,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c3",
+     "phase": 540,
+     "cycles": 1,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c4",
+     "phase": 360,
+     "cycles": 1,
+     "t0": 0.0,
+     "t1": 1.0
+    }
+   ]
+  },
+  {
+   "id": "b03",
+   "text": "Start with fire. Burning fuel releases a lot of energy.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "fuel_spray",
+     "name": "fuel",
+     "pos": [
+      0,
+      0,
+      -0.1
+     ],
+     "radius": 0.5
+    },
+    {
+     "type": "flash",
+     "name": "fire",
+     "pos": [
+      0,
+      0,
+      0.1
+     ],
+     "radius": 0.6
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": [
+     0,
+     0,
+     0.1
+    ],
+    "size": 1.6
+   },
+   "anim": [
+    {
+     "type": "vanish",
+     "target": "fuel",
+     "t0": 0.3,
+     "t1": 0.34
+    },
+    {
+     "type": "flash",
+     "target": "fire",
+     "at": [
+      0.3
+     ],
+     "dur": 0.35
+    }
+   ]
+  },
+  {
+   "id": "b04",
+   "text": "But in the open, it just escapes in every direction.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "flash",
+     "name": "fire",
+     "pos": [
+      0,
+      0,
+      0.1
+     ],
+     "radius": 1.2
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": [
+     0,
+     0,
+     0.1
+    ],
+    "size": 2.2
+   },
+   "anim": [
+    {
+     "type": "flash",
+     "target": "fire",
+     "at": [
+      0.05
+     ],
+     "dur": 0.5
+    }
+   ],
+   "badge": {
+    "text": "Wasted",
+    "kind": "no",
+    "t0": 0.35
+   }
+  },
+  {
+   "id": "b05",
+   "text": "So trap it inside a strong, closed cylinder.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "engine"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "engine",
+    "zoom": 0.55,
+    "offset": [
+     0,
+     0,
+     -0.5
+    ]
+   },
+   "anim": [
+    {
+     "type": "appear",
+     "target": "engine",
+     "t0": 0.0,
+     "t1": 0.35
+    },
+    {
+     "type": "crank",
+     "target": "engine",
+     "turns": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "text": "Cylinder",
+     "anchor": "engine",
+     "t0": 0.35
+    }
+   ]
+  },
+  {
+   "id": "b06",
+   "text": "Add a piston. The blast shoves it down.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "engine"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "engine",
+    "zoom": 0.55,
+    "offset": [
+     0,
+     0,
+     -0.5
+    ]
+   },
+   "anim": [
+    {
+     "type": "four_stroke",
+     "target": "engine",
+     "phase": 345,
+     "cycles": 0.25,
+     "t0": 0.15,
+     "t1": 0.6
+    }
+   ],
+   "labels": [
+    {
+     "text": "Piston",
+     "anchor": "engine_piston",
+     "t0": 0.05
+    }
+   ]
+  },
+  {
+   "id": "b07",
+   "text": "But wheels need to spin, not just get pushed.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "engine"
+    }
+   ],
+   "camera": {
+    "preset": "orbit",
+    "target": "engine",
+    "zoom": 0.55,
+    "offset": [
+     0,
+     0,
+     -0.5
+    ]
+   },
+   "anim": [
+    {
+     "type": "crank",
+     "target": "engine",
+     "turns": 0.0,
+     "phase": 180
+    }
+   ],
+   "question": {
+    "t0": 0.3
+   }
+  },
+  {
+   "id": "b08",
+   "text": "Link it to a crankshaft: up and down becomes rotation.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "engine"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "engine",
+    "zoom": 0.55,
+    "offset": [
+     0,
+     0,
+     -0.5
+    ]
+   },
+   "anim": [
+    {
+     "type": "crank",
+     "target": "engine",
+     "turns": 2.0,
+     "phase": 180
+    }
+   ],
+   "labels": [
+    {
+     "text": "Crankshaft",
+     "anchor": "engine_crank",
+     "t0": 0.15
+    }
+   ]
+  },
+  {
+   "id": "b09",
+   "text": "Now, how do fresh air and fuel get in?",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "engine"
+    }
+   ],
+   "camera": {
+    "preset": "orbit",
+    "target": "engine",
+    "zoom": 0.55,
+    "offset": [
+     0,
+     0,
+     -0.5
+    ],
+    "yaw0": -30,
+    "yaw1": 20
+   },
+   "anim": [
+    {
+     "type": "crank",
+     "target": "engine",
+     "turns": 0.0
+    }
+   ],
+   "question": {
+    "t0": 0.25
+   }
+  },
+  {
+   "id": "b10",
+   "text": "Intake: a valve opens, the piston drops and sucks in air and fuel.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "engine"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "engine",
+    "zoom": 0.55,
+    "offset": [
+     0,
+     0,
+     -0.5
+    ]
+   },
+   "tag": "1 · Intake",
+   "anim": [
+    {
+     "type": "four_stroke",
+     "target": "engine",
+     "phase": 0,
+     "cycles": 0.25,
+     "t0": 0.05,
+     "t1": 0.95
+    }
+   ],
+   "labels": [
+    {
+     "text": "Intake valve",
+     "anchor": "engine_intake",
+     "t0": 0.1,
+     "side": "left"
+    }
+   ]
+  },
+  {
+   "id": "b11",
+   "text": "Compression: the valve closes and the piston squeezes the mixture.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "engine"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "engine",
+    "zoom": 0.55,
+    "offset": [
+     0,
+     0,
+     -0.5
+    ]
+   },
+   "tag": "2 · Compression",
+   "anim": [
+    {
+     "type": "four_stroke",
+     "target": "engine",
+     "phase": 180,
+     "cycles": 0.245,
+     "t0": 0.05,
+     "t1": 0.95,
+     "spark": false
+    }
+   ]
+  },
+  {
+   "id": "b12",
+   "text": "Power: the spark plug fires, and the blast slams the piston down.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "engine"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "engine",
+    "zoom": 0.55,
+    "offset": [
+     0,
+     0,
+     -0.5
+    ]
+   },
+   "tag": "3 · Power",
+   "anim": [
+    {
+     "type": "four_stroke",
+     "target": "engine",
+     "phase": 355,
+     "cycles": 0.25,
+     "t0": 0.2,
+     "t1": 0.9
+    },
+    {
+     "type": "shake",
+     "at": [
+      0.21
+     ],
+     "amp": 0.03
+    }
+   ],
+   "labels": [
+    {
+     "text": "Spark plug",
+     "anchor": "engine_plug",
+     "t0": 0.0
+    }
+   ]
+  },
+  {
+   "id": "b13",
+   "text": "Exhaust: a second valve opens and the piston pushes the burnt gas out.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "engine"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "engine",
+    "zoom": 0.55,
+    "offset": [
+     0,
+     0,
+     -0.5
+    ]
+   },
+   "tag": "4 · Exhaust",
+   "anim": [
+    {
+     "type": "four_stroke",
+     "target": "engine",
+     "phase": 540,
+     "cycles": 0.25,
+     "t0": 0.05,
+     "t1": 0.95
+    }
+   ],
+   "labels": [
+    {
+     "text": "Exhaust valve",
+     "anchor": "engine_exhaust",
+     "t0": 0.1,
+     "side": "right"
+    }
+   ]
+  },
+  {
+   "id": "b14",
+   "text": "Four strokes, two turns of the crank, one bang.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "engine"
+    }
+   ],
+   "camera": {
+    "preset": "orbit",
+    "target": "engine",
+    "zoom": 0.55,
+    "offset": [
+     0,
+     0,
+     -0.5
+    ],
+    "yaw0": -25,
+    "yaw1": 25
+   },
+   "anim": [
+    {
+     "type": "four_stroke",
+     "target": "engine",
+     "phase": 0,
+     "cycles": 1.0
+    }
+   ],
+   "big": {
+    "text": "4",
+    "t0": 0.05
+   }
+  },
+  {
+   "id": "b15",
+   "text": "Only one stroke in four actually makes power.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "engine"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "engine",
+    "zoom": 0.55,
+    "offset": [
+     0,
+     0,
+     -0.5
+    ]
+   },
+   "anim": [
+    {
+     "type": "four_stroke",
+     "target": "engine",
+     "phase": 180,
+     "cycles": 1.0
+    }
+   ],
+   "badge": {
+    "text": "Uneven",
+    "kind": "warn",
+    "t0": 0.4
+   }
+  },
+  {
+   "id": "b16",
+   "text": "The crank's momentum carries it through the other three.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "engine"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "engine",
+    "zoom": 0.55,
+    "offset": [
+     0,
+     0,
+     -0.5
+    ]
+   },
+   "anim": [
+    {
+     "type": "four_stroke",
+     "target": "engine",
+     "phase": 0,
+     "cycles": 1.0
+    }
+   ],
+   "labels": [
+    {
+     "text": "Momentum",
+     "anchor": "engine_crank",
+     "t0": 0.2
+    }
+   ]
+  },
+  {
+   "id": "b17",
+   "text": "So most cars use four cylinders, each firing in turn.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "c1",
+     "pos": [
+      -1.875,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c2",
+     "pos": [
+      -0.625,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c3",
+     "pos": [
+      0.625,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c4",
+     "pos": [
+      1.875,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "bar",
+     "name": "shaft",
+     "p1": [
+      -2.7,
+      0,
+      0
+     ],
+     "p2": [
+      2.7,
+      0,
+      0
+     ],
+     "radius": 0.08
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": [
+     0,
+     0,
+     1.3
+    ],
+    "size": 5,
+    "elev": 14,
+    "yaw0": -10,
+    "yaw1": -25
+   },
+   "anim": [
+    {
+     "type": "four_stroke",
+     "target": "c1",
+     "phase": 0,
+     "cycles": 1,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c2",
+     "phase": 180,
+     "cycles": 1,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c3",
+     "phase": 540,
+     "cycles": 1,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c4",
+     "phase": 360,
+     "cycles": 1,
+     "t0": 0.0,
+     "t1": 1.0
+    }
+   ],
+   "tag": "Firing order 1-3-4-2",
+   "labels": [
+    {
+     "text": "1",
+     "anchor": "c1_plug",
+     "t0": 0.2,
+     "dx": 0,
+     "dy": -70
+    },
+    {
+     "text": "2",
+     "anchor": "c2_plug",
+     "t0": 0.30000000000000004,
+     "dx": 0,
+     "dy": -70
+    },
+    {
+     "text": "3",
+     "anchor": "c3_plug",
+     "t0": 0.4,
+     "dx": 0,
+     "dy": -70
+    },
+    {
+     "text": "4",
+     "anchor": "c4_plug",
+     "t0": 0.5,
+     "dx": 0,
+     "dy": -70
+    }
+   ]
+  },
+  {
+   "id": "b18",
+   "text": "Every half turn, one of them fires, so the power flows smoothly.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "c1",
+     "pos": [
+      -1.875,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c2",
+     "pos": [
+      -0.625,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c3",
+     "pos": [
+      0.625,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c4",
+     "pos": [
+      1.875,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "bar",
+     "name": "shaft",
+     "p1": [
+      -2.7,
+      0,
+      0
+     ],
+     "p2": [
+      2.7,
+      0,
+      0
+     ],
+     "radius": 0.08
+    }
+   ],
+   "camera": {
+    "preset": "high",
+    "target": [
+     0,
+     0,
+     1.3
+    ],
+    "size": 5,
+    "elev": 14,
+    "yaw0": -30,
+    "yaw1": -10
+   },
+   "anim": [
+    {
+     "type": "four_stroke",
+     "target": "c1",
+     "phase": 0,
+     "cycles": 1.5,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c2",
+     "phase": 180,
+     "cycles": 1.5,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c3",
+     "phase": 540,
+     "cycles": 1.5,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c4",
+     "phase": 360,
+     "cycles": 1.5,
+     "t0": 0.0,
+     "t1": 1.0
+    }
+   ]
+  },
+  {
+   "id": "b19",
+   "text": "At idle, around 800 rpm, each cylinder fires about 400 times a minute.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "c1",
+     "pos": [
+      -1.875,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c2",
+     "pos": [
+      -0.625,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c3",
+     "pos": [
+      0.625,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c4",
+     "pos": [
+      1.875,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "bar",
+     "name": "shaft",
+     "p1": [
+      -2.7,
+      0,
+      0
+     ],
+     "p2": [
+      2.7,
+      0,
+      0
+     ],
+     "radius": 0.08
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": [
+     0,
+     0,
+     1.3
+    ],
+    "size": 5,
+    "elev": 14,
+    "yaw0": 20,
+    "yaw1": 0
+   },
+   "anim": [
+    {
+     "type": "four_stroke",
+     "target": "c1",
+     "phase": 0,
+     "cycles": 3,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c2",
+     "phase": 180,
+     "cycles": 3,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c3",
+     "phase": 540,
+     "cycles": 3,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c4",
+     "phase": 360,
+     "cycles": 3,
+     "t0": 0.0,
+     "t1": 1.0
+    }
+   ],
+   "big": {
+    "text": "×400",
+    "t0": 0.3
+   }
+  },
+  {
+   "id": "b20",
+   "text": "This is the four-stroke cycle, first built by Nicolaus Otto in 1876.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "c1",
+     "pos": [
+      -1.875,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c2",
+     "pos": [
+      -0.625,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c3",
+     "pos": [
+      0.625,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c4",
+     "pos": [
+      1.875,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "bar",
+     "name": "shaft",
+     "p1": [
+      -2.7,
+      0,
+      0
+     ],
+     "p2": [
+      2.7,
+      0,
+      0
+     ],
+     "radius": 0.08
+    }
+   ],
+   "camera": {
+    "preset": "orbit",
+    "target": [
+     0,
+     0,
+     1.3
+    ],
+    "size": 5,
+    "elev": 14
+   },
+   "anim": [
+    {
+     "type": "four_stroke",
+     "target": "c1",
+     "phase": 0,
+     "cycles": 2,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c2",
+     "phase": 180,
+     "cycles": 2,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c3",
+     "phase": 540,
+     "cycles": 2,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c4",
+     "phase": 360,
+     "cycles": 2,
+     "t0": 0.0,
+     "t1": 1.0
+    }
+   ],
+   "labels": [
+    {
+     "text": "Four-stroke engine",
+     "anchor": "shaft",
+     "t0": 0.2,
+     "dy": 80
+    }
+   ]
+  },
+  {
+   "id": "b21",
+   "text": "Next time you turn the key, picture this.",
+   "set": "studio_dark",
+   "props": [
+    {
+     "type": "engine_cylinder",
+     "name": "c1",
+     "pos": [
+      -1.875,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c2",
+     "pos": [
+      -0.625,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c3",
+     "pos": [
+      0.625,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "engine_cylinder",
+     "name": "c4",
+     "pos": [
+      1.875,
+      0,
+      0
+     ],
+     "rot_z": 90,
+     "head": false
+    },
+    {
+     "type": "bar",
+     "name": "shaft",
+     "p1": [
+      -2.7,
+      0,
+      0
+     ],
+     "p2": [
+      2.7,
+      0,
+      0
+     ],
+     "radius": 0.08
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": [
+     0,
+     0,
+     1.3
+    ],
+    "size": 5,
+    "elev": 14,
+    "yaw0": -35,
+    "yaw1": -15
+   },
+   "anim": [
+    {
+     "type": "four_stroke",
+     "target": "c1",
+     "phase": 0,
+     "cycles": 2,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c2",
+     "phase": 180,
+     "cycles": 2,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c3",
+     "phase": 540,
+     "cycles": 2,
+     "t0": 0.0,
+     "t1": 1.0
+    },
+    {
+     "type": "four_stroke",
+     "target": "c4",
+     "phase": 360,
+     "cycles": 2,
+     "t0": 0.0,
+     "t1": 1.0
+    }
+   ]
+  }
+ ]
+}
