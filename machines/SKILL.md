@@ -17,11 +17,42 @@ la machine réelle. Le spectateur a l'impression de l'inventer lui-même.
   du haut (y 260–600), rien d'important au-dessus de y=250 ni sous y=1440, rien à droite entre
   y≈900 et 1440 (les étiquettes basculent à gauche automatiquement), filigrane `@BreakpointLabTV`,
   tout chiffre sourcé, durée ≥ 60 s.
-- Voix : `none` par défaut (règle de la chaîne). La passer à `edge` ou `elevenlabs` seulement pour un test décidé.
 - Rendu : Cycles CPU (pas de carte graphique sur GitHub Actions). D'abord un brouillon
-  (`draft: true`), regarder `contact_sheet.jpg`, puis le rendu complet.
+  (`draft: true`), regarder `contact_sheet.jpg`, puis le rendu complet (`per_job: 1`, `samples: 16`,
+  ~2 h pour 70 s). Aperçu poussé sur la branche `previews/machines-<run>` (MP4 + planche).
+- Liste des sujets : `IDEAS.md` (100 systèmes, 10 premiers épisodes) et Sheet
+  « Machines — 100 systèmes à expliquer » (https://claude.ai/artifact/CXytBEFsMqkNmco254mqCu).
 
-Lancer sur GitHub : Actions → « Machines explainer render » → projet `marteau-pieux`.
+## Style de la série (décisions de Saliou, 06/12/2026)
+
+Référence : la vidéo d'exemple « moteur » partagée par Saliou (2 min 24). Projet modèle : `projets/engine-v2`.
+
+- **Voix off obligatoire** pour cette série (exception voulue à la règle « sans voix » de la chaîne).
+  Voix ElevenLabs **« Miles – Clear Explainer Narrator »** (`wL5XZMjDi4k4GNoG3ZFW`, modèle `eleven_v4`),
+  **générée depuis Claude** avec le connecteur ElevenLabs — aucune clé dans le dépôt :
+  1. `creative_generate_speech` : UNE prise pour toute la narration (une ligne par beat), 1 génération.
+  2. `creative_transcribe_audio` (connect_from = le nœud de la prise) : horodatage mot à mot →
+     `projets/<slug>/voice_words.json` (liste `{text, start, end}`).
+  3. Dans `script.json` : `"voice": {"engine": "take", "take": "voice_take.mp3", "words": "voice_words.json"}`.
+  4. Lancer le workflow avec `voice_url` = lien de la prise (il expire après ~2 h : lancer tout de suite).
+     `voice.py` découpe la prise par phrase et cale sous-titres + caméra sur les mots.
+- **Sous-titres mot à mot** (`"captions": "karaoke"`) : 1 à 3 mots, majuscules jaunes contour sombre,
+  dans le bandeau du haut.
+- **Décor** `sky` : ciel bleu à nuages + sol de pavés gris clair. Pièces détaillées (`props_v2.py`).
+- **Accroche physique dès l'image 0** (ex. pétard dans un baril → couvercle projeté dans le ciel),
+  puis on « réinvente » la machine : chaque pièce arrive en volant (`fly_in`) quand la voix la nomme.
+- **Caméra qui explique** : le plan de base montre **toute la machine** (ne jamais trop zoomer : le
+  spectateur doit voir clairement ce qui se passe). Quand la voix nomme une pièce, la caméra zoome
+  dessus puis revient au plan large : `"camera": {..., "shots": [{"at": "valve", "target":
+  "engine_intake", "zoom": 1.2}, {"at": "pushes", "target": "engine", "zoom": 1.0}]}` (`at` = mot
+  prononcé ou fraction du beat). Utiliser zoom, dézoom, focus et orbite chaque fois que ça aide à comprendre.
+- **Rien d'enterré** : la machine est posée au-dessus du sol (ex. `engine_v2` à `pos [0,0,1.1]`
+  pour que le volant ne passe pas sous les pavés). Vérifier sur la planche.
+- Flèches jaunes (`arrows`) pour montrer une pièce, flèches/gaz colorés pour les flux
+  (vert = mélange frais, brun = gaz brûlés). Tout fait technique est vrai et sourcé (`sources`).
+- Objectif : maîtriser le moteur pour expliquer **n'importe quel système ou machine** avec la même méthode.
+
+Lancer sur GitHub : Actions → « Machines explainer render » → projet `engine-v2`.
 
 ## Pipeline
 
@@ -40,7 +71,8 @@ python machines/scripts/make_video.py machines/projets/<slug> --animatic   # san
 
 ## Étape 1 — Écrire le script (la partie la plus importante)
 
-Copier `templates/script_template.json` dans `projets/<slug>/script.json`.
+Copier `projets/engine-v2/script.json` (modèle style v2) ou `templates/script_template.json`
+dans `projets/<slug>/script.json`.
 Règles d'écriture (voir `templates/narration_rules.md`) :
 
 1. **Accroche quotidienne** : commencer par un geste que tout le monde connaît (clou + marteau, pompe à vélo, briquet…).
