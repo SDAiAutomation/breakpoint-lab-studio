@@ -51,6 +51,12 @@ def setup_render(scene, res, fps, n, draft, engine, samples=0):
         scene.cycles.samples = samples or (8 if draft else 32)
         scene.cycles.use_denoising = True
         scene.cycles.device = "CPU"
+        # style simple : peu de rebonds suffisent ; données persistantes = pas de reconstruction BVH à chaque image
+        c = scene.cycles
+        c.max_bounces, c.diffuse_bounces, c.glossy_bounces = 4, 2, 2
+        c.transmission_bounces, c.transparent_max_bounces = 4, 8
+        c.caustics_reflective = c.caustics_refractive = False
+        scene.render.use_persistent_data = True
         try:
             scene.cycles.denoiser = "OPENIMAGEDENOISE"
         except TypeError:
