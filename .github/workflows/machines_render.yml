@@ -1,0 +1,135 @@
+name: Machines explainer render
+
+# Série "Machines" (machines/) : vidéo verticale qui réinvente une machine étape par étape.
+# Indépendant des autres moteurs : ne lit et n'écrit que dans machines/.
+# 1) prepare : voix + timings, découpe des beats en lots
+# 2) render  : un job par lot (Blender, Cycles CPU)
+# 3) assemble: habillage 2D + montage, MP4 en artefact
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Projet (dossier dans machines/projets)"
+        default: "marteau-pieux"
+      draft:
+        description: "Demi-résolution, 8 échantillons (vérification rapide)"
+        type: boolean
+        default: true
+      beats:
+        description: "Beats à rendre (ex. b01,b09) — vide = tous"
+        default: ""
+      per_job:
+        description: "Beats par machine"
+        default: "2"
+      samples:
+        description: "Échantillons Cycles (0 = défaut : 32, ou 8 en brouillon)"
+        default: "0"
+      blender_version:
+        default: "5.3.0"
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      groups: ${{ steps.groups.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dépendances
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q pillow edge-tts
+      - name: Voix + timings
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: python machines/scripts/voice.py "machines/projets/${{ inputs.project }}"
+      - id: groups
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json
+          p = json.load(open("machines/projets/${{ inputs.project }}/script.json"))
+          only = [b for b in "${{ inputs.beats }}".split(",") if b]
+          ids = [b["id"] for b in p["beats"] if not only or b["id"] in only]
+          k = max(1, int("${{ inputs.per_job }}"))
+          print("groups=" + json.dumps([",".join(ids[i:i + k]) for i in range(0, len(ids), k)]))
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice
+          path: machines/projets/${{ inputs.project }}/build/
+
+  render:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        beats: ${{ fromJson(needs.prepare.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: voice
+          path: machines/projets/${{ inputs.project }}/build/
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/blender-${{ inputs.blender_version }}-linux-x64.tar.xz
+          key: blender-${{ inputs.blender_version }}
+      - name: Blender
+        env:
+          V: ${{ inputs.blender_version }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 > /dev/null
+          MM=$(echo "$V" | cut -d. -f1,2)
+          F="blender-${V}-linux-x64.tar.xz"
+          if [ ! -s "/tmp/$F" ]; then for U in "https://download.blender.org/release/Blender${MM}/$F" "https://mirrors.ocf.berkeley.edu/blender/release/Blender${MM}/$F" \
+                   "https://ftp.halifax.rwth-aachen.de/blender/release/Blender${MM}/$F" "https://mirror.clarkson.edu/blender/release/Blender${MM}/$F"; do
+            for i in 1 2; do curl -sSfL --retry 3 -o "/tmp/$F" "$U" && break 2; echo "retry $U"; sleep 10; done
+          done; fi
+          tar -xJf "/tmp/$F" -C "$HOME"
+          echo "BLENDER=$HOME/blender-${V}-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Rendu des beats ${{ matrix.beats }}
+        run: |
+          ARGS="--engine cycles --samples ${{ inputs.samples }} --beats ${{ matrix.beats }}"
+          if [ "${{ inputs.draft }}" = "true" ]; then ARGS="$ARGS --draft"; fi
+          "$BLENDER" -b --factory-startup -P machines/scripts/build_scene.py -- "machines/projets/${{ inputs.project }}" $ARGS
+      - name: Nom d'artefact
+        run: echo "ART=frames-$(echo '${{ matrix.beats }}' | tr ',' '-')" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ART }}
+          path: |
+            machines/projets/${{ inputs.project }}/build/frames/
+            machines/projets/${{ inputs.project }}/build/anchors/
+          retention-days: 3
+
+  assemble:
+    needs: render
+    if: ${{ inputs.beats == '' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q pillow
+      - uses: actions/download-artifact@v4
+        with:
+          name: voice
+          path: machines/projets/${{ inputs.project }}/build/
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: machines/projets/${{ inputs.project }}/build/
+      - name: Habillage + montage
+        run: |
+          python machines/scripts/overlays.py "machines/projets/${{ inputs.project }}"
+          python machines/scripts/assemble.py "machines/projets/${{ inputs.project }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ inputs.project }}
+          path: |
+            machines/projets/${{ inputs.project }}/build/${{ inputs.project }}.mp4
+            machines/projets/${{ inputs.project }}/build/contact_sheet.jpg
