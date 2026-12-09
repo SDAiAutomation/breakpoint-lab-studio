@@ -3,18 +3,24 @@
 \documentclass[tikz,border=0pt]{standalone}
 \usepackage{examsheet}
 \newfontfamily\pop[Path=../../engine/fonts/]{Poppins-Bold.ttf}
-\definecolor{mgc}{HTML}{237A4B}\definecolor{blk}{HTML}{EDEAE2}\definecolor{ball}{HTML}{D9DEE6}
+\definecolor{mgc}{HTML}{237A4B}\definecolor{blk}{HTML}{EFECE4}\definecolor{ballc}{HTML}{A9B4C6}\definecolor{hat}{HTML}{D6D2C9}
 \newcommand{\FIG}{\begin{scope}[shift={(0,19.2)},x=0.01cm,y=-0.01cm,every node/.style={font=\Large}]}
 \newcommand{\FIGBASE}{%
-  \draw[line width=2.3pt] (280.0,930.0) -- (800.0,930.0); \draw[line width=1.1pt] (286.0,930.0) -- (270.0,950.0);\draw[line width=1.1pt] (308.0,930.0) -- (292.0,950.0);\draw[line width=1.1pt] (330.0,930.0) -- (314.0,950.0);\draw[line width=1.1pt] (352.0,930.0) -- (336.0,950.0);\draw[line width=1.1pt] (374.0,930.0) -- (358.0,950.0);\draw[line width=1.1pt] (396.0,930.0) -- (380.0,950.0);\draw[line width=1.1pt] (418.0,930.0) -- (402.0,950.0);\draw[line width=1.1pt] (440.0,930.0) -- (424.0,950.0);\draw[line width=1.1pt] (462.0,930.0) -- (446.0,950.0);\draw[line width=1.1pt] (484.0,930.0) -- (468.0,950.0);\draw[line width=1.1pt] (506.0,930.0) -- (490.0,950.0);\draw[line width=1.1pt] (528.0,930.0) -- (512.0,950.0);\draw[line width=1.1pt] (550.0,930.0) -- (534.0,950.0);\draw[line width=1.1pt] (572.0,930.0) -- (556.0,950.0);\draw[line width=1.1pt] (594.0,930.0) -- (578.0,950.0);\draw[line width=1.1pt] (616.0,930.0) -- (600.0,950.0);\draw[line width=1.1pt] (638.0,930.0) -- (622.0,950.0);\draw[line width=1.1pt] (660.0,930.0) -- (644.0,950.0);\draw[line width=1.1pt] (682.0,930.0) -- (666.0,950.0);\draw[line width=1.1pt] (704.0,930.0) -- (688.0,950.0);\draw[line width=1.1pt] (726.0,930.0) -- (710.0,950.0);\draw[line width=1.1pt] (748.0,930.0) -- (732.0,950.0);\draw[line width=1.1pt] (770.0,930.0) -- (754.0,950.0);\draw[line width=1.1pt] (792.0,930.0) -- (776.0,950.0);
-  \draw[line width=2.3pt,line join=round,fill=blk] (340.0,930.0) -- (340.0,600.0) -- (424.5,600.0) -- (540.0,800.0) -- (655.5,600.0) -- (740.0,600.0) -- (740.0,930.0) -- cycle;
-  \draw[line width=0.9pt,sub,dash pattern=on 6 off 6] (424.5,600.0) -- (494.5,600.0);\draw[line width=1.1pt] ([shift={(46,0)}]424.5,600.0) arc[start angle=0,end angle=-60.0,radius=46];\node[font=\large] at (482.5,628.0) {$\alpha$};\draw[line width=0.9pt,sub,dash pattern=on 6 off 6] (655.5,600.0) -- (585.5,600.0);\draw[line width=1.1pt] ([shift={(-46,0)}]655.5,600.0) arc[start angle=180,end angle=240.0,radius=46];\node[font=\large] at (597.5,628.0) {$\alpha$};
-  \draw[line width=2.3pt,fill=ball] (540.0,600.0) circle (100); \fill (540.0,600.0) circle (5); \node[anchor=east,font=\large] at (528.0,630.0) {$O$};
-  \draw[F,mgc] (540.0,600.0) -- (540.0,770.0); \node[mgc,anchor=west] at (576.0,770.0) {$m g$};
-  \draw[F,acc] (540.0,600.0) -- (687.2,515.0); \node[acc,anchor=west] at (697.2,503.0) {$R_1$};
-  \draw[F,acc] (540.0,600.0) -- (392.8,515.0); \node[acc,anchor=east] at (382.8,503.0) {$R_2$};
+  \draw[line width=2.3pt] (240.0,910.0) -- (840.0,910.0); \draw[line width=1.1pt] (246.0,910.0) -- (230.0,930.0);\draw[line width=1.1pt] (268.0,910.0) -- (252.0,930.0);\draw[line width=1.1pt] (290.0,910.0) -- (274.0,930.0);\draw[line width=1.1pt] (312.0,910.0) -- (296.0,930.0);\draw[line width=1.1pt] (334.0,910.0) -- (318.0,930.0);\draw[line width=1.1pt] (356.0,910.0) -- (340.0,930.0);\draw[line width=1.1pt] (378.0,910.0) -- (362.0,930.0);\draw[line width=1.1pt] (400.0,910.0) -- (384.0,930.0);\draw[line width=1.1pt] (422.0,910.0) -- (406.0,930.0);\draw[line width=1.1pt] (444.0,910.0) -- (428.0,930.0);\draw[line width=1.1pt] (466.0,910.0) -- (450.0,930.0);\draw[line width=1.1pt] (488.0,910.0) -- (472.0,930.0);\draw[line width=1.1pt] (510.0,910.0) -- (494.0,930.0);\draw[line width=1.1pt] (532.0,910.0) -- (516.0,930.0);\draw[line width=1.1pt] (554.0,910.0) -- (538.0,930.0);\draw[line width=1.1pt] (576.0,910.0) -- (560.0,930.0);\draw[line width=1.1pt] (598.0,910.0) -- (582.0,930.0);\draw[line width=1.1pt] (620.0,910.0) -- (604.0,930.0);\draw[line width=1.1pt] (642.0,910.0) -- (626.0,930.0);\draw[line width=1.1pt] (664.0,910.0) -- (648.0,930.0);\draw[line width=1.1pt] (686.0,910.0) -- (670.0,930.0);\draw[line width=1.1pt] (708.0,910.0) -- (692.0,930.0);\draw[line width=1.1pt] (730.0,910.0) -- (714.0,930.0);\draw[line width=1.1pt] (752.0,910.0) -- (736.0,930.0);\draw[line width=1.1pt] (774.0,910.0) -- (758.0,930.0);\draw[line width=1.1pt] (796.0,910.0) -- (780.0,930.0);\draw[line width=1.1pt] (818.0,910.0) -- (802.0,930.0);
+  \fill[blk] (300.0,910.0) -- (300.0,580.0) -- (401.4,580.0) -- (540.0,820.0) -- (678.6,580.0) -- (780.0,580.0) -- (780.0,910.0) -- cycle; \draw[line width=0.7pt,hat] (302.3,595.7) -- (315.5,582.5);\draw[line width=0.7pt,hat] (302.2,613.8) -- (333.5,582.5);\draw[line width=0.7pt,hat] (302.0,632.0) -- (351.5,582.5);\draw[line width=0.7pt,hat] (302.7,649.3) -- (369.5,582.5);\draw[line width=0.7pt,hat] (302.5,667.5) -- (387.5,582.5);\draw[line width=0.7pt,hat] (302.4,685.6) -- (402.2,585.8);\draw[line width=0.7pt,hat] (302.2,703.8) -- (408.7,597.3);\draw[line width=0.7pt,hat] (302.1,721.9) -- (415.1,608.9);\draw[line width=0.7pt,hat] (302.8,739.2) -- (421.6,620.4);\draw[line width=0.7pt,hat] (302.6,757.4) -- (428.8,631.2);\draw[line width=0.7pt,hat] (302.5,775.5) -- (435.3,642.7);\draw[line width=0.7pt,hat] (302.3,793.7) -- (441.8,654.2);\draw[line width=0.7pt,hat] (302.2,811.8) -- (448.2,665.8);\draw[line width=0.7pt,hat] (302.0,830.0) -- (454.6,677.4);\draw[line width=0.7pt,hat] (302.7,847.3) -- (461.1,688.9);\draw[line width=0.7pt,hat] (302.6,865.5) -- (468.4,699.6);\draw[line width=0.7pt,hat] (302.4,883.6) -- (474.8,711.2);\draw[line width=0.7pt,hat] (302.2,901.8) -- (481.3,722.7);\draw[line width=0.7pt,hat] (314.5,907.5) -- (487.7,734.3);\draw[line width=0.7pt,hat] (332.5,907.5) -- (494.2,745.8);\draw[line width=0.7pt,hat] (350.5,907.5) -- (500.6,757.4);\draw[line width=0.7pt,hat] (368.5,907.5) -- (507.9,768.1);\draw[line width=0.7pt,hat] (659.7,616.3) -- (693.5,582.5);\draw[line width=0.7pt,hat] (386.5,907.5) -- (514.4,779.6);\draw[line width=0.7pt,hat] (635.6,658.4) -- (711.5,582.5);\draw[line width=0.7pt,hat] (404.5,907.5) -- (520.8,791.2);\draw[line width=0.7pt,hat] (610.7,701.3) -- (729.5,582.5);\draw[line width=0.7pt,hat] (422.5,907.5) -- (527.2,802.8);\draw[line width=0.7pt,hat] (585.8,744.2) -- (747.5,582.5);\draw[line width=0.7pt,hat] (440.5,907.5) -- (533.7,814.3);\draw[line width=0.7pt,hat] (561.8,786.2) -- (765.5,582.5);\draw[line width=0.7pt,hat] (458.5,907.5) -- (777.8,588.2);\draw[line width=0.7pt,hat] (476.5,907.5) -- (777.6,606.4);\draw[line width=0.7pt,hat] (494.5,907.5) -- (777.5,624.5);\draw[line width=0.7pt,hat] (512.5,907.5) -- (777.3,642.7);\draw[line width=0.7pt,hat] (530.5,907.5) -- (778.0,660.0);\draw[line width=0.7pt,hat] (548.5,907.5) -- (777.8,678.2);\draw[line width=0.7pt,hat] (566.5,907.5) -- (777.7,696.3);\draw[line width=0.7pt,hat] (584.5,907.5) -- (777.5,714.5);\draw[line width=0.7pt,hat] (602.5,907.5) -- (777.4,732.6);\draw[line width=0.7pt,hat] (620.5,907.5) -- (777.2,750.8);\draw[line width=0.7pt,hat] (638.5,907.5) -- (777.9,768.1);\draw[line width=0.7pt,hat] (656.5,907.5) -- (777.8,786.2);\draw[line width=0.7pt,hat] (674.5,907.5) -- (777.6,804.4);\draw[line width=0.7pt,hat] (692.5,907.5) -- (777.5,822.5);\draw[line width=0.7pt,hat] (710.5,907.5) -- (777.3,840.7);\draw[line width=0.7pt,hat] (728.5,907.5) -- (778.0,858.0);\draw[line width=0.7pt,hat] (746.5,907.5) -- (777.8,876.2);\draw[line width=0.7pt,hat] (764.5,907.5) -- (777.7,894.3);
+  \draw[line width=2.3pt,line join=round] (300.0,910.0) -- (300.0,580.0) -- (401.4,580.0) -- (540.0,820.0) -- (678.6,580.0) -- (780.0,580.0) -- (780.0,910.0) -- cycle;
+  \draw[line width=3.2pt,line join=round] (401.4,580.0) -- (540.0,820.0) -- (678.6,580.0);
+  \draw[line width=0.9pt,sub,dash pattern=on 6 off 6] (401.4,580.0) -- (471.4,580.0);\draw[line width=1.1pt] ([shift={(46,0)}]401.4,580.0) arc[start angle=0,end angle=-60.0,radius=46];\node[font=\large] at (459.4,608.0) {$\alpha$};\draw[line width=0.9pt,sub,dash pattern=on 6 off 6] (678.6,580.0) -- (608.6,580.0);\draw[line width=1.1pt] ([shift={(-46,0)}]678.6,580.0) arc[start angle=180,end angle=240.0,radius=46];\node[font=\large] at (620.6,608.0) {$\alpha$};
+  \shade[inner color=white,outer color=ballc,shading=radial] ([shift={(0.0,0.0)}]540.0,580.0) circle (120); \fill[white,opacity=0] (540.0,580.0) circle (120); \draw[line width=2.3pt] (540.0,580.0) circle (120);
+  \fill (540.0,580.0) circle (5); \node[anchor=west,font=\large] at (550.0,566.0) {$O$};
+  \draw[F,mgc] (540.0,580.0) -- (540.0,676.0); \node[mgc,anchor=west,font=\large] at (550.0,670.0) {$m g$};
+  \draw[line width=0.8pt,sub] (443.1,652.1) -- (455.2,645.1) -- (448.2,633.0);\draw[line width=0.8pt,sub] (636.9,652.1) -- (624.8,645.1) -- (631.8,633.0);
+  \draw[F,acc] (436.1,640.0) -- (519.2,592.0); \node[acc,anchor=east] at (377.4,550.0) {$R_1$};
+  \draw[F,acc] (643.9,640.0) -- (560.8,592.0); \node[acc,anchor=west] at (702.6,550.0) {$R_2$};
+  \fill (436.1,640.0) circle (5); \fill (643.9,640.0) circle (5);
+  \node[anchor=east,font=\large] at (424.1,670.0) {$A$}; \node[anchor=west,font=\large] at (655.9,670.0) {$B$};
 }
-\newcommand{\FIGASK}{\node[acc] at (540,988) {$R_1 = R_2 = ?$};}
+\newcommand{\FIGASK}{\node[acc] at (540,968) {$R_1 = R_2 = ?$};}
 \begin{document}
 % 1: title
 \begin{tikzpicture}\page
@@ -33,8 +39,9 @@
 % 5: (2) forces
 \begin{tikzpicture}\page
   \step{2}{Forces}
-  \WL{7.0}{$m\vec g$, \ $\vec R_1$ (left), \ $\vec R_2$ (right)}
-  \NL{6.15}{each $\vec R$ makes $\alpha$ with the vertical}
+  \WL{7.0}{$m\vec g$ at $O$, \ $\vec R_1$ at $A$, \ $\vec R_2$ at $B$}
+  \NL{6.15}{$\vec R \perp$ wall, line through $O$}
+  \NL{5.4}{so $\vec R$ makes $\alpha$ with the vertical}
 \end{tikzpicture}
 % 6: (3) equilibrium
 \begin{tikzpicture}\page
@@ -77,7 +84,7 @@
 \end{tikzpicture}
 % 13: the result on the figure (replaces page 3)
 \begin{tikzpicture}\page\FIG
-  \node[acc] at (540,988) {$R_1 = R_2 = 20\ \text{N}$};
+  \node[acc] at (540,968) {$R_1 = R_2 = 20\ \text{N}$};
 \end{scope}\end{tikzpicture}
 % 14: the bet's answer
 \begin{tikzpicture}\page
