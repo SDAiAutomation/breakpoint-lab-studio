@@ -240,16 +240,17 @@ function arrowLive(x0,y0,x1,y1,col,dash){const a=Math.atan2(y1-y0,x1-x0),l=Math.
 function liveForces(t){const G=LIVE.geom;let q=null,u=0;
   for(const Q of LIVE.cues){const B=BLOCKS[Q.after-1];if(!B)continue;const t0=B.t1+(Q.delay??0.1);if(t<t0)break;q=Q;u=sm(t0,t0+Q.dur,t);}
   if(q&&q.until&&BLOCKS[q.until-1]&&t>=BLOCKS[q.until-1].t0)q=null;
-  if(!q)return;const O=G.O,s=Math.sin(G.al),co=Math.cos(G.al),k=G.ppn;
-  const d1=[s,-co],d2=[-s,-co];
-  if(q.mode==='half'){const l=G.mg/2*k*u,P1=G.Ac||O,P2=G.Bc||O;arrowLive(P1[0],P1[1],P1[0]+d1[0]*l,P1[1]+d1[1]*l,'#C0392B',true);arrowLive(P2[0],P2[1],P2[0]+d2[0]*l,P2[1]+d2[1]*l,'#C0392B',true);
-    if(u>0.6){c.save();c.globalAlpha=sm(0.6,1,u);c.font='700 28px P';c.fillStyle='#C0392B';c.textAlign='left';c.textBaseline='middle';
-      ['mg/2 per wall','lifts only mg/2','→ it falls ✗'].forEach((l,i)=>c.fillText(l,G.label[0],G.label[1]+36*i));c.restore();}}
-  if(q.mode==='triangle'){const k2=G.tppn||k,A=G.A,P1=[A[0],A[1]+G.mg*k2],P2=[P1[0]+d1[0]*G.R*k2,P1[1]+d1[1]*G.R*k2],L=(a,b)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
-    const s0=L(O,A),s1=L(G.Ac||O,P1),s2=L(G.Bc||O,P2);   // each copy leaves from its point of application
-    arrowLive(s0[0],s0[1],s0[0],s0[1]+G.mg*k2,'#237A4B');arrowLive(s1[0],s1[1],s1[0]+d1[0]*G.R*k2,s1[1]+d1[1]*G.R*k2,'#7A4FD0');arrowLive(s2[0],s2[1],s2[0]+d2[0]*G.R*k2,s2[1]+d2[1]*G.R*k2,'#7A4FD0');
-    if(u>=1){const a=sm(0,0.5,t-(BLOCKS[q.after-1].t1+(q.delay??0.1)+q.dur));c.save();c.globalAlpha=a;c.font='700 28px P';c.fillStyle='#16845B';c.textAlign='left';c.textBaseline='middle';
-      ['closed triangle ✓','3 equal sides:','R = mg'].forEach((l,i)=>c.fillText(l,G.tlabel[0],G.tlabel[1]+36*i));c.restore();}}}
+  if(!q)return;const O=G.O,k=G.ppn,d1=G.n1||[Math.sin(G.al),-Math.cos(G.al)],d2=G.n2||[-Math.sin(G.al),-Math.cos(G.al)],R1=G.R1??G.R,R2=G.R2??G.R;
+  const P1=G.Ac||O,P2=G.Bc||O,txt=(lines,col,x,y,a)=>{c.save();c.globalAlpha=a;c.font='700 28px P';c.fillStyle=col;c.textAlign='left';c.textBaseline='middle';lines.forEach((l,i)=>c.fillText(l,x,y+36*i));c.restore();};
+  // a wrong answer: its reactions (N) red dashed at A and B, and why it fails
+  if(q.mode==='half'||q.mode==='wrong'){const w=q.mode==='half'?[G.mg/2,G.mg/2]:q.values;
+    arrowLive(P1[0],P1[1],P1[0]+d1[0]*w[0]*k*u,P1[1]+d1[1]*w[0]*k*u,'#C0392B',true);arrowLive(P2[0],P2[1],P2[0]+d2[0]*w[1]*k*u,P2[1]+d2[1]*w[1]*k*u,'#C0392B',true);
+    if(u>0.6)txt(q.lines||['mg/2 per wall','lifts only mg/2','→ it falls ✗'],'#C0392B',G.label[0],G.label[1],sm(0.6,1,u));}
+  // the check: copies of mg, R1, R2 leave their points of application and close a triangle head to tail from point A
+  if(q.mode==='triangle'){const k2=G.tppn||k,A=G.A,Q1=[A[0],A[1]+G.mg*k2],Q2=[Q1[0]+d1[0]*R1*k2,Q1[1]+d1[1]*R1*k2],L=(a,b)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
+    const s0=L(O,A),s1=L(P1,Q1),s2=L(P2,Q2);
+    arrowLive(s0[0],s0[1],s0[0],s0[1]+G.mg*k2,'#237A4B');arrowLive(s1[0],s1[1],s1[0]+d1[0]*R1*k2,s1[1]+d1[1]*R1*k2,'#7A4FD0');arrowLive(s2[0],s2[1],s2[0]+d2[0]*R2*k2,s2[1]+d2[1]*R2*k2,'#7A4FD0');
+    if(u>=1)txt(q.lines||['closed triangle ✓','3 equal sides:','R = mg'],'#16845B',G.tlabel[0],G.tlabel[1],sm(0,0.5,t-(BLOCKS[q.after-1].t1+(q.delay??0.1)+q.dur)));}}
 
 let SEGS=[];
 function buildSegs(){SEGS=[];for(const B of BLOCKS){if(B.instant||!B.items)continue;for(const it of B.items){

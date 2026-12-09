@@ -6,32 +6,31 @@
  "handle": "@BreakpointLabTV",
  "kicker": "EXAM TRAP · BALL IN A V",
  "question": [
-  "How hard does each wall push?"
+  "Which wall pushes harder?"
  ],
  "data_lines": [
   "m = 2.0{ kg} · g = 10{ m/s²}",
-  "{Both walls at } α = 60° {to the horizontal}",
+  "{Left wall } α = 60° · {right wall } β = 30°",
   "{Smooth walls (no friction), ball at rest}"
  ],
  "data_y": 462,
  "data_size": 36,
  "choices": [
-  "10{ N}",
-  "20{ N}",
-  "40{ N}"
+  "{Steep}",
+  "{Gentle}",
+  "{Same}"
  ],
  "choices_y": 598,
- "choices_w": 220,
+ "choices_w": 230,
  "m": 2.0,
  "g": 10,
  "alpha_deg": 60,
- "ball_r": 120,
- "cx_v": 540,
- "top_y": 1000,
- "notch_depth": 240,
- "block_w": 480,
- "block_h": 330,
- "px_per_N": 4.8,
+ "ball_r": 110,
+ "cx_v": 470,
+ "top_y": 1010,
+ "notch_depth": 170,
+ "block_h": 320,
+ "px_per_N": 5.2,
  "cycle": 3.6,
  "cycles": 1,
  "duration": 3.6,
@@ -42,30 +41,34 @@
  "paper": "#FBFAF6",
  "logo_y": 1402,
  "cover_t": 3.4,
- "cover_question": "How hard does each wall push?",
- "cover_bet": "10, 20 or 40 N?",
+ "cover_question": "Which wall pushes harder?",
+ "cover_bet": "Left, right or same?",
  "sound": {
   "mode": "synth"
  },
  "source": "Static equilibrium (ΣF = 0) · OpenStax University Physics Vol. 1, §12.1–12.2",
- "sources_detail": "Exercise suggested by Saliou (classic 'ball in a V-groove'); law: static equilibrium of a solid under three forces, ΣF = 0 (OpenStax University Physics Vol. 1, §12.1-12.2). Our values: m = 2.0 kg, g = 10 m/s², both smooth walls at alpha = 60° to the horizontal. Each reaction is normal to its wall, so it makes alpha with the vertical. x: R1 sin(alpha) - R2 sin(alpha) = 0 -> R1 = R2 = R; y: 2R cos(alpha) - mg = 0 -> R = mg/(2 cos alpha) = 20/(2 x 0.5) = 20 N = mg. Traps: mg/2 = 10 N (true only for a flat floor, alpha = 0), mg/cos(alpha) = 40 N (forgot the 2). Check: the three forces are equal and at 120°, their triangle is equilateral.",
+ "sources_detail": "Exercise suggested by Saliou (ball in a V-groove, here with two different walls); law: static equilibrium of a solid under three forces, ΣF = 0 (OpenStax University Physics Vol. 1, §12.1-12.2). Our values: m = 2.0 kg, g = 10 m/s², smooth walls, left wall at alpha = 60°, right wall at beta = 30° to the horizontal. Each reaction is normal to its wall at the contact point (A, B) and its line passes through O; R1 makes alpha with the vertical, R2 makes beta. x: R1 sin(alpha) - R2 sin(beta) = 0; y: R1 cos(alpha) + R2 cos(beta) - mg = 0 -> R1 = mg sin(beta)/sin(alpha+beta) = 20 x 0.5 / 1 = 10 N, R2 = mg sin(alpha)/sin(alpha+beta) = 20 x 0.866 = 17.3 N. The gentle wall pushes harder. Trap: the steep wall pushes harder (swapped values). Check: alpha = beta gives mg/(2 cos alpha); here alpha + beta = 90°: R1² + R2² = (mg)² (100 + 300 = 400).",
  "description": [
-  "A classic statics exercise: a 2.0 kg ball rests in a V-groove whose smooth walls are both at 60° to the horizontal (g = 10 m/s²). How hard does each wall push: 10, 20 or 40 N?",
-  "Three forces act on the ball: its weight mg and the two wall reactions, each normal to its wall, all through the centre. At rest, mg + R₁ + R₂ = 0. Along x, R₁ sin α = R₂ sin α, so R₁ = R₂ = R; along y, 2R cos α = mg, so R = mg/(2 cos α) = 20 N (answer B): each wall pushes with the ball's whole weight. The trap is mg/2 = 10 N, true only for a flat floor; the walls also push sideways, so they must push harder."
+  "A classic statics exercise: a 2.0 kg ball rests in a V-groove with two smooth walls, the left one at 60° and the right one at 30° to the horizontal (g = 10 m/s²). Which wall pushes harder: the steep one, the gentle one, or the same?",
+  "Three forces act on the ball: its weight mg at O and the two wall reactions, each normal to its wall at the contact point, all lines through O. At rest, mg + R₁ + R₂ = 0. Along x, R₁ sin α = R₂ sin β; along y, R₁ cos α + R₂ cos β = mg. So R₁ = mg sin β / sin(α + β) = 10 N and R₂ = mg sin α / sin(α + β) ≈ 17.3 N (answer B): the gentle wall pushes harder. The steep wall's push is almost horizontal, so it lifts little."
  ],
- "caption": "Exam trap ⚖️ A ball in a V: how hard does each wall push? A, B or C? Comment your bet before the solution 👇 #physics #statics #studytok",
+ "caption": "Exam trap ⚖️ A ball in a V with a steep wall and a gentle wall: which one pushes harder? A, B or C? Comment your bet before the solution 👇 #physics #statics #studytok",
  "send_line": "Save this for your physics exam 📌 and send it to a classmate",
  "physics": {
-  "_doc": "Single source of the physics (tools/physics_check.py). alpha = wall angle to the horizontal = reaction angle to the vertical.",
+  "_doc": "Single source of the physics (tools/physics_check.py). a, b = wall angles to the horizontal = reaction angles to the vertical. The bet is categorical: the answer is checked on R2 (the right, gentle wall): A = steep wall harder (values swapped, R2 = 10), B = R2 = 17.3, C = same (both at the mean, R2 = 14.1 = mg/(2cos45°)).",
   "params": {
    "g": 10,
    "m": [
     0.2,
     10
    ],
-   "alpha": [
-    0.1,
-    1.4
+   "a": [
+    0.2,
+    1.3
+   ],
+   "b": [
+    0.2,
+    1.3
    ]
   },
   "unknowns": [
@@ -73,39 +76,44 @@
    "R2"
   ],
   "equations": [
-   "R1*sin(alpha) - R2*sin(alpha)",
-   "R1*cos(alpha) + R2*cos(alpha) - m*g"
+   "R1*sin(a) - R2*sin(b)",
+   "R1*cos(a) + R2*cos(b) - m*g"
   ],
   "result": {
-   "R1": "m*g/(2*cos(alpha))",
-   "R2": "m*g/(2*cos(alpha))"
+   "R1": "m*g*sin(b)/sin(a + b)",
+   "R2": "m*g*sin(a)/sin(a + b)"
   },
   "limits": [
    {
     "set": {
-     "alpha": "0"
+     "b": "a"
     },
-    "R1": "m*g/2",
-    "why": "flat floor: each half carries mg/2"
+    "R1": "m*g/(2*cos(a))",
+    "why": "symmetric V: mg/(2 cos a)"
    }
   ],
   "answer": {
    "set": {
     "m": "2",
-    "alpha": "pi/3"
+    "a": "pi/3",
+    "b": "pi/6"
    },
-   "R1": "20",
+   "R2": "17.32050807568877",
    "choice": "B",
    "choice_values": [
-    10,
-    20,
-    40
+    9.999999999999998,
+    17.32050807568877,
+    14.14213562373095
    ],
-   "_doc": "mg/(2cos60°) = 20 N = mg; 10 = mg/2; 40 = mg/cos α"
+   "_doc": "R1 = 10 N, R2 = 17.3 N"
   },
   "case": {
    "m": "2",
-   "alpha": "pi/3"
+   "a": "pi/3",
+   "b": "pi/6"
   }
- }
+ },
+ "beta_deg": 30,
+ "block_x0": 280,
+ "block_x1": 870
 }

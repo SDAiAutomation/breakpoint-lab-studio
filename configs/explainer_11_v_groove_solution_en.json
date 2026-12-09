@@ -5,12 +5,12 @@
  "handle": "@BreakpointLabTV",
  "tail": 0.6,
  "source": "Static equilibrium (ΣF = 0) · OpenStax University Physics Vol. 1, §12.1–12.2",
- "caption": "Exam trap ⚖️ A ball in a V: how hard does each wall push? A, B or C? Comment your bet before the solution 👇 #physics #statics #studytok",
+ "caption": "Exam trap ⚖️ A ball in a V with a steep wall and a gentle wall: which one pushes harder? A, B or C? Comment your bet before the solution 👇 #physics #statics #studytok",
  "send_line": "Save this for your physics exam 📌 and send it to a classmate",
  "keywords": "physics, statics, equilibrium, three forces, normal force, free-body diagram, exam revision, bac",
  "description": [
-  "A classic statics exercise: a 2.0 kg ball rests in a V-groove whose smooth walls are both at 60° to the horizontal (g = 10 m/s²). How hard does each wall push: 10, 20 or 40 N?",
-  "Three forces act on the ball: its weight mg and the two wall reactions, each normal to its wall, all through the centre. At rest, mg + R₁ + R₂ = 0. Along x, R₁ sin α = R₂ sin α, so R₁ = R₂ = R; along y, 2R cos α = mg, so R = mg/(2 cos α) = 20 N (answer B): each wall pushes with the ball's whole weight. The trap is mg/2 = 10 N, true only for a flat floor; the walls also push sideways, so they must push harder."
+  "A classic statics exercise: a 2.0 kg ball rests in a V-groove with two smooth walls, the left one at 60° and the right one at 30° to the horizontal (g = 10 m/s²). Which wall pushes harder: the steep one, the gentle one, or the same?",
+  "Three forces act on the ball: its weight mg at O and the two wall reactions, each normal to its wall at the contact point, all lines through O. At rest, mg + R₁ + R₂ = 0. Along x, R₁ sin α = R₂ sin β; along y, R₁ cos α + R₂ cos β = mg. So R₁ = mg sin β / sin(α + β) = 10 N and R₂ = mg sin α / sin(α + β) ≈ 17.3 N (answer B): the gentle wall pushes harder. The steep wall's push is almost horizontal, so it lifts little."
  ],
  "sound": {
   "mode": "synth"
@@ -29,13 +29,13 @@
   ],
   "P": [
    540,
-   540
+   520
   ],
   "S": 1.0,
   "cut": 680
  },
  "tex": "tools/sheets/v_groove_solution.tex",
- "sources_detail": "Exercise suggested by Saliou (classic 'ball in a V-groove'); law: static equilibrium of a solid under three forces, ΣF = 0 (OpenStax University Physics Vol. 1, §12.1-12.2). Our values: m = 2.0 kg, g = 10 m/s², both smooth walls at alpha = 60° to the horizontal. Each reaction is normal to its wall, so it makes alpha with the vertical. x: R1 sin(alpha) - R2 sin(alpha) = 0 -> R1 = R2 = R; y: 2R cos(alpha) - mg = 0 -> R = mg/(2 cos alpha) = 20/(2 x 0.5) = 20 N = mg. Traps: mg/2 = 10 N (true only for a flat floor, alpha = 0), mg/cos(alpha) = 40 N (forgot the 2). Check: the three forces are equal and at 120°, their triangle is equilateral.",
+ "sources_detail": "Exercise suggested by Saliou (ball in a V-groove, here with two different walls); law: static equilibrium of a solid under three forces, ΣF = 0 (OpenStax University Physics Vol. 1, §12.1-12.2). Our values: m = 2.0 kg, g = 10 m/s², smooth walls, left wall at alpha = 60°, right wall at beta = 30° to the horizontal. Each reaction is normal to its wall at the contact point (A, B) and its line passes through O; R1 makes alpha with the vertical, R2 makes beta. x: R1 sin(alpha) - R2 sin(beta) = 0; y: R1 cos(alpha) + R2 cos(beta) - mg = 0 -> R1 = mg sin(beta)/sin(alpha+beta) = 20 x 0.5 / 1 = 10 N, R2 = mg sin(alpha)/sin(alpha+beta) = 20 x 0.866 = 17.3 N. The gentle wall pushes harder. Trap: the steep wall pushes harder (swapped values). Check: alpha = beta gives mg/(2 cos alpha); here alpha + beta = 90°: R1² + R2² = (mg)² (100 + 300 = 400).",
  "pencil": {
   "gain": [
    0.1,
@@ -163,7 +163,7 @@
    "gap": 0.002,
    "layer": "text",
    "clear": true,
-   "hold": 0.4,
+   "hold": 0.6,
    "step": 6
   },
   {
@@ -213,8 +213,8 @@
    "step": 8
   }
  ],
- "cover_question": "How hard does each wall push?",
- "cover_bet": "10, 20 or 40 N?",
+ "cover_question": "Which wall pushes harder?",
+ "cover_bet": "Left, right or same?",
  "text_bold": 0.7,
  "grid_alpha": 0.6,
  "live": {
@@ -224,14 +224,28 @@
     "after": 9,
     "delay": 0.15,
     "dur": 0.9,
-    "mode": "half",
-    "until": 10
+    "mode": "wrong",
+    "values": [
+     17.3,
+     10
+    ],
+    "until": 10,
+    "lines": [
+     "steep 17.3 N?",
+     "sideways pushes",
+     "don't cancel ✗"
+    ]
    },
    {
     "after": 15,
     "delay": 0.15,
     "dur": 1.4,
-    "mode": "triangle"
+    "mode": "triangle",
+    "lines": [
+     "closed triangle ✓",
+     "right angle here:",
+     "10² + 17.3² = 20²"
+    ]
    }
   ]
  }

@@ -272,41 +272,43 @@ SYS.free_throw={
 // two wall reactions, each normal to its wall, all through the ball's centre O. One cycle: the ball drops into the V,
 // bounces a little and settles (k 0 -> 1); the reactions appear once it touches.
 SYS.v_groove={
-  geom(cfg){const al=(cfg.alpha_deg??60)*Math.PI/180,r=cfg.ball_r??100,cx=cfg.cx_v??540,yt=cfg.top_y??960;
-    const dO=r/Math.cos(al),vy=yt+cfg.notch_depth,O=[cx,vy-dO],w=cfg.notch_depth/Math.tan(al);
-    return {al,r,cx,yt,vy,O,w,bw:cfg.block_w??380,bh:cfg.block_h??340,mgN:cfg.m*cfg.g,ppn:cfg.px_per_N??8.5,R:cfg.m*cfg.g/(2*Math.cos(al))};},
+  // walls: left at alpha, right at beta (to the horizontal); the ball's centre sits on the bisector of the V, r from both
+  geom(cfg){const al=(cfg.alpha_deg??60)*Math.PI/180,be=(cfg.beta_deg??cfg.alpha_deg??60)*Math.PI/180,r=cfg.ball_r??100,cx=cfg.cx_v??540,yt=cfg.top_y??960,nd=cfg.notch_depth;
+    const vy=yt+nd,uL=[-Math.cos(al),-Math.sin(al)],uR=[Math.cos(be),-Math.sin(be)],bx=uL[0]+uR[0],by=uL[1]+uR[1],bl=Math.hypot(bx,by),half=(Math.PI-al-be)/2,d=r/Math.sin(half);
+    const O=[cx+d*bx/bl,vy+d*by/bl],mg=cfg.m*cfg.g,R1=mg*Math.sin(be)/Math.sin(al+be),R2=mg*Math.sin(al)/Math.sin(al+be);
+    const n1=[Math.sin(al),-Math.cos(al)],n2=[-Math.sin(be),-Math.cos(be)];
+    return {al,be,r,cx,yt,vy,O,wl:nd/Math.tan(al),wr:nd/Math.tan(be),bx0:cfg.block_x0,bx1:cfg.block_x1,bh:cfg.block_h??330,mgN:mg,ppn:cfg.px_per_N??5,R1,R2,n1,n2,
+      A:[O[0]-r*n1[0],O[1]-r*n1[1]],B:[O[0]-r*n2[0],O[1]-r*n2[1]]};},
   state(cfg,k){const G=this.geom(cfg);let y;const y0=G.O[1]-200;
     if(k<0.42){const u=k/0.42;y=y0+(G.O[1]-y0)*u*u;}else{const u=(k-0.42)/0.38;y=u<1?G.O[1]-34*Math.abs(Math.sin(Math.PI*u*1.5))*Math.exp(-3.2*u):G.O[1];}
     return {G,k,c:[G.O[0],y],rest:k>=0.8};},
   bodies(st){return {B:st.c};},
-  draw(cfg,st){const G=st.G,{cx,yt,vy,w,bw,bh,al}=G,x0=cx-bw/2,x1=cx+bw/2;
-    hatch(x0-60,x1+60,yt+bh,true);
+  draw(cfg,st){const G=st.G,{cx,yt,vy,wl,wr,bh,al,be}=G,x0=G.bx0,x1=G.bx1;
+    hatch(x0-50,x1+50,yt+bh,true);
     // the block with its V notch: a section view (light fill + 45° hatching), the notch faces drawn thicker
-    const outline=()=>{c.beginPath();c.moveTo(x0,yt+bh);c.lineTo(x0,yt);c.lineTo(cx-w,yt);c.lineTo(cx,vy);c.lineTo(cx+w,yt);c.lineTo(x1,yt);c.lineTo(x1,yt+bh);c.closePath();};
+    const outline=()=>{c.beginPath();c.moveTo(x0,yt+bh);c.lineTo(x0,yt);c.lineTo(cx-wl,yt);c.lineTo(cx,vy);c.lineTo(cx+wr,yt);c.lineTo(x1,yt);c.lineTo(x1,yt+bh);c.closePath();};
     c.save();outline();c.fillStyle='#EFECE4';c.fill();c.clip();c.strokeStyle='rgba(22,24,28,0.16)';c.lineWidth=1.6;
-    for(let k=-bh;k<bw+bh;k+=18){c.beginPath();c.moveTo(x0+k,yt+bh);c.lineTo(x0+k+bh,yt);c.stroke();}c.restore();
+    for(let k=-bh;k<x1-x0+bh;k+=18){c.beginPath();c.moveTo(x0+k,yt+bh);c.lineTo(x0+k+bh,yt);c.stroke();}c.restore();
     c.save();outline();c.strokeStyle=INK;c.lineWidth=LW;c.lineJoin='round';c.stroke();c.restore();
-    line(cx-w,yt,cx,vy,LW+1.2);line(cx,vy,cx+w,yt,LW+1.2);
-    // alpha at both walls (between the top face, prolonged, and the wall)
-    for(const s of [-1,1]){const px=cx+s*w;line(px,yt,px-s*70,yt,1.6,SUB,[6,6]);c.save();c.strokeStyle=INK;c.lineWidth=2;c.beginPath();
-      if(s<0)c.arc(px,yt,46,0,al);else c.arc(px,yt,46,Math.PI-al,Math.PI);c.stroke();c.restore();
-      math('α',px-s*58,yt+40,36,INK,'center');}
+    line(cx-wl,yt,cx,vy,LW+1.2);line(cx,vy,cx+wr,yt,LW+1.2);
+    // the two angles at the vertex, between the horizontal (dashed) and each wall: alpha (left), beta (right), drawn in the section
+    line(cx-120,vy,cx+130,vy,1.6,SUB,[6,6]);c.save();c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.arc(cx,vy,48,Math.PI,Math.PI+al);c.stroke();
+    c.beginPath();c.arc(cx,vy,62,2*Math.PI-be,2*Math.PI);c.stroke();c.restore();
+    math('α',cx+74*Math.cos(Math.PI+al/2),vy+74*Math.sin(Math.PI+al/2)+12,36,INK,'center');math('β',cx+88*Math.cos(-be/2),vy+88*Math.sin(-be/2)+12,36,INK,'center');
     // the ball: shaded sphere, its centre O
-    const B=st.c,r=G.r;c.save();const gr=c.createRadialGradient(B[0]-r*0.35,B[1]-r*0.4,r*0.08,B[0],B[1],r);
+    const B=st.c,r=G.r,dy=B[1]-G.O[1];c.save();const gr=c.createRadialGradient(B[0]-r*0.35,B[1]-r*0.4,r*0.08,B[0],B[1],r);
     gr.addColorStop(0,'#FFFFFF');gr.addColorStop(0.45,'#D6DCE6');gr.addColorStop(1,'#9AA6B8');c.fillStyle=gr;c.beginPath();c.arc(B[0],B[1],r,0,7);c.fill();
     c.strokeStyle=INK;c.lineWidth=LW;c.stroke();c.fillStyle=INK;c.beginPath();c.arc(B[0],B[1],5,0,7);c.fill();c.restore();math('O',B[0]+12,B[1]-12,36,INK,'left');
     // weight at O; each reaction at its contact point (A left wall, B right wall), normal to the wall, its line through O
-    const L=G.mgN*G.ppn;arrow(B[0],B[1],B[0],B[1]+L,3.4,'#237A4B',20);math('mg',B[0]+12,B[1]+L-4,38,'#237A4B','left');
+    const L=G.mgN*G.ppn;arrow(B[0],B[1],B[0],B[1]+L,3.4,'#237A4B',20);math('mg',B[0]-12,B[1]+L-8,38,'#237A4B','right');
     VEC.length=0;const a=sm(0.8,0.92,st.k);
-    if(a>0){c.save();c.globalAlpha=a;const Lr=G.R*G.ppn,n1=[Math.sin(al),-Math.cos(al)],n2=[-Math.sin(al),-Math.cos(al)];
-      const A=[B[0]-r*n1[0],B[1]-r*n1[1]],Bp=[B[0]-r*n2[0],B[1]-r*n2[1]];
-      // right-angle marks at the contacts
-      for(const [P,n,sg] of [[A,n1,1],[Bp,n2,-1]]){const t=[-n[1]*sg,n[0]*sg],q=14;c.save();c.strokeStyle=SUB;c.lineWidth=1.6;c.beginPath();
+    if(a>0){c.save();c.globalAlpha=a;const A=[G.A[0],G.A[1]+dy],Bp=[G.B[0],G.B[1]+dy];
+      for(const [P,n,sg] of [[A,G.n1,1],[Bp,G.n2,-1]]){const t=[-n[1]*sg,n[0]*sg],q=14;c.save();c.strokeStyle=SUB;c.lineWidth=1.6;c.beginPath();
         c.moveTo(P[0]+t[0]*q,P[1]+t[1]*q);c.lineTo(P[0]+t[0]*q+n[0]*q,P[1]+t[1]*q+n[1]*q);c.lineTo(P[0]+n[0]*q,P[1]+n[1]*q);c.stroke();c.restore();}
-      vec('R_1',A[0],A[1],A[0]+n1[0]*Lr,A[1]+n1[1]*Lr);vec('R_2',Bp[0],Bp[1],Bp[0]+n2[0]*Lr,Bp[1]+n2[1]*Lr);
+      vec('R_1',A[0],A[1],A[0]+G.n1[0]*G.R1*G.ppn,A[1]+G.n1[1]*G.R1*G.ppn);vec('R_2',Bp[0],Bp[1],Bp[0]+G.n2[0]*G.R2*G.ppn,Bp[1]+G.n2[1]*G.R2*G.ppn);
       c.save();c.fillStyle=INK;c.beginPath();c.arc(A[0],A[1],5,0,7);c.arc(Bp[0],Bp[1],5,0,7);c.fill();c.restore();
-      math('A',A[0]-14,A[1]+34,34,INK,'right');math('B',Bp[0]+14,Bp[1]+34,34,INK,'left');
-      math('R_1 = ?',cx-w-24,yt-22,40,'#7A4FD0','right');math('R_2 = ?',cx+w+24,yt-22,40,'#7A4FD0','left');c.restore();}}
+      math('A',A[0]-14,A[1]+30,34,INK,'right');math('B',Bp[0]+12,Bp[1]+32,34,INK,'left');
+      math('R_1 = ?',cx-wl-24,yt-22,40,'#7A4FD0','right');math('R_2 = ?',cx+wr+24,yt-22,40,'#7A4FD0','left');c.restore();}}
 };
 
 // ---------------------------------------------------------------- timeline and frame
