@@ -73,8 +73,8 @@ def make_pin_lock(ctx, name, pos=(0, 0, 0), pins=DEFAULT_PINS, key="right", wron
     steel = M("lock_steel", (0.55, 0.58, 0.63), metal=1.0, rough=0.35)
     housing_m = M("lock_housing", (0.50, 0.52, 0.56), metal=1.0, rough=0.38)
     brass = M("lock_brass", (0.86, 0.66, 0.26), metal=1.0, rough=0.3)
-    red = M("lock_keypin", (0.85, 0.15, 0.12), metal=0.0, rough=0.4)
-    blue = M("lock_driver", (0.20, 0.45, 0.90), metal=0.0, rough=0.4)
+    red = M("lock_keypin", (0.78, 0.07, 0.05), metal=0.0, rough=0.45)
+    blue = M("lock_driver", (0.10, 0.30, 0.85), metal=0.0, rough=0.45)
     spring_m = M("v2_spring", "spring", metal=1.0, rough=0.35)
     key_m = M("lock_key", (0.78, 0.80, 0.84), metal=1.0, rough=0.25)
 

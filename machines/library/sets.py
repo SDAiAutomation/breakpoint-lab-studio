@@ -173,23 +173,23 @@ def set_studio(ctx, floor=False, **_):
     contre-jours chaud/froid + dessus), et des « softbox » émissives hors champ pour que les métaux
     aient quelque chose à refléter (sinon ils paraissent noirs). Pas de sol visible par défaut."""
     _world_gradient(top=(0.010, 0.011, 0.014), horizon=(0.05, 0.053, 0.06), strength=1.0)
-    _area("key", (-6, -12, 10), 16000, 8, (math.radians(55), 0, math.radians(-25)))
-    _area("fill", (10, -10, 4), 5000, 8, (math.radians(75), 0, math.radians(45)))
-    _area("rim_warm", (-8, 7, 8), 9000, 5, (math.radians(-55), 0, math.radians(-140)))
-    _area("rim_cool", (9, 7, 3), 8000, 5, (math.radians(-75), 0, math.radians(135)))
-    _area("top", (1.5, 0, 12), 6000, 10, (0, 0, 0))
+    _area("key", (-6, -12, 10), 7000, 8, (math.radians(55), 0, math.radians(-25)))
+    _area("fill", (10, -10, 4), 2000, 8, (math.radians(75), 0, math.radians(45)))
+    _area("rim_warm", (-8, 7, 8), 4200, 5, (math.radians(-55), 0, math.radians(-140)))
+    _area("rim_cool", (9, 7, 3), 3600, 5, (math.radians(-75), 0, math.radians(135)))
+    _area("top", (1.5, 0, 12), 2200, 10, (0, 0, 0))
     for nm, col in (("rim_cool", (0.75, 0.85, 1.0)), ("rim_warm", (1.0, 0.86, 0.68))):
         lt = bpy.data.lights.get(nm)
         if lt:
             lt.color = col
-    soft = M("softbox", (1.0, 1.0, 1.0), emit=6.0)
+    soft = M("softbox", (1.0, 1.0, 1.0), emit=2.5)
     for i, (loc, rot, size) in enumerate((((1.5, -9, 11), (math.radians(40), 0, 0), (12, 4, 0.05)),
                                           ((-11, -6, 3), (0, math.radians(70), math.radians(-30)), (8, 3, 0.05)),
                                           ((13, -4, 2), (0, math.radians(-70), math.radians(30)), (8, 3, 0.05)))):
         b = box(f"softbox{i}", size, loc, soft, rot=rot)
         b.visible_camera = False
     try:
-        bpy.context.scene.view_settings.exposure = 0.4
+        bpy.context.scene.view_settings.exposure = 0.0
     except Exception:
         pass
     if floor:
