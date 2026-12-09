@@ -1,0 +1,248 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Domino chain engine, Blender version (Breakpoint Lab, episode 020): how many dominoes to topple a skyscraper?
+     Whitehead (Am. J. Phys. 51, 1983): a domino can topple one about 1.5 times larger. From a 5 mm domino, 29 dominoes
+     (x1.5 each) reach the size of the Empire State Building (5 mm x 1.5^28 = 426 m).
+     The scene is rendered in Blender (tools/blender/domino_scene.py); this page simulates the chain (one angle per
+     domino), lays out the video, says which pose each frame shows, and draws the texts and the live domino counter.
+     Chain kinematics: domino n is hit at wave time w = n, falls freely (accelerating) until its top edge meets the back
+     face of domino n+1 (sin a = gap / h), then rests on it, its angle set by the tilt of n+1 (contact constraint).
+     The wave time w is shown at a chosen pace (one domino every few tenths of a second): a simulation ("Simulated"). -->
+<style>
+@font-face{font-family:P;src:url("fonts/Poppins-Bold.ttf");font-weight:700}
+@font-face{font-family:DJ;src:url("fonts/DejaVuSans-Bold.ttf");font-weight:700}
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script>
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const FPS=30;
+const out=document.getElementById('out'),c=out.getContext('2d');const W=1080,H=1920;
+const COL={green:'#1F9D55',red:'#E0303F',ink:'#1d2126',sub:'#5b636c',brand:'#F7C21A',blue:'#2F6FE0'};
+
+// ---------------------------------------------------------------- the chain (SI), same numbers as domino_scene.py
+const R=1.5, H0=0.005, N=29;                 // x1.5 per domino (Whitehead 1983), first domino 5 mm, 29 dominoes
+const TH=0.20, GAP=0.55;                    // thickness and gap to the next one, in domino heights
+const LASTD=1.8;                            // the last domino falls flat over 1.8 wave units
+const hN=n=>H0*Math.pow(R,n);
+const xb=n=>(TH+GAP)*H0*(Math.pow(R,n)-1)/(R-1);   // back face of domino n (continuous n)
+const ACON=Math.asin(GAP);                  // free fall until the top edge meets the next domino
+function rest(n,phi){                       // angle of domino n leaning on domino n+1 tilted by phi (contact constraint)
+  const h=hN(n),xf=xb(n)+TH*h,d1=TH*hN(n+1),P1=xb(n+1)+d1;
+  const qx=P1-d1*Math.cos(phi),qz=d1*Math.sin(phi),cp=Math.cos(phi),sp=Math.sin(phi);
+  const f=a=>(xf+h*Math.sin(a)-qx)*cp-(h*Math.cos(a)-qz)*sp;
+  let lo=0,hi=Math.PI/2;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(f(m)>0) hi=m;else lo=m;}
+  return (lo+hi)/2;
+}
+function angles(w){
+  const a=new Array(N).fill(0);
+  for(let n=N-1;n>=0;n--){
+    if(w<=n) {a[n]=0;continue;}
+    if(n===N-1){const s=(w-n)/LASTD;
+      if(s<1) a[n]=Math.PI/2*(0.25*s+0.75*s*s);
+      else a[n]=Math.PI/2-0.035*Math.exp(-(s-1)*5)*Math.abs(Math.sin((s-1)*11));      // lands, a small bounce
+      continue;}
+    if(w<n+1){const s=w-n;a[n]=ACON*(0.3*s+0.7*s*s);continue;}
+    a[n]=rest(n,a[n+1]);
+  }
+  return a;
+}
+const landW=N-1+LASTD;                       // the giant lands
+
+// ---------------------------------------------------------------- timeline
+const D_={hook:2.4,title:1.3,show:0.7,question:2.6,after:1.2,rpGap:0.25,stampGap:0.3,stampHold:0.9,fact:3.0,
+          explainLead:0.8,line:2.6,explainTail:2.2,outro:6.6};
+function segTime(segs,w0,w){                 // seconds from w0 to w with a piecewise pace [[wEnd, s per unit], ...]
+  let t=0,a=w0;for(const [we,sp] of segs){if(w<=a) break;const b=Math.min(w,we);if(b>a) t+=(b-a)*sp;a=Math.max(a,we);}
+  return t;}
+function segW(segs,w0,t){                    // inverse: wave time reached t seconds after the start
+  let a=w0;for(const [we,sp] of segs){const d=(we-a)*sp;if(d<=0) continue;if(t<=d) return a+t/sp;t-=d;a=we;}
+  return a;}
+const sizeOf=n=>n<9?'small':n<17?'mid':n<24?'big':'giant';
+function buildTimeline(cfg){
+  const T={rounds:[],events:[]},ev=e=>T.events.push(e);
+  let t=D_.hook;T.hook=[0,D_.hook];
+  {const r=cfg.rounds[cfg.rounds.length-1],w0=r.w0||0,tEnd=segTime(r.run,w0,cfg.hook_end_w||27.9);
+   for(let n=Math.ceil(w0);n<=(cfg.hook_end_w||27.9);n++){const th=segTime(r.run,w0,n)-tEnd+D_.hook;if(th>=0) ev({type:'hit',t:th,material:sizeOf(n),speed:1});}}
+  cfg.rounds.forEach((r,i)=>{
+    const Rr={cfg:r,i};const w0=r.w0||0,segs=r.run,wEnd=segs[segs.length-1][0];
+    Rr.start=t;ev({type:'round',t});
+    Rr.titleEnd=t+D_.title;Rr.qStart=Rr.titleEnd+D_.show;Rr.qEnd=Rr.qStart+D_.question;
+    ev({type:'question',t0:Rr.qStart,t1:Rr.qEnd});
+    Rr.go=Rr.qEnd;Rr.runEnd=Rr.go+segTime(segs,w0,wEnd);
+    for(let n=Math.ceil(w0);n<=Math.min(wEnd,N-1);n++) ev({type:'hit',t:Rr.go+segTime(segs,w0,n),material:n===0?'tap':sizeOf(n),speed:1,n});
+    if(wEnd>=landW) ev({type:'land',t:Rr.go+segTime(segs,w0,landW),speed:1});
+    Rr.afterEnd=Rr.runEnd+D_.after;
+    const [ra,rb]=r.replay, sl=r.slow||4, rsec=segTime(segs,w0,rb)-segTime(segs,w0,ra);
+    Rr.replayT0=Rr.afterEnd+D_.rpGap;Rr.replayT1=Rr.replayT0+rsec*sl;
+    ev({type:'replay',t0:Rr.replayT0,t1:Rr.replayT1});
+    for(let n=Math.ceil(ra);n<=Math.min(rb,N-1);n++) ev({type:'hit',t:Rr.replayT0+(segTime(segs,w0,n)-segTime(segs,w0,ra))*sl,material:sizeOf(n),speed:1/sl});
+    if(ra<landW&&rb>=landW) ev({type:'land',t:Rr.replayT0+(segTime(segs,w0,landW)-segTime(segs,w0,ra))*sl,speed:1/sl});
+    Rr.stampT=Rr.replayT1+D_.stampGap;ev({type:'stamp',t:Rr.stampT,color:r.stamp.color});
+    Rr.factT=Rr.stampT+D_.stampHold;ev({type:'card',t:Rr.factT});
+    Rr.end=Rr.factT+D_.fact;t=Rr.end;T.rounds.push(Rr);
+  });
+  const nl=cfg.explain.lines.length, ex=D_.explainLead+nl*D_.line+D_.explainTail;
+  T.explain=[t,t+ex];ev({type:'explain',t0:t,t1:t+ex});t+=ex;
+  T.outro=[t,t+D_.outro];ev({type:'card',t});ev({type:'cta',t:t+1.4});t+=D_.outro;
+  T.duration=t;T.events.sort((a,b)=>(a.t??a.t0)-(b.t??b.t0));
+  return T;
+}
+
+// ---------------------------------------------------------------- scene pose (what Blender renders for this frame)
+const q=(x,s)=>Math.round(x/s)*s;
+const STEP=1/24, SLOW=1/48;                 // wave-time grid: real speed, slow motion
+const CWMAX=27.9;
+function camFor(w){                          // the camera follows the wave, pulling back as the dominoes grow
+  const cw=Math.min(w+0.35,CWMAX), z=1+0.45*sm(27.2,29.4,w);
+  return {cw,z};}
+function pose(w,cam,step=STEP){
+  const wq=q(w,step), cc=cam||camFor(wq);
+  return {w:wq,cw:q(cc.cw,step),z:q(cc.z,0.01)};}
+function poseAt(T,t){
+  const last=T.rounds[T.rounds.length-1];
+  if(t<T.hook[1]){const r=last.cfg,tEnd=segTime(r.run,r.w0||0,CFG.hook_end_w||27.9),k=Math.round((tEnd-T.hook[1]+t)*FPS);   // the hook
+    return pose(segW(r.run,r.w0||0,Math.max(0,k/FPS)));}                                        //  = the last round's own run frames
+  if(t>=T.explain[0]){
+    if(t>=T.outro[0]) return pose(last.cfg.hold_w??landW+0.4,last.cfg.hold_cam||last.cfg.cam);
+    const r=last.cfg,[ra,rb]=r.replay,n=Math.round((rb-ra)/SLOW),k=Math.round((t-T.explain[0])*FPS)%(n+40);
+    return pose(ra+Math.min(k,n)*SLOW,null,SLOW);}
+  let Rr=T.rounds[0];for(const r of T.rounds) if(t>=r.start) Rr=r;
+  const r=Rr.cfg,w0=r.w0||0,segs=r.run,wEnd=segs[segs.length-1][0];
+  if(t<Rr.go) return pose(w0,r.cam);                                       // the chain standing, the hero view
+  if(t<Rr.replayT0) return pose(t<Rr.runEnd?segW(segs,w0,Math.round((t-Rr.go)*FPS)/FPS):wEnd);   // frame-aligned: rounds share frames
+  if(t<Rr.replayT1){const [ra,rb]=r.replay,sl=r.slow||4,ts=segTime(segs,w0,ra)+(t-Rr.replayT0)/sl;
+    return pose(Math.min(rb,segW(segs,w0,ts)),null,SLOW);}
+  return pose(Rr.cfg.hold_w??wEnd,r.hold_cam||null);
+}
+const poseKey=p=>`d_w${p.w.toFixed(4)}_c${p.cw.toFixed(4)}_z${p.z.toFixed(2)}`;
+const keyPose=p=>({w:p.w,cw:p.cw,z:p.z,a:angles(p.w).map(x=>+x.toFixed(5))});
+
+// ---------------------------------------------------------------- drawing helpers (same look as the other engines)
+const fade=(t0,t,d=0.25)=>clamp((t-t0)/d,0,1);
+const pop=(t0,t)=>{const k=clamp((t-t0)/0.25,0,1);return 1+0.18*Math.sin(k*Math.PI)*(1-k);};
+function rrect(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function panel(x,y,w,h,r,fill,a=1){if(a<=0)return;c.save();c.globalAlpha=a;c.fillStyle=fill;rrect(x,y,w,h,r);c.fill();c.restore();}
+function fitText(s,maxW,size){c.font=`700 ${size}px P, DJ`;while(c.measureText(s).width>maxW&&size>18){size-=2;c.font=`700 ${size}px P, DJ`;}return size;}
+function ctxt(s,x,y,size,color,a=1){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`700 ${size}px P, DJ`;c.textAlign='center';c.textBaseline='middle';
+  c.lineJoin='round';c.lineWidth=size*0.16;c.strokeStyle='rgba(255,255,255,0.85)';c.strokeText(s,x,y);
+  c.shadowColor='rgba(0,0,0,0.18)';c.shadowBlur=size*0.12;c.shadowOffsetY=size*0.04;c.fillStyle=color;c.fillText(s,x,y);c.restore();}
+function pill(s,x,y,size,fill,a=1){if(a<=0)return;const fs=size;c.font=`700 ${fs}px P, DJ`;const w=c.measureText(s).width+fs*1.1;
+  panel(x-w/2,y-fs*0.85,w,fs*1.7,fs*0.85,fill,a);c.save();c.globalAlpha=a;c.font=`700 ${fs}px P, DJ`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(s,x,y+1);c.restore();}
+function drawHandle(cfg){
+  if(!cfg.handle) return;
+  c.save(); c.font='700 24px P, DJ'; c.textBaseline='middle'; c.textAlign='left';
+  const tw=c.measureText(cfg.handle).width, gap=12, dot=7, y=256, x=W/2-(tw+gap+2*dot)/2;
+  c.fillStyle='#f5c400'; c.beginPath(); c.arc(x+dot,y,dot,0,Math.PI*2); c.fill();
+  c.lineWidth=2; c.strokeStyle='rgba(22,24,29,0.85)'; c.stroke();
+  c.globalAlpha=0.8; c.fillStyle='#2a2e36'; c.fillText(cfg.handle,x+2*dot+gap,y+1); c.restore();
+}
+function fmtH(h){if(h<0.01) return (Math.round(h*10000)/10).toString()+' mm';if(h<1) return (h<0.1?(Math.round(h*1000)/10):Math.round(h*100)).toString()+' cm';
+  return (h<10?(Math.round(h*10)/10):Math.round(h)).toString()+' m';}
+// live instrument: which domino is falling and how tall it is (5 mm x 1.5^(n-1))
+function counter(x,y,w,a){
+  if(a<=0) return;const n=clamp(Math.floor(w+1e-6)+1,1,N),h=hN(n-1);
+  panel(x-135,y-62,270,214,26,'rgba(255,255,255,0.84)',a);
+  c.save();c.globalAlpha=a;c.textAlign='center';c.textBaseline='middle';
+  c.font='700 24px P, DJ';c.fillStyle=COL.sub;c.fillText('DOMINO',x,y-30);
+  c.font='700 66px P, DJ';c.fillStyle=n===N?COL.red:COL.ink;c.fillText('#'+n,x,y+22);
+  c.font='700 24px P, DJ';c.fillStyle=COL.sub;c.fillText('HEIGHT',x,y+80);
+  c.font='700 36px P, DJ';c.fillStyle=COL.ink;c.fillText(fmtH(h),x,y+122);
+  c.restore();
+}
+function overlay(cfg,T,t,p){
+  if(t>=T.hook[1]||cfg.hook_series!==false) ctxt(cfg.series,W/2,292,34,COL.sub,0.9);
+  drawHandle(cfg);
+  if(t<T.hook[1]){const a=1-fade(T.hook[1]-0.3,t,0.3),hn=cfg.hook.length;
+    cfg.hook.forEach((l,i)=>ctxt(l,W/2,400+i*95,fitText(l,960,84),hn>1&&i===hn-1?COL.red:COL.ink,a));
+    counter(175,780,p.w,a);return;}
+  if(t<T.hook[1]+0.18){c.save();c.globalAlpha=1-fade(T.hook[1],t,0.18);c.fillStyle='#fff';c.fillRect(0,0,W,H);c.restore();}
+  if(t<T.explain[0]){
+    let Rr=T.rounds[0];for(const r of T.rounds) if(t>=r.start) Rr=r;const r=Rr.cfg, stampOn=t>=Rr.stampT;
+    const inRp=t>=Rr.replayT0&&t<Rr.replayT1;
+    if(t<Rr.titleEnd+0.2){const a=1-fade(Rr.titleEnd-0.1,t,0.3),pp=pop(Rr.start,t);c.save();c.translate(W/2,430);c.scale(pp,pp);ctxt(r.title,0,0,fitText(r.title,960,72),COL.ink,a);c.restore();}
+    else if(t<Rr.qStart){}
+    else if(t<Rr.go-0.05){const a=fade(Rr.qStart,t)*(1-fade(Rr.go-0.2,t,0.15));
+      ctxt(r.question,W/2,415,fitText(r.question,960,86),COL.red,a);
+      ctxt(r.question_sub,W/2,515,fitText(r.question_sub,900,40),COL.ink,a);
+      if(cfg.bet_line!==false&&r.bet!==false) ctxt(cfg.bet_line||'Comment your bet 👇',W/2,575,fitText(cfg.bet_line||'Comment your bet 👇',900,32),COL.sub,a);}
+    if(r.meter&&t>=Rr.titleEnd&&t<Rr.go) pill(r.meter,W/2,640,30,'rgba(91,99,108,0.92)',fade(Rr.titleEnd,t)*(1-fade(Rr.go-0.2,t,0.2)));
+    if(!stampOn&&t>=Rr.go-0.2) counter(175,780,p.w,fade(Rr.go-0.2,t,0.25)*(1-fade(Rr.stampT-0.2,t,0.2)));
+    if(inRp){const a=fade(Rr.replayT0,t,0.15)*(1-fade(Rr.replayT1-0.15,t,0.15));
+      pill((cfg.replay_label||'SLOW-MO')+' ×'+Math.round(r.slow||4),W/2,640,28,'rgba(224,48,63,0.92)',a);}
+    if(stampOn){
+      const k=clamp((t-Rr.stampT)/0.18,0,1),sc2=lerp(2.2,1,k*k)+(k>=1?0.05*Math.exp(-(t-Rr.stampT-0.18)*10)*Math.sin((t-Rr.stampT-0.18)*40):0);
+      const col=r.stamp.color==='green'?COL.green:COL.red;
+      c.save();c.translate(W/2,425);c.rotate(-0.08);c.scale(sc2,sc2);c.globalAlpha=Math.min(1,k*1.5);
+      c.strokeStyle=col;c.lineWidth=10;rrect(-340,-72,680,144,22);c.stroke();c.fillStyle='rgba(255,255,255,0.7)';rrect(-340,-72,680,144,22);c.fill();
+      const fs=fitText(r.stamp.text,620,84);c.font=`700 ${fs}px P, DJ`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(r.stamp.text,0,5);c.restore();}
+    if(t>=Rr.factT){const a=fade(Rr.factT,t,0.3)*(1-fade(Rr.end-0.25,t));(r.fact||[]).forEach((l,i)=>ctxt(l,W/2,555+i*50,fitText(l,980,38),COL.ink,a));}
+    if(t<Rr.start+0.3){c.save();c.globalAlpha=1-fade(Rr.start,t,0.3);c.fillStyle='#fff';c.fillRect(0,0,W,H);c.restore();}
+    return;}
+  if(t<T.explain[0]+0.3){c.save();c.globalAlpha=1-fade(T.explain[0],t,0.3);c.fillStyle='#fff';c.fillRect(0,0,W,H);c.restore();}
+  if(t<T.outro[0]){const e=cfg.explain,t0=T.explain[0],n=e.lines.length;
+    ctxt(e.title,W/2,350,fitText(e.title,960,60),COL.ink,fade(t0,t));
+    e.lines.forEach((l,i)=>ctxt(l,W/2,430+i*62,fitText(l,960,46),i===n-1?COL.green:COL.sub,fade(t0+D_.explainLead+i*D_.line,t,0.3)));
+    return;}
+  const t0=T.outro[0];
+  const nx=cfg.next_test, sw=nx?Math.min(2.6,(T.outro[1]-T.outro[0])*0.4):1e9, sa=fade(t0,t)*(1-fade(t0+sw,t,0.25));
+  ctxt('SOURCE',W/2,345,28,COL.sub,sa);
+  cfg.source.forEach((l,i)=>ctxt(l,W/2,395+i*48,fitText(l,980,32),COL.ink,sa));
+  if(nx&&t>=t0+sw){const na=fade(t0+sw+0.1,t,0.25);ctxt(cfg.next_label||'NEXT TEST',W/2,345,30,COL.sub,na);ctxt(nx,W/2,425,fitText(nx,960,62),COL.red,na);}
+  if(t>=t0+1.4){const a=fade(t0+1.4,t,0.25),pp=pop(t0+1.4,t);
+    c.save();c.translate(W/2,560);c.scale(pp,pp);panel(-380,-50,760,100,50,COL.brand,a);
+    c.font=`700 ${fitText(cfg.cta,700,42)}px P, DJ`;c.textAlign='center';c.textBaseline='middle';c.globalAlpha=a;c.fillStyle=COL.ink;c.fillText(cfg.cta,0,2);c.restore();}
+}
+
+// ---------------------------------------------------------------- scene images
+const IMG={};
+function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;});}
+async function sceneImage(key){
+  if(!(key in IMG)) IMG[key]=await loadImg((CFG.scene_dir||'../work/bscene')+'/'+key+'.jpg');
+  return IMG[key];
+}
+function placeholder(key,p){window.PLACEHOLDER=true;          // before the Blender render: a side view in the camera's scale
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#9fb7d6');g.addColorStop(1,'#d9d6cf');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const S=hN(p.cw)*p.z, s=W/(3.2*S), ox=W*0.32-xb(p.cw)*s, X=x=>ox+x*s, Y=z=>1300-z*s;
+  c.fillStyle='#8c8a84';c.fillRect(0,Y(0),W,H-Y(0));
+  const a=angles(p.w);
+  for(let n=0;n<N;n++){const h=hN(n),px=xb(n)+TH*h;if(X(px+h)<-50||X(px-h)>W+50||h*s<0.5) continue;
+    c.save();c.translate(X(px),Y(0));c.rotate(a[n]);c.fillStyle='#141619';c.fillRect(-TH*h*s,-h*s,TH*h*s,h*s);c.restore();}
+  c.save();c.font='700 20px P, DJ';c.textAlign='center';c.fillStyle='#222';c.fillText(key,W/2,1500);c.restore();
+}
+
+// ---------------------------------------------------------------- API used by render.js
+let CFG=null,TL=null;
+window.setup=function(cfg){CFG=cfg;TL=buildTimeline(cfg);
+  const seen=new Map();const Nf=Math.round(TL.duration*FPS);
+  for(let i=0;i<Nf;i++){const p=poseAt(TL,i/FPS),k=poseKey(p);if(!seen.has(k)) seen.set(k,{key:k,...keyPose(p)});}
+  return {duration:TL.duration,events:TL.events,poses:[...seen.values()],
+          chain:{ratio:R,first_m:H0,count:N,last_m:+hN(N-1).toFixed(1)},
+          rounds:TL.rounds.map(Rr=>({title:Rr.cfg.title,go:Rr.go,run_end:Rr.runEnd,replay:[Rr.replayT0,Rr.replayT1]}))};};
+window.poseKeyAt=t=>poseKey(poseAt(TL,t));
+async function drawFrame(t){
+  const p=poseAt(TL,t),key=poseKey(p),im=await sceneImage(key);
+  let z=1;                                                // slow push-in on held images: the picture never freezes
+  if(t>=TL.outro[0]) z=1+0.06*sm(TL.outro[0],TL.duration,t);
+  else if(t>=TL.explain[0]) z=1;
+  else for(const Rr of TL.rounds){ if(t>=Rr.runEnd&&t<Rr.replayT0) z=1+0.03*sm(Rr.runEnd,Rr.replayT0,t);
+    else if(t>=Rr.replayT1&&t<Rr.end) z=1+0.05*sm(Rr.replayT1,Rr.end,t);
+    else if(t>=Rr.start&&t<Rr.go) z=1+0.06*sm(Rr.start,Rr.go,t);}
+  let sy=0;for(const e of TL.events) if(e.type==='land'){const u=t-e.t;if(u>=0&&u<0.5) sy=26*e.speed*Math.exp(-u*9/e.speed)*Math.sin(u*60/e.speed);}   // the giant lands: the camera shakes
+  if(im){c.imageSmoothingQuality='high';const zw=W*z,zh=H*z;c.drawImage(im,(W-zw)/2,(H-zh)*0.55+sy,zw,zh);} else placeholder(key,p);
+  if(!window.CLEAN) overlay(CFG,TL,t,p);
+}
+window.renderFrame=async function(t,type='image/jpeg'){
+  const L=0.45;
+  if(t>TL.duration-L){
+    await drawFrame(0);const first=document.createElement('canvas');first.width=W;first.height=H;first.getContext('2d').drawImage(out,0,0);
+    await drawFrame(t);c.save();c.globalAlpha=clamp((t-(TL.duration-L))/L,0,1);c.drawImage(first,0,0);c.restore();
+    return out.toDataURL(type,0.93);}
+  await drawFrame(t);return out.toDataURL(type,0.93);
+};
+window.ready=Promise.all([document.fonts.load('700 40px P'),document.fonts.load('700 40px DJ')]).then(()=>true);
+</script>
+</body></html>
