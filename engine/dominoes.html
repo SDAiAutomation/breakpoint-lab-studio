@@ -99,9 +99,9 @@ const CWMAX=27.9;
 function camFor(w){                          // the camera follows the wave, pulling back as the dominoes grow
   const cw=Math.min(w+0.35,CWMAX), z=1+0.45*sm(27.2,29.4,w);
   return {cw,z};}
-function pose(w,cam,step=STEP){
+function pose(w,cam,step=STEP,logo){
   const wq=q(w,step), cc=cam||camFor(wq);
-  return {w:wq,cw:q(cc.cw,step),z:q(cc.z,0.01)};}
+  return {w:wq,cw:q(cc.cw,step),z:q(cc.z,0.01),logo:logo??(cam&&cam.logo!=null?cam.logo:-1)};}   // logo: which BREAKPOINT LAB base shows (wide shots)
 function poseAt(T,t){
   const last=T.rounds[T.rounds.length-1];
   if(t<T.hook[1]){const r=last.cfg,tEnd=segTime(r.run,r.w0||0,CFG.hook_end_w||27.9),k=Math.round((tEnd-T.hook[1]+t)*FPS);   // the hook
@@ -116,10 +116,10 @@ function poseAt(T,t){
   if(t<Rr.replayT0) return pose(t<Rr.runEnd?segW(segs,w0,Math.round((t-Rr.go)*FPS)/FPS):wEnd);   // frame-aligned: rounds share frames
   if(t<Rr.replayT1){const [ra,rb]=r.replay,sl=r.slow||4,ts=segTime(segs,w0,ra)+(t-Rr.replayT0)/sl;
     return pose(Math.min(rb,segW(segs,w0,ts)),null,SLOW);}
-  return pose(Rr.cfg.hold_w??wEnd,r.hold_cam||null);
+  return pose(Rr.cfg.hold_w??wEnd,r.hold_cam||null,STEP,r.hold_logo);
 }
-const poseKey=p=>`d_w${p.w.toFixed(4)}_c${p.cw.toFixed(4)}_z${p.z.toFixed(2)}`;
-const keyPose=p=>({w:p.w,cw:p.cw,z:p.z,a:angles(p.w).map(x=>+x.toFixed(5))});
+const poseKey=p=>`d_w${p.w.toFixed(4)}_c${p.cw.toFixed(4)}_z${p.z.toFixed(2)}`+(p.logo>=0?`_l${p.logo}`:'');
+const keyPose=p=>({w:p.w,cw:p.cw,z:p.z,logo:p.logo,a:angles(p.w).map(x=>+x.toFixed(5))});
 
 // ---------------------------------------------------------------- drawing helpers (same look as the other engines)
 const fade=(t0,t,d=0.25)=>clamp((t-t0)/d,0,1);

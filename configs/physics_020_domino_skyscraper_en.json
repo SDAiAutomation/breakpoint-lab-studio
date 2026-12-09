@@ -27,7 +27,8 @@
       "slow": 4,
       "cam": {
         "cw": 0.7,
-        "z": 1.0
+        "z": 1.0,
+        "logo": 0
       },
       "stamp": {
         "text": "YES: UP TO 1.5x TALLER",
@@ -36,7 +37,8 @@
       "fact": [
         "Whitehead, 1983:",
         "each topples one 1.5x taller"
-      ]
+      ],
+      "hold_logo": 2
     },
     {
       "title": "ROUND 2 · 16 DOMINOES",
@@ -55,7 +57,8 @@
       "slow": 4,
       "cam": {
         "cw": 1.2,
-        "z": 1.0
+        "z": 1.0,
+        "logo": 0
       },
       "stamp": {
         "text": "2.2 M: TALLER THAN A CAR",
@@ -64,7 +67,8 @@
       "fact": [
         "5 mm × 1.5, fifteen times",
         "= 2.2 m"
-      ]
+      ],
+      "hold_logo": 16
     },
     {
       "title": "ROUND 3 · THE SKYSCRAPER",
@@ -91,11 +95,13 @@
       "slow": 3,
       "cam": {
         "cw": 27.6,
-        "z": 2.0
+        "z": 1.7,
+        "logo": 26
       },
       "hold_cam": {
         "cw": 27.6,
-        "z": 2.0
+        "z": 1.7,
+        "logo": 26
       },
       "hold_w": 29.9,
       "stamp": {

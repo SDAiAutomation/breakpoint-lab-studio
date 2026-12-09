@@ -228,7 +228,7 @@ def build_dominoes(sc):
 def ref_coin(sc, n):
     brass = rough_var(mat("BL_Coin", **{"Base Color": (0.80, 0.62, 0.30, 1), "Metallic": 1.0}), 0.22, 0.38, 900.0, 0.1)
     bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=0.0116, depth=0.0023,
-                                        location=(xb(n) + 0.004, 0.0185, 0.00115))
+                                        location=(xb(n) + 0.002, -0.017, 0.00115))     # near side, flat on the ground
     o = bpy.context.object
     o.data.materials.append(brass)
     md = o.modifiers.new("Bevel", 'BEVEL')
@@ -292,7 +292,7 @@ def ref_house(sc, n):
 def ref_city(sc, n):
     """a generic skyscraper (about 400 m with its spire) beside domino 29, and a few lower towers around it"""
     h = h_n(n)
-    x0, y0 = xb(n) + 0.5 * h, 0.5 * WID * h + 140.0
+    x0, y0 = xb(n) - 0.5 * h, -1.3 * h                  # near side, just behind the giant: beside it on screen
     tm = tower_mat("BL_Tower", ((0.05, 0.08, 0.12, 1), (0.09, 0.12, 0.16, 1)), (0.55, 0.56, 0.57, 1), 0.12)
     tm2 = tower_mat("BL_Tower2", ((0.10, 0.10, 0.11, 1), (0.16, 0.15, 0.14, 1)), (0.62, 0.58, 0.52, 1), 0.10)
     stone = rough_var(mat("BL_TowerStone", **{"Base Color": (0.55, 0.52, 0.47, 1)}), 0.7, 0.9, 0.05)
@@ -313,16 +313,21 @@ def ref_city(sc, n):
     for k in range(14):
         a = rnd.uniform(0, 2 * math.pi)
         d = rnd.uniform(130, 420)
-        bx, by = x0 + d * math.cos(a), y0 + 60 + abs(d * math.sin(a))
-        if by < y0 - 40:
+        bx, by = x0 + 120 + abs(d * math.cos(a)), y0 - 40 - abs(d * math.sin(a)) * 0.8   # further out, never in front of the chain
+        if by > -0.75 * h:
             continue
         hh = rnd.uniform(40, 170)
         ww = rnd.uniform(30, 55)
         box(sc, f"Block{k}", (ww, ww * rnd.uniform(0.8, 1.3), hh), (bx, by, hh / 2), tm2 if k % 2 else tm, 0.3)
 
 
+LOGO_K = (5.0, 4.0, -60.0, 1.5)     # base n: x = xb(n) + 5 h, y = 4 h (far side), turned to the camera, 1.5x size
+
+
 def logo_bases(sc, idx):
-    """the BREAKPOINT LAB base beside the chain at several scales: it shows in the wide shot at any zoom"""
+    """the BREAKPOINT LAB base, at the scale of each wide shot (pose["logo"] = the domino it stands by): a base far
+    bigger than the shot would loom on the horizon, so each one only shows in its own shots"""
+    xk, yk, rot, s = LOGO_K
     for n in idx:
         h = h_n(n)
         emp = bpy.data.objects.new(f"LabRig{n}", None)
@@ -333,13 +338,14 @@ def logo_bases(sc, idx):
         for o in new:
             o.name = f"{o.name.split('.')[0]}_{n}"
             o.parent = emp
-        emp.scale = (h, h, h)
-        emp.location = (xb(n) + 0.35 * h, 1.1 * h, 0.0)          # clear of the next, bigger domino
-        emp.rotation_euler = (0, 0, math.radians(-38))   # the logo turned towards the camera
+            o["logo_of"] = n
+        emp.scale = (s * h, s * h, s * h)
+        emp.location = (xb(n) + xk * h, yk * h, 0.0)
+        emp.rotation_euler = (0, 0, math.radians(rot))
 
 
 # ---------------------------------------------------------------- build
-def build(res=(1080, 1920)):
+def build(res=(1080, 1920), logos=()):
     sc = bpy.data.scenes.get(SCENE) or bpy.data.scenes.new(SCENE)
     if bpy.context.window:
         bpy.context.window.scene = sc
@@ -395,12 +401,12 @@ def build(res=(1080, 1920)):
     fl.data.materials.append(ground_mat())
     _link(sc, fl, "Ground")
     build_dominoes(sc)
-    ref_coin(sc, 1)
+    ref_coin(sc, 2)
     ref_mug(sc, 8)
     ref_car(sc, 15)
     ref_house(sc, 20)
     ref_city(sc, 28)
-    logo_bases(sc, (1, 6, 12, 18, 24))
+    logo_bases(sc, sorted(set(int(n) for n in logos if int(n) >= 0)))
     cd = bpy.data.cameras.new("Cam")
     cam = bpy.data.objects.new("Cam", cd)
     sc.collection.objects.link(cam)
@@ -411,13 +417,14 @@ def build(res=(1080, 1920)):
 
 
 # ---------------------------------------------------------------- pose
-CAM_OFF = Vector((-3.3, -2.7, 1.45))     # camera position relative to the aim point, in domino heights
+CAM_OFF = Vector((-7.0, -3.5, 1.3))      # camera position relative to the aim point, in domino heights (checked with a
+                                         # projection of every pose: the chain stays between y 820 and 1400, left of the app buttons)
 LENS = 32.0
 
 
 def set_camera(sc, cw, z):
     S = H0 * R ** cw
-    tgt = Vector((xb(cw) + 0.55 * S, 0.0, 0.42 * S))
+    tgt = Vector((xb(cw) + 0.6 * S, 0.0, 0.9 * S))
     loc = tgt + CAM_OFF * (S * z)
     cam = sc.objects["Cam"]
     cam.location = loc
@@ -432,12 +439,16 @@ def set_pose(p, sc=None):
     a = p.get("a") or [0.0] * N
     for n in range(N):
         sc.objects[f"Domino{n:02d}"].rotation_euler = (0.0, float(a[n]), 0.0)
+    lg = int(p.get("logo", -1))
+    for o in sc.objects:
+        if "logo_of" in o:
+            o.hide_render = int(o["logo_of"]) != lg
     set_camera(sc, float(p.get("cw", 0.5)), float(p.get("z", 1.0)))
 
 
 def render_poses(poses, out, rng=None, samples=None, pct=100):
     os.makedirs(out, exist_ok=True)
-    sc = build()
+    sc = build(logos=[p.get("logo", -1) for p in poses])
     if samples:
         sc.cycles.samples = int(samples)
     sc.render.resolution_percentage = int(pct)
