@@ -168,4 +168,23 @@ def set_sky(ctx, **_):
     box("ground", (400, 400, 1), (0, 0, -0.5), brick_material("paving"))
 
 
+def set_studio(ctx, floor=False, **_):
+    """Studio premium industriel : fond quasi noir dégradé, éclairage studio (clé douce + deux contre-jours),
+    reflets sur les métaux. Pas de sol visible par défaut (objet « produit » qui flotte)."""
+    _world_gradient(top=(0.010, 0.011, 0.014), horizon=(0.045, 0.048, 0.056), strength=1.0)
+    _area("key", (-6, -9, 12), 2600, 7, (math.radians(50), 0, math.radians(-30)))
+    _area("fill", (9, -7, 6), 500, 8, (math.radians(65), 0, math.radians(50)))
+    _area("rim_warm", (-7, 8, 9), 1800, 4, (math.radians(-55), 0, math.radians(-140)))
+    _area("rim_cool", (8, 8, 4), 1400, 4, (math.radians(-70), 0, math.radians(135)))
+    _area("top", (0, 0, 20), 600, 10, (0, 0, 0))
+    lc = bpy.data.lights.get("rim_cool")
+    if lc:
+        lc.color = (0.75, 0.85, 1.0)
+    lw = bpy.data.lights.get("rim_warm")
+    if lw:
+        lw.color = (1.0, 0.88, 0.72)
+    if floor:
+        box("ground", (400, 400, 1), (0, 0, -0.5), M("studio_floor", (0.03, 0.03, 0.035), rough=0.25))
+
+
 SETS = {k[4:]: v for k, v in globals().items() if k.startswith("set_")}

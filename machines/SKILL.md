@@ -38,7 +38,19 @@ Référence : la vidéo d'exemple « moteur » partagée par Saliou (2 min 24). 
      `voice.py` découpe la prise par phrase et cale sous-titres + caméra sur les mots.
 - **Sous-titres mot à mot** (`"captions": "karaoke"`) : 1 à 3 mots, majuscules jaunes contour sombre,
   dans le bandeau du haut.
-- **Décor** `sky` : ciel bleu à nuages + sol de pavés gris clair. Pièces détaillées (`props_v2.py`).
+- **Direction artistique (décision du 09/12/2026, après revue de l'épisode serrure)** : style
+  **premium industriel** — décor `studio` (fond quasi noir dégradé, clé douce + contre-jours chaud/froid,
+  reflets sur les métaux), objectif 70 mm (aspect produit, peu de déformation). Le décor `sky` (ciel +
+  pavés) est abandonné : il faisait « simulation technique ancienne ».
+- **Cadrage** : le mécanisme occupe ~85-90 % de la largeur et se tient entre y≈600 et 1440 px
+  (centre ≈ 1020 px : `offset` vers le haut sur la cible) ; beaucoup de gros plans sur les pièces qui comptent.
+- **Sous-titres** : Inter ExtraBold, **blanc**, **mots-clés en jaune** (`"highlight": [...]` dans le projet),
+  placés juste au-dessus du mécanisme (`"caption_y": 0.29`, reste dans le bandeau du haut).
+- **Rythme** : accroche puis construction rapide (une phrase par étape intermédiaire, pas deux) ;
+  l'astuce du mécanisme doit arriver avant ~25 s.
+- **Bruitages mécaniques synchronisés** générés avec ElevenLabs depuis Claude (`sfx`, modèle
+  `eleven_text_to_sound_v3`, 1 prise chacun) : par beat `"sfx": [{"file": "sfx/<nom>.mp3", "at": 0.5, "gain": -6}]`,
+  liens passés au workflow avec `sfx_urls` = `{"<nom>": "<lien>"}` (expirent après ~3 h, comme la voix).
 - **Accroche physique dès l'image 0** (ex. pétard dans un baril → couvercle projeté dans le ciel),
   puis on « réinvente » la machine : chaque pièce arrive en volant (`fly_in`) quand la voix la nomme.
 - **Caméra qui explique** : le plan de base montre **toute la machine** (ne jamais trop zoomer : le

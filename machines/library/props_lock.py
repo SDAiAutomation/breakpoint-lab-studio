@@ -65,10 +65,11 @@ def _key_mesh(name, pts, mat, parent):
 
 
 def make_pin_lock(ctx, name, pos=(0, 0, 0), pins=DEFAULT_PINS, key="right", wrong_cuts=None,
-                  parts=("housing", "plug", "pins", "drivers", "springs", "bolt", "key"), **_):
+                  parts=("housing", "plug", "pins", "drivers", "springs", "bolt", "key"), rot=(0, 0, 0), **_):
     """Serrure complète. key = "right" (bonne clé), "wrong" (mauvaise clé : `wrong_cuts`) ou "none"."""
     parts = set(parts)
     r = _root(ctx, name, pos)
+    r.rotation_euler = tuple(math.radians(v) for v in rot)   # (0, -90, 0) : serrure debout, clé par le bas
     steel = M("lock_steel", (0.55, 0.58, 0.63), metal=1.0, rough=0.35)
     housing_m = M("lock_housing", (0.32, 0.34, 0.38), metal=1.0, rough=0.45)
     brass = M("lock_brass", (0.86, 0.66, 0.26), metal=1.0, rough=0.3)
