@@ -231,10 +231,11 @@
     ],
     "until": 10,
     "lines": [
-     "steep 17.3 N?",
+     "17.3 N here?",
      "sideways pushes",
      "don't cancel ✗"
-    ]
+    ],
+    "font": 24
    },
    {
     "after": 15,

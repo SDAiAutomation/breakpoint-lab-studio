@@ -241,7 +241,7 @@ function liveForces(t){const G=LIVE.geom;let q=null,u=0;
   for(const Q of LIVE.cues){const B=BLOCKS[Q.after-1];if(!B)continue;const t0=B.t1+(Q.delay??0.1);if(t<t0)break;q=Q;u=sm(t0,t0+Q.dur,t);}
   if(q&&q.until&&BLOCKS[q.until-1]&&t>=BLOCKS[q.until-1].t0)q=null;
   if(!q)return;const O=G.O,k=G.ppn,d1=G.n1||[Math.sin(G.al),-Math.cos(G.al)],d2=G.n2||[-Math.sin(G.al),-Math.cos(G.al)],R1=G.R1??G.R,R2=G.R2??G.R;
-  const P1=G.Ac||O,P2=G.Bc||O,txt=(lines,col,x,y,a)=>{c.save();c.globalAlpha=a;c.font='700 28px P';c.fillStyle=col;c.textAlign='left';c.textBaseline='middle';lines.forEach((l,i)=>c.fillText(l,x,y+36*i));c.restore();};
+  const P1=G.Ac||O,P2=G.Bc||O,txt=(lines,col,x,y,a)=>{c.save();c.globalAlpha=a;c.font='700 '+(q.font||28)+'px P';c.fillStyle=col;c.textAlign='left';c.textBaseline='middle';lines.forEach((l,i)=>c.fillText(l,x,y+36*i));c.restore();};
   // a wrong answer: its reactions (N) red dashed at A and B, and why it fails
   if(q.mode==='half'||q.mode==='wrong'){const w=q.mode==='half'?[G.mg/2,G.mg/2]:q.values;
     arrowLive(P1[0],P1[1],P1[0]+d1[0]*w[0]*k*u,P1[1]+d1[1]*w[0]*k*u,'#C0392B',true);arrowLive(P2[0],P2[1],P2[0]+d2[0]*w[1]*k*u,P2[1]+d2[1]*w[1]*k*u,'#C0392B',true);
