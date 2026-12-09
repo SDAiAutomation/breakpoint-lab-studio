@@ -95,11 +95,11 @@
      {
       "at": "lock",
       "target": "lock_pins",
-      "dist": 3.6,
+      "dist": 4.4,
       "offset": [
        0,
        0,
-       0.15
+       0.35
       ]
      }
     ]
@@ -371,11 +371,11 @@
      {
       "at": "pins",
       "target": "lock_pins",
-      "dist": 3.6,
+      "dist": 4.4,
       "offset": [
        0,
        0,
-       0.15
+       0.35
       ]
      }
     ]
@@ -442,7 +442,7 @@
    "camera": {
     "preset": "medium",
     "target": "lock_pins",
-    "dist": 3.6,
+    "dist": 4.4,
     "lens": 70,
     "elev": 5,
     "yaw0": -10,
@@ -450,7 +450,7 @@
     "offset": [
      0,
      0,
-     0.15
+     0.35
     ],
     "push": 0.04,
     "shots": [
@@ -536,7 +536,7 @@
    "camera": {
     "preset": "medium",
     "target": "lock_pins",
-    "dist": 3.6,
+    "dist": 4.4,
     "lens": 70,
     "elev": 5,
     "yaw0": -10,
@@ -544,7 +544,7 @@
     "offset": [
      0,
      0,
-     0.15
+     0.35
     ],
     "push": 0.04
    },
@@ -636,7 +636,7 @@
    "camera": {
     "preset": "medium",
     "target": "lock_pins",
-    "dist": 3.6,
+    "dist": 4.4,
     "lens": 70,
     "elev": 5,
     "yaw0": -10,
@@ -644,7 +644,7 @@
     "offset": [
      0,
      0,
-     0.15
+     0.35
     ],
     "push": 0.04
    },
@@ -695,7 +695,7 @@
    "camera": {
     "preset": "medium",
     "target": "lock_pins",
-    "dist": 3.6,
+    "dist": 4.4,
     "lens": 70,
     "elev": 5,
     "yaw0": -10,
@@ -703,7 +703,7 @@
     "offset": [
      0,
      0,
-     0.15
+     0.35
     ],
     "push": 0.04,
     "shots": [
@@ -915,11 +915,11 @@
      {
       "at": "high",
       "target": "lock_pins",
-      "dist": 3.6,
+      "dist": 4.4,
       "offset": [
        0,
        0,
-       0.15
+       0.35
       ]
      }
     ]
@@ -1242,7 +1242,7 @@
    "camera": {
     "preset": "medium",
     "target": "lock_pins",
-    "dist": 3.6,
+    "dist": 4.4,
     "lens": 70,
     "elev": 5,
     "yaw0": -8,
@@ -1250,7 +1250,7 @@
     "offset": [
      0,
      0,
-     0.15
+     0.35
     ],
     "push": 0.04
    },
