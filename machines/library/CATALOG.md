@@ -93,3 +93,12 @@ les cames (demi-vitesse) et les gaz (vert = mélange, brun = brûlés).
 
 Habillage v2 : `"captions": "karaoke"` dans le projet (1-3 mots à la fois, calés sur la voix) ;
 `arrows: [{"anchor": "...", "from": "right|left|up|down|up_left|…", "t0": 0.3}]` = flèche jaune qui pointe.
+
+## Serrure (`props_lock.py`)
+
+| type | Paramètres | Ancres / pièces |
+|---|---|---|
+| `pin_lock` | pins (longueurs des goupilles de clé), key = right / wrong / none, wrong_cuts, parts (housing, plug, pins, drivers, springs, bolt, key) | ancres `<name> _pins _shear _shear_r _keypin _driver _spring _plug _bolt _keybow _cam` ; pièces `_housing _plug _bolt _key _kp0-4 _dp0-4 _sp0-4` |
+
+Anim `lock_play` : start (out/in), insert / withdraw [t0, t1], turn [t0, t1], turn_deg, free — les goupilles suivent
+les dents de la clé ; le rotor ne tourne que si toutes les coupures sont sur la ligne de cisaillement (sinon il bute).

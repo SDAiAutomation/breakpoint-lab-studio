@@ -11,8 +11,8 @@ coupes). Alterner un sujet facile et un sujet spectaculaire.
 | Ép. | Système | Accroche (EN) | 3D |
 |---|---|---|---|
 | 1 | Moteur 4 temps (fait : `projets/engine-v2`) | How does a car engine actually work? | Moyenne |
-| 2 | Chasse d'eau (siphon) | Why does a toilet flush all at once? | Facile |
-| 3 | Serrure à goupilles + clé | How does a key open a lock? | Facile |
+| 2 | Serrure à goupilles + clé (en cours : `projets/lock`) | How does a key open a lock? | Facile |
+| 3 | Chasse d'eau (siphon) | Why does a toilet flush all at once? | Facile |
 | 4 | Fermeture éclair | How does a zipper actually close? | Facile |
 | 5 | Montre mécanique (échappement) | How does a watch tick with no battery? | Difficile |
 | 6 | Réfrigérateur (cycle froid) | How does a fridge make cold? | Moyenne |

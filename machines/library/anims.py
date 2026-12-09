@@ -302,4 +302,60 @@ def anim_fly_out(ctx, target, dx=0.0, dy=0.0, dz=12.0, rx=0.0, ry=0.0, rz=0.0, t
             rt[f] += rot * k
 
 
+def anim_lock_play(ctx, target, start="out", insert=None, withdraw=None, turn=None, turn_deg=90.0, free=False, **_):
+    """Serrure à goupilles (prop pin_lock).
+    start : "out" (clé dehors) ou "in" (clé déjà entrée) ; insert / withdraw : [t0, t1] ;
+    turn : [t0, t1] — le rotor tourne de turn_deg si toutes les coupures sont sur la ligne,
+    sinon il bute (petit jeu) : c'est la mauvaise clé."""
+    import props_lock as PL
+    m = ctx.meta[target]
+    S = 4.8
+    kps, dps, sps, pins = m["kps"], m["dps"], m["sps"], m["pins"]
+    key_tr = ctx.loc_track(m["key"])
+    plug_tr = ctx.rot_track(m["plug"])
+    bolt_tr = ctx.loc_track(m["bolt"])
+
+    def prog(span, f):
+        if not span:
+            return None
+        f0, f1 = ctx.frames(span[0], span[1])
+        return 0.0 if f < f0 else (1.0 if f > f1 else (f - f0) / max(1, f1 - f0))
+
+    def s_at(f):
+        s = S if start == "out" else 0.0
+        p = prog(insert, f)
+        if p is not None and p > 0:
+            s = S * (1 - EASES["inout"](p))
+        p = prog(withdraw, f)
+        if p is not None and p > 0:
+            s = S * EASES["inout"](p)
+        return s
+
+    def bottoms(s):
+        out = []
+        for x in PL.PIN_X:
+            h = PL.profile_height(m["profile"], x + s) if m["has_key"] and m["profile"] else None
+            out.append(max(PL.Z_REST, h) if h is not None else PL.Z_REST)
+        return out
+
+    for f in range(ctx.n):
+        s = s_at(f)
+        key_tr[f] += Vector((-s, 0, 0))
+        bot = bottoms(s)
+        aligned = free or all(abs(b + L - PL.R) < 0.012 for b, L in zip(bot, pins))
+        a = 0.0
+        p = prog(turn, f)
+        if p is not None and p > 0:
+            a = turn_deg * EASES["inout"](p) if aligned else 5.0 * math.sin(p * math.pi * 5) * (1 - p)
+        plug_tr[f][0] += math.radians(a)
+        if aligned and a > 0:
+            bolt_tr[f] += Vector((-0.9 * min(1.0, a / turn_deg), 0, 0))
+        for i, (b, L) in enumerate(zip(bot, pins)):
+            ctx.loc_track(kps[i])[f] += Vector((0, 0, b - PL.Z_REST))
+            dbot = PL.R if (aligned and a > 0.5) else b + L
+            ctx.loc_track(dps[i])[f] += Vector((0, 0, dbot - (PL.Z_REST + L)))
+            rest = PL.TOWER_TOP - (PL.Z_REST + L + PL.DRIVER_L)
+            ctx.scale3_track(sps[i])[f] = Vector((1, 1, max(0.05, PL.TOWER_TOP - (dbot + PL.DRIVER_L)) / rest))
+
+
 ANIMS = {k[5:]: v for k, v in globals().items() if k.startswith("anim_")}
