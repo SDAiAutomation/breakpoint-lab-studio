@@ -268,6 +268,38 @@ SYS.free_throw={
       vec('v_0',M[0],M[1],e[0],e[1]);math('v_0 = ?',e[0]+28,e[1]-26,42,'#7A4FD0','right');}}
 };
 
+// a ball resting in a V-groove cut in a block (two smooth walls at alpha to the horizontal): three forces, mg and the
+// two wall reactions, each normal to its wall, all through the ball's centre O. One cycle: the ball drops into the V,
+// bounces a little and settles (k 0 -> 1); the reactions appear once it touches.
+SYS.v_groove={
+  geom(cfg){const al=(cfg.alpha_deg??60)*Math.PI/180,r=cfg.ball_r??100,cx=cfg.cx_v??540,yt=cfg.top_y??960;
+    const dO=r/Math.cos(al),vy=yt+cfg.notch_depth,O=[cx,vy-dO],w=cfg.notch_depth/Math.tan(al);
+    return {al,r,cx,yt,vy,O,w,bw:cfg.block_w??380,bh:cfg.block_h??340,mgN:cfg.m*cfg.g,ppn:cfg.px_per_N??8.5,R:cfg.m*cfg.g/(2*Math.cos(al))};},
+  state(cfg,k){const G=this.geom(cfg);let y;const y0=G.O[1]-200;
+    if(k<0.42){const u=k/0.42;y=y0+(G.O[1]-y0)*u*u;}else{const u=(k-0.42)/0.38;y=u<1?G.O[1]-34*Math.abs(Math.sin(Math.PI*u*1.5))*Math.exp(-3.2*u):G.O[1];}
+    return {G,k,c:[G.O[0],y],rest:k>=0.8};},
+  bodies(st){return {B:st.c};},
+  draw(cfg,st){const G=st.G,{cx,yt,vy,w,bw,bh,al}=G,x0=cx-bw/2,x1=cx+bw/2;
+    hatch(x0-60,x1+60,yt+bh,true);
+    // the block with its V notch
+    c.save();c.fillStyle='#EDEAE2';c.strokeStyle=INK;c.lineWidth=LW;c.lineJoin='round';c.beginPath();
+    c.moveTo(x0,yt+bh);c.lineTo(x0,yt);c.lineTo(cx-w,yt);c.lineTo(cx,vy);c.lineTo(cx+w,yt);c.lineTo(x1,yt);c.lineTo(x1,yt+bh);c.closePath();c.fill();c.stroke();c.restore();
+    // alpha at both walls (between the top face, prolonged, and the wall)
+    for(const s of [-1,1]){const px=cx+s*w;line(px,yt,px-s*70,yt,1.6,SUB,[6,6]);c.save();c.strokeStyle=INK;c.lineWidth=2;c.beginPath();
+      if(s<0)c.arc(px,yt,46,0,al);else c.arc(px,yt,46,Math.PI-al,Math.PI);c.stroke();c.restore();
+      math('α',px-s*58,yt+40,36,INK,'center');}
+    // the ball
+    const B=st.c;c.save();c.fillStyle='#D9DEE6';c.strokeStyle=INK;c.lineWidth=LW;c.beginPath();c.arc(B[0],B[1],G.r,0,7);c.fill();c.stroke();
+    c.fillStyle=INK;c.beginPath();c.arc(B[0],B[1],5,0,7);c.fill();c.restore();math('O',B[0]-14,B[1]+38,36,INK,'right');
+    // weight (always), reactions once it rests (normal to each wall, from O, to scale)
+    const L=G.mgN*G.ppn;arrow(B[0],B[1],B[0],B[1]+L,3.4,'#237A4B',20);math('mg',B[0]+36,B[1]+L+8,40,'#237A4B','left');
+    VEC.length=0;const a=sm(0.8,0.92,st.k);
+    if(a>0){c.save();c.globalAlpha=a;const Lr=G.R*G.ppn;
+      const e1=[B[0]+Lr*Math.sin(al),B[1]-Lr*Math.cos(al)],e2=[B[0]-Lr*Math.sin(al),B[1]-Lr*Math.cos(al)];
+      vec('R_1',B[0],B[1],e1[0],e1[1]);vec('R_2',B[0],B[1],e2[0],e2[1]);
+      math('R_1 = ?',e1[0]+12,e1[1]-8,40,'#7A4FD0','left');math('R_2 = ?',e2[0]-12,e2[1]-8,40,'#7A4FD0','right');c.restore();}}
+};
+
 // ---------------------------------------------------------------- timeline and frame
 let CFG=null,TL=null;
 function setupTL(cfg){const cyc=cfg.cycle||4.2,n=cfg.cycles||3,D=cfg.duration||cyc*n,ev=[];

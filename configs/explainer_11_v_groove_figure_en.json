@@ -1,0 +1,111 @@
+{
+ "id": "explainer-11-v-groove-figure-en",
+ "engine": "figure",
+ "system": "v_groove",
+ "series": "BREAKPOINT LAB · EXPLAINER 11",
+ "handle": "@BreakpointLabTV",
+ "kicker": "EXAM TRAP · BALL IN A V",
+ "question": [
+  "How hard does each wall push?"
+ ],
+ "data_lines": [
+  "m = 2.0{ kg} · g = 10{ m/s²}",
+  "{Both walls at } α = 60° {to the horizontal}",
+  "{Smooth walls (no friction), ball at rest}"
+ ],
+ "data_y": 462,
+ "data_size": 36,
+ "choices": [
+  "10{ N}",
+  "20{ N}",
+  "40{ N}"
+ ],
+ "choices_y": 598,
+ "choices_w": 220,
+ "m": 2.0,
+ "g": 10,
+ "alpha_deg": 60,
+ "ball_r": 100,
+ "cx_v": 540,
+ "top_y": 980,
+ "notch_depth": 200,
+ "block_w": 400,
+ "block_h": 330,
+ "px_per_N": 8.5,
+ "cycle": 3.6,
+ "cycles": 1,
+ "duration": 3.6,
+ "hold": 0.7,
+ "zoom": 1.0,
+ "cx": 540,
+ "top": 640,
+ "paper": "#FBFAF6",
+ "logo_y": 1402,
+ "cover_t": 3.4,
+ "cover_question": "How hard does each wall push?",
+ "cover_bet": "10, 20 or 40 N?",
+ "sound": {
+  "mode": "synth"
+ },
+ "source": "Static equilibrium (ΣF = 0) · OpenStax University Physics Vol. 1, §12.1–12.2",
+ "sources_detail": "Exercise suggested by Saliou (classic 'ball in a V-groove'); law: static equilibrium of a solid under three forces, ΣF = 0 (OpenStax University Physics Vol. 1, §12.1-12.2). Our values: m = 2.0 kg, g = 10 m/s², both smooth walls at alpha = 60° to the horizontal. Each reaction is normal to its wall, so it makes alpha with the vertical. x: R1 sin(alpha) - R2 sin(alpha) = 0 -> R1 = R2 = R; y: 2R cos(alpha) - mg = 0 -> R = mg/(2 cos alpha) = 20/(2 x 0.5) = 20 N = mg. Traps: mg/2 = 10 N (true only for a flat floor, alpha = 0), mg/cos(alpha) = 40 N (forgot the 2). Check: the three forces are equal and at 120°, their triangle is equilateral.",
+ "description": [
+  "A classic statics exercise: a 2.0 kg ball rests in a V-groove whose smooth walls are both at 60° to the horizontal (g = 10 m/s²). How hard does each wall push: 10, 20 or 40 N?",
+  "Three forces act on the ball: its weight mg and the two wall reactions, each normal to its wall, all through the centre. At rest, mg + R₁ + R₂ = 0. Along x, R₁ sin α = R₂ sin α, so R₁ = R₂ = R; along y, 2R cos α = mg, so R = mg/(2 cos α) = 20 N (answer B): each wall pushes with the ball's whole weight. The trap is mg/2 = 10 N, true only for a flat floor; the walls also push sideways, so they must push harder."
+ ],
+ "caption": "Exam trap ⚖️ A ball in a V: how hard does each wall push? A, B or C? Comment your bet before the solution 👇 #physics #statics #studytok",
+ "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+ "physics": {
+  "_doc": "Single source of the physics (tools/physics_check.py). alpha = wall angle to the horizontal = reaction angle to the vertical.",
+  "params": {
+   "g": 10,
+   "m": [
+    0.2,
+    10
+   ],
+   "alpha": [
+    0.1,
+    1.4
+   ]
+  },
+  "unknowns": [
+   "R1",
+   "R2"
+  ],
+  "equations": [
+   "R1*sin(alpha) - R2*sin(alpha)",
+   "R1*cos(alpha) + R2*cos(alpha) - m*g"
+  ],
+  "result": {
+   "R1": "m*g/(2*cos(alpha))",
+   "R2": "m*g/(2*cos(alpha))"
+  },
+  "limits": [
+   {
+    "set": {
+     "alpha": "0"
+    },
+    "R1": "m*g/2",
+    "why": "flat floor: each half carries mg/2"
+   }
+  ],
+  "answer": {
+   "set": {
+    "m": "2",
+    "alpha": "pi/3"
+   },
+   "R1": "20",
+   "choice": "B",
+   "choice_values": [
+    10,
+    20,
+    40
+   ],
+   "_doc": "mg/(2cos60°) = 20 N = mg; 10 = mg/2; 40 = mg/cos α"
+  },
+  "case": {
+   "m": "2",
+   "alpha": "pi/3"
+  }
+ }
+}

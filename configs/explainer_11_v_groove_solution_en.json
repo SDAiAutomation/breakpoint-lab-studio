@@ -1,0 +1,238 @@
+{
+ "id": "explainer-11-v-groove-solution-en",
+ "engine": "handwrite",
+ "series": "BREAKPOINT LAB · EXPLAINER 11 · SOLUTION",
+ "handle": "@BreakpointLabTV",
+ "tail": 0.6,
+ "source": "Static equilibrium (ΣF = 0) · OpenStax University Physics Vol. 1, §12.1–12.2",
+ "caption": "Exam trap ⚖️ A ball in a V: how hard does each wall push? A, B or C? Comment your bet before the solution 👇 #physics #statics #studytok",
+ "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+ "keywords": "physics, statics, equilibrium, three forces, normal force, free-body diagram, exam revision, bac",
+ "description": [
+  "A classic statics exercise: a 2.0 kg ball rests in a V-groove whose smooth walls are both at 60° to the horizontal (g = 10 m/s²). How hard does each wall push: 10, 20 or 40 N?",
+  "Three forces act on the ball: its weight mg and the two wall reactions, each normal to its wall, all through the centre. At rest, mg + R₁ + R₂ = 0. Along x, R₁ sin α = R₂ sin α, so R₁ = R₂ = R; along y, 2R cos α = mg, so R = mg/(2 cos α) = 20 N (answer B): each wall pushes with the ball's whole weight. The trap is mg/2 = 10 N, true only for a flat floor; the walls also push sideways, so they must push harder."
+ ],
+ "sound": {
+  "mode": "synth"
+ },
+ "series_suffix": "EXPLAINER 11",
+ "text_speed": 4000,
+ "fig_speed": 4600,
+ "start": 0.0,
+ "min_item": 0.011,
+ "intro": {
+  "img": "../work/explainer_11_ex_last.png",
+  "dur": 0.9,
+  "E": [
+   540,
+   960
+  ],
+  "P": [
+   540,
+   580
+  ],
+  "S": 1.0,
+  "cut": 680
+ },
+ "tex": "tools/sheets/v_groove_solution.tex",
+ "sources_detail": "Exercise suggested by Saliou (classic 'ball in a V-groove'); law: static equilibrium of a solid under three forces, ΣF = 0 (OpenStax University Physics Vol. 1, §12.1-12.2). Our values: m = 2.0 kg, g = 10 m/s², both smooth walls at alpha = 60° to the horizontal. Each reaction is normal to its wall, so it makes alpha with the vertical. x: R1 sin(alpha) - R2 sin(alpha) = 0 -> R1 = R2 = R; y: 2R cos(alpha) - mg = 0 -> R = mg/(2 cos alpha) = 20/(2 x 0.5) = 20 N = mg. Traps: mg/2 = 10 N (true only for a flat floor, alpha = 0), mg/cos(alpha) = 40 N (forgot the 2). Check: the three forces are equal and at 120°, their triangle is equilateral.",
+ "pencil": {
+  "gain": [
+   0.1,
+   0.06
+  ],
+  "gap": [
+   0.55,
+   0.25
+  ]
+ },
+ "marks": "../assets/sheets/explainer_11/marks.json",
+ "paper_style": "grid",
+ "ink": {
+  "ink": "#1E2F6E",
+  "sub": "#3A4E86"
+ },
+ "hand_img": {
+  "img": "../assets/hand/hand_drawn_3.png",
+  "tip": [
+   247.5,
+   255.3
+  ],
+  "scale": 0.42
+ },
+ "steps": [
+  "System",
+  "Forces",
+  "Equilibrium",
+  "Axis x",
+  "Axis y",
+  "Solve",
+  "Check"
+ ],
+ "blocks": [
+  {
+   "svg": "../assets/sheets/explainer_11/sol_1.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "instant": true,
+   "hold": 0
+  },
+  {
+   "svg": "../assets/sheets/explainer_11/sol_2.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "instant": true,
+   "hold": 0,
+   "morph": true
+  },
+  {
+   "svg": "../assets/sheets/explainer_11/sol_3.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "instant": true,
+   "hold": 0.6,
+   "morph": true
+  },
+  {
+   "svg": "../assets/sheets/explainer_11/sol_4.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "hold": 1.2,
+   "step": 1,
+   "highlight": [
+    "walls"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_11/sol_5.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.4,
+   "step": 2,
+   "highlight": [
+    "Rs"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_11/sol_6.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.3,
+   "step": 3
+  },
+  {
+   "svg": "../assets/sheets/explainer_11/sol_7.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.4,
+   "step": 4
+  },
+  {
+   "svg": "../assets/sheets/explainer_11/sol_8.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.4,
+   "step": 5,
+   "highlight": [
+    "mg"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_11/sol_9.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 2.2,
+   "step": 5,
+   "chime": 1
+  },
+  {
+   "svg": "../assets/sheets/explainer_11/sol_10.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.0,
+   "step": 6
+  },
+  {
+   "svg": "../assets/sheets/explainer_11/sol_11.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 0.4,
+   "step": 6
+  },
+  {
+   "svg": "../assets/sheets/explainer_11/sol_12.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "hold": 0.6,
+   "step": 6,
+   "chime": 2
+  },
+  {
+   "svg": "../assets/sheets/explainer_11/sol_13.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "hold": 0.4,
+   "step": 6,
+   "replaces": 3,
+   "highlight": [
+    "R"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_11/sol_14.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "instant": true,
+   "hold": 1.2,
+   "step": 6,
+   "chime": 3
+  },
+  {
+   "svg": "../assets/sheets/explainer_11/sol_15.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 2.6,
+   "step": 7
+  },
+  {
+   "svg": "../assets/sheets/explainer_11/sol_16.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "clear_fig": true,
+   "signature": true,
+   "hold": 2.8,
+   "step": 8
+  }
+ ],
+ "cover_question": "How hard does each wall push?",
+ "cover_bet": "10, 20 or 40 N?",
+ "text_bold": 0.7,
+ "grid_alpha": 0.6,
+ "live": {
+  "geom": "../assets/sheets/explainer_11/live.json",
+  "cues": [
+   {
+    "after": 9,
+    "delay": 0.15,
+    "dur": 0.9,
+    "mode": "half",
+    "until": 10
+   },
+   {
+    "after": 15,
+    "delay": 0.15,
+    "dur": 1.4,
+    "mode": "triangle"
+   }
+  ]
+ }
+}
