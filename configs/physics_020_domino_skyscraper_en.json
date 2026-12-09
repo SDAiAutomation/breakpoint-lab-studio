@@ -38,7 +38,8 @@
         "Whitehead, 1983:",
         "each topples one 1.5x taller"
       ],
-      "hold_logo": 2
+      "hold_logo": 2,
+      "refs": "rice"
     },
     {
       "title": "ROUND 2 · 16 DOMINOES",
@@ -68,7 +69,13 @@
         "5 mm × 1.5, fifteen times",
         "= 2.2 m"
       ],
-      "hold_logo": 16
+      "hold_cam": {
+        "cw": 14.8,
+        "z": 1.6,
+        "logo": 17
+      },
+      "hold_w": 15.0,
+      "hold_refs": "car"
     },
     {
       "title": "ROUND 3 · THE SKYSCRAPER",
@@ -94,14 +101,14 @@
       ],
       "slow": 3,
       "cam": {
-        "cw": 27.6,
-        "z": 1.7,
-        "logo": 26
+        "cw": 27.3,
+        "z": 1.6,
+        "logo": 27
       },
       "hold_cam": {
-        "cw": 27.6,
-        "z": 1.7,
-        "logo": 26
+        "cw": 27.3,
+        "z": 1.6,
+        "logo": 27
       },
       "hold_w": 29.9,
       "stamp": {

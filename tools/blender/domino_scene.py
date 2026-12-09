@@ -8,9 +8,9 @@ and says which pose each frame shows; this script renders one image per differen
 Scene: an open, flat plain of light concrete under a clear sky and a low sun (sun and sky light the scene the same way
 at every scale, so a 5 mm domino and a 426 m domino look alike: only the things around them tell the size).
 29 classic dominoes (glossy black, white pips), each 1.5x the previous one (Whitehead 1983), from 5 mm to 426 m.
-Scale references beside the chain: a coin (domino 2), a mug (domino 9), a car (domino 16), a house (domino 21) and a
-skyscraper with a few lower towers (domino 29). The BREAKPOINT LAB base stands beside the chain at five scales, so it
-is in every wide shot whatever the zoom. The camera follows the wave from behind and to the side, its distance
+Scale references: grains of rice beside the 5 mm start (round 1), a car beside domino 16 (round 2 answer shot), and a
+generic skyscraper with lower towers beside domino 29 (near side: it never looms in the small shots). The BREAKPOINT LAB base is placed at the scale of each wide shot (one
+base per shot, pose["logo"]): readable in each of them, never looming in the others. The camera follows the wave from behind and to the side, its distance
 proportional to the size of the falling domino.
 
 pose = {w wave time, cw camera wave time, z camera distance factor, a [29 angles, rad]}
@@ -225,40 +225,20 @@ def build_dominoes(sc):
 
 
 # ---------------------------------------------------------------- scale references
-def ref_coin(sc, n):
-    brass = rough_var(mat("BL_Coin", **{"Base Color": (0.80, 0.62, 0.30, 1), "Metallic": 1.0}), 0.22, 0.38, 900.0, 0.1)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=0.0116, depth=0.0023,
-                                        location=(xb(n) + 0.002, -0.017, 0.00115))     # near side, flat on the ground
-    o = bpy.context.object
-    o.data.materials.append(brass)
-    md = o.modifiers.new("Bevel", 'BEVEL')
-    md.width = 0.0004
-    md.segments = 2
-    return _link(sc, o, "RefCoin")
-
-
-def ref_mug(sc, n):
-    cer = rough_var(mat("BL_Mug", **{"Base Color": (0.80, 0.33, 0.12, 1), "Coat Weight": 0.5}), 0.12, 0.22, 60.0)
-    x, y = xb(n) + 0.06, 0.15
-    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=0.041, depth=0.095, location=(x, y, 0.0475))
-    o = bpy.context.object
-    o.data.materials.append(cer)
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.026, minor_radius=0.006, location=(x, y - 0.045, 0.05),
-                                     rotation=(0, math.pi / 2, 0))
-    hd = bpy.context.object
-    hd.data.materials.append(cer)
-    bpy.ops.object.select_all(action='DESELECT')
-    o.select_set(True)
-    hd.select_set(True)
-    bpy.context.view_layer.objects.active = o
-    bpy.ops.object.join()
-    for p in o.data.polygons:
-        p.use_smooth = abs(p.normal.z) < 0.9
-    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.0365, depth=0.0006, location=(x, y, 0.0951))
-    cf = bpy.context.object                      # coffee surface, just inside the rim
-    cf.data.materials.append(mat("BL_Coffee", **{"Base Color": (0.05, 0.025, 0.012, 1), "Roughness": 0.05}))
-    _link(sc, cf, "RefCoffee")
-    return _link(sc, o, "RefMug")
+def ref_rice(sc, n):
+    """three grains of rice (about 7 mm) beside domino 2: the scale of the 5 mm start"""
+    rice = mat("BL_Rice", **{"Base Color": (0.86, 0.84, 0.76, 1), "Roughness": 0.35, "Subsurface Weight": 0.3})
+    hh = h_n(n)
+    cx, cy = xb(n) + 0.5 * hh, 1.25 * hh
+    for k, (dx, dy, a) in enumerate(((0, 0, 20), (0.004, 0.0035, -35), (-0.0035, 0.004, 75))):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1.0, location=(cx + dx, cy + dy, 0.0012))
+        o = bpy.context.object
+        o.scale = (0.0035, 0.0013, 0.0012)
+        o.rotation_euler = (0, 0, math.radians(a))
+        o.data.materials.append(rice)
+        for p in o.data.polygons:
+            p.use_smooth = True
+        _link(sc, o, f"RefRice{k}")["ref"] = "rice"
 
 
 def ref_car(sc, n):
@@ -271,22 +251,11 @@ def ref_car(sc, n):
     for ch in body.children:
         if "ax" in ch:
             ch.location = (ch["ax"], ch["side"] * (HW - 0.12), WR)
-    body.location = (xb(n) + 0.6, 3.0, 0.0)
-    body.rotation_euler = (0, 0, math.radians(-8))
+    body.location = (xb(n) + 0.5 * h_n(n), 2.0 * h_n(n), 0.0)     # beside domino 16, same depth (checked by projection)
+    body.rotation_euler = (0, 0, math.radians(60))
+    for o in [body] + list(body.children_recursive):
+        o["ref"] = "car"
     return body
-
-
-def ref_house(sc, n):
-    wall = rough_var(mat("BL_HouseWall", **{"Base Color": (0.72, 0.68, 0.60, 1)}), 0.75, 0.9, 1.5, 0.05)
-    roof = rough_var(mat("BL_HouseRoof", **{"Base Color": (0.30, 0.10, 0.07, 1)}), 0.6, 0.8, 3.0, 0.1)
-    x, y = xb(n) + 4.0, 21.0
-    box(sc, "HouseBody", (10.0, 8.0, 6.0), (x, y, 3.0), wall, 0.03)
-    rf = box(sc, "HouseRoof", (10.8, 6.0, 6.0), (x, y, 6.0), roof, 0.03)   # a prism roof: a square turned 45 deg
-    rf.rotation_euler = (math.pi / 4, 0, 0)
-    win = mat("BL_HouseWin", **{"Base Color": (0.05, 0.07, 0.09, 1), "Roughness": 0.05})
-    for k in range(4):
-        box(sc, f"HouseWin{k}", (1.4, 0.1, 1.4), (x - 3.5 + k * 2.3, y - 4.02, 3.4), win)
-    box(sc, "HouseDoor", (1.1, 0.1, 2.2), (x + 3.6, y - 4.02, 1.1), mat("BL_HouseDoor", **{"Base Color": (0.15, 0.08, 0.04, 1), "Roughness": 0.5}))
 
 
 def ref_city(sc, n):
@@ -401,10 +370,8 @@ def build(res=(1080, 1920), logos=()):
     fl.data.materials.append(ground_mat())
     _link(sc, fl, "Ground")
     build_dominoes(sc)
-    ref_coin(sc, 2)
-    ref_mug(sc, 8)
+    ref_rice(sc, 1)
     ref_car(sc, 15)
-    ref_house(sc, 20)
     ref_city(sc, 28)
     logo_bases(sc, sorted(set(int(n) for n in logos if int(n) >= 0)))
     cd = bpy.data.cameras.new("Cam")
@@ -439,6 +406,10 @@ def set_pose(p, sc=None):
     a = p.get("a") or [0.0] * N
     for n in range(N):
         sc.objects[f"Domino{n:02d}"].rotation_euler = (0.0, float(a[n]), 0.0)
+    refs = set((p.get("refs") or "").split("+")) - {""}
+    for o in sc.objects:
+        if "ref" in o:
+            o.hide_render = o["ref"] not in refs
     lg = int(p.get("logo", -1))
     for o in sc.objects:
         if "logo_of" in o:
