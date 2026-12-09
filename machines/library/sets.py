@@ -169,20 +169,29 @@ def set_sky(ctx, **_):
 
 
 def set_studio(ctx, floor=False, **_):
-    """Studio premium industriel : fond quasi noir dégradé, éclairage studio (clé douce + deux contre-jours),
-    reflets sur les métaux. Pas de sol visible par défaut (objet « produit » qui flotte)."""
-    _world_gradient(top=(0.010, 0.011, 0.014), horizon=(0.045, 0.048, 0.056), strength=1.0)
-    _area("key", (-6, -9, 12), 2600, 7, (math.radians(50), 0, math.radians(-30)))
-    _area("fill", (9, -7, 6), 500, 8, (math.radians(65), 0, math.radians(50)))
-    _area("rim_warm", (-7, 8, 9), 1800, 4, (math.radians(-55), 0, math.radians(-140)))
-    _area("rim_cool", (8, 8, 4), 1400, 4, (math.radians(-70), 0, math.radians(135)))
-    _area("top", (0, 0, 20), 600, 10, (0, 0, 0))
-    lc = bpy.data.lights.get("rim_cool")
-    if lc:
-        lc.color = (0.75, 0.85, 1.0)
-    lw = bpy.data.lights.get("rim_warm")
-    if lw:
-        lw.color = (1.0, 0.88, 0.72)
+    """Studio premium industriel : fond quasi noir dégradé, éclairage studio fort (clé douce + deux
+    contre-jours chaud/froid + dessus), et des « softbox » émissives hors champ pour que les métaux
+    aient quelque chose à refléter (sinon ils paraissent noirs). Pas de sol visible par défaut."""
+    _world_gradient(top=(0.010, 0.011, 0.014), horizon=(0.05, 0.053, 0.06), strength=1.0)
+    _area("key", (-6, -12, 10), 16000, 8, (math.radians(55), 0, math.radians(-25)))
+    _area("fill", (10, -10, 4), 5000, 8, (math.radians(75), 0, math.radians(45)))
+    _area("rim_warm", (-8, 7, 8), 9000, 5, (math.radians(-55), 0, math.radians(-140)))
+    _area("rim_cool", (9, 7, 3), 8000, 5, (math.radians(-75), 0, math.radians(135)))
+    _area("top", (1.5, 0, 12), 6000, 10, (0, 0, 0))
+    for nm, col in (("rim_cool", (0.75, 0.85, 1.0)), ("rim_warm", (1.0, 0.86, 0.68))):
+        lt = bpy.data.lights.get(nm)
+        if lt:
+            lt.color = col
+    soft = M("softbox", (1.0, 1.0, 1.0), emit=6.0)
+    for i, (loc, rot, size) in enumerate((((1.5, -9, 11), (math.radians(40), 0, 0), (12, 4, 0.05)),
+                                          ((-11, -6, 3), (0, math.radians(70), math.radians(-30)), (8, 3, 0.05)),
+                                          ((13, -4, 2), (0, math.radians(-70), math.radians(30)), (8, 3, 0.05)))):
+        b = box(f"softbox{i}", size, loc, soft, rot=rot)
+        b.visible_camera = False
+    try:
+        bpy.context.scene.view_settings.exposure = 0.4
+    except Exception:
+        pass
     if floor:
         box("ground", (400, 400, 1), (0, 0, -0.5), M("studio_floor", (0.03, 0.03, 0.035), rough=0.25))
 
