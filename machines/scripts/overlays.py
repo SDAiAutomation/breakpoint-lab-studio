@@ -84,6 +84,7 @@ class Style:
         self.big = font("ExtraBold", round(120 * s))
         self.question = font("ExtraBold", round(130 * s))
         self.tag = font("SemiBold", round(24 * s))
+        self.phase_tag = font("ExtraBold", round(44 * s))
         self.mark = font("SemiBold", round(26 * s))
 
 
@@ -96,6 +97,19 @@ def text_img(text, fnt, fill, stroke=0, stroke_fill=OUTLINE, shadow=False):
         d.text((pad - l + 4, pad - t + 5), text, font=fnt, fill=(0, 0, 0, 110), stroke_width=stroke,
                stroke_fill=(0, 0, 0, 110))
     d.text((pad - l, pad - t), text, font=fnt, fill=fill, stroke_width=stroke, stroke_fill=stroke_fill)
+    return img
+
+
+def phase_tag_img(text, st):
+    """Render the phase name on a solid badge for bright or busy backgrounds."""
+    fnt = st.phase_tag
+    left, top, right, bottom = fnt.getbbox(text)
+    px, py = round(24 * st.s), round(14 * st.s)
+    w, h = right - left + 2 * px, bottom - top + 2 * py
+    img = Image.new("RGBA", (w, h))
+    draw = ImageDraw.Draw(img)
+    draw.rounded_rectangle((0, 0, w - 1, h - 1), radius=round(14 * st.s), fill=(17, 24, 39, 255))
+    draw.text((px - left, py - top), text, font=fnt, fill=WHITE)
     return img
 
 
@@ -260,7 +274,7 @@ def main():
         else:
             below = (int(H * Y_CAPTION) + (cap.height if cap else 0) + round(16 * st.s)) / H
         tag = beat.get("tag")
-        timg = text_img(tag.upper(), st.tag, (255, 255, 255, 230), stroke=1, stroke_fill=(0, 0, 0, 160)) if tag else None
+        timg = phase_tag_img(tag.upper(), st) if tag else None
 
         for f in range(n):
             if a.animatic:
