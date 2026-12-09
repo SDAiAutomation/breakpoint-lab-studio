@@ -68,40 +68,54 @@
   \NL{6.1}{a steep wall pushes almost sideways:}
   \NL{5.3}{it lifts little, the gentle one lifts most}
 \end{tikzpicture}
-% 10: (6) solve
+% 10: (6) solve: R1 from x, into y
 \begin{tikzpicture}\page
   \step{6}{Solve}
-  \node[font=\Large] at (4.7,6.95) {$R_1 = \dfrac{mg\sin\beta}{\sin(\alpha + \beta)}$};
-  \node[font=\Large] at (4.7,5.7) {$R_2 = \dfrac{mg\sin\alpha}{\sin(\alpha + \beta)}$};
+  \NL{7.05}{from $x$:}
+  \node[font=\Large] at (4.7,6.3) {$R_1 = R_2\,\dfrac{\sin\beta}{\sin\alpha}$};
+  \NL{5.3}{into $y$, then multiply by $\sin\alpha$:}
 \end{tikzpicture}
-% 11: numbers, R1
+% 11: (6) the bracket is sin(alpha + beta)
+\begin{tikzpicture}\page
+  \step{6}{Solve}
+  \node[font=\large] at (4.7,7.0) {$R_2\,(\sin\beta\cos\alpha + \cos\beta\sin\alpha) = mg\sin\alpha$};
+  \NL{6.15}{bracket: \ $\sin\beta\cos\alpha + \cos\beta\sin\alpha$}
+  \NL{5.4}{$= \sin(\alpha + \beta)$ \ (addition formula)}
+\end{tikzpicture}
+% 12: (6) the two results
+\begin{tikzpicture}\page
+  \step{6}{Solve}
+  \node[font=\Large] at (4.7,6.95) {$R_2 = \dfrac{mg\sin\alpha}{\sin(\alpha + \beta)}$};
+  \node[font=\Large] at (4.7,5.7) {$R_1 = R_2\,\dfrac{\sin\beta}{\sin\alpha} = \dfrac{mg\sin\beta}{\sin(\alpha + \beta)}$};
+\end{tikzpicture}
+% 13: numbers, R1
 \begin{tikzpicture}\page
   \step{6}{Solve}
   \NL{7.05}{$\sin(\alpha + \beta) = \sin 90^\circ = 1$}
   \node[anchor=west,font=\LARGE] (p1) at (0.9,6.15) {$R_1 = 20 \times 0.5 =$};
   \node[anchor=west,draw=ink,line width=1.4pt,rounded corners=5pt,inner sep=4pt,font=\LARGE] at (p1.east) {$10\ \text{N}$};
 \end{tikzpicture}
-% 12: numbers, R2
+% 14: numbers, R2
 \begin{tikzpicture}\page
   \node[anchor=west,font=\LARGE] (p2) at (0.9,5.25) {$R_2 = 20 \times 0.866 \approx$};
   \node[anchor=west,draw=ink,line width=1.4pt,rounded corners=5pt,inner sep=4pt,font=\LARGE] at (p2.east) {$17.3\ \text{N}$};
 \end{tikzpicture}
-% 13: the result on the figure (replaces page 3)
+% 15: the result on the figure (replaces page 3)
 \begin{tikzpicture}\page\FIG
   \node[acc] at (575,948) {$R_1 = 10\ \text{N}$ \quad $R_2 = 17.3\ \text{N}$};
 \end{scope}\end{tikzpicture}
-% 14: the bet's answer
+% 16: the bet's answer
 \begin{tikzpicture}\page
   \node[anchor=east,draw=acc,line width=1.4pt,rounded corners=12pt,inner sep=4pt,font=\pop\fontsize{14}{14}\selectfont,acc] at (8.5,8.1) {Answer B};
 \end{tikzpicture}
-% 15: (7) check
+% 17: (7) check
 \begin{tikzpicture}\page
   \step{7}{Check}
   \WL{7.0}{$\alpha = \beta$: \ $R = mg/(2\cos\alpha)$ \checkmark}
   \WL{6.15}{$\alpha + \beta = 90^\circ$: \ $R_1^2 + R_2^2 = (mg)^2$}
   \WL{5.3}{$100 + 300 = 400$ \checkmark}
 \end{tikzpicture}
-% 16: the exam sheet, on the whole page
+% 18: the exam sheet, on the whole page
 \begin{tikzpicture}\page
   \node[font=\pop\fontsize{16}{16}\selectfont] at (5.4,14.55) {Remember this};
   \node[font=\pop\fontsize{12}{12}\selectfont,gold] at (5.4,13.85) {Exam sheet \#11 \ $\cdot$ \ Statics, 3 forces};
