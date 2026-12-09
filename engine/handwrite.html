@@ -246,7 +246,7 @@ function liveForces(t){const G=LIVE.geom;let q=null,u=0;
     if(u>0.6){c.save();c.globalAlpha=sm(0.6,1,u);c.font='700 28px P';c.fillStyle='#C0392B';c.textAlign='left';c.textBaseline='middle';
       ['mg/2 per wall','lifts only mg/2','→ it falls ✗'].forEach((l,i)=>c.fillText(l,G.label[0],G.label[1]+36*i));c.restore();}}
   if(q.mode==='triangle'){const k2=G.tppn||k,A=G.A,P1=[A[0],A[1]+G.mg*k2],P2=[P1[0]+d1[0]*G.R*k2,P1[1]+d1[1]*G.R*k2],L=(a,b)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
-    const s0=L(O,A),s1=L(O,P1),s2=L(O,P2);
+    const s0=L(O,A),s1=L(G.Ac||O,P1),s2=L(G.Bc||O,P2);   // each copy leaves from its point of application
     arrowLive(s0[0],s0[1],s0[0],s0[1]+G.mg*k2,'#237A4B');arrowLive(s1[0],s1[1],s1[0]+d1[0]*G.R*k2,s1[1]+d1[1]*G.R*k2,'#7A4FD0');arrowLive(s2[0],s2[1],s2[0]+d2[0]*G.R*k2,s2[1]+d2[1]*G.R*k2,'#7A4FD0');
     if(u>=1){const a=sm(0,0.5,t-(BLOCKS[q.after-1].t1+(q.delay??0.1)+q.dur));c.save();c.globalAlpha=a;c.font='700 28px P';c.fillStyle='#16845B';c.textAlign='left';c.textBaseline='middle';
       ['closed triangle ✓','3 equal sides:','R = mg'].forEach((l,i)=>c.fillText(l,G.tlabel[0],G.tlabel[1]+36*i));c.restore();}}}
