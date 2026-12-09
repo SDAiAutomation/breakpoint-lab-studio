@@ -41,6 +41,28 @@ KARAOKE_FILL = (255, 200, 40, 255)
 KARAOKE_STROKE = (60, 25, 0, 255)
 
 
+def _norm(w):
+    return "".join(ch for ch in w.lower() if ch.isalnum())
+
+
+def karaoke_img(chunk_words, fnt, highlight, s):
+    """Morceau de légende : blanc, mots-clés en jaune ; contour sombre fin + ombre douce."""
+    parts = []
+    for w in chunk_words:
+        col = KARAOKE_FILL if _norm(w) in highlight else (255, 255, 255, 255)
+        parts.append(text_img(w.upper(), fnt, col, stroke=round(5 * s), stroke_fill=(18, 18, 22, 255), shadow=True))
+    pad = round(5 * s) + 8                      # marge interne de text_img de chaque côté
+    space = int(fnt.size * 0.26) - 2 * pad
+    w = sum(p.width for p in parts) + space * (len(parts) - 1)
+    h = max(p.height for p in parts)
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    x = 0
+    for p in parts:
+        img.alpha_composite(p, (x, (h - p.height) // 2))
+        x += p.width + space
+    return img
+
+
 def karaoke_chunks(text, words, max_words=3):
     """Regroupe les mots horodatés en morceaux de 1 à 3 mots (coupure après la ponctuation)."""
     toks = text.split()
@@ -54,7 +76,7 @@ def karaoke_chunks(text, words, max_words=3):
             cur = []
     if cur:
         chunks.append(cur)
-    return [(" ".join(x["w"] for x in c).upper(), c[0]["s"]) for c in chunks]
+    return [([x["w"] for x in c], c[0]["s"]) for c in chunks]
 
 
 def arrow_img(length, color=(255, 214, 0, 255), s=1.0):
@@ -237,9 +259,14 @@ def main():
                 ws = beat["text"].split()
                 dd = durs[beat["id"]] * 0.92 / max(1, len(ws))
                 words = [{"w": w, "s": i * dd, "e": (i + 1) * dd} for i, w in enumerate(ws)]
-            kfont = font("ExtraBold", round(60 * st.s))
-            karaoke = [(text_img(t, kfont, KARAOKE_FILL, stroke=round(6 * st.s), stroke_fill=KARAOKE_STROKE,
-                                 shadow=True), t0) for t, t0 in karaoke_chunks(beat["text"], words)]
+            kfont = font("ExtraBold", round(62 * st.s))
+            hl = {_norm(w) for w in proj.get("highlight", [])}
+            if hl:
+                karaoke = [(karaoke_img(ws, kfont, hl, st.s), t0) for ws, t0 in karaoke_chunks(beat["text"], words)]
+            else:
+                karaoke = [(text_img(" ".join(ws).upper(), kfont, KARAOKE_FILL, stroke=round(6 * st.s),
+                                     stroke_fill=KARAOKE_STROKE, shadow=True), t0)
+                           for ws, t0 in karaoke_chunks(beat["text"], words)]
         cap = caption_img(beat.get("text", ""), st) if beat.get("text") and style != "karaoke" else None
         arrows = [(ar, arrow_img(ar.get("length", 130), s=st.s)) for ar in beat.get("arrows", [])]
         labels = [(lab, text_img(lab["text"].upper(), st.label, YELLOW, stroke=round(3 * st.s)))
@@ -255,8 +282,9 @@ def main():
             q = {}
         qimg = text_img("?", st.question, (240, 214, 170, 255), stroke=round(4 * st.s)) if q is not None and q is not False else None
         # badge et gros chiffre se placent sous la légende (qui fait 1 à 3 lignes)
+        y_kar = proj.get("caption_y", Y_KARAOKE)
         if style == "karaoke":
-            below = Y_KARAOKE + (karaoke[0][0].height / 2 / H if karaoke else 0.03) + 12 * st.s / H
+            below = y_kar + (karaoke[0][0].height / 2 / H if karaoke else 0.03) + 12 * st.s / H
         else:
             below = (int(H * Y_CAPTION) + (cap.height if cap else 0) + round(16 * st.s)) / H
         tag = beat.get("tag")
@@ -354,7 +382,7 @@ def main():
                 pop = min(1.0, max(0.0, (tl - t0) * fps / 3 + 0.4))
                 im = img if pop >= 1 else img.resize((max(1, int(img.width * (0.9 + 0.1 * pop))),
                                                       max(1, int(img.height * (0.9 + 0.1 * pop)))))
-                layer.alpha_composite(im, ((W - im.width) // 2, int(H * Y_KARAOKE - im.height / 2)))
+                layer.alpha_composite(im, ((W - im.width) // 2, int(H * y_kar - im.height / 2)))
             if timg:
                 layer.alpha_composite(timg, (int(W * 0.08), int(H * Y_TAG)))
             if cap:

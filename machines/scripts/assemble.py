@@ -49,9 +49,11 @@ def main():
             filters.append(f"[{idx}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms}[v{idx}]")
             mix.append(f"[v{idx}]")
             idx += 1
-        sfx = b.get("sfx")
-        if sfx:
-            p = resolve(sfx["file"], a.project)
+        sfxs = b.get("sfx") or []
+        if isinstance(sfxs, dict):
+            sfxs = [sfxs]
+        for sfx in sfxs:
+            p = resolve(sfx["file"], a.project) or resolve(os.path.join("build", sfx["file"]), a.project)
             if p:
                 inputs += ["-i", p]
                 ms = int((t + sfx.get("at", 0.0) * durs[b["id"]]) * 1000)
@@ -62,6 +64,7 @@ def main():
             else:
                 print(f"  ! bruitage introuvable : {sfx['file']}")
         t += durs[b["id"]]
+
 
     music = resolve(proj["music"], a.project) if proj.get("music") else None
     if music:
