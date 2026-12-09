@@ -1,0 +1,241 @@
+{
+  "engine": "dominoes",
+  "id": "physics-020-domino-skyscraper-en",
+  "series": "PHYSICS · TEST 020",
+  "handle": "@BreakpointLabTV",
+  "hook": [
+    "Can a 5 mm domino",
+    "topple a skyscraper?"
+  ],
+  "hook_series": false,
+  "replay_label": "SLOW-MO",
+  "rounds": [
+    {
+      "title": "ROUND 1 · THE RULE",
+      "question": "Can it topple one 1.5x taller?",
+      "question_sub": "YES or NO ↓",
+      "run": [
+        [
+          2.4,
+          0.5
+        ]
+      ],
+      "replay": [
+        0.55,
+        1.5
+      ],
+      "slow": 4,
+      "cam": {
+        "cw": 0.7,
+        "z": 1.0,
+        "logo": 0
+      },
+      "stamp": {
+        "text": "YES: UP TO 1.5x TALLER",
+        "color": "green"
+      },
+      "fact": [
+        "Whitehead, 1983:",
+        "each topples one 1.5x taller"
+      ],
+      "hold_logo": 2,
+      "refs": "rice"
+    },
+    {
+      "title": "ROUND 2 · 16 DOMINOES",
+      "question": "16 dominoes from 5 mm: how tall?",
+      "question_sub": "A MUG, A CAR or A HOUSE ↓",
+      "run": [
+        [
+          16.7,
+          0.26666667
+        ]
+      ],
+      "replay": [
+        14.6,
+        15.9
+      ],
+      "slow": 4,
+      "cam": {
+        "cw": 1.2,
+        "z": 1.0,
+        "logo": 0
+      },
+      "stamp": {
+        "text": "2.2 M: TALLER THAN A CAR",
+        "color": "red"
+      },
+      "fact": [
+        "5 mm × 1.5, fifteen times",
+        "= 2.2 m"
+      ],
+      "hold_cam": {
+        "cw": 14.8,
+        "z": 1.6,
+        "logo": 17
+      },
+      "hold_w": 15.0,
+      "hold_refs": "car"
+    },
+    {
+      "title": "ROUND 3 · THE SKYSCRAPER",
+      "question": "How many to get this big?",
+      "question_sub": "10, 29 or 100? ↓",
+      "run": [
+        [
+          20,
+          0.26666667
+        ],
+        [
+          28,
+          0.4
+        ],
+        [
+          29.9,
+          0.5
+        ]
+      ],
+      "replay": [
+        27.6,
+        29.7
+      ],
+      "slow": 3,
+      "cam": {
+        "cw": 27.3,
+        "z": 1.6,
+        "logo": 27
+      },
+      "hold_cam": {
+        "cw": 27.3,
+        "z": 1.6,
+        "logo": 27
+      },
+      "hold_w": 29.9,
+      "stamp": {
+        "text": "ONLY 29 DOMINOES",
+        "color": "red"
+      },
+      "fact": [
+        "Domino 29: 426 m tall",
+        "the Empire State's size"
+      ]
+    }
+  ],
+  "explain": {
+    "title": "WHY?",
+    "lines": [
+      "Each one topples 1.5x itself",
+      "5 mm × 1.5²⁸ = 426 m",
+      "x1.5 grows fast: 29 is enough"
+    ]
+  },
+  "source": [
+    "Whitehead, Am. J. Phys. 51 (1983)",
+    "S. Morris (U. Toronto) demonstration",
+    "Simulated: x1.5 per domino from 5 mm"
+  ],
+  "cta": "Subscribe: you pick the next test",
+  "next_test": "How much can one hair hold?",
+  "caption": "Can a 5 mm domino topple a skyscraper? How many dominoes would it take? Comment your bet before the end 👇 #physics #dominoes #science #exponential #satisfying",
+  "keywords": "Domino chain reaction: each domino can topple one 1.5 times bigger (Whitehead 1983). From a 5 mm domino to the size of the Empire State Building. Exponential growth, physics.",
+  "description": [
+    "Can a tiny 5 mm domino knock over a domino as tall as a skyscraper? And if so, how many dominoes would the chain need?",
+    "Round 1: a domino can topple another one up to about 1.5 times taller. Physicist Lorne Whitehead measured this in 1983 (American Journal of Physics), and Stephen Morris (University of Toronto) showed it with a chain of growing dominoes.",
+    "Round 2: start at 5 mm and make each domino 1.5 times taller. After 16 dominoes (15 steps of x1.5), the last one is already 2.2 m tall: taller than a car.",
+    "Round 3: keep going. Domino number 29 is 5 mm x 1.5^28 = about 426 m tall, the size of the Empire State Building. Only 29 dominoes, starting from 5 mm.",
+    "Why: the size is multiplied by 1.5 at every step, so it grows exponentially. Each falling domino releases more energy than it takes to tip the next, slightly bigger one, so the chain keeps going.",
+    "This is a simulation: the chain follows the x1.5 rule from a 5 mm domino; the shapes, spacing, timing and surroundings are illustrative (the real chain would take far longer to fall as the dominoes get bigger)."
+  ],
+  "sources_detail": [
+    "L. A. Whitehead, 'Domino chain reaction', American Journal of Physics 51, 182 (1983): a domino can topple another about 1.5 times larger.",
+    "Stephen Morris (University of Toronto), demonstration of the domino chain reaction; a chain could begin with a domino just 5 mm tall, and 29 dominoes would topple the Empire State Building (Smithsonian Magazine). https://www.smithsonianmag.com/smart-news/just-twenty-nine-dominoes-could-knock-down-the-empire-state-building-2232941/",
+    "Heights: domino n = 5 mm x 1.5^(n-1). Domino 16 = 5 mm x 1.5^15 = 2.19 m; domino 29 = 5 mm x 1.5^28 = 426 m.",
+    "Simulation: thickness 0.2 h, gap 0.55 h; each domino falls until its top edge meets the next one, then leans on it; pace of the wave chosen for the video."
+  ],
+  "short": {
+    "rounds": [
+      3
+    ]
+  },
+  "sound": {
+    "mode": "hybrid",
+    "find": {
+      "click": {
+        "q": [
+          "domino falling",
+          "dominoes falling",
+          "domino click",
+          "plastic tile click"
+        ],
+        "hear": "a single small domino tile clicking onto another, short and crisp, close",
+        "role": "click",
+        "max_dur": 0.4,
+        "gain_db": -6
+      },
+      "clack": {
+        "q": [
+          "wooden block falling",
+          "wood block hit",
+          "wooden plank drop",
+          "wood knock"
+        ],
+        "hear": "a wooden block falling against another wooden block, a solid knock",
+        "role": "hit",
+        "max_dur": 0.8,
+        "gain_db": -3
+      },
+      "thud": {
+        "q": [
+          "heavy thud",
+          "heavy wooden impact",
+          "large wood crash",
+          "heavy object falling floor"
+        ],
+        "hear": "a large heavy object hitting another with a deep thud",
+        "role": "hit",
+        "max_dur": 1.4,
+        "gain_db": 0
+      },
+      "boom": {
+        "q": [
+          "huge impact boom",
+          "building demolition impact",
+          "massive crash boom",
+          "large explosion rumble distant"
+        ],
+        "hear": "a huge deep impact boom with a rumble, like a giant slab hitting the ground, no voices",
+        "role": "hit",
+        "make": "a huge deep impact boom with rumble",
+        "max_dur": 3.0,
+        "gain_db": 0
+      },
+      "wind": {
+        "q": [
+          "wind ambience",
+          "open field wind",
+          "light wind outdoor",
+          "outdoor ambience wind"
+        ],
+        "hear": "a light steady outdoor wind over an open field, no voices, no birds, no music",
+        "role": "ambience",
+        "sustain": true,
+        "length": 90,
+        "bed": true,
+        "level_dbfs": -42
+      }
+    },
+    "events": {
+      "hit": {
+        "tap": "click",
+        "small": "click",
+        "mid": "clack",
+        "big": "thud",
+        "giant": "boom"
+      },
+      "land": "boom"
+    }
+  },
+  "blender_scene": "tools/blender/domino_scene.py",
+  "pinned_comment": "How many dominoes, from 5 mm, to reach a skyscraper? 🤔\nTeam 10 🁢, Team 29 🏙️ or Team 100 💯? Comment your bet 👇\n(Most liked idea = a future test)",
+  "hook_end_w": 27.9
+}
