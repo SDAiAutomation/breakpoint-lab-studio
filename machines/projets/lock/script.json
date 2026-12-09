@@ -1,0 +1,976 @@
+{
+ "title": "How does a key open a lock?",
+ "slug": "lock",
+ "lang": "en",
+ "fps": 30,
+ "resolution": [
+  1080,
+  1920
+ ],
+ "watermark": "@BreakpointLabTV",
+ "captions": "karaoke",
+ "voice": {
+  "engine": "take",
+  "take": "voice_take.mp3",
+  "words": "voice_words.json",
+  "voice_id": "wL5XZMjDi4k4GNoG3ZFW",
+  "voice_name": "Miles - Clear Explainer Narrator (ElevenLabs eleven_v4)"
+ },
+ "sources": [
+  "Wikipedia — Pin tumbler lock (key pins / driver pins, shear line ; Linus Yale Jr. 1861 small cylinder lock) — https://en.wikipedia.org/wiki/Pin_tumbler_lock",
+  "Lemelson-MIT — Linus Yale: Egyptian wooden pin locks ~4,000 years ago, up to two feet long — https://lemelson.mit.edu/resources/linus-yale",
+  "Britannica — lock (oldest pin tumbler lock, possibly 4,000 years old) — https://www.britannica.com/technology/lock-security",
+  "Calcul : 5 goupilles × 6 hauteurs possibles = 6^5 = 7 776 combinaisons (théoriques)"
+ ],
+ "beats": [
+  {
+   "id": "b01",
+   "set": "sky",
+   "text": "A key this small protects your whole house. So how does a lock know it's the right key?",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock",
+    "zoom": 1.0,
+    "elev": 6,
+    "yaw0": -30,
+    "yaw1": -10,
+    "shots": [
+     {
+      "at": "lock",
+      "target": "lock_pins",
+      "zoom": 1.0
+     }
+    ]
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out",
+     "insert": [
+      0.0,
+      0.45
+     ],
+     "turn": [
+      0.55,
+      0.85
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b02",
+   "set": "sky",
+   "text": "Let's build one from scratch.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "orbit",
+    "target": "lock",
+    "zoom": 1.0,
+    "elev": 6
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "in",
+     "withdraw": [
+      0.15,
+      0.9
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b03",
+   "set": "sky",
+   "text": "Start with a bolt that holds the door shut.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "bolt"
+     ],
+     "key": "none"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_bolt",
+    "zoom": 1.5,
+    "elev": 6
+   },
+   "anim": [
+    {
+     "type": "fly_in",
+     "target": "lock_bolt",
+     "dx": 4,
+     "t0": 0.0,
+     "t1": 0.45,
+     "ease": "back"
+    }
+   ]
+  },
+  {
+   "id": "b04",
+   "set": "sky",
+   "text": "But anyone could just slide it open.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "bolt"
+     ],
+     "key": "none"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_bolt",
+    "zoom": 1.5,
+    "elev": 6
+   },
+   "anim": [
+    {
+     "type": "move",
+     "target": "lock_bolt",
+     "dx": -0.9,
+     "t0": 0.2,
+     "t1": 0.6
+    }
+   ],
+   "badge": {
+    "text": "Too easy",
+    "kind": "no",
+    "t0": 0.55
+   }
+  },
+  {
+   "id": "b05",
+   "set": "sky",
+   "text": "So hide it behind a cylinder that has to turn: the plug.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "bolt"
+     ],
+     "key": "none"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock",
+    "zoom": 1.0,
+    "elev": 6
+   },
+   "anim": [
+    {
+     "type": "fly_in",
+     "target": "lock_housing",
+     "dz": 4,
+     "t0": 0.0,
+     "t1": 0.35,
+     "ease": "back"
+    },
+    {
+     "type": "fly_in",
+     "target": "lock_plug",
+     "dx": -5,
+     "t0": 0.25,
+     "t1": 0.6,
+     "ease": "back"
+    },
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "free": true,
+     "turn": [
+      0.7,
+      0.95
+     ]
+    }
+   ],
+   "arrows": [
+    {
+     "anchor": "lock_plug",
+     "from": "down",
+     "t0": 0.6
+    }
+   ]
+  },
+  {
+   "id": "b06",
+   "set": "sky",
+   "text": "But anyone could still turn the plug.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "bolt"
+     ],
+     "key": "none"
+    }
+   ],
+   "camera": {
+    "preset": "orbit",
+    "target": "lock",
+    "zoom": 1.0,
+    "elev": 6
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "free": true,
+     "turn": [
+      0.15,
+      0.7
+     ]
+    }
+   ],
+   "question": {
+    "t0": 0.4
+   }
+  },
+  {
+   "id": "b07",
+   "set": "sky",
+   "text": "So drill five holes through the plug and the housing, and drop in pins.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "bolt",
+      "pins",
+      "drivers"
+     ],
+     "key": "none"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock",
+    "zoom": 1.0,
+    "elev": 6,
+    "shots": [
+     {
+      "at": "pins",
+      "target": "lock_pins",
+      "zoom": 1.0
+     }
+    ]
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out"
+    },
+    {
+     "type": "fly_in",
+     "target": [
+      "lock_kp0",
+      "lock_kp1",
+      "lock_kp2",
+      "lock_kp3",
+      "lock_kp4",
+      "lock_dp0",
+      "lock_dp1",
+      "lock_dp2",
+      "lock_dp3",
+      "lock_dp4"
+     ],
+     "dz": 4,
+     "rx": 60,
+     "t0": 0.45,
+     "t1": 0.85,
+     "ease": "back"
+    }
+   ]
+  },
+  {
+   "id": "b08",
+   "set": "sky",
+   "text": "Springs push them down, right across the gap. Now the plug is jammed.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt"
+     ],
+     "key": "none"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock",
+    "zoom": 1.0,
+    "elev": 6,
+    "shots": [
+     {
+      "at": "springs",
+      "target": "lock_pins",
+      "zoom": 1.0
+     },
+     {
+      "at": "gap",
+      "target": "lock_shear",
+      "zoom": 1.2
+     }
+    ]
+   },
+   "anim": [
+    {
+     "type": "fly_in",
+     "target": [
+      "lock_sp0",
+      "lock_sp1",
+      "lock_sp2",
+      "lock_sp3",
+      "lock_sp4"
+     ],
+     "dz": 2.5,
+     "t0": 0.0,
+     "t1": 0.3,
+     "ease": "back"
+    },
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out",
+     "turn": [
+      0.6,
+      0.95
+     ]
+    }
+   ],
+   "badge": {
+    "text": "Locked",
+    "kind": "no",
+    "t0": 0.7
+   }
+  },
+  {
+   "id": "b09",
+   "set": "sky",
+   "text": "Here's the trick: every pin is cut in two, at a different height.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt"
+     ],
+     "key": "none"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "zoom": 0.8,
+    "elev": 6
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out"
+    },
+    {
+     "type": "move",
+     "target": [
+      "lock_dp0",
+      "lock_dp1",
+      "lock_dp2",
+      "lock_dp3",
+      "lock_dp4"
+     ],
+     "dz": 0.25,
+     "t0": 0.2,
+     "t1": 0.4
+    },
+    {
+     "type": "move",
+     "target": [
+      "lock_dp0",
+      "lock_dp1",
+      "lock_dp2",
+      "lock_dp3",
+      "lock_dp4"
+     ],
+     "dz": -0.25,
+     "t0": 0.75,
+     "t1": 0.92
+    }
+   ],
+   "labels": [
+    {
+     "text": "Key pin",
+     "anchor": "lock_keypin",
+     "t0": 0.35,
+     "side": "left"
+    },
+    {
+     "text": "Driver pin",
+     "anchor": "lock_driver",
+     "t0": 0.45,
+     "side": "right"
+    }
+   ]
+  },
+  {
+   "id": "b10",
+   "set": "sky",
+   "text": "Slide in the right key, and its bumps lift each pin by exactly the right amount.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock",
+    "zoom": 1.0,
+    "elev": 6,
+    "shots": [
+     {
+      "at": "bumps",
+      "target": "lock_pins",
+      "zoom": 1.0
+     }
+    ]
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out",
+     "insert": [
+      0.05,
+      0.9
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b11",
+   "set": "sky",
+   "text": "Every cut lines up with the gap between the plug and the housing: the shear line.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock",
+    "zoom": 1.0,
+    "elev": 6,
+    "shots": [
+     {
+      "at": "lines",
+      "target": "lock_shear",
+      "zoom": 1.1
+     }
+    ]
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "in"
+    }
+   ],
+   "labels": [
+    {
+     "text": "Shear line",
+     "anchor": "lock_shear_r",
+     "t0": 0.6,
+     "side": "right"
+    }
+   ]
+  },
+  {
+   "id": "b12",
+   "set": "sky",
+   "text": "Nothing crosses the gap anymore, so the plug turns, and the bolt slides back.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock",
+    "zoom": 1.0,
+    "elev": 6,
+    "shots": [
+     {
+      "at": "bolt",
+      "target": "lock",
+      "zoom": 1.0
+     }
+    ]
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "in",
+     "turn": [
+      0.35,
+      0.85
+     ]
+    }
+   ],
+   "arrows": [
+    {
+     "anchor": "lock_bolt",
+     "from": "down",
+     "t0": 0.7
+    }
+   ]
+  },
+  {
+   "id": "b13",
+   "set": "sky",
+   "text": "Now try the wrong key.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "wrong"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock",
+    "zoom": 1.0,
+    "elev": 6
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out",
+     "insert": [
+      0.05,
+      0.95
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b14",
+   "set": "sky",
+   "text": "One pin sits too high, another too low, and the plug won't budge.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "wrong"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock",
+    "zoom": 1.0,
+    "elev": 6,
+    "shots": [
+     {
+      "at": "high",
+      "target": "lock_pins",
+      "zoom": 1.0
+     }
+    ]
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "in",
+     "turn": [
+      0.55,
+      0.95
+     ]
+    }
+   ],
+   "badge": {
+    "text": "Wrong key",
+    "kind": "no",
+    "t0": 0.6
+   }
+  },
+  {
+   "id": "b15",
+   "set": "sky",
+   "text": "With five pins and six possible heights each, that's 7,776 different keys.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "orbit",
+    "target": "lock",
+    "zoom": 1.0,
+    "elev": 6
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out",
+     "insert": [
+      0.0,
+      0.45
+     ],
+     "turn": [
+      0.55,
+      0.85
+     ]
+    }
+   ],
+   "big": {
+    "text": "6⁵ = 7,776",
+    "t0": 0.5
+   }
+  },
+  {
+   "id": "b16",
+   "set": "sky",
+   "text": "This is the pin tumbler lock.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock",
+    "zoom": 1.0,
+    "elev": 6,
+    "yaw0": 25,
+    "yaw1": 5
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "in",
+     "turn": [
+      0.1,
+      0.6
+     ]
+    }
+   ],
+   "labels": [
+    {
+     "text": "Pin tumbler lock",
+     "anchor": "lock",
+     "t0": 0.15,
+     "dy": 120
+    }
+   ]
+  },
+  {
+   "id": "b17",
+   "set": "sky",
+   "text": "The Egyptians built giant wooden versions 4,000 years ago.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "orbit",
+    "target": "lock",
+    "zoom": 1.0,
+    "elev": 6
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "in",
+     "withdraw": [
+      0.2,
+      0.9
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b18",
+   "set": "sky",
+   "text": "In 1861, Linus Yale Jr. shrank it into the lock on your front door.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      1.5
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock",
+    "zoom": 1.0,
+    "elev": 6,
+    "yaw0": -30,
+    "yaw1": -10
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out",
+     "insert": [
+      0.05,
+      0.5
+     ],
+     "turn": [
+      0.6,
+      0.9
+     ]
+    }
+   ]
+  }
+ ]
+}
