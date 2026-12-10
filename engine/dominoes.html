@@ -107,7 +107,8 @@ function buildTimeline(cfg){
 const q=(x,s)=>Math.round(x/s)*s;
 const STEP=1/24, SLOW=1/48;                 // wave-time grid: real speed, slow motion
 function camFor(w){                          // the camera follows the wave, pulling back as the dominoes grow
-  const cw=Math.min(w+0.35,NL-0.4), z=1+0.4*sm(NL-1.6,NL+0.8,w);   // the last lab domino falls whole in the frame
+  const cw=Math.min(w+0.35,NL-2), z=1;        // from domino 18 the camera stays: the last lab domino falls whole in the
+                                              // frame and the camera stays inside the hall (checked by projection)
   return {cw,z};}
 function pose(w,cam,step=STEP,logo,refs){
   const wq=q(w,step), cc=cam||camFor(wq);
@@ -172,7 +173,7 @@ function fmtH(h){if(h<0.01) return (Math.round(h*10000)/10).toString()+' mm';if(
 // live instrument: which domino is falling and how tall it is (5 mm x 1.5^(n-1))
 let SCR=false;                                // on the screen shots the counter sits on the screen, top right
 function counter(x,y,w,a){
-  if(a<=0) return;const n=clamp(Math.floor(w+1e-6)+1,1,N),h=hN(n-1);
+  if(a<=0) return;const n=clamp(Math.floor(w+1e-6)+1,1,SCR?N:NL),h=hN(n-1);
   if(SCR){const r=CFG.screen_rect;pill('DOMINO #'+n+' · '+fmtH(h),r[2]-170,r[1]+52,30,n===N?'rgba(224,48,63,0.95)':'rgba(29,33,38,0.85)',a);return;}
   panel(x-135,y-62,270,214,26,'rgba(255,255,255,0.84)',a);
   c.save();c.globalAlpha=a;c.textAlign='center';c.textBaseline='middle';
