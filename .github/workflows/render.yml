@@ -19,6 +19,10 @@ on:
       drive_from_run:
         description: "Reprise : id d'un run dont le MP4 est resté en artefact -> l'envoie seulement sur Drive"
         default: ""
+      scenes_from_run:
+        description: "Reprise des images Blender : id d'un run récent (moins de 24 h) -> ne rend que les poses qui manquent"
+        required: false
+        default: ""
       sound_from_run:
         description: "Son seul : id d'un run fini -> refait le son (Openverse + earshot + real-sfx) sans refaire les images"
         default: ""
@@ -82,6 +86,34 @@ jobs:
           rm -f work/cover_scene.png work/cover.jpg
           node engine/render.js clean work/config.json work/cover_scene.png "$T" || echo "cover: no real scene image yet"
           if [ -f work/cover_scene.png ]; then python3 tools/cover.py build work/config.json work/cover_scene.png work/cover.jpg; fi
+      - name: Reuse the Blender images of an earlier run (scenes_from_run)
+        if: inputs.scenes_from_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: qc-bscene-*
+          path: /tmp/reuse
+          merge-multiple: true
+          run-id: ${{ inputs.scenes_from_run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Poses still to render
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          tl = json.load(open("work/timeline.json")); P = tl.get("poses", [])
+          have = set(f[:-4] for f in os.listdir("/tmp/reuse")) if os.path.isdir("/tmp/reuse") else set()
+          todo = [p for p in P if p.get("key") not in have]
+          json.dump({"poses": todo}, open("work/blender_poses.json", "w"))
+          print(f"{len(P) - len(todo)} scene images reused, {len(todo)} to render")
+          EOF
+          mkdir -p /tmp/reuse_keep
+          python3 -c "import json,shutil,os;k={p['key'] for p in json.load(open('work/timeline.json')).get('poses',[])};[shutil.copy('/tmp/reuse/'+f,'/tmp/reuse_keep/'+f) for f in (os.listdir('/tmp/reuse') if os.path.isdir('/tmp/reuse') else []) if f[:-4] in k]"
+          echo "reuse=$(ls /tmp/reuse_keep | wc -l)" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: env.reuse != '0'
+        with:
+          name: qc-bscene-reused
+          path: /tmp/reuse_keep/*.jpg
+          retention-days: 1
       - name: Split frames across machines
         id: shards
         run: |
@@ -90,7 +122,7 @@ jobs:
           tl = json.load(open("work/timeline.json")); n = tl["frames"]; per = int("${{ inputs.frames_per_machine || '160' }}")
           cfg = json.load(open("work/config.json"))
           print("list=" + json.dumps([f"{a}-{min(a + per, n) - 1}" for a in range(0, n, per)]))
-          P = len(tl.get("poses", [])); bp = 18                    # Blender scene images (bottle engine): 18 per machine
+          P = len(json.load(open("work/blender_poses.json"))["poses"]); bp = 18   # Blender scene images still to render: 18 per machine
           print("blender=" + json.dumps([f"{a}-{min(a + bp, P) - 1}" for a in range(0, P, bp)]))
           print("tag=" + cfg.get("id", "qc"))
           EOF
@@ -131,7 +163,7 @@ jobs:
       - name: Scene images ${{ matrix.poses }} (Cycles CPU)
         run: |
           SCN=$(python3 -c "import json;print(json.load(open('work/config.json')).get('blender_scene','tools/blender/bottle_scene.py'))")
-          "$HOME/blender-5.3.0-linux-x64/blender" -b -P "$SCN" -- --poses work/timeline.json --out work/bscene --range ${{ matrix.poses }} --samples 96 2>&1 | grep -E "rendered|Error|Traceback" || true
+          "$HOME/blender-5.3.0-linux-x64/blender" -b -P "$SCN" -- --poses work/blender_poses.json --out work/bscene --range ${{ matrix.poses }} --samples 96 2>&1 | grep -E "rendered|Error|Traceback" || true
           echo "$(ls work/bscene/*.jpg | wc -l) images"
           test -n "$(ls work/bscene/*.jpg 2>/dev/null)"
       - name: Shard id

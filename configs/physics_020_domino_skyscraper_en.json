@@ -44,7 +44,7 @@
     {
       "title": "ROUND 2 · 16 DOMINOES",
       "question": "16 dominoes from 5 mm: how tall?",
-      "question_sub": "A MUG, A CAR or A HOUSE ↓",
+      "question_sub": "A MUG, A PERSON or A HOUSE ↓",
       "run": [
         [
           16.7,
@@ -62,7 +62,7 @@
         "logo": 0
       },
       "stamp": {
-        "text": "2.2 M: TALLER THAN A CAR",
+        "text": "2.2 M: TALLER THAN A PERSON",
         "color": "red"
       },
       "fact": [
@@ -75,7 +75,7 @@
         "logo": 16
       },
       "hold_w": 15.0,
-      "hold_refs": "car"
+      "hold_refs": "dummy"
     },
     {
       "title": "ROUND 3 · THE SKYSCRAPER",
@@ -145,7 +145,7 @@
   "description": [
     "Can a tiny 5 mm domino knock over a domino as tall as a skyscraper? And if so, how many dominoes would the chain need?",
     "Round 1: a domino can topple another one up to about 1.5 times taller. Physicist Lorne Whitehead measured this in 1983 (American Journal of Physics), and Stephen Morris (University of Toronto) showed it with a chain of growing dominoes.",
-    "Round 2: start at 5 mm and make each domino 1.5 times taller. After 16 dominoes (15 steps of x1.5), the last one is already 2.2 m tall: taller than a car.",
+    "Round 2: start at 5 mm and make each domino 1.5 times taller. After 16 dominoes (15 steps of x1.5), the last one is already 2.2 m tall: taller than a person.",
     "Round 3: keep going. Domino number 29 is 5 mm x 1.5^28 = about 426 m tall, the size of the Empire State Building. Only 29 dominoes, starting from 5 mm.",
     "Why: the size is multiplied by 1.5 at every step, so it grows exponentially. Each falling domino releases more energy than it takes to tip the next, slightly bigger one, so the chain keeps going.",
     "Filmed in the Breakpoint Lab hall: dominoes 1 to 20 (5 mm to 11 m) are in the lab; dominoes 21 to 29 do not fit under the roof, so the lab's big screen shows them as a simulation (x1.5 per domino). Shapes, spacing, timing and surroundings are illustrative (a real chain would take far longer to fall as the dominoes get bigger)."

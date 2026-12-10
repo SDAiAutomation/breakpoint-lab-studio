@@ -9,8 +9,8 @@ Scene: the Breakpoint Lab hall (same studio as episode 019: sealed concrete floo
 ceiling with light panels, overhead softbox banks). Classic dominoes (glossy black, white pips), each 1.5x the previous
 one (Whitehead 1983): dominoes 1-20 (5 mm to 11 m) stand in the hall; 21-29 (up to 426 m) do not fit under the roof
 and are simulated on the lab's big screen (drawn by the engine on the screen of the "screen" shot), which stands on the
-BREAKPOINT LAB base against the end wall. Scale references: grains of rice beside the 5 mm start (round 1), the
-crash-test car beside domino 16 (round 2 answer shot). In the small shots the BREAKPOINT LAB base is shown at the scale
+BREAKPOINT LAB base against the end wall. Scale references: grains of rice beside the 5 mm start (round 1), a
+crash-test dummy (adult size) beside domino 16 (round 2 answer shot). In the small shots the BREAKPOINT LAB base is shown at the scale
 of the shot (pose["logo"]). The camera follows the wave from behind and to the side, its distance proportional to the
 size of the falling domino, always under the ceiling.
 
@@ -268,6 +268,66 @@ def ref_rice(sc, n):
         _link(sc, o, f"RefRice{k}")["ref"] = "rice"
 
 
+def ref_dummy(sc, n):
+    # a crash-test dummy (adult size, about 1.78 m), standing beside domino 16 at the same depth (checked by
+    # projection in the round 2 answer shot): yellow body, black joints, the black/yellow target on the head
+    yel = rough_var(mat("BL_DummyYellow", **{"Base Color": (0.80, 0.56, 0.04, 1), "Coat Weight": 0.3}), 0.35, 0.5, 6.0)
+    blk = rough_var(mat("BL_DummyBlack", **{"Base Color": (0.03, 0.03, 0.035, 1)}), 0.4, 0.6, 6.0)
+    hh = h_n(n)
+    x0, y0 = xb(n) + 0.5 * hh, 1.3 * hh
+    parts = []
+
+    def cyl(r, z0, z1, dx=0.0, dy=0.0, m=yel):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=r, depth=z1 - z0, location=(dx, dy, (z0 + z1) / 2))
+        o = bpy.context.object
+        o.data.materials.append(m)
+        parts.append(o)
+
+    def sph(r, z, dx=0.0, dy=0.0, m=yel, sz=1.0):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=r, location=(dx, dy, z))
+        o = bpy.context.object
+        o.scale = (1.0, 1.0, sz)
+        o.data.materials.append(m)
+        parts.append(o)
+
+    for s in (-1, 1):
+        cyl(0.065, 0.06, 0.48, dy=s * 0.11)                 # shins
+        sph(0.07, 0.50, dy=s * 0.11, m=blk)                 # knees
+        cyl(0.08, 0.52, 0.92, dy=s * 0.11)                  # thighs
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(0.05, s * 0.11, 0.035))
+        f = bpy.context.object
+        f.scale = (0.26, 0.10, 0.07)
+        f.data.materials.append(blk)
+        parts.append(f)                                     # feet
+        sph(0.055, 1.43, dy=s * 0.23, m=blk)                # shoulders
+        cyl(0.045, 1.13, 1.40, dy=s * 0.25)                 # upper arms
+        sph(0.045, 1.11, dy=s * 0.25, m=blk)                # elbows
+        cyl(0.04, 0.85, 1.09, dy=s * 0.25)                  # forearms
+        sph(0.05, 0.81, dy=s * 0.25, m=blk)                 # hands
+    sph(0.17, 0.98, sz=0.7)                                 # pelvis
+    sph(0.20, 1.28, sz=1.15)                                # torso
+    cyl(0.045, 1.48, 1.58, m=blk)                           # neck
+    sph(0.115, 1.66, sz=1.12)                               # head
+    for s in (-1, 1):                                       # crash-test targets on the sides of the head
+        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.045, depth=0.004, location=(0, s * 0.112, 1.67),
+                                            rotation=(math.pi / 2, 0, 0))
+        t = bpy.context.object
+        t.data.materials.append(blk)
+        parts.append(t)
+    bpy.ops.object.select_all(action='DESELECT')
+    for p in parts:
+        p.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.join()
+    d = bpy.context.object
+    for p in d.data.polygons:
+        p.use_smooth = True
+    d.location = (x0, y0, 0.0)
+    d.rotation_euler = (0, 0, math.radians(-145))           # faces the camera of the shot
+    _link(sc, d, "RefDummy")["ref"] = "dummy"
+    return d
+
+
 def ref_car(sc, n):
     try:
         from crash_scene import build_car, HW, WR
@@ -366,6 +426,7 @@ def build(res=(1080, 1920), logos=(), nd=20):
     build_dominoes(sc, nd)
     ref_rice(sc, 1)
     ref_car(sc, 15)
+    ref_dummy(sc, 15)
     build_screen(sc)
     logo_bases(sc, sorted(set(int(n) for n in logos if int(n) >= 0)))
     cd = bpy.data.cameras.new("Cam")
