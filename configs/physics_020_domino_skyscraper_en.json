@@ -148,7 +148,7 @@
     "Round 2: start at 5 mm and make each domino 1.5 times taller. After 16 dominoes (15 steps of x1.5), the last one is already 2.2 m tall: taller than a car.",
     "Round 3: keep going. Domino number 29 is 5 mm x 1.5^28 = about 426 m tall, the size of the Empire State Building. Only 29 dominoes, starting from 5 mm.",
     "Why: the size is multiplied by 1.5 at every step, so it grows exponentially. Each falling domino releases more energy than it takes to tip the next, slightly bigger one, so the chain keeps going.",
-    "Filmed in the Breakpoint Lab hall: dominoes 1 to 20 (5 mm to 7.4 m) are in the lab; dominoes 21 to 29 do not fit under the roof, so the lab's big screen shows them as a simulation (x1.5 per domino). Shapes, spacing, timing and surroundings are illustrative (a real chain would take far longer to fall as the dominoes get bigger)."
+    "Filmed in the Breakpoint Lab hall: dominoes 1 to 20 (5 mm to 11 m) are in the lab; dominoes 21 to 29 do not fit under the roof, so the lab's big screen shows them as a simulation (x1.5 per domino). Shapes, spacing, timing and surroundings are illustrative (a real chain would take far longer to fall as the dominoes get bigger)."
   ],
   "sources_detail": [
     "L. A. Whitehead, 'Domino chain reaction', American Journal of Physics 51, 182 (1983): a domino can topple another about 1.5 times larger.",

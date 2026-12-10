@@ -7,7 +7,7 @@ and says which pose each frame shows; this script renders one image per differen
 
 Scene: the Breakpoint Lab hall (same studio as episode 019: sealed concrete floor, dark walls with steel panels, a
 ceiling with light panels, overhead softbox banks). Classic dominoes (glossy black, white pips), each 1.5x the previous
-one (Whitehead 1983): dominoes 1-20 (5 mm to 7.4 m) stand in the hall; 21-29 (up to 426 m) do not fit under the roof
+one (Whitehead 1983): dominoes 1-20 (5 mm to 11 m) stand in the hall; 21-29 (up to 426 m) do not fit under the roof
 and are simulated on the lab's big screen (drawn by the engine on the screen of the "screen" shot), which stands on the
 BREAKPOINT LAB base against the end wall. Scale references: grains of rice beside the 5 mm start (round 1), the
 crash-test car beside domino 16 (round 2 answer shot). In the small shots the BREAKPOINT LAB base is shown at the scale
@@ -163,8 +163,8 @@ def area(sc, name, size, e, loc, rot=(0, 0, 0), sy=None):
     return o
 
 
-HALL_H = 14.0                     # ceiling height: dominoes 1-20 (up to 7.4 m) fit under the light rigs
-WALL_X = 30.0                     # end wall: the last real domino lands before it
+HALL_H = 14.0                     # ceiling height: dominoes 1-20 (up to 11 m) fit under the light rigs
+WALL_X = 33.0                     # end wall: the last real domino lands before it
 SCR_C, SCR_S = (-8.0, 7.0), 8.0   # big screen on the end wall: centre (y, z), size 8 x 8 m, on the logo base
 
 
