@@ -25,6 +25,8 @@ const COL={green:'#1F9D55',red:'#E0303F',ink:'#1d2126',sub:'#5b636c',brand:'#F7C
 
 // ---------------------------------------------------------------- the chain (SI), same numbers as domino_scene.py
 const R=1.5, H0=0.005, N=29;                 // x1.5 per domino (Whitehead 1983), first domino 5 mm, 29 dominoes
+let NL=20;                                   // the real chain in the lab hall: dominoes 1-20 (up to 7.4 m, under the
+                                             // light rigs); 21-29 are simulated on the lab's big screen (cfg.lab_count)
 const TH=0.20, GAP=0.55;                    // thickness and gap to the next one, in domino heights
 const LASTD=1.8;                            // the last domino falls flat over 1.8 wave units
 const hN=n=>H0*Math.pow(R,n);
@@ -37,11 +39,11 @@ function rest(n,phi){                       // angle of domino n leaning on domi
   let lo=0,hi=Math.PI/2;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(f(m)>0) hi=m;else lo=m;}
   return (lo+hi)/2;
 }
-function angles(w){
-  const a=new Array(N).fill(0);
-  for(let n=N-1;n>=0;n--){
+function angles(w,NN=N){                     // NN dominoes, the last one falls flat
+  const a=new Array(NN).fill(0);
+  for(let n=NN-1;n>=0;n--){
     if(w<=n) {a[n]=0;continue;}
-    if(n===N-1){const s=(w-n)/LASTD;
+    if(n===NN-1){const s=(w-n)/LASTD;
       if(s<1) a[n]=Math.PI/2*(0.25*s+0.75*s*s);
       else a[n]=Math.PI/2-0.035*Math.exp(-(s-1)*5)*Math.abs(Math.sin((s-1)*11));      // lands, a small bounce
       continue;}
@@ -50,7 +52,8 @@ function angles(w){
   }
   return a;
 }
-const landW=N-1+LASTD;                       // the giant lands
+const landW=N-1+LASTD;                       // the giant (simulated, on the screen) lands
+const landL=()=>NL-1+LASTD;                  // the last real domino of the lab lands
 
 // ---------------------------------------------------------------- timeline
 const D_={hook:2.4,title:1.3,show:0.7,question:2.6,after:1.2,rpGap:0.25,stampGap:0.3,stampHold:0.9,fact:3.0,
@@ -73,14 +76,22 @@ function buildTimeline(cfg){
     Rr.titleEnd=t+D_.title;Rr.qStart=Rr.titleEnd+D_.show;Rr.qEnd=Rr.qStart+D_.question;
     ev({type:'question',t0:Rr.qStart,t1:Rr.qEnd});
     Rr.go=Rr.qEnd;Rr.runEnd=Rr.go+segTime(segs,w0,wEnd);
-    for(let n=Math.ceil(w0);n<=Math.min(wEnd,N-1);n++) ev({type:'hit',t:Rr.go+segTime(segs,w0,n),material:n===0?'tap':sizeOf(n),speed:1,n});
-    if(wEnd>=landW) ev({type:'land',t:Rr.go+segTime(segs,w0,landW),speed:1});
+    for(let n=Math.ceil(w0);n<=Math.min(wEnd,NL-1);n++) ev({type:'hit',t:Rr.go+segTime(segs,w0,n),material:n===0?'tap':sizeOf(n),speed:1,n});
+    if(wEnd>=landL()) ev({type:'land',t:Rr.go+segTime(segs,w0,landL()),speed:0.8});
+    let rs=segs,rw0=w0,rt=Rr.go;                       // the segments the replay is taken from
+    if(r.screen){                                      // then the lab's big screen carries on (simulation, 21 -> 29)
+      const S=r.screen;Rr.scrT0=Rr.runEnd+(S.gap??0.5);Rr.scrEnd=Rr.scrT0+segTime(S.run,S.w0,S.run[S.run.length-1][0]);
+      ev({type:'screen',t:Rr.scrT0});
+      for(let n=Math.ceil(S.w0);n<=N-1;n++) if(n>=NL) ev({type:'hit',t:Rr.scrT0+segTime(S.run,S.w0,n),material:sizeOf(n),speed:1,n});
+      ev({type:'land',t:Rr.scrT0+segTime(S.run,S.w0,landW),speed:1});
+      Rr.runEnd=Rr.scrEnd;rs=S.run;rw0=S.w0;}
     Rr.afterEnd=Rr.runEnd+D_.after;
-    const [ra,rb]=r.replay, sl=r.slow||4, rsec=segTime(segs,w0,rb)-segTime(segs,w0,ra);
+    const [ra,rb]=r.replay, sl=r.slow||4, rsec=segTime(rs,rw0,rb)-segTime(rs,rw0,ra);
     Rr.replayT0=Rr.afterEnd+D_.rpGap;Rr.replayT1=Rr.replayT0+rsec*sl;
     ev({type:'replay',t0:Rr.replayT0,t1:Rr.replayT1});
-    for(let n=Math.ceil(ra);n<=Math.min(rb,N-1);n++) ev({type:'hit',t:Rr.replayT0+(segTime(segs,w0,n)-segTime(segs,w0,ra))*sl,material:sizeOf(n),speed:1/sl});
-    if(ra<landW&&rb>=landW) ev({type:'land',t:Rr.replayT0+(segTime(segs,w0,landW)-segTime(segs,w0,ra))*sl,speed:1/sl});
+    const NN=r.screen?N:NL, LW=r.screen?landW:landL();
+    for(let n=Math.ceil(ra);n<=Math.min(rb,NN-1);n++) ev({type:'hit',t:Rr.replayT0+(segTime(rs,rw0,n)-segTime(rs,rw0,ra))*sl,material:sizeOf(n),speed:1/sl});
+    if(ra<LW&&rb>=LW) ev({type:'land',t:Rr.replayT0+(segTime(rs,rw0,LW)-segTime(rs,rw0,ra))*sl,speed:1/sl});
     Rr.stampT=Rr.replayT1+D_.stampGap;ev({type:'stamp',t:Rr.stampT,color:r.stamp.color});
     Rr.factT=Rr.stampT+D_.stampHold;ev({type:'card',t:Rr.factT});
     Rr.end=Rr.factT+D_.fact;t=Rr.end;T.rounds.push(Rr);
@@ -95,19 +106,33 @@ function buildTimeline(cfg){
 // ---------------------------------------------------------------- scene pose (what Blender renders for this frame)
 const q=(x,s)=>Math.round(x/s)*s;
 const STEP=1/24, SLOW=1/48;                 // wave-time grid: real speed, slow motion
-const CWMAX=27.9;
 function camFor(w){                          // the camera follows the wave, pulling back as the dominoes grow
-  const cw=Math.min(w+0.35,CWMAX), z=1+0.45*sm(27.2,29.4,w);
+  const cw=Math.min(w+0.35,NL-0.4), z=1+0.4*sm(NL-1.6,NL+0.8,w);   // the last lab domino falls whole in the frame
   return {cw,z};}
 function pose(w,cam,step=STEP,logo,refs){
   const wq=q(w,step), cc=cam||camFor(wq);
   return {w:wq,cw:q(cc.cw,step),z:q(cc.z,0.01),logo:logo??(cam&&cam.logo!=null?cam.logo:-1),refs:refs||''};}   // logo: which BREAKPOINT LAB base shows (wide shots)
+const SCREEN={w:99,cw:0,z:1,logo:-1,refs:'',cam:'screen'};          // the lab's big screen (one Blender image)
+function screenW(T,t){                       // simulated wave shown on the screen at time t (null: not a screen shot)
+  const last=T.rounds[T.rounds.length-1],r=last.cfg,S=r.screen;if(!S) return null;
+  if(t<T.hook[1]) return null;
+  if(t>=T.explain[0]){if(t>=T.outro[0]) return r.hold_w??landW+0.3;
+    const [ra,rb]=r.replay,n=Math.round((rb-ra)/SLOW),k=Math.round((t-T.explain[0])*FPS)%(n+40);return ra+Math.min(k,n)*SLOW;}
+  if(t<last.start) return null;
+  if(t<last.go) return t>=last.titleEnd?0:null;                                  // question: the target on the screen
+  if(t<last.scrT0) return null;
+  if(t<last.scrEnd) return segW(S.run,S.w0,t-last.scrT0);
+  if(t<last.replayT0) return S.run[S.run.length-1][0];
+  if(t<last.replayT1){const [ra,rb]=r.replay,sl=r.slow||4,ts=segTime(S.run,S.w0,ra)+(t-last.replayT0)/sl;return Math.min(rb,segW(S.run,S.w0,ts));}
+  return r.hold_w??landW+0.3;
+}
 function poseAt(T,t){
   const last=T.rounds[T.rounds.length-1];
+  if(screenW(T,t)!=null) return SCREEN;
   if(t<T.hook[1]){const r=last.cfg,tEnd=segTime(r.run,r.w0||0,CFG.hook_end_w||27.9),k=Math.round((tEnd-T.hook[1]+t)*FPS);   // the hook
     return pose(segW(r.run,r.w0||0,Math.max(0,k/FPS)));}                                        //  = the last round's own run frames
   if(t>=T.explain[0]){
-    if(t>=T.outro[0]) return pose(last.cfg.hold_w??landW+0.4,last.cfg.hold_cam||last.cfg.cam);
+    if(t>=T.outro[0]) return pose(last.cfg.hold_w??landL()+0.4,last.cfg.hold_cam||last.cfg.cam);
     const r=last.cfg,[ra,rb]=r.replay,n=Math.round((rb-ra)/SLOW),k=Math.round((t-T.explain[0])*FPS)%(n+40);
     return pose(ra+Math.min(k,n)*SLOW,null,SLOW);}
   let Rr=T.rounds[0];for(const r of T.rounds) if(t>=r.start) Rr=r;
@@ -119,8 +144,9 @@ function poseAt(T,t){
     return pose(Math.min(rb,segW(segs,w0,ts)),null,SLOW,undefined,rf);}
   return pose(Rr.cfg.hold_w??wEnd,r.hold_cam||null,STEP,r.hold_logo,r.hold_refs);
 }
-const poseKey=p=>`d_w${p.w.toFixed(4)}_c${p.cw.toFixed(4)}_z${p.z.toFixed(2)}`+(p.logo>=0?`_l${p.logo}`:'')+(p.refs?`_${p.refs}`:'');
-const keyPose=p=>({w:p.w,cw:p.cw,z:p.z,logo:p.logo,refs:p.refs,a:angles(p.w).map(x=>+x.toFixed(5))});
+const poseKey=p=>p.cam==='screen'?'d_screen':`d_w${p.w.toFixed(4)}_c${p.cw.toFixed(4)}_z${p.z.toFixed(2)}`+(p.logo>=0?`_l${p.logo}`:'')+(p.refs?`_${p.refs}`:'');
+const keyPose=p=>p.cam==='screen'?{cam:'screen',w:landL()+0.4,cw:0,z:1,logo:-1,refs:'',a:angles(landL()+0.4,NL).map(x=>+x.toFixed(5))}
+  :({cam:'follow',w:p.w,cw:p.cw,z:p.z,logo:p.logo,refs:p.refs,a:angles(p.w,NL).map(x=>+x.toFixed(5))});
 
 // ---------------------------------------------------------------- drawing helpers (same look as the other engines)
 const fade=(t0,t,d=0.25)=>clamp((t-t0)/d,0,1);
@@ -144,8 +170,10 @@ function drawHandle(cfg){
 function fmtH(h){if(h<0.01) return (Math.round(h*10000)/10).toString()+' mm';if(h<1) return (h<0.1?(Math.round(h*1000)/10):Math.round(h*100)).toString()+' cm';
   return (h<10?(Math.round(h*10)/10):Math.round(h)).toString()+' m';}
 // live instrument: which domino is falling and how tall it is (5 mm x 1.5^(n-1))
+let SCR=false;                                // on the screen shots the counter sits on the screen, top right
 function counter(x,y,w,a){
   if(a<=0) return;const n=clamp(Math.floor(w+1e-6)+1,1,N),h=hN(n-1);
+  if(SCR){const r=CFG.screen_rect;pill('DOMINO #'+n+' · '+fmtH(h),r[2]-170,r[1]+52,30,n===N?'rgba(224,48,63,0.95)':'rgba(29,33,38,0.85)',a);return;}
   panel(x-135,y-62,270,214,26,'rgba(255,255,255,0.84)',a);
   c.save();c.globalAlpha=a;c.textAlign='center';c.textBaseline='middle';
   c.font='700 24px P, DJ';c.fillStyle=COL.sub;c.fillText('DOMINO',x,y-30);
@@ -215,9 +243,38 @@ function placeholder(key,p){window.PLACEHOLDER=true;          // before the Blen
   c.save();c.font='700 20px P, DJ';c.textAlign='center';c.fillStyle='#222';c.fillText(key,W/2,1500);c.restore();
 }
 
+// ---------------------------------------------------------------- the lab's big screen: dominoes 21-29 (simulation)
+// drawn on the screen of the Blender image (cfg.screen_rect, pixels of the 1080x1920 render, measured from the
+// screen camera), with the same zoom as the image so it stays on the screen
+function towerPath(x,g,s,Hm){                // a generic tower, about 440 m with its mast (side view)
+  const T=[[80,60],[64,170],[50,100],[34,40],[18,18],[8,12],[1.6,40]];let z=0;c.beginPath();
+  for(const [w_,h_] of T){c.rect(x-w_/2*s,g-(z+h_)*s,w_*s,h_*s);z+=h_;}return z;}
+function drawScreen(r,w,ox,oy,zz){
+  const x0=ox+r[0]*zz,y0=oy+r[1]*zz,sw=(r[2]-r[0])*zz,sh=(r[3]-r[1])*zz;
+  c.save();c.beginPath();c.rect(x0,y0,sw,sh);c.clip();
+  const g=c.createLinearGradient(0,y0,0,y0+sh);g.addColorStop(0,'#0b1724');g.addColorStop(1,'#14283d');c.fillStyle=g;c.fillRect(x0,y0,sw,sh);
+  c.strokeStyle='rgba(120,170,220,0.10)';c.lineWidth=1;const gs=sw/12;
+  for(let i=1;i<12;i++){c.beginPath();c.moveTo(x0+i*gs,y0);c.lineTo(x0+i*gs,y0+sh);c.stroke();}
+  for(let i=1;i<14;i++){c.beginPath();c.moveTo(x0,y0+i*gs);c.lineTo(x0+sw,y0+i*gs);c.stroke();}
+  const cv=w<1?27.3:clamp(w+0.35,NL-0.6,27.3), S=hN(cv), s=sh/(2.7*S), gy=y0+sh*0.86, X=x=>x0+sw*0.30+(x-xb(cv))*s;
+  // the skyscraper, behind the chain (generic tower)
+  const hb=hN(N-1);c.fillStyle='rgba(120,160,200,0.30)';towerPath(X(xb(N-1)-0.45*hb),gy,s);c.fill();
+  c.strokeStyle='rgba(160,200,235,0.55)';c.lineWidth=Math.max(1,1.5*zz);c.stroke();
+  c.strokeStyle='#6f93b8';c.lineWidth=Math.max(1,2*zz);c.beginPath();c.moveTo(x0,gy);c.lineTo(x0+sw,gy);c.stroke();
+  const a=angles(w,N);
+  for(let n=0;n<N;n++){const h=hN(n),px=xb(n)+TH*h;if(h*s<0.8||X(px+h)<x0-20||X(px-h)>x0+sw+20) continue;
+    c.save();c.translate(X(px),gy);c.rotate(a[n]);c.fillStyle=n===N-1?'#ffd23f':'#e6edf4';c.fillRect(-TH*h*s,-h*s,TH*h*s,h*s);
+    c.strokeStyle='#0b1724';c.lineWidth=Math.max(0.6,0.006*h*s);c.strokeRect(-TH*h*s,-h*s,TH*h*s,h*s);c.restore();}
+  c.font=`700 ${Math.round(26*zz)}px P, DJ`;c.textAlign='left';c.textBaseline='top';c.fillStyle='#8fb6dd';
+  c.fillText(CFG.screen_label||'SIMULATION · x1.5 PER DOMINO',x0+18*zz,y0+16*zz);
+  const v=c.createRadialGradient(x0+sw/2,y0+sh/2,sh*0.3,x0+sw/2,y0+sh/2,sh*0.8);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,0.35)');
+  c.fillStyle=v;c.fillRect(x0,y0,sw,sh);
+  c.restore();
+}
+
 // ---------------------------------------------------------------- API used by render.js
 let CFG=null,TL=null;
-window.setup=function(cfg){CFG=cfg;TL=buildTimeline(cfg);
+window.setup=function(cfg){CFG=cfg;NL=cfg.lab_count||NL;TL=buildTimeline(cfg);
   const seen=new Map();const Nf=Math.round(TL.duration*FPS);
   for(let i=0;i<Nf;i++){const p=poseAt(TL,i/FPS),k=poseKey(p);if(!seen.has(k)) seen.set(k,{key:k,...keyPose(p)});}
   return {duration:TL.duration,events:TL.events,poses:[...seen.values()],
@@ -233,8 +290,10 @@ async function drawFrame(t){
     else if(t>=Rr.replayT1&&t<Rr.end) z=1+0.05*sm(Rr.replayT1,Rr.end,t);
     else if(t>=Rr.start&&t<Rr.go) z=1+0.06*sm(Rr.start,Rr.go,t);}
   let sy=0;for(const e of TL.events) if(e.type==='land'){const u=t-e.t;if(u>=0&&u<0.5) sy=26*e.speed*Math.exp(-u*9/e.speed)*Math.sin(u*60/e.speed);}   // the giant lands: the camera shakes
-  if(im){c.imageSmoothingQuality='high';const zw=W*z,zh=H*z;c.drawImage(im,(W-zw)/2,(H-zh)*0.55+sy,zw,zh);} else placeholder(key,p);
-  if(!window.CLEAN) overlay(CFG,TL,t,p);
+  const zw=W*z,zh=H*z,ox=(W-zw)/2,oy=(H-zh)*0.55+sy;
+  if(im){c.imageSmoothingQuality='high';c.drawImage(im,ox,oy,zw,zh);} else placeholder(key,p);
+  const sw=screenW(TL,t);if(sw!=null&&CFG.screen_rect) drawScreen(CFG.screen_rect,sw,ox,oy,z);
+  SCR=sw!=null;if(!window.CLEAN) overlay(CFG,TL,t,sw!=null?{...p,w:sw}:p);
 }
 window.renderFrame=async function(t,type='image/jpeg'){
   const L=0.45;

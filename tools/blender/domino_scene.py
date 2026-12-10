@@ -5,15 +5,16 @@ and says which pose each frame shows; this script renders one image per differen
 
   blender -b -P tools/blender/domino_scene.py -- --poses work/timeline.json --out work/bscene --range 0-17
 
-Scene: an open, flat plain of light concrete under a clear sky and a low sun (sun and sky light the scene the same way
-at every scale, so a 5 mm domino and a 426 m domino look alike: only the things around them tell the size).
-29 classic dominoes (glossy black, white pips), each 1.5x the previous one (Whitehead 1983), from 5 mm to 426 m.
-Scale references: grains of rice beside the 5 mm start (round 1), a car beside domino 16 (round 2 answer shot), and a
-generic skyscraper with lower towers beside domino 29 (near side: it never looms in the small shots). The BREAKPOINT LAB base is placed at the scale of each wide shot (one
-base per shot, pose["logo"]): readable in each of them, never looming in the others. The camera follows the wave from behind and to the side, its distance
-proportional to the size of the falling domino.
+Scene: the Breakpoint Lab hall (same studio as episode 019: sealed concrete floor, dark walls with steel panels, a
+ceiling with light panels, overhead softbox banks). Classic dominoes (glossy black, white pips), each 1.5x the previous
+one (Whitehead 1983): dominoes 1-20 (5 mm to 7.4 m) stand in the hall; 21-29 (up to 426 m) do not fit under the roof
+and are simulated on the lab's big screen (drawn by the engine on the screen of the "screen" shot), which stands on the
+BREAKPOINT LAB base against the end wall. Scale references: grains of rice beside the 5 mm start (round 1), the
+crash-test car beside domino 16 (round 2 answer shot). In the small shots the BREAKPOINT LAB base is shown at the scale
+of the shot (pose["logo"]). The camera follows the wave from behind and to the side, its distance proportional to the
+size of the falling domino, always under the ceiling.
 
-pose = {w wave time, cw camera wave time, z camera distance factor, a [29 angles, rad]}
+pose = {cam 'follow'|'screen', w wave time, cw camera wave time, z camera distance factor, a [angles, rad]}
 """
 import math
 import os
@@ -97,45 +98,20 @@ def ground_mat():
     nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
     rp = nt.nodes.new("ShaderNodeValToRGB")
     rp.color_ramp.elements[0].position = 0.3
-    rp.color_ramp.elements[0].color = (0.30, 0.295, 0.28, 1)
+    rp.color_ramp.elements[0].color = (0.20, 0.20, 0.195, 1)
     rp.color_ramp.elements[1].position = 0.7
-    rp.color_ramp.elements[1].color = (0.48, 0.47, 0.45, 1)
+    rp.color_ramp.elements[1].color = (0.32, 0.32, 0.31, 1)
     nt.links.new(nz.outputs["Fac"], rp.inputs["Fac"])
     nt.links.new(rp.outputs["Color"], b.inputs["Base Color"])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["To Min"].default_value = 0.55
-    mr.inputs["To Max"].default_value = 0.85
+    mr.inputs["To Min"].default_value = 0.35
+    mr.inputs["To Max"].default_value = 0.65
     nt.links.new(nz.outputs["Fac"], mr.inputs["Value"])
     nt.links.new(mr.outputs["Result"], b.inputs["Roughness"])
     bp = nt.nodes.new("ShaderNodeBump")
     bp.inputs["Strength"].default_value = 0.08
     nt.links.new(nz.outputs["Fac"], bp.inputs["Height"])
     nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
-    return m
-
-
-def tower_mat(name, glass, frame, scale):
-    """curtain wall: a grid of dark glass panes (varied) in light mullions (object space, floors ~4 m)"""
-    m = mat(name, **{"Roughness": 0.15, "Metallic": 0.0, "Specular IOR Level": 0.8})
-    nt = m.node_tree
-    b = nt.nodes["Principled BSDF"]
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    br = nt.nodes.new("ShaderNodeTexBrick")
-    br.offset = 0.0
-    br.inputs["Scale"].default_value = scale
-    br.inputs["Mortar Size"].default_value = 0.035
-    br.inputs["Brick Width"].default_value = 0.5
-    br.inputs["Row Height"].default_value = 1.0
-    br.inputs["Color1"].default_value = glass[0]
-    br.inputs["Color2"].default_value = glass[1]
-    br.inputs["Mortar"].default_value = frame
-    nt.links.new(tc.outputs["Object"], br.inputs["Vector"])
-    nt.links.new(br.outputs["Color"], b.inputs["Base Color"])
-    mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["To Min"].default_value = 0.08
-    mr.inputs["To Max"].default_value = 0.55
-    nt.links.new(br.outputs["Fac"], mr.inputs["Value"])
-    nt.links.new(mr.outputs["Result"], b.inputs["Roughness"])
     return m
 
 
@@ -161,6 +137,57 @@ def box(sc, name, size, loc, m, bevel=0.0):
         md.limit_method = 'NONE'
     o.data.materials.append(m)
     return _link(sc, o, name)
+
+
+def emit_mat(name, col, strength):
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    _set(b, "Base Color", (*col, 1))
+    _set(b, "Emission Color", (*col, 1))
+    _set(b, "Emission Strength", strength)
+    return m
+
+
+def area(sc, name, size, e, loc, rot=(0, 0, 0), sy=None):
+    ld = bpy.data.lights.new(name, 'AREA')
+    ld.energy = e
+    ld.size = size
+    if sy:
+        ld.shape = 'RECTANGLE'
+        ld.size_y = sy
+    o = bpy.data.objects.new(name, ld)
+    o.location = loc
+    o.rotation_euler = rot
+    sc.collection.objects.link(o)
+    return o
+
+
+HALL_H = 14.0                     # ceiling height: dominoes 1-20 (up to 7.4 m) fit under the light rigs
+WALL_X = 30.0                     # end wall: the last real domino lands before it
+SCR_C, SCR_S = (-8.0, 7.0), 8.0   # big screen on the end wall: centre (y, z), size 8 x 8 m, on the logo base
+
+
+def build_screen(sc):
+    # the lab's big screen (dominoes 21-29 are drawn on it by engine/dominoes.html), standing on the BREAKPOINT LAB
+    # base and its grey post, against the end wall, facing the hall (-x)
+    yc, zc = SCR_C
+    bez = mat("BL_ScreenBezel", **{"Base Color": (0.03, 0.03, 0.035, 1), "Roughness": 0.35})
+    box(sc, "ScreenBezel", (0.25, SCR_S + 0.5, SCR_S + 0.5), (WALL_X - 0.2, yc, zc), bez, 0.03)
+    box(sc, "ScreenPanel", (0.02, SCR_S, SCR_S), (WALL_X - 0.34, yc, zc), emit_mat("BL_ScreenGlow", (0.05, 0.10, 0.16), 1.0))
+    top = zc - SCR_S / 2 - 0.25
+    emp = bpy.data.objects.new("ScreenBaseRig", None)
+    sc.collection.objects.link(emp)
+    before = set(sc.objects)
+    add_logo_base(sc, width=SCR_S + 0.5, height=1.1, depth=1.4, top_z=top)
+    for o in [o for o in sc.objects if o not in before]:
+        o.name = f"{o.name.split('.')[0]}_screen"
+        o.parent = emp
+    emp.location = (WALL_X - 0.9, yc, 0.0)
+    emp.rotation_euler = (0, 0, math.radians(-90))     # the logo faces the hall (-x)
+    ph = top - 1.1
+    box(sc, "ScreenPost", (1.3, SCR_S + 0.2, ph), (WALL_X - 0.9, yc, ph / 2),
+        mat("BL_LabPost", **{"Base Color": (0.42, 0.43, 0.44, 1), "Roughness": 0.8}), 0.01)
 
 
 # ---------------------------------------------------------------- dominoes
@@ -209,13 +236,13 @@ def domino_mesh(top, bot, body, pip):
     return me
 
 
-def build_dominoes(sc):
+def build_dominoes(sc, nd=20):
     body = mat("BL_DominoBody", **{"Base Color": (0.012, 0.012, 0.014, 1), "Coat Weight": 0.6, "Coat Roughness": 0.08,
                                    "Specular IOR Level": 0.5})
     rough_var(body, 0.18, 0.30, 6.0)
     pip = rough_var(mat("BL_DominoPip", **{"Base Color": (0.82, 0.80, 0.74, 1)}), 0.3, 0.45, 20.0)
     meshes = [domino_mesh(t, b, body, pip) for (t, b) in PAIRS]
-    for n in range(N):
+    for n in range(nd):
         o = bpy.data.objects.new(f"Domino{n:02d}", meshes[n % len(meshes)])
         sc.collection.objects.link(o)
         h = h_n(n)
@@ -258,38 +285,6 @@ def ref_car(sc, n):
     return body
 
 
-def ref_city(sc, n):
-    """a generic skyscraper (about 400 m with its spire) beside domino 29, and a few lower towers around it"""
-    h = h_n(n)
-    x0, y0 = xb(n) - 0.5 * h, -1.3 * h                  # near side, just behind the giant: beside it on screen
-    tm = tower_mat("BL_Tower", ((0.05, 0.08, 0.12, 1), (0.09, 0.12, 0.16, 1)), (0.55, 0.56, 0.57, 1), 0.12)
-    tm2 = tower_mat("BL_Tower2", ((0.10, 0.10, 0.11, 1), (0.16, 0.15, 0.14, 1)), (0.62, 0.58, 0.52, 1), 0.10)
-    stone = rough_var(mat("BL_TowerStone", **{"Base Color": (0.55, 0.52, 0.47, 1)}), 0.7, 0.9, 0.05)
-    tiers = [(80, 80, 60), (64, 64, 170), (50, 50, 100), (34, 34, 40), (18, 18, 18)]
-    z = 0.0
-    for i, (sx, sy, sz) in enumerate(tiers):
-        box(sc, f"Tower{i}", (sx, sy, sz), (x0, y0, z + sz / 2), tm if i < 4 else stone, 0.4)
-        z += sz
-    bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=4.0, radius2=0.4, depth=12.0, location=(x0, y0, z + 6.0))
-    sp = bpy.context.object
-    sp.data.materials.append(stone)
-    _link(sc, sp, "TowerSpire")
-    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.8, depth=40.0, location=(x0, y0, z + 12.0 + 20.0))
-    an = bpy.context.object
-    an.data.materials.append(stone)
-    _link(sc, an, "TowerAntenna")
-    rnd = random.Random(20)
-    for k in range(14):
-        a = rnd.uniform(0, 2 * math.pi)
-        d = rnd.uniform(130, 420)
-        bx, by = x0 + 120 + abs(d * math.cos(a)), y0 - 40 - abs(d * math.sin(a)) * 0.8   # further out, never in front of the chain
-        if by > -0.75 * h:
-            continue
-        hh = rnd.uniform(40, 170)
-        ww = rnd.uniform(30, 55)
-        box(sc, f"Block{k}", (ww, ww * rnd.uniform(0.8, 1.3), hh), (bx, by, hh / 2), tm2 if k % 2 else tm, 0.3)
-
-
 LOGO_K = (5.0, 4.0, -60.0, 1.5)     # base n: x = xb(n) + 5 h, y = 4 h (far side), turned to the camera, 1.5x size
 
 
@@ -314,7 +309,7 @@ def logo_bases(sc, idx):
 
 
 # ---------------------------------------------------------------- build
-def build(res=(1080, 1920), logos=()):
+def build(res=(1080, 1920), logos=(), nd=20):
     sc = bpy.data.scenes.get(SCENE) or bpy.data.scenes.new(SCENE)
     if bpy.context.window:
         bpy.context.window.scene = sc
@@ -334,45 +329,44 @@ def build(res=(1080, 1920), logos=()):
     try:
         sc.view_settings.view_transform = 'AgX'
         sc.view_settings.look = 'AgX - Medium High Contrast'
-        sc.view_settings.exposure = -0.3
+        sc.view_settings.exposure = -0.6
     except Exception:
         pass
-    # sky: a gradient on the view direction (horizon pale, zenith blue)
-    world = bpy.data.worlds.get("BL_DominoWorld") or bpy.data.worlds.new("BL_DominoWorld")
+    # the Breakpoint Lab hall (same studio as episode 019): dark world, sealed concrete floor, dark walls with a
+    # band of steel panels, a ceiling with light panels, overhead softbox banks, a key from the camera side, a rim
+    world = bpy.data.worlds.get("BL_DominoHall") or bpy.data.worlds.new("BL_DominoHall")
     world.use_nodes = True
-    nt = world.node_tree
-    bg = nt.nodes["Background"]
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
-    rp = nt.nodes.new("ShaderNodeValToRGB")
-    rp.color_ramp.elements[0].position = 0.0
-    rp.color_ramp.elements[0].color = (0.62, 0.70, 0.80, 1)
-    rp.color_ramp.elements[1].position = 0.45
-    rp.color_ramp.elements[1].color = (0.18, 0.36, 0.72, 1)
-    nt.links.new(sep.outputs[2], rp.inputs["Fac"])
-    nt.links.new(rp.outputs["Color"], bg.inputs[0])
-    bg.inputs[1].default_value = 1.0
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.20, 0.21, 0.23, 1)
+    world.node_tree.nodes["Background"].inputs[1].default_value = 0.18
     sc.world = world
-    # sun: low, from behind-left of the camera (lights the faces towards the camera, long shadows forward-right)
-    sd = bpy.data.lights.new("Sun", 'SUN')
-    sd.energy = 4.2
-    sd.angle = math.radians(0.8)
-    sd.color = (1.0, 0.96, 0.90)
-    so = bpy.data.objects.new("Sun", sd)
-    so.rotation_euler = (math.radians(52), 0, math.radians(-62))
-    sc.collection.objects.link(so)
-    # ground: a big plain
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(800, 0, 0))
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(-10, -4, 0))
     fl = bpy.context.object
-    fl.scale = (40000, 40000, 1)
+    fl.scale = (130, 70, 1)
     bpy.ops.object.transform_apply(scale=True)
     fl.data.materials.append(ground_mat())
-    _link(sc, fl, "Ground")
-    build_dominoes(sc)
+    _link(sc, fl, "Floor")
+    wall = rough_var(mat("BL_HallWall", **{"Base Color": (0.11, 0.115, 0.12, 1)}), 0.6, 0.8, 0.5)
+    panel = rough_var(mat("BL_HallPanel", **{"Base Color": (0.30, 0.31, 0.32, 1), "Metallic": 1.0}), 0.35, 0.5, 2.0)
+    box(sc, "HallWallBack", (130, 0.4, HALL_H), (-10, 26, HALL_H / 2), wall)          # far side (+y)
+    box(sc, "HallWallEnd", (0.4, 70, HALL_H), (WALL_X + 0.2, -4, HALL_H / 2), wall)   # end wall (+x): the big screen
+    for k in range(-9, 4):                                                          # band of steel panels
+        box(sc, f"WallPanel{k}", (7.6, 0.08, 2.4), (k * 8.0 + 4.0, 25.75, 4.2), panel, 0.02)
+    ceil = mat("BL_Ceiling", **{"Base Color": (0.06, 0.06, 0.065, 1), "Roughness": 0.9})
+    box(sc, "Ceiling", (130, 70, 0.3), (-10, -4, HALL_H + 0.15), ceil)
+    lightm = emit_mat("BL_CeilLight", (1.0, 0.97, 0.92), 6.0)
+    for i in range(-8, 4):                                                          # light panels in the ceiling
+        for j in (-12, 0, 12):
+            box(sc, f"CeilLight{i}_{j}", (5.0, 1.2, 0.06), (i * 8.0, j, HALL_H - 0.03), lightm)
+    stripe = rough_var(mat("BL_SafetyLine", **{"Base Color": (0.85, 0.62, 0.05, 1)}), 0.4, 0.6, 5)
+    box(sc, "SafetyLine", (60, 0.12, 0.004), (0, -7.0, 0.002), stripe)               # yellow line, camera side
+    for k in range(-5, 4):
+        area(sc, f"Over{k}", 6.0, 1100, (k * 7.0, 0, HALL_H - 0.6), sy=2.0)
+    area(sc, "Key", 10.0, 2600, (-8, -18, 9), rot=(math.radians(62), 0, math.radians(-20)))
+    area(sc, "Rim", 8.0, 2000, (8, 20, 7), rot=(math.radians(-70), 0, math.radians(180)))
+    build_dominoes(sc, nd)
     ref_rice(sc, 1)
     ref_car(sc, 15)
-    ref_city(sc, 28)
+    build_screen(sc)
     logo_bases(sc, sorted(set(int(n) for n in logos if int(n) >= 0)))
     cd = bpy.data.cameras.new("Cam")
     cam = bpy.data.objects.new("Cam", cd)
@@ -389,11 +383,25 @@ CAM_OFF = Vector((-7.0, -3.5, 1.3))      # camera position relative to the aim p
 LENS = 32.0
 
 
-def set_camera(sc, cw, z):
+SCREEN_CAM = (Vector((WALL_X - 0.34 - 30.1, SCR_C[0] - 0.12, SCR_C[1] - 0.12)), 32.0)   # frontal: the screen lands
+                                                                                     # on cfg.screen_rect
+
+
+def set_camera(sc, cw, z, kind="follow"):
+    cam = sc.objects["Cam"]
+    if kind == "screen":
+        loc, lens = SCREEN_CAM
+        cam.location = loc
+        cam.rotation_euler = (math.pi / 2, 0, -math.pi / 2)      # looking along +x, level
+        cam.data.lens = lens
+        cam.data.clip_start, cam.data.clip_end = 0.05, 400.0
+        return
     S = H0 * R ** cw
     tgt = Vector((xb(cw) + 0.6 * S, 0.0, 0.9 * S))
     loc = tgt + CAM_OFF * (S * z)
-    cam = sc.objects["Cam"]
+    if loc.z > HALL_H - 2.0:                                     # always under the ceiling
+        loc.z = HALL_H - 2.0
+
     cam.location = loc
     cam.rotation_euler = (tgt - loc).to_track_quat('-Z', 'Y').to_euler()
     cam.data.lens = LENS
@@ -403,9 +411,9 @@ def set_camera(sc, cw, z):
 
 def set_pose(p, sc=None):
     sc = sc or bpy.data.scenes[SCENE]
-    a = p.get("a") or [0.0] * N
-    for n in range(N):
-        sc.objects[f"Domino{n:02d}"].rotation_euler = (0.0, float(a[n]), 0.0)
+    a = p.get("a") or []
+    for n, an in enumerate(a):
+        sc.objects[f"Domino{n:02d}"].rotation_euler = (0.0, float(an), 0.0)
     refs = set((p.get("refs") or "").split("+")) - {""}
     for o in sc.objects:
         if "ref" in o:
@@ -414,12 +422,12 @@ def set_pose(p, sc=None):
     for o in sc.objects:
         if "logo_of" in o:
             o.hide_render = int(o["logo_of"]) != lg
-    set_camera(sc, float(p.get("cw", 0.5)), float(p.get("z", 1.0)))
+    set_camera(sc, float(p.get("cw", 0.5)), float(p.get("z", 1.0)), p.get("cam", "follow"))
 
 
 def render_poses(poses, out, rng=None, samples=None, pct=100):
     os.makedirs(out, exist_ok=True)
-    sc = build(logos=[p.get("logo", -1) for p in poses])
+    sc = build(logos=[p.get("logo", -1) for p in poses], nd=len(poses[0].get("a") or [0] * 20))
     if samples:
         sc.cycles.samples = int(samples)
     sc.render.resolution_percentage = int(pct)
