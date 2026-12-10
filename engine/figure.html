@@ -28,15 +28,17 @@ const LW=4.2;   // line weight (exam figure: one weight for outlines, thinner fo
 function runs(s){const r=[];let i=0;while(i<s.length){const ch=s[i];
   if(ch==='{'){const j=s.indexOf('}',i);r.push({t:s.slice(i+1,j)});i=j+1;continue;}       // {upright: units, words}
   if(ch==='_'){r.push({t:s[i+1],sub:true});i+=2;continue;}
+  if(ch==='^'){let j=i+1;while(j<s.length&&/[0-9⁻\-−]/.test(s[j]))j++;r.push({t:s.slice(i+1,j).replace('-','−'),sup:true});i=j;continue;}   // 10^-27: exponent
   if(/[A-Za-zμθαω]/.test(ch)){r.push({t:ch,it:true});i++;continue;}
   if(ch==='='||ch==='+'||ch==='·'){r.push({t:` ${ch} `});i++;continue;}
   r.push({t:ch});i++;}return r;}
-const mf=(r,s)=>`${r.it?'italic ':''}400 ${r.sub?Math.round(s*0.68):s}px LM`;
-function mathB(s,x,y,size){let px=x;for(const r of runs(s)){c.font=(r.it?'italic ':'')+'400 '+(r.sub?Math.round(size*0.68):size)+'px LM';c.fillStyle=INK;c.fillText(r.t,px,r.sub?y+size*0.24:y);px+=c.measureText(r.t).width;}}
+const mf=(r,s)=>`${r.it?'italic ':''}400 ${r.sub||r.sup?Math.round(s*0.66):s}px LM`;
+const dyr=(r,s)=>r.sub?s*0.24:r.sup?-s*0.40:0;
+function mathB(s,x,y,size){let px=x;for(const r of runs(s)){c.font=mf(r,size);c.fillStyle=INK;c.fillText(r.t,px,y+dyr(r,size));px+=c.measureText(r.t).width;}}
 function mwidth(s,size){let w=0;for(const r of runs(s)){c.font=mf(r,size);w+=c.measureText(r.t).width;}return w;}
 function math(s,x,y,size,col=INK,align='center',a=1){if(a<=0)return;const w=mwidth(s,size);let px=align==='center'?x-w/2:align==='right'?x-w:x;
   c.save();c.globalAlpha=a;c.fillStyle=col;c.textBaseline='alphabetic';
-  for(const r of runs(s)){c.font=mf(r,size);c.fillText(r.t,px,r.sub?y+size*0.24:y);px+=c.measureText(r.t).width;}c.restore();return w;}
+  for(const r of runs(s)){c.font=mf(r,size);c.fillText(r.t,px,y+dyr(r,size));px+=c.measureText(r.t).width;}c.restore();return w;}
 function sans(s,x,y,size,col=INK,a=1,align='center'){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`700 ${size}px P, DJ`;c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y);c.restore();}
 
 // ---------------------------------------------------------------- drawing primitives (exam style)
@@ -309,6 +311,34 @@ SYS.v_groove={
       c.save();c.fillStyle=INK;c.beginPath();c.arc(A[0],A[1],5,0,7);c.arc(Bp[0],Bp[1],5,0,7);c.fill();c.restore();
       math('A',A[0]-14,A[1]+30,34,INK,'right');math('B',Bp[0]+12,Bp[1]+32,34,INK,'left');
       math('R_1 = ?',cx-wl-24,yt-22,40,'#7A4FD0','right');math('R_2 = ?',cx+wr+24,yt-22,40,'#7A4FD0','left');c.restore();}}
+};
+
+// a Van de Graaff accelerator (Bac 2023 Polynésie J2 Exo 3), drawn as a vertical column of plane capacitors: a proton
+// leaves the source at rest at plate 1 and is accelerated down through 69 capacitors (70 plates). Capacitors 1, 2 and the
+// last one are drawn, the 66 between them are cut (dotted). Motion: uniform acceleration (same field everywhere), so the
+// number of capacitors crossed is n = 69 (t/T)^2; a counter shows n while the proton crosses the cut part.
+SYS.vdg={
+  geom(cfg){const X=cfg.col_x??320,hw=cfg.plate_hw??160,ys=cfg.plate_y??[775,865,955,1115,1205];return {X,hw,ys,src:ys[0]-66,exit:cfg.exit_y??1300,N:cfg.n_caps??69};},
+  // drawn y of the proton after n capacitors (piecewise: the cut squeezes capacitors 3..68)
+  yOf(G,n){const [p1,p2,p3,p69,p70]=G.ys;if(n<=2)return p1+(p3-p1)*n/2;if(n<=G.N-1)return p3+(p69-p3)*(n-2)/(G.N-3);if(n<=G.N)return p69+(p70-p69)*(n-G.N+1);return p70+(G.exit-p70)*Math.min(1,n-G.N);},
+  state(cfg,k){const G=this.geom(cfg),kk=0.86,n=k<kk?G.N*(k/kk)**2:G.N+(k-kk)/(1-kk);return {G,k,n,y:this.yOf(G,n)};},
+  bodies(st){return {p:[st.G.X,st.y]};},
+  draw(cfg,st){const G=st.G,{X,hw,ys}=G,hole=15;
+    c.save();c.fillStyle=FILL;c.strokeStyle=INK;c.lineWidth=LW;c.fillRect(X-46,G.src-26,92,52);c.strokeRect(X-46,G.src-26,92,52);c.restore();
+    sans('proton source',X+60,G.src,26,SUB,1,'left');line(X,G.src+26,X,ys[0],1.6,SUB,[4,6]);
+    ys.forEach(y=>{line(X-hw,y,X-hole,y,LW+1.6);line(X+hole,y,X+hw,y,LW+1.6);});
+    sans('+',X-hw-22,ys[0],34,'#C0392B');sans('−',X-hw-22,ys[4],34,'#2F6DB5');
+    line(X,ys[2]+22,X,ys[3]-22,2,SUB,[3,10]);for(const dx of [-110,110])for(let j=0;j<3;j++){c.save();c.fillStyle=SUB;c.beginPath();c.arc(X+dx,ys[2]+50+j*30,4,0,7);c.fill();c.restore();}
+    for(const [a,b] of [[ys[0],ys[1]],[ys[3],ys[4]]])for(const dx of [-105,105])arrow(X+dx,a+12,X+dx,b-10,2.4,INK,14);
+    {const ex=X+hw-4,ey=(ys[0]+ys[1])/2+14;const w=mwidth('E',40);math('E',ex+8,ey,40,INK,'left');arrow(ex+8,ey-34,ex+10+w,ey-34,2,INK,10);}
+    {const bx=X+hw+56,ym=(ys[0]+ys[4])/2;line(bx,ys[0],bx,ys[4],2.6);line(bx-12,ys[0],bx,ys[0],2.6);line(bx-12,ys[4],bx,ys[4],2.6);line(bx,ym,bx+14,ym,2.6);
+     sans('69 capacitors',bx+30,ym-34,38,INK,1,'left');math('U = 3.0{ MV}',bx+30,ym+42,46,INK,'left');}
+    for(let j=1;j<12;j++){const kj=j/12;if(kj>=st.k)break;const sj=this.state(cfg,kj);c.save();c.globalAlpha=0.22;c.fillStyle='#C0392B';c.beginPath();c.arc(X,sj.y,9,0,7);c.fill();c.restore();}
+    c.save();c.fillStyle='#D2453A';c.strokeStyle=INK;c.lineWidth=2.4;c.beginPath();c.arc(X,st.y,16,0,7);c.fill();c.stroke();c.restore();sans('+',X,st.y+1,24,'#fff');
+    if(st.n>2.3&&st.n<G.N-0.5)sans(Math.ceil(st.n)+'/69',X+24,st.y,26,SUB,1,'left');
+    VEC.length=0;
+    arrow(X-36,ys[1]+8,X-36,ys[1]+60,2.8,'#7A4FD0',16);math('v_1',X-52,ys[1]+50,38,'#7A4FD0','right');
+    vec('v',X+34,ys[4]+26,X+34,ys[4]+106);math('v = ?',X+52,ys[4]+84,42,'#7A4FD0','left');}
 };
 
 // ---------------------------------------------------------------- timeline and frame
