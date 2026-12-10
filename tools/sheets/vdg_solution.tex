@@ -4,22 +4,95 @@
 \usepackage{examsheet}
 \newfontfamily\pop[Path=../../engine/fonts/]{Poppins-Bold.ttf}
 \definecolor{bluec}{HTML}{2F6DB5}
-\newcommand{\FIG}{\begin{scope}[shift={(0.54,20.80)},x=0.009cm,y=-0.009cm,every node/.style={font=\Large}]}
+\newcommand{\FIG}{\begin{scope}[shift={(0.10,20.30)},x=0.0085cm,y=-0.0085cm,every node/.style={font=\Large}]}
+\definecolor{colbg}{HTML}{ECE6D6}\definecolor{tubebg}{HTML}{F7F8FA}\definecolor{basec}{HTML}{5B636C}\definecolor{domec}{HTML}{8C949D}
+\definecolor{beam}{HTML}{D2453A}\definecolor{framec}{HTML}{B8862E}\definecolor{skyc}{HTML}{BFD7E6}\definecolor{hillc}{HTML}{6E9A55}\definecolor{sunc}{HTML}{F6DC92}
 \newcommand{\FIGBASE}{%
-  \draw[fill=fill,line width=2.3pt] (274.0,683.0) rectangle (366.0,735.0);
-  \node[anchor=west,sub,font=\pop\fontsize{9}{9}\selectfont] at (380.0,709.0) {proton source};
-  \draw[line width=0.8pt,sub,dash pattern=on 4 off 6] (320.0,735.0) -- (320.0,775.0);
-  \draw[line width=3pt] (160.0,775.0) -- (305.0,775.0); \draw[line width=3pt] (335.0,775.0) -- (480.0,775.0);\draw[line width=3pt] (160.0,865.0) -- (305.0,865.0); \draw[line width=3pt] (335.0,865.0) -- (480.0,865.0);\draw[line width=3pt] (160.0,955.0) -- (305.0,955.0); \draw[line width=3pt] (335.0,955.0) -- (480.0,955.0);\draw[line width=3pt] (160.0,1115.0) -- (305.0,1115.0); \draw[line width=3pt] (335.0,1115.0) -- (480.0,1115.0);\draw[line width=3pt] (160.0,1205.0) -- (305.0,1205.0); \draw[line width=3pt] (335.0,1205.0) -- (480.0,1205.0);
-  \node[err,font=\pop\fontsize{13}{13}\selectfont] at (136.0,775.0) {+}; \node[bluec,font=\pop\fontsize{13}{13}\selectfont] at (136.0,1205.0) {$-$};
-  \draw[line width=0.9pt,sub,dash pattern=on 3 off 10] (320.0,977.0) -- (320.0,1093.0); \fill[sub] (210.0,1005.0) circle (4);\fill[sub] (210.0,1035.0) circle (4);\fill[sub] (210.0,1065.0) circle (4);\fill[sub] (430.0,1005.0) circle (4);\fill[sub] (430.0,1035.0) circle (4);\fill[sub] (430.0,1065.0) circle (4);
-  \draw[line width=1.1pt,-{Latex[length=6pt]}] (215.0,787.0) -- (215.0,855.0);\draw[line width=1.1pt,-{Latex[length=6pt]}] (425.0,787.0) -- (425.0,855.0);\draw[line width=1.1pt,-{Latex[length=6pt]}] (215.0,1127.0) -- (215.0,1195.0);\draw[line width=1.1pt,-{Latex[length=6pt]}] (425.0,1127.0) -- (425.0,1195.0); \node[anchor=west] at (478.0,816.0) {$\vec E$};
-  \draw[line width=1.2pt] (524.0,775.0) -- (536.0,775.0) -- (536.0,1205.0) -- (524.0,1205.0); \draw[line width=1.2pt] (536.0,990.0) -- (550.0,990.0);
-  \node[anchor=west,font=\pop\fontsize{12}{12}\selectfont] at (562.0,952.0) {69 capacitors};
-  \node[anchor=west,font=\LARGE] at (562.0,1020.0) {$U = 3.0$ MV};
-  \draw[line width=1.6pt,acc,-{Latex[length=6pt]}] (284.0,873.0) -- (284.0,925.0); \node[acc,anchor=east] at (274.0,901.0) {$v_1$};
-  \draw[F,acc] (354.0,1231.0) -- (354.0,1311.0); \node[acc,anchor=west] (vl) at (366.0,1275.0) {$v$};
+  \fill[colbg] (196,862) rectangle (304,1198);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,874) -- (301,874);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,887) -- (301,887);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,900) -- (301,900);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,913) -- (301,913);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,926) -- (301,926);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,939) -- (301,939);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,952) -- (301,952);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,965) -- (301,965);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,978) -- (301,978);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,991) -- (301,991);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,1004) -- (301,1004);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,1017) -- (301,1017);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,1030) -- (301,1030);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,1043) -- (301,1043);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,1056) -- (301,1056);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,1069) -- (301,1069);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,1082) -- (301,1082);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,1095) -- (301,1095);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,1108) -- (301,1108);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,1121) -- (301,1121);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,1134) -- (301,1134);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,1147) -- (301,1147);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,1160) -- (301,1160);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,1173) -- (301,1173);
+  \draw[line width=0.5pt,ink,opacity=0.28] (199,1186) -- (301,1186);
+  \fill[tubebg] (237,862) rectangle (263,1198);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,874) -- (263,874);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,887) -- (263,887);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,900) -- (263,900);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,913) -- (263,913);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,926) -- (263,926);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,939) -- (263,939);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,952) -- (263,952);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,965) -- (263,965);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,978) -- (263,978);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,991) -- (263,991);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,1004) -- (263,1004);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,1017) -- (263,1017);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,1030) -- (263,1030);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,1043) -- (263,1043);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,1056) -- (263,1056);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,1069) -- (263,1069);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,1082) -- (263,1082);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,1095) -- (263,1095);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,1108) -- (263,1108);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,1121) -- (263,1121);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,1134) -- (263,1134);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,1147) -- (263,1147);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,1160) -- (263,1160);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,1173) -- (263,1173);
+  \draw[line width=0.45pt,ink,opacity=0.55] (237,1186) -- (263,1186);
+  \draw[line width=0.7pt] (237,862) rectangle (263,1198); \draw[line width=1pt] (196,862) rectangle (304,1198);
+  \fill[basec] (156,1198) rectangle (344,1234); \node[anchor=west,font=\pop\fontsize{8.5}{8.5}\selectfont] at (358,1216) {0 V};
+  \shade[ball color=domec!60] (250,772) circle (82); \draw[line width=1pt] (250,772) circle (82);
+  \node[font=\pop\fontsize{8}{8}\selectfont] at (250,778) {+3.0 MV};
+  \draw[beam,line width=0.7pt,dash pattern=on 5 off 7] (250,854) -- (250,1292);
+  \fill[framec] (204,1296) rectangle (296,1364); \fill[skyc] (213,1305) rectangle (287,1355);
+  \fill[hillc] (213,1355) -- (238,1326) -- (256,1340) -- (270,1322) -- (287,1355) -- cycle; \fill[sunc] (272,1318) circle (6);
+  \node[anchor=west,sub,font=\pop\fontsize{7.5}{7.5}\selectfont] at (308,1330) {painting};
+  \draw[sub,line width=0.6pt,dash pattern=on 6 off 6] (233,858) rectangle (267,1202); \draw[sub,line width=0.6pt,dash pattern=on 6 off 6] (267,858) -- (478,720) (267,1202) -- (478,1296);
+  \draw[fill=white,line width=1pt,rounded corners=8pt] (478,720) rectangle (902,1296);
+  \node[sub,font=\pop\fontsize{6.3}{6.3}\selectfont] at (690,750) {inside the tube: 69 capacitors};
+  \draw[fill=fill,line width=1pt] (640,778) rectangle (740,814); \node[font=\pop\fontsize{6.5}{6.5}\selectfont] at (690,796) {source};
+  \draw[line width=2.6pt] (540,842) -- (676,842); \draw[line width=2.6pt] (704,842) -- (840,842); \node[anchor=east,sub,font=\pop\fontsize{5.8}{5.8}\selectfont] at (524,842) {1};
+  \draw[line width=2.6pt] (540,922) -- (676,922); \draw[line width=2.6pt] (704,922) -- (840,922); \node[anchor=east,sub,font=\pop\fontsize{5.8}{5.8}\selectfont] at (524,922) {2};
+  \draw[line width=2.6pt] (540,1002) -- (676,1002); \draw[line width=2.6pt] (704,1002) -- (840,1002); \node[anchor=east,sub,font=\pop\fontsize{5.8}{5.8}\selectfont] at (524,1002) {3};
+  \draw[line width=2.6pt] (540,1128) -- (676,1128); \draw[line width=2.6pt] (704,1128) -- (840,1128); \node[anchor=east,sub,font=\pop\fontsize{5.8}{5.8}\selectfont] at (524,1128) {69};
+  \draw[line width=2.6pt] (540,1208) -- (676,1208); \draw[line width=2.6pt] (704,1208) -- (840,1208); \node[anchor=east,sub,font=\pop\fontsize{5.8}{5.8}\selectfont] at (524,1208) {70};
+  \draw[line width=0.7pt,sub,dash pattern=on 3 off 10] (690,1022) -- (690,1108);
+  \fill[sub] (590,1040) circle (4);
+  \fill[sub] (590,1066) circle (4);
+  \fill[sub] (590,1092) circle (4);
+  \fill[sub] (790,1040) circle (4);
+  \fill[sub] (790,1066) circle (4);
+  \fill[sub] (790,1092) circle (4);
+  \draw[line width=1pt,-{Latex[length=5pt]}] (590,854) -- (590,912);
+  \draw[line width=1pt,-{Latex[length=5pt]}] (790,854) -- (790,912);
+  \draw[line width=1pt,-{Latex[length=5pt]}] (590,1140) -- (590,1198);
+  \draw[line width=1pt,-{Latex[length=5pt]}] (790,1140) -- (790,1198);
+  \node[anchor=west] at (846,880) {$\vec E$};
+  \draw[line width=1.4pt,acc,-{Latex[length=5pt]}] (656,930) -- (656,978); \node[acc,anchor=east] at (646,956) {$v_1$};
+  \draw[F,acc] (724,1222) -- (724,1282); \node[acc,anchor=west] (vl) at (736,1252) {$v$};
 }
-\newcommand{\FIGASK}{\node[acc,anchor=west] at (394.0,1275.0) {$= ?$};}
+\newcommand{\FIGASK}{\node[acc,anchor=west] at (762,1252) {$= ?$};}
 \begin{document}
 % 1: title
 \begin{tikzpicture}\page
@@ -60,13 +133,13 @@
 % 8: (4) solve: isolate v
 \begin{tikzpicture}\page
   \step{4}{Solve}
-  \node[font=\LARGE] at (4.7,7.05) {$v^2 = \dfrac{2\,e\,U}{m}$};
-  \node[draw=gold,line width=1.4pt,rounded corners=6pt,inner sep=6pt,font=\LARGE] at (4.7,5.85) {$v = \sqrt{\dfrac{2\,e\,U}{m}}$};
+  \node[font=\LARGE] at (4.7,7.3) {$v^2 = \dfrac{2\,e\,U}{m}$};
+  \node[draw=gold,line width=1.4pt,rounded corners=6pt,inner sep=6pt,font=\LARGE] at (4.7,5.75) {$v = \sqrt{\dfrac{2\,e\,U}{m}}$};
 \end{tikzpicture}
 % 9: (4) numbers
 \begin{tikzpicture}\page
   \step{4}{Solve}
-  \node[font=\Large] at (4.7,7.2) {$v = \sqrt{\dfrac{2 \times 1.6\times10^{-19} \times 3.0\times10^{6}}{1.67\times10^{-27}}}$};
+  \node[font=\large] at (4.7,7.05) {$v = \sqrt{\dfrac{2 \times 1.6\times10^{-19} \times 3.0\times10^{6}}{1.67\times10^{-27}}}$};
   \node[anchor=west,font=\LARGE] at (1.3,6.25) {$= \sqrt{5.7\times10^{14}}$};
 \end{tikzpicture}
 % 10: the result
@@ -76,11 +149,11 @@
 \end{tikzpicture}
 % 11: the result on the figure (replaces page 3)
 \begin{tikzpicture}\page\FIG
-  \node[acc,anchor=west] at (394.0,1275.0) {$\approx 2.4\times10^{7}$ m/s};
+  \node[acc,anchor=west,font=\LARGE] at (488,1342) {$v \approx 2.4\times10^{7}$ m/s};
 \end{scope}\end{tikzpicture}
 % 12: the bet's answer
 \begin{tikzpicture}\page
-  \node[anchor=east,draw=acc,line width=1.4pt,rounded corners=12pt,inner sep=4pt,font=\pop\fontsize{14}{14}\selectfont,acc] at (8.5,8.6) {Answer C};
+  \node[anchor=east,draw=acc,line width=1.4pt,rounded corners=12pt,inner sep=4pt,font=\pop\fontsize{14}{14}\selectfont,acc] at (10.0,14.72) {Answer C};
 \end{tikzpicture}
 % 13: (5) check
 \begin{tikzpicture}\page

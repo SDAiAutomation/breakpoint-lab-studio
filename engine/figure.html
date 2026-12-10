@@ -313,32 +313,52 @@ SYS.v_groove={
       math('R_1 = ?',cx-wl-24,yt-22,40,'#7A4FD0','right');math('R_2 = ?',cx+wr+24,yt-22,40,'#7A4FD0','left');c.restore();}}
 };
 
-// a Van de Graaff accelerator (Bac 2023 Polynésie J2 Exo 3), drawn as a vertical column of plane capacitors: a proton
-// leaves the source at rest at plate 1 and is accelerated down through 69 capacitors (70 plates). Capacitors 1, 2 and the
-// last one are drawn, the 66 between them are cut (dotted). Motion: uniform acceleration (same field everywhere), so the
-// number of capacitors crossed is n = 69 (t/T)^2; a counter shows n while the proton crosses the cut part.
+// a Van de Graaff accelerator (Bac 2023 Polynésie J2 Exo 3). Left: the real machine (high-voltage dome at +3.0 MV,
+// insulating column with the accelerating tube, grounded base at 0 V, beam onto a painting to analyse). Right: a zoom
+// "inside the tube" = the exam's model, a stack of plane capacitors (plates 1, 2, 3 ... 69, 70, field E, proton from O).
+// The proton moves in both views at once: uniform acceleration, n = 69 (t/T)^2 capacitors crossed; in the machine its
+// height is the true one (z proportional to n), in the zoom the 66 middle capacitors are cut.
 SYS.vdg={
-  geom(cfg){const X=cfg.col_x??320,hw=cfg.plate_hw??160,ys=cfg.plate_y??[775,865,955,1115,1205];return {X,hw,ys,src:ys[0]-66,exit:cfg.exit_y??1300,N:cfg.n_caps??69};},
-  // drawn y of the proton after n capacitors (piecewise: the cut squeezes capacitors 3..68)
-  yOf(G,n){const [p1,p2,p3,p69,p70]=G.ys;if(n<=2)return p1+(p3-p1)*n/2;if(n<=G.N-1)return p3+(p69-p3)*(n-2)/(G.N-3);if(n<=G.N)return p69+(p70-p69)*(n-G.N+1);return p70+(G.exit-p70)*Math.min(1,n-G.N);},
-  state(cfg,k){const G=this.geom(cfg),kk=0.86,n=k<kk?G.N*(k/kk)**2:G.N+(k-kk)/(1-kk);return {G,k,n,y:this.yOf(G,n)};},
-  bodies(st){return {p:[st.G.X,st.y]};},
-  draw(cfg,st){const G=st.G,{X,hw,ys}=G,hole=15;
-    c.save();c.fillStyle=FILL;c.strokeStyle=INK;c.lineWidth=LW;c.fillRect(X-46,G.src-26,92,52);c.strokeRect(X-46,G.src-26,92,52);c.restore();
-    sans('proton source',X+60,G.src,26,SUB,1,'left');line(X,G.src+26,X,ys[0],1.6,SUB,[4,6]);
-    ys.forEach(y=>{line(X-hw,y,X-hole,y,LW+1.6);line(X+hole,y,X+hw,y,LW+1.6);});
-    sans('+',X-hw-22,ys[0],34,'#C0392B');sans('−',X-hw-22,ys[4],34,'#2F6DB5');
-    line(X,ys[2]+22,X,ys[3]-22,2,SUB,[3,10]);for(const dx of [-110,110])for(let j=0;j<3;j++){c.save();c.fillStyle=SUB;c.beginPath();c.arc(X+dx,ys[2]+50+j*30,4,0,7);c.fill();c.restore();}
-    for(const [a,b] of [[ys[0],ys[1]],[ys[3],ys[4]]])for(const dx of [-105,105])arrow(X+dx,a+12,X+dx,b-10,2.4,INK,14);
-    {const ex=X+hw-4,ey=(ys[0]+ys[1])/2+14;const w=mwidth('E',40);math('E',ex+8,ey,40,INK,'left');arrow(ex+8,ey-34,ex+10+w,ey-34,2,INK,10);}
-    {const bx=X+hw+56,ym=(ys[0]+ys[4])/2;line(bx,ys[0],bx,ys[4],2.6);line(bx-12,ys[0],bx,ys[0],2.6);line(bx-12,ys[4],bx,ys[4],2.6);line(bx,ym,bx+14,ym,2.6);
-     sans('69 capacitors',bx+30,ym-34,38,INK,1,'left');math('U = 3.0{ MV}',bx+30,ym+42,46,INK,'left');}
-    for(let j=1;j<12;j++){const kj=j/12;if(kj>=st.k)break;const sj=this.state(cfg,kj);c.save();c.globalAlpha=0.22;c.fillStyle='#C0392B';c.beginPath();c.arc(X,sj.y,9,0,7);c.fill();c.restore();}
-    c.save();c.fillStyle='#D2453A';c.strokeStyle=INK;c.lineWidth=2.4;c.beginPath();c.arc(X,st.y,16,0,7);c.fill();c.stroke();c.restore();sans('+',X,st.y+1,24,'#fff');
-    if(st.n>2.3&&st.n<G.N-0.5)sans(Math.ceil(st.n)+'/69',X+24,st.y,26,SUB,1,'left');
+  geom(cfg){const M={x:250,dome:[250,772,82],col:[196,304,862,1198],base:[156,344,1198,1234],paint:[204,296,1296,1364]};
+    const Z={x0:478,x1:902,y0:720,y1:1296,X:690,hw:150,ys:[842,922,1002,1128,1208],src:796,exit:1290};return {M,Z,N:cfg.n_caps??69};},
+  yZ(G,n){const ys=G.Z.ys,N=G.N;if(n<=2)return ys[0]+(ys[2]-ys[0])*n/2;if(n<=N-1)return ys[2]+(ys[3]-ys[2])*(n-2)/(N-3);if(n<=N)return ys[3]+(ys[4]-ys[3])*(n-N+1);return ys[4]+(G.Z.exit-12-ys[4])*Math.min(1,n-N);},
+  yM(G,n){const [x0,x1,a,b]=G.M.col;if(n<=G.N)return a+(b-a)*n/G.N;return b+(1290-b)*Math.min(1,n-G.N);},
+  state(cfg,k){const G=this.geom(cfg),kk=0.86,n=k<kk?G.N*(k/kk)**2:G.N+(k-kk)/(1-kk);return {G,k,n};},
+  bodies(st){return {p:[st.G.Z.X,this.yZ(st.G,st.n)]};},
+  draw(cfg,st){const {M,Z}=st.G,n=st.n;
+    // ---- the machine
+    {const [x0,x1,a,b]=M.col;c.save();c.fillStyle='#ECE6D6';c.strokeStyle=INK;c.lineWidth=3;c.fillRect(x0,a,x1-x0,b-a);
+     for(let y=a+12;y<b;y+=13){c.strokeStyle='rgba(22,24,28,0.28)';c.lineWidth=1.6;c.beginPath();c.moveTo(x0+3,y);c.lineTo(x1-3,y);c.stroke();}
+     c.fillStyle='#F7F8FA';c.fillRect(M.x-13,a,26,b-a);c.strokeStyle=INK;c.lineWidth=2;c.strokeRect(M.x-13,a,26,b-a);
+     for(let y=a+12;y<b;y+=13){c.strokeStyle='rgba(22,24,28,0.55)';c.lineWidth=1.4;c.beginPath();c.moveTo(M.x-13,y);c.lineTo(M.x+13,y);c.stroke();}
+     c.lineWidth=3;c.strokeRect(x0,a,x1-x0,b-a);c.restore();}
+    {const [bx0,bx1,a,b]=M.base;c.save();c.fillStyle='#5B636C';c.fillRect(bx0,a,bx1-bx0,b-a);c.restore();sans('0 V',bx1+14,(a+b)/2,28,INK,1,'left');}
+    {const [x,y,r]=M.dome;c.save();const g=c.createRadialGradient(x-r*0.35,y-r*0.4,r*0.1,x,y,r);g.addColorStop(0,'#FFFFFF');g.addColorStop(0.55,'#C9CED4');g.addColorStop(1,'#8C949D');
+     c.fillStyle=g;c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();c.restore();sans('+3.0 MV',x,y+8,30,INK);}
+    // beam (dashed red) from the dome to the painting
+    line(M.x,M.dome[1]+M.dome[2],M.x,M.paint[2]-4,2,'#D2453A',[5,7]);
+    {const [x0,x1,a,b]=M.paint;c.save();c.fillStyle='#B8862E';c.fillRect(x0,a,x1-x0,b-a);c.fillStyle='#BFD7E6';c.fillRect(x0+9,a+9,x1-x0-18,b-a-18);
+     c.fillStyle='#6E9A55';c.beginPath();c.moveTo(x0+9,b-9);c.lineTo(x0+34,a+30);c.lineTo(x0+52,b-24);c.lineTo(x0+66,a+26);c.lineTo(x1-9,b-9);c.closePath();c.fill();
+     c.fillStyle='#F6DC92';c.beginPath();c.arc(x1-24,a+22,6,0,7);c.fill();c.restore();sans('painting',x1+12,(a+b)/2,24,SUB,1,'left');}
+    // the proton in the machine (true height)
+    c.save();c.fillStyle='#D2453A';c.strokeStyle=INK;c.lineWidth=1.8;c.beginPath();c.arc(M.x,this.yM(st.G,n),8,0,7);c.fill();c.stroke();c.restore();
+    // ---- the zoom: frame + lines from the tube
+    c.save();c.strokeStyle=SUB;c.lineWidth=1.6;c.setLineDash([6,6]);c.strokeRect(M.x-17,M.col[2]-4,34,M.col[3]-M.col[2]+8);
+    c.beginPath();c.moveTo(M.x+17,M.col[2]-4);c.lineTo(Z.x0,Z.y0);c.moveTo(M.x+17,M.col[3]+4);c.lineTo(Z.x0,Z.y1);c.stroke();c.restore();
+    c.save();c.fillStyle='#FFFFFF';c.strokeStyle=INK;c.lineWidth=2.6;c.beginPath();c.roundRect(Z.x0,Z.y0,Z.x1-Z.x0,Z.y1-Z.y0,18);c.fill();c.stroke();c.restore();
+    sans('inside the tube: 69 capacitors',(Z.x0+Z.x1)/2,Z.y0+30,24,SUB);
+    const {X,hw,ys}=Z,hole=14;
+    c.save();c.fillStyle=FILL;c.strokeStyle=INK;c.lineWidth=2.6;c.fillRect(X-50,Z.src-18,100,36);c.strokeRect(X-50,Z.src-18,100,36);c.restore();sans('source',X,Z.src,20,INK);
+    ys.forEach((y,i)=>{line(X-hw,y,X-hole,y,LW+1.2);line(X+hole,y,X+hw,y,LW+1.2);sans(['1','2','3','69','70'][i],X-hw-16,y,22,SUB,1,'right');});
+    line(X,ys[2]+20,X,ys[3]-20,2,SUB,[3,10]);for(const dx of [-100,100])for(let j=0;j<3;j++){c.save();c.fillStyle=SUB;c.beginPath();c.arc(X+dx,ys[2]+38+j*26,4,0,7);c.fill();c.restore();}
+    for(const [a,b] of [[ys[0],ys[1]],[ys[3],ys[4]]])for(const dx of [-100,100])arrow(X+dx,a+12,X+dx,b-10,2.4,INK,14);
+    {const ex=X+hw+8,ey=(ys[0]+ys[1])/2+14;const w=mwidth('E',38);math('E',ex,ey,38,INK,'left');arrow(ex,ey-32,ex+2+w,ey-32,2,INK,10);}
+    for(let j=1;j<12;j++){const kj=j/12;if(kj>=st.k)break;const sj=this.state(cfg,kj);c.save();c.globalAlpha=0.22;c.fillStyle='#C0392B';c.beginPath();c.arc(X,this.yZ(st.G,sj.n),8,0,7);c.fill();c.restore();}
+    const yz=this.yZ(st.G,n);c.save();c.fillStyle='#D2453A';c.strokeStyle=INK;c.lineWidth=2.2;c.beginPath();c.arc(X,yz,14,0,7);c.fill();c.stroke();c.restore();sans('+',X,yz+1,22,'#fff');
+    if(n>2.3&&n<st.G.N-0.5)sans(Math.ceil(n)+'/69',X+22,yz,22,SUB,1,'left');
     VEC.length=0;
-    arrow(X-36,ys[1]+8,X-36,ys[1]+60,2.8,'#7A4FD0',16);math('v_1',X-52,ys[1]+50,38,'#7A4FD0','right');
-    vec('v',X+34,ys[4]+26,X+34,ys[4]+106);math('v = ?',X+52,ys[4]+84,42,'#7A4FD0','left');}
+    arrow(X-34,ys[1]+8,X-34,ys[1]+56,2.8,'#7A4FD0',15);math('v_1',X-48,ys[1]+46,36,'#7A4FD0','right');
+    vec('v',X+34,ys[4]+14,X+34,ys[4]+74);math('v = ?',X+52,ys[4]+56,40,'#7A4FD0','left');}
 };
 
 // ---------------------------------------------------------------- timeline and frame

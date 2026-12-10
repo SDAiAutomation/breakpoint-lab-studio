@@ -264,17 +264,20 @@ function liveAccel(t){const G=LIVE.geom;let q=null,u=0,t1=0;
   const nOf=w=>w<0.88?N*(w/0.88)**2:N+(w-0.88)/0.12;
   const w=q?u:0,n=nOf(w),nc=Math.min(N,n),X=G.X,col=!q||q.mode==='energy'?'#16181D':q.mode==='wrong'?'#C0392B':'#2F6DB5';
   if(q)for(let j=1;j<12;j++){const kj=j/12;if(kj>=w)break;c.save();c.globalAlpha=0.22;c.fillStyle='#C0392B';c.beginPath();c.arc(X,yOf(nOf(kj)),8,0,7);c.fill();c.restore();}
-  const y=yOf(n);c.save();c.fillStyle='#D2453A';c.strokeStyle='#16181D';c.lineWidth=2.2;c.beginPath();c.arc(X,y,14,0,7);c.fill();c.stroke();
-  c.fillStyle='#fff';c.font='700 22px P';c.textAlign='center';c.textBaseline='middle';c.fillText('+',X,y+1);c.restore();
+  if(G.mx!=null){const mY=n<=N?G.my[0]+(G.my[1]-G.my[0])*n/N:G.my[1]+(G.my[2]-G.my[1])*Math.min(1,n-N);c.save();c.fillStyle='#D2453A';c.strokeStyle='#16181D';c.lineWidth=1.6;c.beginPath();c.arc(G.mx,mY,7,0,7);c.fill();c.stroke();c.restore();}
+  const y=yOf(n);c.save();c.fillStyle='#D2453A';c.strokeStyle='#16181D';c.lineWidth=2.2;c.beginPath();c.arc(X,y,G.zr??14,0,7);c.fill();c.stroke();
+  c.fillStyle='#fff';c.font='700 '+Math.round(1.55*(G.zr??14))+'px P';c.textAlign='center';c.textBaseline='middle';c.fillText('+',X,y+1);c.restore();
   if(q&&n>2.3&&n<N-0.5){c.save();c.font='700 24px P';c.fillStyle='#4A5058';c.textAlign='left';c.textBaseline='middle';c.fillText(Math.ceil(n)+'/69',X+22,y);c.restore();}
   if(!q)return;
   const Ec=nc*G.U1/1000,v=q.mode==='wrong'?nc*G.vw1:Math.sqrt(nc)*G.v1,R=G.readout;
   c.save();c.fillStyle='rgba(255,255,255,0.94)';c.strokeStyle='#2a2e36';c.lineWidth=2.4;c.beginPath();c.roundRect(R[0],R[1],R[2],R[3],14);c.fill();c.stroke();
   const rows=[['n',Math.round(nc)+' / '+N,'#16181D'],['E',Ec.toFixed(2)+' MeV','#16181D','c'],['v',q.mode==='energy'?'?':sci(v)+' m/s',col]];
-  rows.forEach((r,i)=>{const yy=R[1]+R[3]*(i+0.5)/3;c.fillStyle=r[2];c.textBaseline='middle';c.textAlign='left';c.font='italic 34px serif';c.fillText(r[0],R[0]+18,yy);
+  if(R[2]<260)rows.forEach((r,i)=>{const yy=R[1]+R[3]*(i+0.5)/3;c.fillStyle=r[2];c.textBaseline='middle';c.textAlign='left';c.font='italic 30px serif';c.fillText(r[0],R[0]+14,yy-20);
+    if(r[3]){c.font='italic 20px serif';c.fillText(r[3],R[0]+33,yy-11);}c.font='700 27px P, DJ';c.textAlign='right';c.fillText(r[1],R[0]+R[2]-14,yy+18);});
+  else rows.forEach((r,i)=>{const yy=R[1]+R[3]*(i+0.5)/3;c.fillStyle=r[2];c.textBaseline='middle';c.textAlign='left';c.font='italic 34px serif';c.fillText(r[0],R[0]+18,yy);
     if(r[3]){c.font='italic 22px serif';c.fillText(r[3],R[0]+40,yy+10);}c.font='700 30px P, DJ';c.textAlign='right';c.fillText(r[1],R[0]+R[2]-18,yy);});c.restore();
-  if(u>=1&&q.tag){const a=sm(t1,t1+0.35,t),L=q.tag==='light'?[['2/3 of light speed?!','#C0392B'],['needs 209 MeV ≠ 3 MeV','#C0392B']]:q.tag==='sqrt'?[['× √69 ≈ 8.3 ✓','#16845B'],['not × 69','#16845B']]:[['equal steps:','#4A5058'],['+'+G.U1.toFixed(1)+' keV each','#4A5058']];
-    c.save();c.globalAlpha=a;c.font='700 30px P, DJ';c.textAlign='left';c.textBaseline='middle';L.forEach((l,i)=>{c.fillStyle=l[1];c.fillText(l[0],G.tag[0],G.tag[1]+i*40);});c.restore();}}
+  if(u>=1&&q.tag){const a=sm(t1,t1+0.35,t),L=q.tag==='light'?[['2/3 of c?!','#C0392B'],['needs 209 MeV','#C0392B'],['≠ 3 MeV','#C0392B']]:q.tag==='sqrt'?[['× √69 ≈ 8.3 ✓','#16845B'],['not × 69','#16845B']]:[['equal steps:','#4A5058'],['+'+G.U1.toFixed(1)+' keV','#4A5058'],['per capacitor','#4A5058']];
+    c.save();c.globalAlpha=a;c.font='700 26px P, DJ';c.textAlign='left';c.textBaseline='middle';L.forEach((l,i)=>{c.fillStyle=l[1];c.fillText(l[0],G.tag[0],G.tag[1]+i*36);});c.restore();}}
 
 let SEGS=[];
 function buildSegs(){SEGS=[];for(const B of BLOCKS){if(B.instant||!B.items)continue;for(const it of B.items){
