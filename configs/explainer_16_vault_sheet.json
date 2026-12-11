@@ -1,0 +1,186 @@
+{
+ "_doc": "Engine v3 spec of Explainer 16 (bank vault, logic gates). python3 tools/sheets/sheet.py configs/explainer_16_vault_sheet.json",
+ "num": 16,
+ "slug": "vault",
+ "chapter": "Logic gates",
+ "mechanics": false,
+ "exercise": "configs/explainer_16_vault_figure_en.json",
+ "keywords": "physics, electronics, logic gates, AND gate, NOT gate, truth table, digital electronics, IGCSE physics, exam revision",
+ "text_top": 9.6,
+ "figure": {
+  "K": 1,
+  "SX": 0,
+  "DY": 300,
+  "k": 1,
+  "answers": {
+   "F": "F = 1: OPEN"
+  }
+ },
+ "marks": {
+  "gates": [
+   370,
+   760,
+   345,
+   380,
+   "#2A62A8"
+  ],
+  "C": [
+   100,
+   1050,
+   320,
+   60,
+   "#C0392B"
+  ],
+  "door": [
+   740,
+   830,
+   190,
+   310,
+   "#6B3FC4"
+  ]
+ },
+ "screens": [
+  {
+   "step": "Gates",
+   "lines": [
+    "AND: 1 only if both inputs are 1",
+    "NOT: the opposite of its input"
+   ],
+   "highlight": [
+    "gates"
+   ]
+  },
+  {
+   "step": "Circuit",
+   "lines": [
+    "$D = A\\cdot B \\qquad E = \\overline{C}$",
+    "\\R{$F = D\\cdot E = A\\cdot B\\cdot\\overline{C}$}"
+   ]
+  },
+  {
+   "step": "Work back",
+   "lines": [
+    "$F = 1 \\Rightarrow D = 1$ and $E = 1$",
+    "$D = 1 \\Rightarrow A = 1$ and $B = 1$",
+    "$E = 1 \\Rightarrow C = 0$"
+   ]
+  },
+  {
+   "type": "mistake",
+   "wrong": "code $1\\,1\\,1$: ``all switches on''",
+   "why": [
+    "the NOT gate turns $C = 1$ into $E = 0$,",
+    "so $F = 0$: the vault stays locked"
+   ],
+   "highlight": [
+    "C"
+   ],
+   "cue": {
+    "dur": 2.6,
+    "from": 0,
+    "to": 1,
+    "set": {
+     "code": [
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "step": "Code",
+   "lines": [
+    "$A\\,B\\,C =$ \\R{$1\\;1\\;0$}"
+   ],
+   "reveal": "F",
+   "answer": "B",
+   "highlight": [
+    "door"
+   ],
+   "cue": {
+    "dur": 2.6,
+    "from": 0,
+    "to": 1,
+    "set": {
+     "code": [
+      1,
+      1,
+      0
+     ],
+     "prev": [
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "step": "Check",
+   "lines": [
+    "$F = 1$ for one code only: $1\\,1\\,0$",
+    "~the NOT gate's job:",
+    "~switch C must stay OFF"
+   ]
+  }
+ ],
+ "card": {
+  "title": "Logic gates",
+  "rows": [
+   {
+    "table": {
+     "cols": "lccl",
+     "head": [
+      "gate",
+      "symbol",
+      "output",
+      "rule"
+     ],
+     "rows": [
+      [
+       "AND",
+       "\\GATE{and}",
+       "$A\\cdot B$",
+       "1 if all 1"
+      ],
+      [
+       "OR",
+       "\\GATE{or}",
+       "$A+B$",
+       "1 if any 1"
+      ],
+      [
+       "NOT",
+       "\\GATE{not}",
+       "$\\overline{A}$",
+       "opposite"
+      ],
+      [
+       "NAND",
+       "\\GATE{nand}",
+       "$\\overline{A\\cdot B}$",
+       "0 if all 1"
+      ],
+      [
+       "NOR",
+       "\\GATE{nor}",
+       "$\\overline{A+B}$",
+       "1 if all 0"
+      ],
+      [
+       "XOR",
+       "\\GATE{xor}",
+       "$A\\oplus B$",
+       "1 if different"
+      ]
+     ]
+    }
+   }
+  ],
+  "trap": [
+   "A NOT gate flips its input:",
+   "work back from the output"
+  ]
+ }
+}

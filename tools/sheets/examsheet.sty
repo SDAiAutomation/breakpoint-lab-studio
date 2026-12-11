@@ -16,3 +16,41 @@
 \newcommand{\step}[2]{\node[anchor=west,font=\pop\fontsize{15}{15}\selectfont] at (0.9,7.85) {\textcolor{gold}{#1}\ \ #2};}
 \newcommand{\WL}[2]{\node[anchor=west,font=\LARGE] at (0.9,#1) {#2};}
 \newcommand{\NL}[2]{\node[anchor=west,font=\Large,sub] at (0.9,#1) {#2};}
+% ---------------------------------------------------------------- engine v3 (tools/sheets/sheet.py): text laid out by TeX
+% \STACK{top}{bottom}{lines}: one screen's lines stacked from the top of the writing zone (cm, y up), 8.2 cm wide (x 0.9
+% .. 9.1); lines never closer than \lineskip (a boxed result keeps its clearance: exam_sheet_check rule 5). Too tall ->
+% SHEETERR (the build stops). A line wider than the zone is scaled to fit (SHEETWARN). \PH{line}: the same line, invisible
+% (the other parts of a screen written in several parts: every page of the screen has the same layout).
+\RequirePackage{graphicx}
+\newsavebox\sheetbox\newsavebox\sheetline\newif\ifsheetph
+\newcommand{\FIT}[1]{\sbox\sheetline{#1}\ifdim\wd\sheetline>\linewidth\typeout{SHEETWARN line scaled to fit: \detokenize{#1}}\resizebox{\linewidth}{!}{\usebox\sheetline}\else\usebox\sheetline\fi}
+\newcommand{\SHOW}[1]{\ifsheetph\phantom{#1}\else#1\fi}
+\newcommand{\WLv}[1]{\noindent\SHOW{\FIT{\LARGE #1}}\par}
+\newcommand{\NLv}[1]{\noindent\SHOW{\FIT{\Large\color{sub}#1}}\par}
+\newcommand{\PH}[1]{{\sheetphtrue#1}}
+\newcommand{\R}[1]{\tikz[baseline=(R.base)]\node[draw=gold,line width=1.4pt,rounded corners=5pt,inner sep=5pt](R){#1};}
+\newcommand{\WRONG}[1]{\tikz[baseline=(w.base)]{\node[inner sep=1pt,text=sub](w){#1};\draw[err,line width=1.8pt](w.west)--(w.east);}}
+\newcommand{\STACK}[3]{\node[anchor=north west,inner sep=0pt] at (0.9,#1) {\sbox\sheetbox{\begin{minipage}[t]{8.2cm}\raggedright\setlength\parskip{3pt}\lineskiplimit=4pt\lineskip=5pt #3\end{minipage}}%
+  \ifdim\dimexpr\ht\sheetbox+\dp\sheetbox\relax>\dimexpr #1cm-#2cm\relax\typeout{SHEETERR stack too tall (\the\dimexpr\ht\sheetbox+\dp\sheetbox\relax\space for \the\dimexpr #1cm-#2cm\relax)}\fi\usebox\sheetbox};}
+% the final card: \CARD{top}{bottom}{rows}, centred on x 5.05, 8.2 cm wide; scaled down (SHEETWARN) if taller than the room
+\newcommand{\CARDLABEL}[1]{\noindent{\large\color{sub}#1}\par}
+\newcommand{\CARDEQ}[1]{{\centering\FIT{\LARGE #1}\par}}
+\newcommand{\CARDKEY}[1]{{\centering\FIT{\huge\tikz[baseline=(K.base)]\node[draw=ink,line width=1.6pt,rounded corners=6pt,inner sep=7pt](K){#1};}\par}}
+\newcommand{\CARDTRAP}[1]{{\centering\FIT{\tikz\node[draw=err,line width=1.4pt,rounded corners=8pt,inner sep=7pt,font=\large,text=err,align=center]{#1};}\par}}
+\newcommand{\CARDMETHOD}[1]{{\centering\FIT{\large #1}\par}}
+\newcommand{\CARD}[3]{\node[anchor=north,inner sep=0pt] at (5.05,#1) {\sbox\sheetbox{\begin{minipage}[t]{8.2cm}\setlength\parskip{4pt}\lineskiplimit=5pt\lineskip=7pt #3\end{minipage}}%
+  \ifdim\dimexpr\ht\sheetbox+\dp\sheetbox\relax>\dimexpr #1cm-#2cm\relax\typeout{SHEETWARN card scaled to fit}\resizebox*{!}{\dimexpr #1cm-#2cm\relax}{\usebox\sheetbox}\else\usebox\sheetbox\fi};}
+\newcommand{\stepat}[3]{\node[anchor=west,font=\pop\fontsize{15}{15}\selectfont] at (0.9,#1) {\textcolor{gold}{#2}\ \ #3};}
+% logic gate symbols (one size, one stroke, distinctive shapes), for cards and text: \GATE{and|or|not|nand|nor|xor}
+\tikzset{gate/.style={line width=1.4pt,line join=round,line cap=round,fill=white}}
+\expandafter\def\csname gatebody-not\endcsname{\draw[gate] (0,-0.32) -- (0,0.32) -- (0.56,0) -- cycle; \draw[gate] (0.63,0) circle (0.07); \draw[line width=1.4pt] (-0.28,0) -- (0,0) (0.70,0) -- (0.98,0);}
+\expandafter\def\csname gatebody-and\endcsname{\GATEand\draw[line width=1.4pt] (0.78,0) -- (1.06,0);}
+\expandafter\def\csname gatebody-nand\endcsname{\GATEand\draw[gate] (0.85,0) circle (0.07); \draw[line width=1.4pt] (0.92,0) -- (1.14,0);}
+\expandafter\def\csname gatebody-or\endcsname{\GATEor\draw[line width=1.4pt] (0.88,0) -- (1.14,0);}
+\expandafter\def\csname gatebody-nor\endcsname{\GATEor\draw[gate] (0.95,0) circle (0.07); \draw[line width=1.4pt] (1.02,0) -- (1.22,0);}
+\expandafter\def\csname gatebody-xor\endcsname{\GATEor\draw[line width=1.4pt] (-0.14,-0.36) .. controls (0.02,-0.18) and (0.02,0.18) .. (-0.14,0.36); \draw[line width=1.4pt] (0.88,0) -- (1.14,0);}
+\newcommand{\GATEand}{\draw[line width=1.4pt] (-0.28,0.17) -- (0,0.17) (-0.28,-0.17) -- (0,-0.17); \draw[gate] (0,-0.36) -- (0.42,-0.36) arc[start angle=-90,end angle=90,radius=0.36] -- (0,0.36) -- cycle;}
+\newcommand{\GATEor}{\draw[line width=1.4pt] (-0.28,0.17) -- (0.09,0.17) (-0.28,-0.17) -- (0.09,-0.17); \draw[gate] (0,-0.36) .. controls (0.45,-0.36) and (0.75,-0.24) .. (0.88,0) .. controls (0.75,0.24) and (0.45,0.36) .. (0,0.36) .. controls (0.14,0.18) and (0.14,-0.18) .. (0,-0.36) -- cycle;}
+\newcommand{\GATE}[1]{\tikz[baseline=-0.6ex]{\csname gatebody-#1\endcsname}}
+% a table row of the card: \CARDTABLE{column spec}{rows, & and \\}
+\newcommand{\CARDTABLE}[2]{{\centering\FIT{\renewcommand\arraystretch{1.75}\begin{tabular}{#1}#2\end{tabular}}\par}}

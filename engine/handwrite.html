@@ -8,6 +8,9 @@
      render.js API: setup(cfg) -> {duration, events, poses}, renderFrame(t), ready (waits for the SVGs to be measured). -->
 <style>
 @font-face{font-family:P;src:url("fonts/Poppins-Bold.ttf");font-weight:700}
+@font-face{font-family:DJ;src:url("fonts/DejaVuSans-Bold.ttf");font-weight:700}
+@font-face{font-family:LM;src:url("fonts/lmroman10-regular.otf");font-style:normal;font-weight:400}
+@font-face{font-family:LM;src:url("fonts/lmroman10-italic.otf");font-style:italic;font-weight:400}
 html,body{margin:0;background:#000}canvas{display:block}#svgs{position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:-1}
 </style></head>
 <body>
@@ -16,7 +19,7 @@ html,body{margin:0;background:#000}canvas{display:block}#svgs{position:absolute;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 const out=document.getElementById('out'),c=out.getContext('2d');const W=1080,H=1920,FPS=30;
-const PAPER='#fbfaf6',GOLD='#A86E00',SUB='#5b636c';
+</script><script src="systems.js"></script><script>
 
 let CFG=null,TL=null,BLOCKS=[];
 async function loadBlock(b,i){
@@ -120,6 +123,7 @@ function frame(t){
   if(CFG.steps){let cur=0;for(const B of BLOCKS)if(B.step!=null&&t>=B.t0)cur=B.step;const n=CFG.steps.length,gap=40,x0=W/2-(n-1)*gap/2,y=338;
     for(let i=0;i<n;i++){const x=x0+i*gap,on=i+1===cur,done=i+1<cur||cur>n;c.save();c.beginPath();c.arc(x,y,on?11:8,0,7);
       if(on){c.fillStyle=GOLD;c.fill();}else if(done){c.fillStyle='#2a2e36';c.fill();}else{c.lineWidth=2;c.strokeStyle='rgba(42,46,54,0.45)';c.stroke();}c.restore();}}
+  if(CFG.figure&&FIGX&&figAlpha(t)>0&&(mk!=null||!CFG.intro||t>=CFG.intro.dur))drawFigure(t,mk);
   let pen=null;
   BLOCKS.forEach((B,bi)=>{if(!B.img||t<B.t0)return;
     if(BLOCKS.some((N,ni)=>ni>bi&&N.replaces===bi+1&&t>=N.t0))return;   // a later fig block with "replaces": N (1-based) takes this one's place (e.g. "t0 = ?" -> "t0 = 22 s")
@@ -444,6 +448,52 @@ function liveLogic(t){const G=LIVE.geom,V=VAULTL;let q=null,u=0,t1=0,prev=[0,0,0
   if(q&&u>=1){const al=sm(t1,t1+0.35,t);c.save();c.globalAlpha=al;c.font=font(32);c.textAlign='center';c.textBaseline='middle';
     c.fillStyle=Fv?'#16845B':'#C0392B';c.fillText(Fv?'OPEN ✓':'LOCKED',G.tag[0],G.tag[1]-G.DY);c.restore();}}
 
+// ---------------------------------------------------------------- engine v3: the figure IS the exercise's figure
+// cfg.figure {from: the exercise config (its SYS draws the figure, one source), K, SX, DY (page px = K * figure px + SX,
+// K * figure py - DY, the same mapping as the TeX \FIG scope), k: the pose shown at rest (1 = the exercise's last pose,
+// what the morph lands on), answers: {id: text} (ask(id, ...) on the figure becomes the boxed result once a block with
+// "reveal": id is written), cues: [{after: block (1-based), delay, dur, from, to, set: {exercise cfg overrides},
+// readout: {at: [x, y] figure px, lines: ["t = {tp:2} s"]}, tag: {at, text}}]: the SAME animation replays in the pauses
+// (the block's hold grows so the hand never writes during a replay); the last state stays until the next cue.
+let FIGX=null;
+function figCues(){return (CFG.figure&&CFG.figure.cues)||[];}
+function figPose(t){const F=CFG.figure;let k=F.k??1,set=null,q=null,u=0,ta=0;
+  for(const cu of figCues()){const B=BLOCKS[cu.after-1];if(!B||B.t1==null)continue;const t0=B.t1+(cu.delay??0.15);if(t<t0)break;
+    u=clamp((t-t0)/cu.dur,0,1);k=cu.from+(cu.to-cu.from)*u;set=cu.set||null;q=cu;ta=t-t0-cu.dur;}
+  return {k,set,q,u,fade:q?1-sm(0.5,0.9,ta):0};}
+function fmtRead(tpl,st){return tpl.replace(/\{(\w+)(?::(\d))?\}/g,(m,f,d)=>{const v=st[f];if(typeof v!=='number')return v??'';const r=v.toFixed(d==null?2:+d);return r==='-0.00'||/^-0\.?0*$/.test(r)?r.slice(1):r;});}
+function drawFigure(t,mk){const F=CFG.figure,sys=SYS[FIGX.system];if(!sys)return;
+  for(const id in ANSWER)delete ANSWER[id];
+  for(const [id,text] of Object.entries(F.answers||{})){const B=BLOCKS.find(b=>b.reveal===id);if(B&&B.t0!=null&&t>=B.t0)ANSWER[id]={text,a:sm(B.t0,B.t0+0.4,t)};}
+  const P=figPose(t),cx=P.set?Object.assign({},FIGX,P.set):FIGX;
+  c.save();
+  if(mk!=null){const I=CFG.intro,S=I.S,s=S+(1-S)*mk;c.globalAlpha=sm(0.38*I.dur,0.6*I.dur,t);
+    c.translate(I.E[0]+(I.P[0]-I.E[0])*mk,I.E[1]+(I.P[1]-I.E[1])*mk);c.scale(s,s);c.translate(-I.P[0],-I.P[1]);}
+  else c.globalAlpha=figAlpha(t);
+  c.translate(F.SX,-F.DY);c.scale(F.K,F.K);const st=sys.state(cx,P.k);sys.draw(cx,st);
+  if(P.q&&P.q.readout&&P.fade>0){const R=P.q.readout,lh=40,n=R.lines.length,w=R.w||260,A=c.globalAlpha*sm(0,0.25,P.u*P.q.dur)*P.fade;c.save();c.globalAlpha=A;
+    c.fillStyle='rgba(255,255,255,0.94)';c.strokeStyle='rgba(22,24,28,0.5)';c.lineWidth=2;c.beginPath();c.roundRect(R.at[0]-w/2,R.at[1]-lh*n/2-12,w,lh*n+24,12);c.fill();c.stroke();c.restore();
+    R.lines.forEach((l,i)=>sans(fmtRead(l,st),R.at[0],R.at[1]-lh*(n-1)/2+i*lh,30,INK,A));}
+  if(P.q&&P.q.tag&&P.u>=1){const T=P.q.tag;sans(T.text,T.at[0],T.at[1],T.size||34,T.col||'#16845B',1);}
+  c.restore();}
+// readouts without "at": placed automatically where the figure (and the fig-layer annotations) leave the most room,
+// inside the safe zone and under the header; the box is drawn at the figure's scale
+function autoReadouts(){const F=CFG.figure,cells=figureCells(),obst=cells.concat(...BLOCKS.filter(B=>B.layer==='fig').map(B=>B.items));
+  const ybot=Math.max(...cells.map(q=>q.y+q.h));
+  for(const cu of figCues()){const R=cu.readout;if(!R||R.at)continue;const n=R.lines.length,w=(R.w||260)*F.K,h=(40*n+24)*F.K;let best=null;
+    for(let cy=440+h/2;cy<=ybot-h/2;cy+=10)for(let cx=80+w/2;cx<=1000-w/2;cx+=10){const x0=cx-w/2-8,x1=cx+w/2+8,y0=cy-h/2-8,y1=cy+h/2+8;let sc=0;
+      for(const q of obst)if(q.x<x1&&q.x+q.w>x0&&q.y<y1&&q.y+q.h>y0)sc+=Math.min(q.x+q.w,x1)-Math.max(q.x,x0)>0?1:0;
+      sc+=0.0005*Math.hypot(cx-900,cy-500);if(!best||sc<best.sc)best={sc,cx,cy};}
+    if(best)R.at=[(best.cx-F.SX)/F.K,(best.cy+F.DY)/F.K];}}
+// layout report: the drawn figure as 12 px cells of ink (answers shown), so the sheet check sees text vs figure overlaps
+function figureCells(){if(!CFG.figure||!FIGX)return [];const F=CFG.figure,sys=SYS[FIGX.system];c.clearRect(0,0,W,H);
+  for(const [id,text] of Object.entries(F.answers||{}))ANSWER[id]={text,a:1};
+  c.save();c.translate(F.SX,-F.DY);c.scale(F.K,F.K);sys.draw(FIGX,sys.state(FIGX,F.k??1));c.restore();
+  const d=c.getImageData(0,0,W,H).data,G=12,cells=[];
+  for(let y=0;y<H;y+=G)for(let x=0;x<W;x+=G){let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let yy=y;yy<y+G;yy++)for(let xx=x;xx<x+G;xx++){const i=(yy*W+xx)*4;if(d[i+3]>40&&d[i]+d[i+1]+d[i+2]<600){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy;}}
+    if(x1>=0)cells.push({x:x0,y:y0,w:x1-x0+1,h:y1-y0+1,col:'',glyph:false});}
+  for(const id in ANSWER)delete ANSWER[id];return cells;}
+
 let SEGS=[];
 function buildSegs(){SEGS=[];for(const B of BLOCKS){if(B.instant||!B.items)continue;for(const it of B.items){
   const hz=it.w>=it.h,p0=hz?[it.x,it.y+it.h*0.7]:[it.x+it.w*0.5,it.y],p1=hz?[it.x+it.w,it.y+it.h*0.7]:[it.x+it.w*0.5,it.y+it.h];
@@ -461,7 +511,7 @@ function penAt(t){if(!SEGS.length)return null;const F=SEGS[0],L=SEGS[SEGS.length
   if(tt>g-mv){const v=sm(g-mv,g,tt);const p=lerp(R,N.p0,v);return {x:p[0],y:p[1],lift:Math.min(1,(1-v)*2)};}
   return {x:R[0],y:R[1]+3*Math.sin(t*1.7),lift:1};}
 
-window.ready=(async()=>{await document.fonts.load('700 40px P');return true;})();
+window.ready=(async()=>{await Promise.all(['700 40px P','700 40px DJ','400 40px LM','italic 400 40px LM'].map(f=>document.fonts.load(f)));return true;})();
 let IMG_INTRO=null,MARKS={},HAND=null;
 function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);const x=new XMLHttpRequest();x.open('GET',src);x.responseType='blob';x.onload=()=>{const r=new FileReader();r.onload=()=>{im.src=r.result;};r.readAsDataURL(x.response);};x.onerror=()=>res(null);x.send();});}
 window.setup=async function(cfg){CFG=cfg;BLOCKS=[];IMG_INTRO=null;MARKS={};HAND=null;
@@ -475,12 +525,19 @@ window.setup=async function(cfg){CFG=cfg;BLOCKS=[];IMG_INTRO=null;MARKS={};HAND=
     const d=x.getImageData(0,0,W,H),p=d.data;for(let i=0;i<p.length;i+=4){const L=0.3*p[i]+0.59*p[i+1]+0.11*p[i+2];p[i+3]=Math.round(255*clamp((246-L)/22,0,1));}
     x.putImageData(d,0,0);IMG_INTRO=k;}
   for(let i=0;i<cfg.blocks.length;i++)BLOCKS.push(await loadBlock(cfg.blocks[i],i));
+  FIGX=null;if(cfg.figure){FIGX=await new Promise(res=>{const x=new XMLHttpRequest();x.open('GET',cfg.figure.from);x.onload=()=>res(JSON.parse(x.responseText));x.onerror=()=>res(null);x.send();});
+    if(FIGX&&cfg.intro&&!cfg.intro.P){const F=cfg.figure,Z=FIGX.zoom||1.25,top=FIGX.top||560,cxx=FIGX.cx||540,E=cfg.intro.E||[540,960],qx=cxx+(E[0]-540)/Z,qy=640+(E[1]-top)/Z;
+      Object.assign(cfg.intro,{E,P:[F.SX+F.K*qx,F.K*qy-F.DY],S:Z/F.K});}
+    for(const cu of figCues()){const B=BLOCKS[cu.after-1];if(B)B.hold=Math.max(B.hold??1.2,(cu.delay??0.15)+cu.dur+(cu.rest??0.6));}}
+  if(FIGX)autoReadouts();
   TL=schedule(cfg);buildSegs();return {duration:TL.duration,events:TL.events,poses:[]};};
 // layout report for tools/exam_sheet_check.py: every block's items (boxes on the 1080 x 1920 canvas, colour, glyph or
 // stroke) and when the block is on screen (fig blocks stay; a text block until the next block that clears the text layer)
-window.layoutReport=()=>BLOCKS.map((B,bi)=>{const nxt=BLOCKS.find((N,ni)=>ni>bi&&N.clear);
+window.layoutReport=()=>{const r=BLOCKS.map((B,bi)=>{const nxt=BLOCKS.find((N,ni)=>ni>bi&&N.clear);
   return {i:bi,svg:B.svg,layer:B.layer||'text',t0:B.t0,t1:B.t1,until:B.layer==='fig'?figEnd():!nxt?TL.duration:nxt.tClear,
     items:B.items.map(it=>({x:it.x,y:it.y,w:it.w,h:it.h,col:it.col,glyph:it.glyph}))};});
+  if(CFG.figure)r.push({i:r.length,svg:'(figure: '+(FIGX&&FIGX.system)+')',layer:'fig',figure:true,t0:CFG.intro?CFG.intro.dur:0,t1:CFG.intro?CFG.intro.dur:0,until:figEnd(),items:figureCells()});
+  return r;};
 window.poseKeyAt=t=>'f000';
 window.renderFrame=async function(t,type='image/jpeg'){frame(t);return out.toDataURL(type,0.94);};
 </script>

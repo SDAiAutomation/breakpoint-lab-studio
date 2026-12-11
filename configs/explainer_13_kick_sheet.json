@@ -1,0 +1,170 @@
+{
+ "_doc": "Engine v3 spec of Explainer 13 (goalkeeper's kick). python3 tools/sheets/sheet.py configs/explainer_13_kick_sheet.json",
+ "num": 13,
+ "slug": "kick",
+ "chapter": "Projectile motion",
+ "mechanics": true,
+ "exercise": "configs/explainer_13_kick_figure_en.json",
+ "keywords": "physics, projectile motion, parabola, range, flight time, football, Newton's second law, exam revision, bac",
+ "text_top": 7.9,
+ "figure": {
+  "K": 0.85,
+  "SX": 10,
+  "DY": 115,
+  "k": 1,
+  "answers": {
+   "d": "d ≈ 37 m"
+  }
+ },
+ "marks": {
+  "v0": [
+   150,
+   741,
+   200,
+   100,
+   "#6B3FC4"
+  ],
+  "d": [
+   150,
+   890,
+   761,
+   44,
+   "#6B3FC4"
+  ],
+  "goal": [
+   238.5,
+   1055.5,
+   661.5,
+   52,
+   "#2A62A8"
+  ]
+ },
+ "screens": [
+  {
+   "step": "Forces",
+   "lines": [
+    "System: the ball, Earth frame",
+    "~no air: only its weight $\\vec P = m\\vec g$"
+   ],
+   "fig": [
+    "\\draw[fill=white,line width=0.8pt] (532,764) circle (11);",
+    "\\draw[F,wgt] (532,776) -- (532,846); \\node[wgt,anchor=west,font=\\large] at (542,826) {$\\vec P$};"
+   ]
+  },
+  {
+   "step": "Newton",
+   "lines": [
+    "$m\\vec a = m\\vec g \\;\\Rightarrow\\; \\vec a = \\vec g$",
+    "$a_x = 0 \\qquad a_y = -g$",
+    "~integrate: $v_x = v_0\\cos\\alpha$, \\ $v_y = -g\\,t + v_0\\sin\\alpha$"
+   ]
+  },
+  {
+   "step": "Equations",
+   "lines": [
+    "\\R{$x = v_0\\cos\\alpha\\; t$}",
+    "\\R{$y = -\\tfrac12\\, g\\,t^2 + v_0\\sin\\alpha\\; t$}"
+   ],
+   "highlight": [
+    "v0"
+   ],
+   "cue": {
+    "dur": 2.0,
+    "from": 0,
+    "to": 0.7,
+    "set": {
+     "flight_frac": 0.5
+    },
+    "readout": {
+     "w": 240,
+     "lines": [
+      "t = {t:2} s",
+      "y = {y:1} m"
+     ]
+    }
+   }
+  },
+  {
+   "type": "mistake",
+   "wrong": "$t = \\dfrac{v_0\\sin\\alpha}{g} \\;\\Rightarrow\\; d = 19$ m",
+   "why": [
+    "that time only reaches the top:",
+    "the fall takes as long again"
+   ]
+  },
+  {
+   "step": "Solve",
+   "lines": [
+    "$y = 0$: \\ $t\\left(-\\tfrac12\\, g\\,t + v_0\\sin\\alpha\\right) = 0$",
+    "$\\Rightarrow$ \\R{$t = \\dfrac{2\\,v_0\\sin\\alpha}{g}$}"
+   ]
+  },
+  {
+   "step": "Solve",
+   "parts": [
+    [
+     "$t = \\dfrac{2\\times 23\\times\\sin 22^\\circ}{9.81} = 1.76$ s"
+    ],
+    [
+     "$d = 23\\cos 22^\\circ\\times 1.76 \\approx$ \\R{$37$ m}"
+    ]
+   ],
+   "reveal": "d",
+   "answer": "A",
+   "highlight": [
+    "d"
+   ],
+   "cue": {
+    "dur": 2.2,
+    "from": 0,
+    "to": 0.7,
+    "set": {
+     "flight_frac": 1
+    },
+    "readout": {
+     "w": 240,
+     "lines": [
+      "t = {t:2} s",
+      "x = {x:1} m"
+     ]
+    }
+   }
+  },
+  {
+   "step": "Check",
+   "lines": [
+    "$37$ m $< 73.5$ m: no goal",
+    "~filmed in the exam: $56$ m in $3.5$ s",
+    "~the spin (5 turns/s) lifts the ball"
+   ],
+   "highlight": [
+    "goal"
+   ]
+  }
+ ],
+ "card": {
+  "title": "Projectile",
+  "rows": [
+   {
+    "label": "Equations of motion",
+    "eq": "$x = v_0\\cos\\alpha\\; t$"
+   },
+   {
+    "label": "",
+    "eq": "$y = -\\tfrac12\\, g\\,t^2 + v_0\\sin\\alpha\\; t$"
+   },
+   {
+    "label": "Flight time (back to the ground)",
+    "eq": "$t = \\dfrac{2\\,v_0\\sin\\alpha}{g}$"
+   },
+   {
+    "label": "Range",
+    "eq": "$d = \\dfrac{v_0^{2}\\,\\sin 2\\alpha}{g}$",
+    "key": true
+   }
+  ],
+  "trap": [
+   "Time to the top $\\times\\,2$ = flight time"
+  ]
+ }
+}
