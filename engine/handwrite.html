@@ -140,7 +140,7 @@ function frame(t){
     if(B.layer!=='fig'&&CFG.text_bold){const b=CFG.text_bold;c.drawImage(B.img,b,0,W,H);c.drawImage(B.img,0,b*0.6,W,H);}   // a touch heavier strokes (phone)
     c.restore();c.globalAlpha=1;
     if(!pen&&t<B.t1+0.05){const nx=B.items.find(it=>it.t0>t);if(nx)pen={x:nx.x,y:nx.y+nx.h*0.7};}});
-  if(CFG.live&&LIVE){const fa=figAlpha(t);if(fa>0){c.save();c.globalAlpha=fa;({proj:liveProj,forces:liveForces,accel:liveAccel,kick:liveKick,car:liveCar}[LIVE.geom.kind]||liveRC)(t);c.restore();}}
+  if(CFG.live&&LIVE){const fa=figAlpha(t);if(fa>0){c.save();c.globalAlpha=fa;({proj:liveProj,forces:liveForces,accel:liveAccel,kick:liveKick,car:liveCar,race:liveRace}[LIVE.geom.kind]||liveRC)(t);c.restore();}}
   if(HAND){const P=penAt(t);if(P)handImg(P.x,P.y,t,P.lift);}
   else if(pen){if(CFG.hand)hand(pen.x,pen.y,t);else pencil(pen.x,pen.y,t);}}
 
@@ -355,6 +355,22 @@ function liveCar(t){const G=LIVE.geom;let q=null,u=0,t1=0;
     c.font='700 27px P';c.textAlign='right';c.fillText(r2[1],Rd[0]+Rd[2]-16,yy);});c.restore();
   if(u>=1&&q.tag){const a=sm(t1,t1+0.35,t),L=q.tag==='period'?[['1 period','#2F6DB5'],['= 0.325 s','#2F6DB5']]:[['2× heavier:','#C0392B'],['period × √2','#C0392B'],['slower bounce','#C0392B']];
     c.save();c.globalAlpha=a;c.font='700 26px P, DJ';c.textAlign='left';c.textBaseline='middle';L.forEach((l,i)=>{c.fillStyle=l[1];c.fillText(l[0],G.tag[0],G.tag[1]+i*34);});c.restore();}}
+
+// cfg.live kind 'race' (Explainer 15): two masses released together, side by side in their own lanes, a free fall (a = g)
+// and the winch's mass (a = 2mg/(M+2m)); cue {after, delay, dur}: the race runs T seconds of physics in dur seconds.
+function liveRace(t){const G=LIVE.geom;let q=null,u=0;
+  for(const Q of LIVE.cues){const B=BLOCKS[Q.after-1];if(!B)continue;const t0=B.t1+(Q.delay??0.1);if(t<t0)break;q=Q;u=sm(t0,t0+Q.dur,t);}
+  if(!q)return;const tt=G.T*u,cols=['#C0392B','#2F6DB5'],subs=['a = g','a = g/2'];
+  c.save();c.textAlign='center';c.textBaseline='middle';
+  G.lanes.forEach((x,i)=>{const d=0.5*G.a[i]*tt*tt,y=G.top+G.ppm*d,dmax=0.5*G.a[i]*G.T*G.T;
+    c.strokeStyle=cols[i];c.globalAlpha=0.45;c.lineWidth=2;c.setLineDash([5,6]);c.beginPath();c.moveTo(x,G.top);c.lineTo(x,G.top+G.ppm*dmax+32);c.stroke();c.setLineDash([]);c.globalAlpha=1;
+    c.font='700 26px P';c.fillStyle=cols[i];c.fillText(G.labels[i],x,G.top-38);c.font='italic 26px serif';c.fillText(subs[i],x,G.top-12);
+    c.fillStyle=i?'#E9EDF2':'#F6E0DD';c.strokeStyle=cols[i];c.lineWidth=2.6;c.fillRect(x-26,y,52,36);c.strokeRect(x-26,y,52,36);
+    c.font='italic 26px serif';c.fillStyle='#16181D';c.fillText('m',x,y+19);});
+  const R=G.readout;c.fillStyle='rgba(255,255,255,0.94)';c.strokeStyle='#2a2e36';c.lineWidth=2.2;c.beginPath();c.roundRect(R[0],R[1],R[2],R[3],12);c.fill();c.stroke();
+  c.font='700 24px P';c.fillStyle='#16181D';c.fillText('t = '+tt.toFixed(2)+' s',R[0]+R[2]/2,R[1]+24);
+  c.font='700 22px P';c.fillStyle=cols[0];c.fillText((0.5*G.a[0]*tt*tt).toFixed(1)+' m',R[0]+R[2]*0.27,R[1]+60);c.fillStyle=cols[1];c.fillText((0.5*G.a[1]*tt*tt).toFixed(1)+' m',R[0]+R[2]*0.73,R[1]+60);
+  c.restore();}
 
 let SEGS=[];
 function buildSegs(){SEGS=[];for(const B of BLOCKS){if(B.instant||!B.items)continue;for(const it of B.items){

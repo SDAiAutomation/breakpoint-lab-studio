@@ -1,0 +1,128 @@
+{
+ "id": "explainer-15-winch-figure-en",
+ "engine": "figure",
+ "system": "winch",
+ "series": "BREAKPOINT LAB · EXPLAINER 15",
+ "handle": "@BreakpointLabTV",
+ "question": [
+  "Find the acceleration of m₁"
+ ],
+ "data": "m_1 = m_2 = m · ideal pulleys and rope",
+ "cycle": 4.2,
+ "cycles": 3,
+ "travel": 210,
+ "source": "Newton's law for rotation · S. A. W. Diop, Physique Terminale S (Lycée Limamou Laye), 'Mouvement circulaire uniformément varié', Application: the winch",
+ "cover_t": 0.0,
+ "sound": {
+  "mode": "synth"
+ },
+ "cx": 520,
+ "zoom": 1.0,
+ "duration": 4.8,
+ "top": 700,
+ "paper": "#FBFAF6",
+ "kicker": "EXAM TRAP · ROTATION · WINCH",
+ "question_math": [
+  "Find the acceleration of",
+  "m"
+ ],
+ "data_lines": [
+  "{Solid cylinder:} M = 2{ kg}, r = 10{ cm}",
+  "m = 1{ kg} · g = 10{ m/s²} · {starts at rest}"
+ ],
+ "data_y": 462,
+ "choices": [
+  "5{ m/s²}",
+  "10{ m/s²}",
+  "3.3{ m/s²}"
+ ],
+ "choices_y": 540,
+ "sources_detail": "Mass m: mg − T = ma. Solid cylinder about its axle: Tr = Iα with I = ½Mr² (OpenStax §10.5, table of moments of inertia). Rope without slipping: a = rα. So T = ½Ma and a = 2mg/(M + 2m) = 2 × 1 × 10/(2 + 2) = 5 m/s², T = 5 N. r cancels. OpenStax University Physics Vol. 1, §10.7 (Newton's second law for rotation).",
+ "description": [
+  "Exam-style exercise: a solid cylinder (M = 2 kg, r = 10 cm) turns freely about its axle; a rope wound on it holds a mass m = 1 kg, released from rest (g = 10 m/s²). Find the acceleration of m: 5, 10 or 3.3 m/s²?",
+  "Newton's 2nd law for m (mg − T = ma), Newton's 2nd law for rotation for the cylinder (Tr = Iα, I = ½Mr²), rope without slipping (a = rα): a = 2mg/(M + 2m) = 5 m/s² (answer A). The traps: free fall (10 m/s²) ignores the cylinder, and I = Mr² (a thin ring) gives 3.3 m/s²."
+ ],
+ "caption": "Exam trap: find the acceleration of m. A, B or C? Comment your bet before the solution 👇 #physics #mechanics #studytok",
+ "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+ "data_size": 36,
+ "physics": {
+  "_doc": "Single source of the physics (tools/physics_check.py). Mass m: Newton's 2nd law; solid cylinder: rotation about its fixed axle (I = Mr²/2); rope without slipping.",
+  "params": {
+   "m": [
+    0.2,
+    3.0
+   ],
+   "M": [
+    0.5,
+    5.0
+   ],
+   "r": [
+    0.05,
+    0.3
+   ],
+   "g": 10
+  },
+  "unknowns": [
+   "a",
+   "T",
+   "al"
+  ],
+  "equations": [
+   "m*g - T - m*a",
+   "T*r - 0.5*M*r*r*al",
+   "a - r*al"
+  ],
+  "result": {
+   "a": "2*m*g/(M + 2*m)",
+   "T": "M*m*g/(M + 2*m)"
+  },
+  "limits": [
+   {
+    "set": {
+     "M": "0"
+    },
+    "a": "g",
+    "why": "no cylinder: free fall"
+   },
+   {
+    "set": {
+     "M": "1e9"
+    },
+    "a": "0",
+    "why": "very heavy cylinder: barely moves"
+   }
+  ],
+  "answer": {
+   "set": {
+    "m": "1",
+    "M": "2",
+    "r": "0.1"
+   },
+   "a": "5",
+   "choice": "A",
+   "choice_values": [
+    5,
+    10,
+    3.3333333333333335
+   ]
+  },
+  "vectors": {
+   "a": {
+    "body": "m",
+    "unknown": "a"
+   },
+   "alpha": {
+    "body": "cyl",
+    "unknown": "al"
+   }
+  },
+  "case": {
+   "m": "1",
+   "M": "2",
+   "r": "0.1"
+  }
+ },
+ "choices_w": 240,
+ "cover_question": "Does the mass fall at g?",
+ "cover_bet": "5, 10 or 3.3 m/s²?"
+}
