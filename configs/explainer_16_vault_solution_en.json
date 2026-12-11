@@ -1,0 +1,201 @@
+{
+ "id": "explainer-16-vault-solution-en",
+ "engine": "handwrite",
+ "series": "BREAKPOINT LAB · EXPLAINER 16 · SOLUTION",
+ "handle": "@BreakpointLabTV",
+ "tail": 0.6,
+ "keywords": "physics, electronics, logic gates, AND, NOT, truth table, boolean, digital electronics, exam revision, IGCSE",
+ "sound": {
+  "mode": "synth"
+ },
+ "series_suffix": "EXPLAINER 16",
+ "text_speed": 4000,
+ "fig_speed": 4600,
+ "start": 0.0,
+ "min_item": 0.011,
+ "intro": {
+  "img": "../work/explainer_16_ex_last.png",
+  "dur": 0.9,
+  "E": [
+   540,
+   960
+  ],
+  "P": [
+   540,
+   660
+  ],
+  "S": 1.0,
+  "cut": 660
+ },
+ "tex": "tools/sheets/vault_solution.tex",
+ "pencil": {
+  "gain": [
+   0.1,
+   0.06
+  ],
+  "gap": [
+   0.55,
+   0.25
+  ]
+ },
+ "marks": "../assets/sheets/explainer_16/marks.json",
+ "paper_style": "grid",
+ "ink": {
+  "ink": "#1E2F6E",
+  "sub": "#3A4E86"
+ },
+ "hand_img": {
+  "img": "../assets/hand/hand_drawn_3.png",
+  "tip": [
+   247.5,
+   255.3
+  ],
+  "scale": 0.42
+ },
+ "steps": [
+  "Gates",
+  "Circuit",
+  "Work back",
+  "Code",
+  "Check"
+ ],
+ "blocks": [
+  {
+   "svg": "../assets/sheets/explainer_16/sol_1.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "instant": true,
+   "hold": 0
+  },
+  {
+   "svg": "../assets/sheets/explainer_16/sol_2.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "instant": true,
+   "hold": 0,
+   "morph": true
+  },
+  {
+   "svg": "../assets/sheets/explainer_16/sol_3.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "instant": true,
+   "hold": 0.6,
+   "morph": true
+  },
+  {
+   "svg": "../assets/sheets/explainer_16/sol_4.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "hold": 1.4,
+   "step": 1,
+   "highlight": [
+    "gates"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_16/sol_5.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.6,
+   "step": 2
+  },
+  {
+   "svg": "../assets/sheets/explainer_16/sol_6.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.6,
+   "step": 3
+  },
+  {
+   "svg": "../assets/sheets/explainer_16/sol_7.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 3.0,
+   "highlight": [
+    "C"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_16/sol_8.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 0.6,
+   "step": 4,
+   "chime": 1
+  },
+  {
+   "svg": "../assets/sheets/explainer_16/sol_9.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "hold": 0.3,
+   "step": 4,
+   "replaces": 3,
+   "highlight": [
+    "door"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_16/sol_10.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "instant": true,
+   "hold": 3.0,
+   "step": 4,
+   "chime": 2
+  },
+  {
+   "svg": "../assets/sheets/explainer_16/sol_11.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 2.0,
+   "step": 5
+  },
+  {
+   "svg": "../assets/sheets/explainer_16/sol_12.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "clear_fig": true,
+   "signature": true,
+   "hold": 3.2,
+   "step": 6
+  }
+ ],
+ "cover_question": "Which code opens the vault?",
+ "cover_bet": "111, 110 or 001?",
+ "text_bold": 0.7,
+ "grid_alpha": 0.6,
+ "live": {
+  "geom": "../assets/sheets/explainer_16/live.json",
+  "cues": [
+   {
+    "after": 7,
+    "delay": 0.1,
+    "dur": 2.0,
+    "code": [
+     1,
+     1,
+     1
+    ],
+    "tag": "x"
+   },
+   {
+    "after": 10,
+    "delay": 0.1,
+    "dur": 2.0,
+    "code": [
+     1,
+     1,
+     0
+    ],
+    "tag": "x"
+   }
+  ]
+ }
+}

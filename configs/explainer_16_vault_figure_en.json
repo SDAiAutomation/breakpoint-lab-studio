@@ -1,0 +1,106 @@
+{
+ "id": "explainer-16-vault-figure-en",
+ "engine": "figure",
+ "system": "vault",
+ "series": "BREAKPOINT LAB · EXPLAINER 16",
+ "handle": "@BreakpointLabTV",
+ "kicker": "EXAM TRAP · LOGIC GATES · BANK VAULT",
+ "question": [
+  "Which code opens the vault?"
+ ],
+ "data_y": 462,
+ "data_size": 36,
+ "choices_y": 560,
+ "choices_w": 220,
+ "cycle": 4.4,
+ "cycles": 1,
+ "duration": 4.4,
+ "hold": 0,
+ "zoom": 1.0,
+ "cx": 540,
+ "top": 640,
+ "paper": "#FBFAF6",
+ "logo_y": 1402,
+ "cover_t": 2.0,
+ "cover_question": "Which code opens the vault?",
+ "cover_bet": "111, 110 or 001?",
+ "sound": {
+  "mode": "synth"
+ },
+ "data_lines": [
+  "{The door opens only when } F = 1",
+  "{Code: switches } A, B, C{ (each 0 or 1)}"
+ ],
+ "choices": [
+  "1 1 1",
+  "1 1 0",
+  "0 0 1"
+ ],
+ "physics": {
+  "_doc": "Logic levels as numbers (0/1): AND = product, NOT C = 1 - C. Single source for tools/physics_check.py.",
+  "params": {
+   "A": 1,
+   "B": 1,
+   "C": 0
+  },
+  "unknowns": [
+   "D",
+   "E",
+   "F"
+  ],
+  "equations": [
+   "D - A*B",
+   "E - (1 - C)",
+   "F - D*E"
+  ],
+  "result": {
+   "D": "A*B",
+   "E": "1 - C",
+   "F": "A*B*(1 - C)"
+  },
+  "limits": [
+   {
+    "set": {
+     "C": "1"
+    },
+    "F": "0",
+    "why": "C = 1: the NOT gate gives E = 0, the door stays locked"
+   }
+  ],
+  "answer": {
+   "set": {
+    "A": "1",
+    "B": "1",
+    "C": "0"
+   },
+   "F": "1",
+   "choice": "B",
+   "choice_values": [
+    0,
+    1,
+    0
+   ],
+   "_doc": "F for codes 111, 110, 001: only 110 opens"
+  },
+  "vectors": {},
+  "case": {
+   "A": "1",
+   "B": "1",
+   "C": "0"
+  },
+  "nonlinear": true,
+  "guess": {
+   "D": "0.5",
+   "E": "0.5",
+   "F": "0.5"
+  }
+ },
+ "source": "Cambridge IGCSE Physics (0625), digital electronics: 'the strongroom of a bank' (logic gates question and mark scheme)",
+ "sources_detail": "Cambridge IGCSE Physics 0625 topic question 'Digital Electronics 1', Q2(b) (PhysicsAndMathsTutor compilation, question paper + mark scheme): Fig. 11.3, A and B into an AND gate (output D), C into a NOT gate (output E), D and E into an AND gate (output F); the strongroom door opens only when F = 1. Mark scheme: A = 1, B = 1, C = 0, D = 1, E = 1, F = 1. Traps: 1 1 1 (E = 0, F = 0), 0 0 1.",
+ "description": [
+  "Real exam question (Cambridge IGCSE Physics, digital electronics): the strongroom of a bank is controlled by logic gates. Switches A and B go into an AND gate (output D), switch C into a NOT gate (output E), and D and E into a second AND gate (output F). The door opens only when F = 1. Which code A B C opens it: 1 1 1, 1 1 0 or 0 0 1?",
+  "F = D·E = A·B·C̄. Working back from F = 1: D = 1 and E = 1, so A = 1, B = 1 and C = 0. The code is 1 1 0 (answer B). The trap is 1 1 1: the NOT gate turns C = 1 into E = 0, so F = 0 and the vault stays locked. Final card: AND, OR, NOT, NAND, NOR and XOR with their symbols, outputs and rules."
+ ],
+ "caption": "Exam trap 🏦 A bank vault is locked by logic gates. Which code opens it? A) 1 1 1 B) 1 1 0 C) 0 0 1. Bet before the solution 👇",
+ "send_line": "Save this for your exam 📌"
+}

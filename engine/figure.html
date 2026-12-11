@@ -457,6 +457,42 @@ SYS.car={
     VEC.length=0;}
 };
 
+// a bank vault's lock (Cambridge IGCSE Physics, digital electronics: the strongroom of a bank): D = A AND B,
+// E = NOT C, F = D AND E; the door opens only when F = 1. Three switches A, B, C; wires coloured by their logic level
+// (orange = 1, grey = 0, dark = not shown yet). Shared drawing (VAULT) used by the exercise and the live overlay.
+const VAULT={on:'#E8A33D',off:'#A3AAB2',dark:'#16181D',
+  sw:{A:[160,800],B:[160,860],C:[160,1080]},
+  wires(){return {A:[[210,800],[380,800]],B:[[210,860],[380,860]],C:[[210,1080],[400,1080]],D:[[480,830],[540,830],[540,925],[600,925]],E:[[488,1080],[540,1080],[540,985],[600,985]],F:[[700,955],[770,955]]};},
+  poly(c,pts,col,w){c.save();c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.restore();},
+  andGate(c,x,yc,ink){c.save();c.fillStyle='#FFFFFF';c.strokeStyle=ink;c.lineWidth=3.2;c.beginPath();c.moveTo(x,yc-55);c.lineTo(x+45,yc-55);c.arc(x+45,yc,55,-Math.PI/2,Math.PI/2);c.lineTo(x,yc+55);c.closePath();c.fill();c.stroke();c.restore();},
+  notGate(c,ink){c.save();c.fillStyle='#FFFFFF';c.strokeStyle=ink;c.lineWidth=3.2;c.beginPath();c.moveTo(400,1035);c.lineTo(400,1125);c.lineTo(468,1080);c.closePath();c.fill();c.stroke();c.beginPath();c.arc(478,1080,9,0,7);c.fill();c.stroke();c.restore();},
+  switch_(c,p,v,ink,lab){const [x,y]=p;c.save();c.fillStyle='#EEF0F2';c.strokeStyle=ink;c.lineWidth=2.6;c.beginPath();c.roundRect(x-34,y-17,84,34,17);c.fill();c.stroke();
+    const kx=v==null?x+8:(v?x+33:x-17);c.fillStyle=v?VAULT.on:'#FFFFFF';c.beginPath();c.arc(kx,y,13,0,7);c.fill();c.stroke();c.restore();},
+  door(c,state,ink,spin){const [x,y,r]=[840,955,70];c.save();const g=c.createRadialGradient(x-20,y-24,8,x,y,r);g.addColorStop(0,'#E9ECEF');g.addColorStop(1,'#8C949D');
+    c.fillStyle=g;c.strokeStyle=ink;c.lineWidth=3.2;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
+    c.fillStyle='#5B636C';for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.arc(x+(r-12)*Math.cos(a),y+(r-12)*Math.sin(a),4,0,7);c.fill();}
+    c.strokeStyle=ink;c.lineWidth=4;for(let i=0;i<3;i++){const a=spin+i*Math.PI/3;c.beginPath();c.moveTo(x-26*Math.cos(a),y-26*Math.sin(a));c.lineTo(x+26*Math.cos(a),y+26*Math.sin(a));c.stroke();}
+    c.beginPath();c.arc(x,y,26,0,7);c.stroke();c.fillStyle=ink;c.beginPath();c.arc(x,y,6,0,7);c.fill();
+    const lc=state==null?'#C9CED4':state?'#2FA65A':'#C0392B';c.fillStyle=lc;c.strokeStyle=ink;c.lineWidth=2.4;c.beginPath();c.arc(x,y-r-26,13,0,7);c.fill();c.stroke();c.restore();}
+};
+SYS.vault={
+  geom(cfg){return {};},
+  state(cfg,k){const codes=[1,2,3,4,5,6,7,0],i=Math.min(7,Math.floor(k*8)),v=codes[i];return {k,code:[(v>>2)&1,(v>>1)&1,v&1]};},
+  bodies(st){return {};},
+  draw(cfg,st){const W=VAULT.wires(),[a,b,cc]=st.code;
+    sans('THE VAULT’S LOCK',90,700,22,SUB,1,'left');
+    VAULT.poly(c,W.A,a?VAULT.on:VAULT.off,a?6:4);VAULT.poly(c,W.B,b?VAULT.on:VAULT.off,b?6:4);VAULT.poly(c,W.C,cc?VAULT.on:VAULT.off,cc?6:4);
+    VAULT.poly(c,W.D,INK,3);VAULT.poly(c,W.E,INK,3);VAULT.poly(c,W.F,INK,3);
+    VAULT.andGate(c,380,830,INK);VAULT.andGate(c,600,955,INK);VAULT.notGate(c,INK);
+    sans('AND',425,830,22,INK);sans('AND',645,955,22,INK);sans('NOT',425,1080,18,INK);
+    VAULT.switch_(c,VAULT.sw.A,a,INK);VAULT.switch_(c,VAULT.sw.B,b,INK);VAULT.switch_(c,VAULT.sw.C,cc,INK);
+    for(const [k,p] of Object.entries(VAULT.sw))math(k,p[0]-42,p[1]+12,40,INK,'right');
+    [[a,800],[b,860],[cc,1080]].forEach(([v,y])=>sans(String(v),236,y-20,22,v?'#B7791F':SUB));
+    math('D',510,818,36,INK,'center');math('E',512,1068,36,INK,'center');math('F',735,940,36,INK,'center');
+    VAULT.door(c,null,INK,0);sans('VAULT',840,1050,24,INK);
+    sans('F = ?',840,1118,30,'#7A4FD0');VEC.length=0;}
+};
+
 // ---------------------------------------------------------------- timeline and frame
 let CFG=null,TL=null;
 function setupTL(cfg){const cyc=cfg.cycle||4.2,n=cfg.cycles||3,D=cfg.duration||cyc*n,ev=[];

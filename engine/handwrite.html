@@ -140,7 +140,7 @@ function frame(t){
     if(B.layer!=='fig'&&CFG.text_bold){const b=CFG.text_bold;c.drawImage(B.img,b,0,W,H);c.drawImage(B.img,0,b*0.6,W,H);}   // a touch heavier strokes (phone)
     c.restore();c.globalAlpha=1;
     if(!pen&&t<B.t1+0.05){const nx=B.items.find(it=>it.t0>t);if(nx)pen={x:nx.x,y:nx.y+nx.h*0.7};}});
-  if(CFG.live&&LIVE){const fa=figAlpha(t);if(fa>0){c.save();c.globalAlpha=fa;({proj:liveProj,forces:liveForces,accel:liveAccel,kick:liveKick,car:liveCar,race:liveRace}[LIVE.geom.kind]||liveRC)(t);c.restore();}}
+  if(CFG.live&&LIVE){const fa=figAlpha(t);if(fa>0){c.save();c.globalAlpha=fa;({proj:liveProj,forces:liveForces,accel:liveAccel,kick:liveKick,car:liveCar,race:liveRace,logic:liveLogic}[LIVE.geom.kind]||liveRC)(t);c.restore();}}
   if(HAND){const P=penAt(t);if(P)handImg(P.x,P.y,t,P.lift);}
   else if(pen){if(CFG.hand)hand(pen.x,pen.y,t);else pencil(pen.x,pen.y,t);}}
 
@@ -371,6 +371,46 @@ function liveRace(t){const G=LIVE.geom;let q=null,u=0;
   c.font='700 24px P';c.fillStyle='#16181D';c.fillText('t = '+tt.toFixed(2)+' s',R[0]+R[2]/2,R[1]+24);
   c.font='700 22px P';c.fillStyle=cols[0];c.fillText((0.5*G.a[0]*tt*tt).toFixed(1)+' m',R[0]+R[2]*0.27,R[1]+60);c.fillStyle=cols[1];c.fillText((0.5*G.a[1]*tt*tt).toFixed(1)+' m',R[0]+R[2]*0.73,R[1]+60);
   c.restore();}
+
+// cfg.live kind 'logic' (Explainer 16): the switches, the coloured wires and the vault door over the TeX circuit.
+// cue {after, delay, dur, code:[A,B,C], tag}: the inputs switch to the code, then D/E, then F light up in turn
+// (orange = 1, grey = 0) and the door's lamp turns green (the wheel spins) or red. Before the first cue: code 000.
+const VAULTL={on:'#E8A33D',off:'#A3AAB2',dark:'#16181D',
+  sw:{A:[160,800],B:[160,860],C:[160,1080]},
+  wires(){return {A:[[210,800],[380,800]],B:[[210,860],[380,860]],C:[[210,1080],[400,1080]],D:[[480,830],[540,830],[540,925],[600,925]],E:[[488,1080],[540,1080],[540,985],[600,985]],F:[[700,955],[770,955]]};},
+  poly(c,pts,col,w){c.save();c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.restore();},
+  andGate(c,x,yc,ink){c.save();c.fillStyle='#FFFFFF';c.strokeStyle=ink;c.lineWidth=3.2;c.beginPath();c.moveTo(x,yc-55);c.lineTo(x+45,yc-55);c.arc(x+45,yc,55,-Math.PI/2,Math.PI/2);c.lineTo(x,yc+55);c.closePath();c.fill();c.stroke();c.restore();},
+  notGate(c,ink){c.save();c.fillStyle='#FFFFFF';c.strokeStyle=ink;c.lineWidth=3.2;c.beginPath();c.moveTo(400,1035);c.lineTo(400,1125);c.lineTo(468,1080);c.closePath();c.fill();c.stroke();c.beginPath();c.arc(478,1080,9,0,7);c.fill();c.stroke();c.restore();},
+  switch_(c,p,v,ink,lab){const [x,y]=p;c.save();c.fillStyle='#EEF0F2';c.strokeStyle=ink;c.lineWidth=2.6;c.beginPath();c.roundRect(x-34,y-17,84,34,17);c.fill();c.stroke();
+    const kx=v==null?x+8:(v?x+33:x-17);c.fillStyle=v?VAULTL.on:'#FFFFFF';c.beginPath();c.arc(kx,y,13,0,7);c.fill();c.stroke();c.restore();},
+  door(c,state,ink,spin){const [x,y,r]=[840,955,70];c.save();const g=c.createRadialGradient(x-20,y-24,8,x,y,r);g.addColorStop(0,'#E9ECEF');g.addColorStop(1,'#8C949D');
+    c.fillStyle=g;c.strokeStyle=ink;c.lineWidth=3.2;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
+    c.fillStyle='#5B636C';for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.arc(x+(r-12)*Math.cos(a),y+(r-12)*Math.sin(a),4,0,7);c.fill();}
+    c.strokeStyle=ink;c.lineWidth=4;for(let i=0;i<3;i++){const a=spin+i*Math.PI/3;c.beginPath();c.moveTo(x-26*Math.cos(a),y-26*Math.sin(a));c.lineTo(x+26*Math.cos(a),y+26*Math.sin(a));c.stroke();}
+    c.beginPath();c.arc(x,y,26,0,7);c.stroke();c.fillStyle=ink;c.beginPath();c.arc(x,y,6,0,7);c.fill();
+    const lc=state==null?'#C9CED4':state?'#2FA65A':'#C0392B';c.fillStyle=lc;c.strokeStyle=ink;c.lineWidth=2.4;c.beginPath();c.arc(x,y-r-26,13,0,7);c.fill();c.stroke();c.restore();}
+};
+
+function liveLogic(t){const G=LIVE.geom;let q=null,u=0,t1=0;
+  for(const Q of LIVE.cues){const B=BLOCKS[Q.after-1];if(!B)continue;const t0=B.t1+(Q.delay??0.1);if(t<t0)break;q=Q;u=sm(t0,t0+Q.dur,t);t1=t0+Q.dur;}
+  const code=q?q.code:[0,0,0],[a,b,cc]=code,D=a&b,E=1-cc,F=D&E,W=VAULTL.wires(),k=q?u:0;
+  c.save();c.translate(0,-G.DY);
+  const lvl=(v)=>v?VAULTL.on:VAULTL.off,wid=v=>v?6:4;
+  VAULTL.poly(c,W.A,lvl(a),wid(a));VAULTL.poly(c,W.B,lvl(b),wid(b));VAULTL.poly(c,W.C,lvl(cc),wid(cc));
+  if(q&&k>0.3){VAULTL.poly(c,W.D,lvl(D),wid(D));VAULTL.poly(c,W.E,lvl(E),wid(E));}
+  if(q&&k>0.6)VAULTL.poly(c,W.F,lvl(F),wid(F));
+  VAULTL.andGate(c,380,830,'#16181D');VAULTL.andGate(c,600,955,'#16181D');VAULTL.notGate(c,'#16181D');
+  c.font='700 22px P';c.fillStyle='#16181D';c.textAlign='center';c.textBaseline='middle';c.fillText('AND',425,830);c.fillText('AND',645,955);c.font='700 18px P';c.fillText('NOT',425,1080);
+  VAULTL.switch_(c,VAULTL.sw.A,a,'#16181D');VAULTL.switch_(c,VAULTL.sw.B,b,'#16181D');VAULTL.switch_(c,VAULTL.sw.C,cc,'#16181D');
+  const tag=(s,x,y,v)=>{c.font='700 24px P';c.fillStyle=v?'#B7791F':'#5B636C';c.fillText(s,x,y);};
+  tag(String(a),236,780,a);tag(String(b),236,840,b);tag(String(cc),236,1060,cc);
+  if(q&&k>0.3){tag(String(D),560,875,D);tag(String(E),562,1035,E);}
+  if(q&&k>0.6)tag(String(F),745,985,F);
+  const open=q&&k>0.8?F:null;VAULTL.door(c,open,'#16181D',open?(k-0.8)*12:0);
+  c.restore();
+  if(q&&u>=1&&q.tag){const al=sm(t1,t1+0.35,t);c.save();c.globalAlpha=al;c.font='700 30px P, DJ';c.textAlign='center';c.textBaseline='middle';
+    c.fillStyle=F?'#16845B':'#C0392B';c.fillText(F?'OPEN ✓':'LOCKED',G.tag[0],G.tag[1]-DYF(G));c.restore();}}
+function DYF(G){return G.DY;}
 
 let SEGS=[];
 function buildSegs(){SEGS=[];for(const B of BLOCKS){if(B.instant||!B.items)continue;for(const it of B.items){
