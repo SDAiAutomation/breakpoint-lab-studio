@@ -6,14 +6,18 @@
 \newcommand{\FIG}{\begin{scope}[shift={(0.10,20.35)},x=0.0085cm,y=-0.0085cm,every node/.style={font=\Large}]}
 \definecolor{grass}{HTML}{6FAE58}\definecolor{grassl}{HTML}{78B762}\definecolor{netc}{HTML}{F4F4F0}\definecolor{beam}{HTML}{D2453A}
 \newcommand{\FIGBASE}{%
-  \node[anchor=west,sub,font=\pop\fontsize{6.5}{6.5}\selectfont] at (90.0,700) {SIDE VIEW (true scale)};
-  \fill[grass] (90.0,880.0) rectangle (990.0,892.0); \draw[line width=1pt] (90.0,880.0) -- (990.0,880.0);
-  \draw[white,line width=1.2pt] (160.0,880.0) -- (160.0,892.0); \node[sub,font=\pop\fontsize{6}{6}\selectfont] at (160.0,910.0) {box edge};
-  \draw[sub,line width=0.6pt,dash pattern=on 5 off 6] (160.0,867.0) -- (310.0,867.0);
-  \draw[line width=0.8pt] (244.0,867.0) arc[start angle=0,end angle=-22.00,radius=84];
-  \node[anchor=west] at (252.0,853.0) {$\alpha$};
-  \draw[F,acc] (160.0,867.0) -- (299.1,810.8); \node[acc,anchor=west] at (305.1,800.8) {$v_0$};
-  \draw[sub,line width=0.6pt,dash pattern=on 6 off 6] (90.0,892.0) -- (207.0,960.0) (990.0,892.0) -- (612.0,960.0);
+  \node[anchor=west,sub,font=\pop\fontsize{6.5}{6.5}\selectfont] at (90.0,676) {SIDE VIEW (true scale) $\cdot$ distances from the kick};
+  \fill[grass] (90.0,840.0) rectangle (990.0,852.0); \draw[line width=1pt] (90.0,840.0) -- (990.0,840.0);
+  \draw[line width=0.9pt] (160.0,852.0) -- (160.0,862.0); \node[font=\pop\fontsize{6.5}{6.5}\selectfont] at (160.0,878.0) {0};
+  \draw[line width=0.9pt] (360.0,852.0) -- (360.0,862.0); \node[font=\pop\fontsize{6.5}{6.5}\selectfont] at (360.0,878.0) {10 m};
+  \draw[line width=0.9pt] (560.0,852.0) -- (560.0,862.0); \node[font=\pop\fontsize{6.5}{6.5}\selectfont] at (560.0,878.0) {20 m};
+  \draw[line width=0.9pt] (760.0,852.0) -- (760.0,862.0); \node[font=\pop\fontsize{6.5}{6.5}\selectfont] at (760.0,878.0) {30 m};
+  \draw[line width=0.9pt] (960.0,852.0) -- (960.0,862.0); \node[font=\pop\fontsize{6.5}{6.5}\selectfont] at (960.0,878.0) {40 m};
+  \draw[sub,line width=0.6pt,dash pattern=on 5 off 6] (160.0,827.0) -- (310.0,827.0);
+  \draw[line width=0.8pt] (244.0,827.0) arc[start angle=0,end angle=-22.00,radius=84];
+  \node[anchor=west] at (252.0,813.0) {$\alpha$};
+  \draw[F,acc] (160.0,827.0) -- (299.1,770.8); \node[acc,anchor=west] at (305.1,760.8) {$v_0$};
+  \draw[sub,line width=0.6pt,dash pattern=on 6 off 6] (90.0,852.0) -- (207.0,960.0) (990.0,852.0) -- (612.0,960.0);
   \fill[grassl] (90.0,960.0) rectangle (171.0,1365.0);
   \fill[grass] (171.0,960.0) rectangle (252.0,1365.0);
   \fill[grassl] (252.0,960.0) rectangle (333.0,1365.0);
@@ -32,13 +36,12 @@
   \draw[fill=netc,line width=0.8pt] (72.0,1129.6) rectangle (90.0,1195.4);
   \draw[fill=netc,line width=0.8pt] (900.0,1129.6) rectangle (918.0,1195.4);
   \node[font=\pop\fontsize{6}{6}\selectfont] at (909.0,1113.6) {goal};
-  \node[anchor=east,sub,font=\pop\fontsize{6.5}{6.5}\selectfont] at (900.0,942.0) {PITCH FROM ABOVE};
   \draw[line width=1pt,{Latex[length=5pt]}-{Latex[length=5pt]}] (238.5,1081.5) -- (898.0,1081.5); \draw[line width=0.9pt] (238.5,1069.5) -- (238.5,1093.5);
   \node[fill=white,rounded corners=3pt,inner sep=3pt,font=\pop\fontsize{8.5}{8.5}\selectfont] at (569.2,1081.5) {goal: 73.5 m};
   \draw[fill=beam,line width=0.7pt] (238.5,1162.5) circle (9); \node[fill=white,rounded corners=2pt,inner sep=2pt,font=\pop\fontsize{7}{7}\selectfont] at (238.5,1195.5) {kick};
   \draw[white,line width=0.8pt,dash pattern=on 8 off 8,-{Latex[length=4pt]}] (252.5,1162.5) -- (398.5,1162.5);
 }
-\newcommand{\FIGASK}{\node[acc,font=\pop\fontsize{8}{8}\selectfont] at (630.0,910.0) {d = ?};}
+\newcommand{\FIGASK}{\draw[acc,line width=0.9pt] (160.0,900.0) -- (160.0,920.0); \draw[acc,line width=1pt,-{Latex[length=5pt]}] (160.0,910.0) -- (280.0,910.0); \node[acc,anchor=west,font=\pop\fontsize{8.5}{8.5}\selectfont] at (288.0,910.0) {d = ?};}
 \begin{document}
 % 1: title
 \begin{tikzpicture}\page
@@ -94,7 +97,7 @@
 \end{tikzpicture}
 % 11: the result on the figure (replaces page 3)
 \begin{tikzpicture}\page\FIG
-  \node[acc,fill=white,rounded corners=3pt,inner sep=3pt,font=\LARGE] at (630.0,914.0) {$d \approx 37$ m};
+  \draw[acc,line width=0.9pt] (160.0,904.0) -- (160.0,928.0) (909.2,904.0) -- (909.2,928.0); \draw[acc,line width=1.1pt,{Latex[length=5pt]}-{Latex[length=5pt]}] (160.0,916.0) -- (909.2,916.0);\node[fill=white,text=acc,rounded corners=2pt,inner sep=1pt,font=\large] at (594.6,916.0) {$d \approx 37$ m};\draw[err,line width=1.3pt] (901.2,832.0) -- (917.2,848.0) (901.2,848.0) -- (917.2,832.0);\draw[acc,line width=1.1pt,{Latex[length=5pt]}-{Latex[length=5pt]}] (238.5,1224.5) -- (575.6,1224.5); \draw[acc,line width=0.9pt] (575.6,1152.5) -- (575.6,1234.5);\node[fill=white,rounded corners=3pt,inner sep=3pt,text=acc,font=\pop\fontsize{8.5}{8.5}\selectfont] at (407.1,1224.5) {37 m};\draw[err,line width=1.3pt] (567.6,1154.5) -- (583.6,1170.5) (567.6,1170.5) -- (583.6,1154.5);
 \end{scope}\end{tikzpicture}
 % 12: the bet's answer
 \begin{tikzpicture}\page

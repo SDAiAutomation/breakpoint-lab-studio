@@ -8,17 +8,19 @@ import json, math, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 K, DY, SX = 0.85, 115, 10
 v0, al, g, dK = 23.0, math.radians(22), 9.81, 16.5
-S, d0, yg, X0, ts, TX, TY0, TW = 20, 13, 880, 90, 9, 90, 960, 45
+S, d0, yg, X0, ts, TX, TY0, TW = 20, 13, 840, 90, 9, 90, 960, 45
 Ps = lambda d, h: (X0 + S * (d - d0), yg - S * h)
 Pt = lambda d: (TX + ts * d, TY0 + ts * TW / 2)
 T = 2 * v0 * math.sin(al) / g; D = v0 * v0 * math.sin(2 * al) / g
 W, H = 90 * ts, TW * ts; cy = TY0 + H / 2
 L = []
 g0, g1 = Ps(d0, 0), Ps(d0 + 45, 0)
-L.append(r"\node[anchor=west,sub,font=\pop\fontsize{6.5}{6.5}\selectfont] at (%.1f,700) {SIDE VIEW (true scale)};" % g0[0])
+L.append(r"\node[anchor=west,sub,font=\pop\fontsize{6.5}{6.5}\selectfont] at (%.1f,676) {SIDE VIEW (true scale) $\cdot$ distances from the kick};" % g0[0])
 L.append(r"\fill[grass] (%.1f,%.1f) rectangle (%.1f,%.1f); \draw[line width=1pt] (%.1f,%.1f) -- (%.1f,%.1f);" % (g0[0], yg, g1[0], yg + 12, g0[0], yg, g1[0], yg))
 Kx = Ps(dK, 0)[0]
-L.append(r"\draw[white,line width=1.2pt] (%.1f,%.1f) -- (%.1f,%.1f); \node[sub,font=\pop\fontsize{6}{6}\selectfont] at (%.1f,%.1f) {box edge};" % (Kx, yg, Kx, yg + 12, Kx, yg + 30))
+for rr in (0, 10, 20, 30, 40):
+    xx = Ps(dK + rr, 0)[0]
+    L.append(r"\draw[line width=0.9pt] (%.1f,%.1f) -- (%.1f,%.1f); \node[font=\pop\fontsize{6.5}{6.5}\selectfont] at (%.1f,%.1f) {%s};" % (xx, yg + 12, xx, yg + 22, xx, yg + 38, ("%d m" % rr) if rr else "0"))
 bx, by = Kx, yg - 13
 L.append(r"\draw[sub,line width=0.6pt,dash pattern=on 5 off 6] (%.1f,%.1f) -- (%.1f,%.1f);" % (bx, by, bx + 150, by))
 L.append(r"\draw[line width=0.8pt] (%.1f,%.1f) arc[start angle=0,end angle=%.2f,radius=84];" % (bx + 84, by, -22.0))
@@ -38,19 +40,24 @@ gw = 7.32 * ts
 for gx in [TX - 18, TX + W]:
     L.append(r"\draw[fill=netc,line width=0.8pt] (%.1f,%.1f) rectangle (%.1f,%.1f);" % (gx, cy - gw / 2, gx + 18, cy + gw / 2))
 L.append(r"\node[font=\pop\fontsize{6}{6}\selectfont] at (%.1f,%.1f) {goal};" % (TX + W + 9, cy - gw / 2 - 16))
-L.append(r"\node[anchor=east,sub,font=\pop\fontsize{6.5}{6.5}\selectfont] at (%.1f,%.1f) {PITCH FROM ABOVE};" % (TX + W, TY0 - 18))
 Kt = Pt(dK)[0]; E = TX + W; yd = TY0 + H * 0.30
 L.append(r"\draw[line width=1pt,{Latex[length=5pt]}-{Latex[length=5pt]}] (%.1f,%.1f) -- (%.1f,%.1f); \draw[line width=0.9pt] (%.1f,%.1f) -- (%.1f,%.1f);" % (Kt, yd, E - 2, yd, Kt, yd - 12, Kt, yd + 12))
 L.append(r"\node[fill=white,rounded corners=3pt,inner sep=3pt,font=\pop\fontsize{8.5}{8.5}\selectfont] at (%.1f,%.1f) {goal: 73.5 m};" % ((Kt + E) / 2, yd))
 L.append(r"\draw[fill=beam,line width=0.7pt] (%.1f,%.1f) circle (9); \node[fill=white,rounded corners=2pt,inner sep=2pt,font=\pop\fontsize{7}{7}\selectfont] at (%.1f,%.1f) {kick};" % (Kt, cy, Kt, cy + 33))
 L.append(r"\draw[white,line width=0.8pt,dash pattern=on 8 off 8,-{Latex[length=4pt]}] (%.1f,%.1f) -- (%.1f,%.1f);" % (Kt + 14, cy, Kt + 160, cy))
-FIG = "\\newcommand{\\FIGBASE}{%\n  " + "\n  ".join(L) + "\n}\n\\newcommand{\\FIGASK}{\\node[acc,font=\\pop\\fontsize{8}{8}\\selectfont] at (%.1f,%.1f) {d = ?};}" % (Ps(40, 0)[0], yg + 30)
-RES = r"\node[acc,fill=white,rounded corners=3pt,inner sep=3pt,font=\LARGE] at (%.1f,%.1f) {$d \approx 37$ m};" % (Ps(40, 0)[0], yg + 34)
+FIG = "\\newcommand{\\FIGBASE}{%\n  " + "\n  ".join(L) + "\n}\n\\newcommand{\\FIGASK}{\\draw[acc,line width=0.9pt] (%.1f,%.1f) -- (%.1f,%.1f); \\draw[acc,line width=1pt,-{Latex[length=5pt]}] (%.1f,%.1f) -- (%.1f,%.1f); \\node[acc,anchor=west,font=\\pop\\fontsize{8.5}{8.5}\\selectfont] at (%.1f,%.1f) {d = ?};}" % (Kx, yg + 60, Kx, yg + 80, Kx, yg + 70, Kx + 120, yg + 70, Kx + 128, yg + 70)
+xl = Ps(dK + D, 0)[0]; xlt = Pt(dK + D)[0]; ydm = cy + 62
+RES = (r"\draw[acc,line width=0.9pt] (%.1f,%.1f) -- (%.1f,%.1f) (%.1f,%.1f) -- (%.1f,%.1f); \draw[acc,line width=1.1pt,{Latex[length=5pt]}-{Latex[length=5pt]}] (%.1f,%.1f) -- (%.1f,%.1f);" % (Kx, yg + 64, Kx, yg + 88, xl, yg + 64, xl, yg + 88, Kx, yg + 76, xl, yg + 76)
+       + r"\node[fill=white,text=acc,rounded corners=2pt,inner sep=1pt,font=\large] at (%.1f,%.1f) {$d \approx 37$ m};" % ((Kx + xl) / 2 + 60, yg + 76)
+       + r"\draw[err,line width=1.3pt] (%.1f,%.1f) -- (%.1f,%.1f) (%.1f,%.1f) -- (%.1f,%.1f);" % (xl - 8, yg - 8, xl + 8, yg + 8, xl - 8, yg + 8, xl + 8, yg - 8)
+       + r"\draw[acc,line width=1.1pt,{Latex[length=5pt]}-{Latex[length=5pt]}] (%.1f,%.1f) -- (%.1f,%.1f); \draw[acc,line width=0.9pt] (%.1f,%.1f) -- (%.1f,%.1f);" % (Kt, ydm, xlt, ydm, xlt, cy - 10, xlt, ydm + 10)
+       + r"\node[fill=white,rounded corners=3pt,inner sep=3pt,text=acc,font=\pop\fontsize{8.5}{8.5}\selectfont] at (%.1f,%.1f) {37 m};" % ((Kt + xlt) / 2, ydm)
+       + r"\draw[err,line width=1.3pt] (%.1f,%.1f) -- (%.1f,%.1f) (%.1f,%.1f) -- (%.1f,%.1f);" % (xlt - 8, cy - 8, xlt + 8, cy + 8, xlt - 8, cy + 8, xlt + 8, cy - 8))
 Tr = lambda x, y: [round(K * x + SX, 1), round(K * y - DY, 1)]
 MARKS = {k: [K * q[0] + SX, K * q[1] - DY, K * q[2], K * q[3], q[4]] for k, q in {
-    "v0": [bx - 10, ey - 30, 200, 80, "#6B3FC4"], "d": [Ps(40, 0)[0] - 110, yg + 8, 220, 50, "#6B3FC4"], "goal": [Kt, yd - 26, E - Kt, 52, "#2A62A8"]}.items()}
+    "v0": [bx - 10, ey - 30, 200, 80, "#6B3FC4"], "d": [Kx - 10, yg + 50, Ps(dK + D, 0)[0] - Kx + 20, 44, "#6B3FC4"], "goal": [Kt, yd - 26, E - Kt, 52, "#2A62A8"]}.items()}
 LIVE = {"kind": "kick", "K": K, "SX": SX, "DY": DY, "v0": v0, "al": al, "g": g, "dK": dK, "S": S, "d0": d0, "yg": yg, "X0": X0, "ts": ts, "TX": TX, "cy": cy,
-        "r": 11, "readout": [450, 896, 316, 132], "tag": [560, 492], "real": 56.0, "goal": 73.5}
+        "r": 11, "readout": [522, 940, 262, 114], "tag": [560, 492], "real": 56.0, "goal": 73.5}
 OUTD = os.path.join(HERE, "..", "..", "assets", "sheets", "explainer_13"); os.makedirs(OUTD, exist_ok=True)
 json.dump(MARKS, open(os.path.join(OUTD, "marks.json"), "w"), indent=1); json.dump(LIVE, open(os.path.join(OUTD, "live.json"), "w"), indent=1)
 BOX = r"draw=%s,line width=1.4pt,rounded corners=6pt,inner sep=6pt"
