@@ -4,7 +4,7 @@
  "system": "car",
  "series": "BREAKPOINT LAB · EXPLAINER 14",
  "handle": "@BreakpointLabTV",
- "kicker": "EXAM TRAP · CAR SUSPENSION",
+ "kicker": "EXAM TRAP · OSCILLATIONS · CAR SUSPENSION",
  "question": [
   "What is the mass of the car?"
  ],
@@ -90,7 +90,7 @@
  "sources_detail": "Bac S 2006 Asie, Exercice II (1. La suspension : les amortisseurs) and its official correction (labolycee.org): car modelled by a mass m on a vertical spring k = 6.0e5 N/m; curve y(t) of car A2 after a bump (pseudo-periodic), 2T = 6.5 cm on the graph = 0.65 s, T = 0.325 s ~ T0; m = k T0^2/(4 pi^2) = 6.0e5 x 0.325^2/(4 pi^2) = 1.6e3 kg (correction). Curve drawn as y = 10 e^(-t/0.32) cos(2 pi t/0.325) cm (fits the exam's curve 2: 10 cm at t = 0, -6 cm at T/2, +3.6 cm at T). Traps: 2T used as T -> 6.4e3 kg; T not squared -> 4.9e3 kg. Check: 2x the mass -> T x sqrt(2) = 0.46 s; same damper -> decay time 2m/eta doubles.",
  "description": [
   "Real exam exercise (Bac S 2006, France, Asia): a car's suspension is modelled by a mass m on a spring k = 6.0×10⁵ N/m. After a speed bump the car bounces; on the graph, two periods last 0.65 s. What is the mass of the car?",
-  "The natural period of a mass–spring oscillator is T₀ = 2π√(m/k), so m = kT₀²/(4π²). With T = 0.325 s (half of 0.65 s): m = 6.0×10⁵ × 0.325² / (4π²) ≈ 1.6×10³ kg (answer B). Traps: taking 0.65 s as the period gives 6.4 t, forgetting the square gives 4.9 t. Bonus: a car twice as heavy bounces with a period √2 times longer, not twice."
+  "Forces on the body: weight P, spring force F, damper friction f. Newton's 2nd law, with y measured from equilibrium (the weight cancels the spring's preload): m·y'' = −k·y − η·y'. With light damping, y'' + (k/m)·y = 0, so T₀ = 2π√(m/k) and m = kT₀²/(4π²). With T = 0.325 s (half of 0.65 s): m = 6.0×10⁵ × 0.325² / (4π²) ≈ 1.6×10³ kg (answer B). Traps: taking 0.65 s as the period gives 6.4 t, forgetting the square gives 4.9 t. Bonus: a car twice as heavy bounces with a period √2 times longer, not twice."
  ],
  "caption": "Exam trap 🚗 A car bounces after a speed bump: from the graph and k = 6.0×10⁵ N/m, how heavy is it? A) 6.4 t B) 1.6 t C) 4.9 t. Bet before the solution 👇",
  "send_line": "Save this for your physics exam 📌"

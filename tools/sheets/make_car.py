@@ -40,7 +40,7 @@ RES = r"\node[acc,fill=white,rounded corners=2pt,inner sep=2pt,font=\Large] at (
 Tr = lambda x, y: [round(K * x + SX, 1), round(K * y - DY, 1)]
 MARKS = {kk: [K * q[0] + SX, K * q[1] - DY, K * q[2], K * q[3], q[4]] for kk, q in {
     "two": [GX0 - 6, Y(-9.8) - 18, X(2 * T) - GX0 + 12, 64, "#C0392B"], "m": [680, MG + 14, 160, 50, "#6B3FC4"]}.items()}
-LIVE = {"kind": "car", "K": K, "SX": SX, "DY": DY, "T": T, "tau": tau, "A": A, "readout": [790, 468, 214, 176], "tag": [792, 676]}
+LIVE = {"kind": "car", "K": K, "SX": SX, "DY": DY, "T": T, "tau": tau, "A": A, "readout": [790, 740, 214, 140], "tag": [474, 786]}
 OUTD = os.path.join(HERE, "..", "..", "assets", "sheets", "explainer_14"); os.makedirs(OUTD, exist_ok=True)
 json.dump(MARKS, open(os.path.join(OUTD, "marks.json"), "w"), indent=1); json.dump(LIVE, open(os.path.join(OUTD, "live.json"), "w"), indent=1)
 BOX = r"draw=%s,line width=1.4pt,rounded corners=6pt,inner sep=6pt"
@@ -50,7 +50,7 @@ TEX = r"""%% Explainer 14 (car suspension, Bac S 2006 Asie Exercise II). GENERAT
 \usepackage{examsheet}
 \newfontfamily\pop[Path=../../engine/fonts/]{Poppins-Bold.ttf}
 \newcommand{\FIG}{\begin{scope}[shift={(0.10,%(SH).2f)},x=0.0085cm,y=-0.0085cm,every node/.style={font=\Large}]}
-\definecolor{roadc}{HTML}{8E969F}\definecolor{tyre}{HTML}{22262C}\definecolor{hub}{HTML}{8E969F}\definecolor{gridc}{HTML}{D9DCE0}\definecolor{curvec}{HTML}{2F6DB5}
+\definecolor{roadc}{HTML}{8E969F}\definecolor{tyre}{HTML}{22262C}\definecolor{hub}{HTML}{8E969F}\definecolor{gridc}{HTML}{D9DCE0}\definecolor{curvec}{HTML}{2F6DB5}\definecolor{bluec}{HTML}{2F6DB5}\definecolor{greenc}{HTML}{237A4B}\definecolor{boxc}{HTML}{E9EDF2}
 %(FIG)s
 \begin{document}
 %% 1: title
@@ -61,25 +61,42 @@ TEX = r"""%% Explainer 14 (car suspension, Bac S 2006 Asie Exercise II). GENERAT
 \begin{tikzpicture}\page\FIG\FIGBASE\end{scope}\end{tikzpicture}
 %% 3: the unknown (replaced by the result)
 \begin{tikzpicture}\page\FIG\FIGASK\end{scope}\end{tikzpicture}
-%% 4: (1) system and model
+%% 4: (1) system and forces
 \begin{tikzpicture}\page
-  \step{1}{System}
-  \WL{7.0}{Car body (mass $m$), Earth frame}
-  \WL{6.15}{Model: mass $m$ on a spring $k$}
+  \step{1}{Forces}
+  \WL{7.0}{System: mass $m$, Earth frame}
+  \WL{6.15}{$\vec P$ weight \ $\vec F$ spring \ $\vec f$ damper}
 \end{tikzpicture}
-%% 5: (2) natural period
+%% 5: the forces on m (stays on the figure)
 \begin{tikzpicture}\page
-  \step{2}{Period}
-  \node[anchor=west,%(BG)s,font=\LARGE] at (0.9,6.35) {$T_0 = 2\pi\sqrt{\dfrac{m}{k}}$};
-  \NL{5.15}{units: $\sqrt{m/k}$ in s \checkmark \ ($k$ in kg/s$^2$)}
+  \draw[line width=1pt,fill=boxc] (8.55,13.3) rectangle (9.35,13.85); \node[font=\Large] at (8.95,13.575) {$m$};
+  \draw[bluec,line width=1.6pt,-{Latex[length=6pt]}] (8.8,13.85) -- (8.8,14.35); \node[bluec,anchor=east,font=\large] at (8.7,14.15) {$\vec F$};
+  \draw[greenc,line width=1.6pt,-{Latex[length=6pt]}] (8.8,13.3) -- (8.8,12.75); \node[greenc,anchor=east,font=\large] at (8.7,12.95) {$\vec P$};
+  \draw[err,line width=1.6pt,-{Latex[length=6pt]}] (9.15,13.3) -- (9.15,12.95); \node[err,anchor=west,font=\large] at (9.25,13.05) {$\vec f$};
+  \node[sub,anchor=north,font=\pop\fontsize{6}{6}\selectfont] at (9.3,12.85) {moving up};
 \end{tikzpicture}
-%% 6: (3) read the graph
+%% 6: (2) Newton's 2nd law
 \begin{tikzpicture}\page
-  \step{3}{Graph}
+  \step{2}{Newton}
+  \WL{7.05}{$m\,\vec a = \vec P + \vec F + \vec f$}
+  \NL{6.3}{$y$ from equilibrium: $\vec P$ cancels preload}
+  \node[anchor=west,%(BG)s,font=\Large] at (0.9,5.4) {$m\,\ddot y = -k\,y - \eta\,\dot y$};
+\end{tikzpicture}
+%% 7: (3) the period
+\begin{tikzpicture}\page
+  \step{3}{Period}
+  \NL{7.1}{light damping ($\eta \approx 0$):}
+  \node[anchor=west,font=\Large] at (0.9,5.95) {$\ddot y + \dfrac{k}{m}\,y = 0$};
+  \node[font=\Large] at (4.75,5.95) {$\Rightarrow$};
+  \node[anchor=west,%(BG)s,font=\Large] at (5.2,5.95) {$T_0 = 2\pi\sqrt{\dfrac{m}{k}}$};
+\end{tikzpicture}
+%% 8: (4) read the graph
+\begin{tikzpicture}\page
+  \step{4}{Graph}
   \WL{7.0}{red arrow: $2T = 0.65$ s}
   \WL{6.15}{$T = 0.325$ s $\approx T_0$}
 \end{tikzpicture}
-%% 7: the common mistake
+%% 9: the common mistake
 \begin{tikzpicture}\page
   \node[font=\pop\fontsize{15}{15}\selectfont,err] at (5.4,7.85) {Common mistake};
   \node[font=\Large,sub] (w) at (5.4,6.95) {$T = 0.65$ s $\Rightarrow$ $m = 6.4$ t};
@@ -89,13 +106,13 @@ TEX = r"""%% Explainer 14 (car suspension, Bac S 2006 Asie Exercise II). GENERAT
 \end{tikzpicture}
 %% 8: (4) solve: isolate m
 \begin{tikzpicture}\page
-  \step{4}{Solve}
+  \step{5}{Solve}
   \node[font=\Large] at (4.7,7.15) {$T_0^{\,2} = 4\pi^2\,\dfrac{m}{k}$};
   \node[%(BG)s,font=\LARGE] at (4.7,5.68) {$m = \dfrac{k\,T_0^{\,2}}{4\pi^2}$};
 \end{tikzpicture}
 %% 9: (4) numbers
 \begin{tikzpicture}\page
-  \step{4}{Solve}
+  \step{5}{Solve}
   \node[font=\Large] at (4.7,6.95) {$m = \dfrac{6.0\times10^{5}\times 0.325^{2}}{4\pi^2}$};
 \end{tikzpicture}
 %% 10: the result
@@ -113,7 +130,7 @@ TEX = r"""%% Explainer 14 (car suspension, Bac S 2006 Asie Exercise II). GENERAT
 \end{tikzpicture}
 %% 13: (5) check
 \begin{tikzpicture}\page
-  \step{5}{Check}
+  \step{6}{Check}
   \WL{7.0}{$1.6$ t: a normal car \checkmark}
   \WL{6.15}{$2\times$ the mass $\Rightarrow$ $T\times\sqrt{2}$, not $\times 2$}
   \NL{5.4}{$\sqrt{2}\times 0.325 = 0.46$ s}
@@ -126,11 +143,11 @@ TEX = r"""%% Explainer 14 (car suspension, Bac S 2006 Asie Exercise II). GENERAT
   \node[font=\LARGE] at (4.7,12.3) {$T_0 = 2\pi\sqrt{\dfrac{m}{k}}$};
   \node[anchor=west,font=\large,sub] at (0.9,11.2) {Mass from a measured period};
   \node[%(BG)s,font=\LARGE] at (4.7,10.15) {$m = \dfrac{k\,T_0^{\,2}}{4\pi^2}$};
-  \node[anchor=west,font=\large,sub] at (0.9,9.1) {Units};
-  \node[font=\Large] at (4.7,8.5) {$k$ in N/m $=$ kg/s$^2$};
+  \node[anchor=west,font=\large,sub] at (0.9,9.1) {Equation of motion};
+  \node[font=\Large] at (4.7,8.45) {$\ddot y + \dfrac{k}{m}\,y = 0$};
   \node[draw=err,line width=1.4pt,rounded corners=8pt,inner sep=7pt,font=\large,err,align=center] at (4.7,7.25) {Trap: read $2T$, divide by 2\\$2\times$ mass $\Rightarrow$ $\sqrt{2}\times$ period};
-  \node[font=\large] at (4.7,6.0) {\textcolor{gold}{1}\,System \ \textcolor{gold}{2}\,Period \ \textcolor{gold}{3}\,Graph};
-  \node[font=\large] at (4.7,5.55) {\textcolor{gold}{4}\,Solve \ \textcolor{gold}{5}\,Check};
+  \node[font=\large] at (4.7,6.0) {\textcolor{gold}{1}\,Forces \ \textcolor{gold}{2}\,Newton \ \textcolor{gold}{3}\,Period};
+  \node[font=\large] at (4.7,5.55) {\textcolor{gold}{4}\,Graph \ \textcolor{gold}{5}\,Solve \ \textcolor{gold}{6}\,Check};
 \end{tikzpicture}
 \end{document}
 """ % dict(FIG=FIG, RES=RES, SH=19.2 + DY / 100, BG=BOX % "gold")
