@@ -8,7 +8,7 @@ import json, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 DY = 300
 W = {"A": [(210, 800), (380, 800)], "B": [(210, 860), (380, 860)], "C": [(210, 1080), (400, 1080)],
-     "D": [(480, 830), (540, 830), (540, 925), (600, 925)], "E": [(488, 1080), (540, 1080), (540, 985), (600, 985)], "F": [(700, 955), (770, 955)]}
+     "D": [(480, 830), (540, 830), (540, 925), (600, 925)], "E": [(488, 1080), (540, 1080), (540, 985), (600, 985)], "F": [(700, 955), (757, 955)]}
 L = [r"\node[anchor=west,sub,font=\pop\fontsize{6.5}{6.5}\selectfont] at (90,700) {THE VAULT'S LOCK};"]
 for k, pts in W.items():
     L.append(r"\draw[line width=1.1pt,line join=round] %s;" % " -- ".join("(%d,%d)" % p for p in pts))
@@ -16,13 +16,13 @@ def and_gate(x, yc):
     return r"\draw[fill=white,line width=1.2pt] (%d,%d) -- (%d,%d) arc[start angle=-90,end angle=90,radius=55] -- (%d,%d) -- cycle; \node[font=\pop\fontsize{6.5}{6.5}\selectfont] at (%d,%d) {AND};" % (x, yc - 55, x + 45, yc - 55, x, yc + 55, x + 45, yc)
 L += [and_gate(380, 830), and_gate(600, 955)]
 L.append(r"\draw[fill=white,line width=1.2pt] (400,1035) -- (400,1125) -- (468,1080) -- cycle; \draw[fill=white,line width=1.2pt] (478,1080) circle (9); \node[font=\pop\fontsize{5.5}{5.5}\selectfont] at (425,1080) {NOT};")
-L.append(r"\node at (510,818) {$D$}; \node at (512,1068) {$E$}; \node at (735,940) {$F$};")
+L.append(r"\node at (510,818) {$D$}; \node at (512,1068) {$E$}; \node at (722,936) {$F$};")
 L += [r"\node[anchor=east,font=\large] at (%d,%d) {$%s$};" % (x - 38, y, k) for k, (x, y) in {"A": (160, 800), "B": (160, 860), "C": (160, 1080)}.items()]
-L.append(r"\node[font=\pop\fontsize{7.5}{7.5}\selectfont] at (840,1050) {VAULT};")
-FIG = "\\newcommand{\\FIGBASE}{%\n  " + "\n  ".join(L) + "\n}\n\\newcommand{\\FIGASK}{\\node[acc,font=\\pop\\fontsize{9}{9}\\selectfont] at (840,1118) {F = ?};}"
-RES = r"\node[acc,font=\pop\fontsize{9}{9}\selectfont,align=center] at (840,1122) {F = 1: OPEN};"
+L.append(r"\node[font=\pop\fontsize{7.5}{7.5}\selectfont] at (835,1070) {VAULT};")
+FIG = "\\newcommand{\\FIGBASE}{%\n  " + "\n  ".join(L) + "\n}\n\\newcommand{\\FIGASK}{\\node[acc,font=\\pop\\fontsize{9}{9}\\selectfont] at (835,1118) {F = ?};}"
+RES = r"\node[acc,font=\pop\fontsize{9}{9}\selectfont,align=center] at (835,1122) {F = 1: OPEN};"
 MARKS = {k: [q[0], q[1] - DY, q[2], q[3], q[4]] for k, q in {
-    "gates": [370, 760, 345, 380, "#2A62A8"], "C": [100, 1050, 320, 60, "#C0392B"], "door": [760, 850, 160, 300, "#6B3FC4"]}.items()}
+    "gates": [370, 760, 345, 380, "#2A62A8"], "C": [100, 1050, 320, 60, "#C0392B"], "door": [740, 830, 190, 310, "#6B3FC4"]}.items()}
 LIVE = {"kind": "logic", "DY": DY, "tag": [600, 1150]}
 OUTD = os.path.join(HERE, "..", "..", "assets", "sheets", "explainer_16"); os.makedirs(OUTD, exist_ok=True)
 json.dump(MARKS, open(os.path.join(OUTD, "marks.json"), "w"), indent=1); json.dump(LIVE, open(os.path.join(OUTD, "live.json"), "w"), indent=1)

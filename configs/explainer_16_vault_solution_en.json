@@ -114,7 +114,7 @@
    "gap": 0.002,
    "layer": "text",
    "clear": true,
-   "hold": 3.0,
+   "hold": 3.2,
    "highlight": [
     "C"
    ]
@@ -144,7 +144,7 @@
    "gap": 0.002,
    "layer": "text",
    "instant": true,
-   "hold": 3.0,
+   "hold": 3.2,
    "step": 4,
    "chime": 2
   },
@@ -177,7 +177,7 @@
    {
     "after": 7,
     "delay": 0.1,
-    "dur": 2.0,
+    "dur": 2.6,
     "code": [
      1,
      1,
@@ -188,7 +188,7 @@
    {
     "after": 10,
     "delay": 0.1,
-    "dur": 2.0,
+    "dur": 2.6,
     "code": [
      1,
      1,
