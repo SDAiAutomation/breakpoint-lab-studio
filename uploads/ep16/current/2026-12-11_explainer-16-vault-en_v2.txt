@@ -1,0 +1,20 @@
+Exam trap 🏦 A bank vault is locked by logic gates. Which code opens it? A) 1 1 1 B) 1 1 0 C) 0 0 1. Bet before the solution 👇
+
+THE EXPERIMENT
+Real exam question (Cambridge IGCSE Physics, digital electronics): the strongroom of a bank is controlled by logic gates. Switches A and B go into an AND gate (output D), switch C into a NOT gate (output E), and D and E into a second AND gate (output F). The door opens only when F = 1. Which code A B C opens it: 1 1 1, 1 1 0 or 0 0 1?
+
+F = D·E = A·B·C̄. Working back from F = 1: D = 1 and E = 1, so A = 1, B = 1 and C = 0. The code is 1 1 0 (answer B). The trap is 1 1 1: the NOT gate turns C = 1 into E = 0, so F = 0 and the vault stays locked. Final card: AND, OR, NOT, NAND, NOR and XOR with their symbols, outputs and rules.
+
+SOURCES
+- Cambridge IGCSE Physics (0625), digital electronics: 'the strongroom of a bank' (logic gates question and mark scheme)
+- Cambridge IGCSE Physics 0625 topic question 'Digital Electronics 1', Q2(b) (PhysicsAndMathsTutor compilation, question paper + mark scheme): Fig. 11.3, A and B into an AND gate (output D), C into a NOT gate (output E), D and E into an AND gate (output F); the strongroom door opens only when F = 1. Mark scheme: A = 1, B = 1, C = 0, D = 1, E = 1, F = 1. Traps: 1 1 1 (E = 0, F = 0), 0 0 1.
+
+========================================
+PINNED COMMENT (post it, then pin it)
+Next test is your call 👇 Most liked comment = next experiment. Follow so you don't miss it!
+
+========================================
+INSTAGRAM (post the _youtube-short.mp4, 19:00-21:00 Brussels time)
+Exam trap 🏦 A bank vault is locked by logic gates. Which code opens it?
+Save this for your exam 📌
+3D animation of a published test.
