@@ -63,9 +63,9 @@
 % 6: (3) equations of motion
 \begin{tikzpicture}\page
   \step{3}{Equations}
-  \node[anchor=west,font=\large] at (0.9,7.1) {$v_x = v_0\cos\alpha \qquad v_y = -g\,t + v_0\sin\alpha$};
-  \node[anchor=west,draw=gold,line width=1.4pt,rounded corners=6pt,inner sep=6pt,font=\Large] at (0.9,6.25) {$x = v_0\cos\alpha\; t$};
-  \node[anchor=west,draw=gold,line width=1.4pt,rounded corners=6pt,inner sep=6pt,font=\Large] at (0.9,5.35) {$y = -\tfrac12\,g\,t^2 + v_0\sin\alpha\; t$};
+  \node[anchor=west,font=\large] at (0.9,7.3) {$v_x = v_0\cos\alpha \qquad v_y = -g\,t + v_0\sin\alpha$};
+  \node[anchor=west,draw=gold,line width=1.4pt,rounded corners=6pt,inner sep=6pt,font=\Large] at (0.9,6.42) {$x = v_0\cos\alpha\; t$};
+  \node[anchor=west,draw=gold,line width=1.4pt,rounded corners=6pt,inner sep=6pt,font=\Large] at (0.9,5.3) {$y = -\frac{1}{2}g\,t^2 + v_0\sin\alpha\; t$};
 \end{tikzpicture}
 % 7: the common mistake
 \begin{tikzpicture}\page
@@ -78,19 +78,18 @@
 % 8: (4) solve: flight time
 \begin{tikzpicture}\page
   \step{4}{Solve}
-  \NL{7.05}{it lands when $y = 0$:}
-  \WL{6.4}{$t\left(-\tfrac12\,g\,t + v_0\sin\alpha\right) = 0$}
-  \node[anchor=west,draw=gold,line width=1.4pt,rounded corners=6pt,inner sep=6pt,font=\Large] at (0.9,5.62) {$t = \dfrac{2\,v_0\sin\alpha}{g}$};
+  \WL{7.0}{$y = 0$: \ $t\left(-\tfrac12\,g\,t + v_0\sin\alpha\right) = 0$}
+  \node[anchor=west,draw=gold,line width=1.4pt,rounded corners=6pt,inner sep=6pt,font=\Large] at (0.9,5.7) {$t = \dfrac{2\,v_0\sin\alpha}{g}$};
 \end{tikzpicture}
 % 9: (4) solve: distance
 \begin{tikzpicture}\page
   \step{4}{Solve}
-  \WL{7.0}{$t = \dfrac{2\times 23\times\sin 22^\circ}{9.81} = 1.76$ s}
-  \WL{6.0}{$d = 23 \times \cos 22^\circ \times 1.76$}
+  \node[anchor=west,font=\Large] at (0.9,6.95) {$t = \dfrac{2\times 23\times\sin 22^\circ}{9.81} = 1.76$ s};
+  \WL{6.05}{$d = 23 \times \cos 22^\circ \times 1.76$}
 \end{tikzpicture}
 % 10: the result
 \begin{tikzpicture}\page
-  \node[anchor=west,font=\LARGE] (ph) at (0.9,5.25) {$d \approx$};
+  \node[anchor=west,font=\LARGE] (ph) at (0.9,5.22) {$d \approx$};
   \node[anchor=west,draw=ink,line width=1.4pt,rounded corners=5pt,inner sep=5pt,font=\LARGE] at (ph.east) {$37$ m};
 \end{tikzpicture}
 % 11: the result on the figure (replaces page 3)
@@ -112,15 +111,15 @@
 \begin{tikzpicture}\page
   \node[font=\pop\fontsize{16}{16}\selectfont] at (5.4,14.95) {Remember this};
   \node[font=\pop\fontsize{12}{12}\selectfont,gold] at (5.4,14.25) {Exam sheet \#13 \ $\cdot$ \ Projectile};
-  \node[anchor=west,font=\large,sub] at (0.9,13.20) {Equations of motion};
-  \node[font=\LARGE] at (4.7,12.45) {$x = v_0\cos\alpha\; t$};
-  \node[font=\LARGE] at (4.7,11.55) {$y = -\tfrac12\,g\,t^2 + v_0\sin\alpha\; t$};
-  \node[anchor=west,font=\large,sub] at (0.9,10.60) {Flight time (back to the ground)};
-  \node[font=\LARGE] at (4.7,9.75) {$t = \dfrac{2\,v_0\sin\alpha}{g}$};
-  \node[anchor=west,font=\large,sub] at (0.9,8.80) {Range};
+  \node[anchor=west,font=\large,sub] at (0.9,13.3) {Equations of motion};
+  \node[font=\LARGE] at (4.7,12.6) {$x = v_0\cos\alpha\; t$};
+  \node[font=\LARGE] at (4.7,11.75) {$y = -\tfrac12\,g\,t^2 + v_0\sin\alpha\; t$};
+  \node[anchor=west,font=\large,sub] at (0.9,10.85) {Flight time (back to the ground)};
+  \node[font=\LARGE] at (4.7,9.95) {$t = \dfrac{2\,v_0\sin\alpha}{g}$};
+  \node[anchor=west,font=\large,sub] at (0.9,8.95) {Range};
   \node[draw=gold,line width=1.4pt,rounded corners=6pt,inner sep=6pt,font=\LARGE] at (4.7,7.95) {$d = \dfrac{v_0^{2}\,\sin 2\alpha}{g}$};
-  \node[draw=err,line width=1.4pt,rounded corners=8pt,inner sep=7pt,font=\large,err] at (4.7,6.60) {Trap: time to the top $\times\,2$ = flight time};
-  \node[font=\large] at (4.7,5.65) {\textcolor{gold}{1}\,System \ \textcolor{gold}{2}\,Newton \ \textcolor{gold}{3}\,Equations};
-  \node[font=\large] at (4.7,5.20) {\textcolor{gold}{4}\,Solve \ \textcolor{gold}{5}\,Check};
+  \node[draw=err,line width=1.4pt,rounded corners=8pt,inner sep=7pt,font=\large,err] at (4.7,6.45) {Trap: time to the top $\times\,2$ = flight time};
+  \node[font=\large] at (4.7,5.5) {\textcolor{gold}{1}\,System \ \textcolor{gold}{2}\,Newton \ \textcolor{gold}{3}\,Equations};
+  \node[font=\large] at (4.7,5.05) {\textcolor{gold}{4}\,Solve \ \textcolor{gold}{5}\,Check};
 \end{tikzpicture}
 \end{document}
