@@ -1,0 +1,107 @@
+{
+ "id": "explainer-13-kick-figure-en",
+ "engine": "figure",
+ "system": "kick",
+ "series": "BREAKPOINT LAB · EXPLAINER 13",
+ "handle": "@BreakpointLabTV",
+ "kicker": "EXAM TRAP · GOALKEEPER'S KICK",
+ "question": [
+  "Where does the ball land?"
+ ],
+ "data_y": 462,
+ "data_size": 36,
+ "choices_y": 560,
+ "choices_w": 290,
+ "cycle": 2.6,
+ "cycles": 2,
+ "duration": 5.2,
+ "hold": 0,
+ "zoom": 1.0,
+ "cx": 540,
+ "top": 640,
+ "paper": "#FBFAF6",
+ "logo_y": 1402,
+ "cover_t": 0.9,
+ "cover_question": "Can the goalkeeper score?",
+ "cover_bet": "37 m, 19 m or 74 m?",
+ "sound": {
+  "mode": "synth"
+ },
+ "data_lines": [
+  "{Kick from the edge of his box:} v_0 = 23{ m/s,} α = 22°",
+  "{Free fall (no air)} · g = 9.81{ m/s²}"
+ ],
+ "choices": [
+  "37{ m}",
+  "19{ m}",
+  "74{ m: goal!}"
+ ],
+ "physics": {
+  "_doc": "Single source (tools/physics_check.py). Free fall from the ground: y(t) = 0 again at t = 2 v0 sin(a)/g, d = v0 cos(a) t.",
+  "nonlinear": true,
+  "params": {
+   "g": 9.81,
+   "v0": [
+    10,
+    35
+   ],
+   "alpha": [
+    0.2,
+    1.2
+   ]
+  },
+  "unknowns": [
+   "t",
+   "d"
+  ],
+  "equations": [
+   "-0.5*g*t*t + v0*sin(alpha)*t",
+   "d - v0*cos(alpha)*t"
+  ],
+  "guess": {
+   "t": "3*v0*sin(alpha)/g",
+   "d": "v0*v0/g"
+  },
+  "result": {
+   "t": "2*v0*sin(alpha)/g",
+   "d": "v0*v0*sin(2*alpha)/g"
+  },
+  "limits": [
+   {
+    "set": {
+     "alpha": "pi/4"
+    },
+    "d": "v0*v0/g",
+    "why": "45 deg: the longest kick, d = v0^2/g"
+   }
+  ],
+  "answer": {
+   "set": {
+    "v0": "23",
+    "alpha": "22*pi/180"
+   },
+   "d": "37.459151679185474",
+   "choice": "A",
+   "choice_values": [
+    37.459151679185474,
+    18.729575839592737,
+    73.5
+   ],
+   "_doc": "37.5 m; 18.7 m = time to the top only (x2 forgotten); 73.5 m = the goal"
+  },
+  "vectors": {},
+  "case": {
+   "v0": "23",
+   "alpha": "22*pi/180"
+  }
+ },
+ "flight_frac": 0.42,
+ "source": "Bac 2022 (Sept., Métropole), Exercise A 'Étude d'une frappe au football' · Newton's 2nd law, free fall",
+ "sources_detail": "Bac 2022 Septembre Métropole Jour 1 (Sciences physiques pour les SI), Exercice A, and its official correction (labolycee.org): goalkeeper's clearance, v0 = 23 m/s (from the chronophotography), alpha = 22 deg, g = 9.81 m/s^2, free-fall model. Q4: y = 0 at t = 2 v0 sin(alpha)/g = 1.76 s (1.8 s). Q5: x = v0 cos(alpha) t = 37 m < 90 - 16.5 = 73.5 m: no goal without a bounce. Q6: the filmed ball lands 56 m away after 106 x 33 ms = 3.5 s: model not relevant. Q7: spin (5 turns/s) gives lift. Traps: 18.7 m (time to the top only), 73.5 m (the goal).",
+ "description": [
+  "Real exam exercise (Bac 2022, France, September): a goalkeeper clears the ball from the edge of his box at 23 m/s, 22° above the horizontal. In the free-fall model, where does the ball land, and can he score directly (the goal is 73.5 m away)?",
+  "Only the weight acts, so a = g: x = v₀cosα·t and y = −½gt² + v₀sinα·t. The ball is back on the ground when y = 0, at t = 2v₀sinα/g = 1.76 s, so d = v₀cosα·t ≈ 37 m (answer A): no goal. Trap: v₀sinα/g only takes the ball to the top (19 m). Twist from the exam: the real kick, filmed, lands 56 m away after 3.5 s, because the spinning ball is lifted by the air."
+ ],
+ "caption": "Exam trap ⚽ A goalkeeper kicks the ball at 23 m/s (84 km/h), 22° up. Where does it land? A) 37 m B) 19 m C) 74 m, straight into the goal? Bet before the solution 👇",
+ "send_line": "Save this for your physics exam 📌"
+}
