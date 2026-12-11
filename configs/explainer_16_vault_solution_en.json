@@ -1,14 +1,15 @@
 {
  "id": "explainer-16-vault-solution-en",
  "engine": "handwrite",
+ "_generated": "tools/sheets/sheet.py configs/explainer_16_vault_sheet.json",
  "series": "BREAKPOINT LAB · EXPLAINER 16 · SOLUTION",
+ "series_suffix": "EXPLAINER 16",
  "handle": "@BreakpointLabTV",
  "tail": 0.6,
- "keywords": "physics, electronics, logic gates, AND, NOT, truth table, boolean, digital electronics, exam revision, IGCSE",
+ "keywords": "physics, electronics, logic gates, AND gate, NOT gate, truth table, digital electronics, IGCSE physics, exam revision",
  "sound": {
   "mode": "synth"
  },
- "series_suffix": "EXPLAINER 16",
  "text_speed": 4000,
  "fig_speed": 4600,
  "start": 0.0,
@@ -20,14 +21,9 @@
    540,
    960
   ],
-  "P": [
-   540,
-   660
-  ],
-  "S": 1.0,
   "cut": 660
  },
- "tex": "tools/sheets/vault_solution.tex",
+ "tex": "tools/sheets/gen/vault_solution.tex",
  "pencil": {
   "gain": [
    0.1,
@@ -52,150 +48,150 @@
   ],
   "scale": 0.42
  },
+ "text_bold": 0.7,
+ "grid_alpha": 0.6,
  "steps": [
   "Gates",
   "Circuit",
   "Work back",
   "Code",
-  "Check"
+  "Check",
+  "Exam sheet"
  ],
+ "figure": {
+  "from": "../configs/explainer_16_vault_figure_en.json",
+  "K": 1,
+  "SX": 0,
+  "DY": 300,
+  "k": 1,
+  "answers": {
+   "F": "F = 1: OPEN"
+  },
+  "cues": [
+   {
+    "dur": 2.6,
+    "from": 0,
+    "to": 1,
+    "set": {
+     "code": [
+      1,
+      1,
+      1
+     ]
+    },
+    "after": 5
+   },
+   {
+    "dur": 2.6,
+    "from": 0,
+    "to": 1,
+    "set": {
+     "code": [
+      1,
+      1,
+      0
+     ],
+     "prev": [
+      1,
+      1,
+      1
+     ]
+    },
+    "after": 7
+   }
+  ]
+ },
  "blocks": [
   {
    "svg": "../assets/sheets/explainer_16/sol_1.svg",
-   "gap": 0.002,
-   "layer": "fig",
+   "layer": "text",
    "instant": true,
-   "hold": 0
+   "hold": 1.35,
+   "gap": 0.002
   },
   {
    "svg": "../assets/sheets/explainer_16/sol_2.svg",
-   "gap": 0.002,
-   "layer": "fig",
-   "instant": true,
-   "hold": 0,
-   "morph": true
-  },
-  {
-   "svg": "../assets/sheets/explainer_16/sol_3.svg",
-   "gap": 0.002,
-   "layer": "fig",
-   "instant": true,
-   "hold": 0.6,
-   "morph": true
-  },
-  {
-   "svg": "../assets/sheets/explainer_16/sol_4.svg",
-   "gap": 0.002,
    "layer": "text",
-   "hold": 1.4,
+   "hold": 3.2,
    "step": 1,
    "highlight": [
     "gates"
-   ]
+   ],
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_16/sol_3.svg",
+   "layer": "text",
+   "hold": 1.5,
+   "clear": true,
+   "step": 2,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_16/sol_4.svg",
+   "layer": "text",
+   "hold": 2.14,
+   "clear": true,
+   "step": 3,
+   "gap": 0.002
   },
   {
    "svg": "../assets/sheets/explainer_16/sol_5.svg",
-   "gap": 0.002,
    "layer": "text",
+   "hold": 2.2,
    "clear": true,
-   "hold": 1.6,
-   "step": 2
+   "highlight": [
+    "C"
+   ],
+   "gap": 0.002
   },
   {
    "svg": "../assets/sheets/explainer_16/sol_6.svg",
-   "gap": 0.002,
    "layer": "text",
+   "hold": 1.5,
    "clear": true,
-   "hold": 1.6,
-   "step": 3
+   "step": 4,
+   "highlight": [
+    "door"
+   ],
+   "reveal": "F",
+   "chime": 1,
+   "gap": 0.002
   },
   {
    "svg": "../assets/sheets/explainer_16/sol_7.svg",
-   "gap": 0.002,
    "layer": "text",
-   "clear": true,
-   "hold": 3.2,
-   "highlight": [
-    "C"
-   ]
+   "instant": true,
+   "hold": 1.3,
+   "chime": 2,
+   "step": 4,
+   "gap": 0.002
   },
   {
    "svg": "../assets/sheets/explainer_16/sol_8.svg",
-   "gap": 0.002,
    "layer": "text",
+   "hold": 3.2,
    "clear": true,
-   "hold": 0.6,
-   "step": 4,
-   "chime": 1
+   "step": 5,
+   "gap": 0.002
   },
   {
    "svg": "../assets/sheets/explainer_16/sol_9.svg",
-   "gap": 0.002,
-   "layer": "fig",
-   "hold": 0.3,
-   "step": 4,
-   "replaces": 3,
-   "highlight": [
-    "door"
-   ]
-  },
-  {
-   "svg": "../assets/sheets/explainer_16/sol_10.svg",
-   "gap": 0.002,
-   "layer": "text",
-   "instant": true,
-   "hold": 3.2,
-   "step": 4,
-   "chime": 2
-  },
-  {
-   "svg": "../assets/sheets/explainer_16/sol_11.svg",
-   "gap": 0.002,
-   "layer": "text",
-   "clear": true,
-   "hold": 2.0,
-   "step": 5
-  },
-  {
-   "svg": "../assets/sheets/explainer_16/sol_12.svg",
-   "gap": 0.002,
    "layer": "text",
    "clear": true,
    "clear_fig": true,
    "signature": true,
-   "hold": 3.2,
-   "step": 6
+   "hold": 3.0,
+   "step": 6,
+   "gap": 0.002
   }
  ],
  "cover_question": "Which code opens the vault?",
  "cover_bet": "111, 110 or 001?",
- "text_bold": 0.7,
- "grid_alpha": 0.6,
- "live": {
-  "geom": "../assets/sheets/explainer_16/live.json",
-  "cues": [
-   {
-    "after": 7,
-    "delay": 0.1,
-    "dur": 2.6,
-    "code": [
-     1,
-     1,
-     1
-    ],
-    "tag": "x"
-   },
-   {
-    "after": 10,
-    "delay": 0.1,
-    "dur": 2.6,
-    "code": [
-     1,
-     1,
-     0
-    ],
-    "tag": "x"
-   }
-  ]
- }
+ "description": [
+  "Real exam question (Cambridge IGCSE Physics, digital electronics): the strongroom of a bank is controlled by logic gates. Switches A and B go into an AND gate (output D), switch C into a NOT gate (output E), and D and E into a second AND gate (output F). The door opens only when F = 1. Which code A B C opens it: 1 1 1, 1 1 0 or 0 0 1?",
+  "F = D·E = A·B·C̄. Working back from F = 1: D = 1 and E = 1, so A = 1, B = 1 and C = 0. The code is 1 1 0 (answer B). The trap is 1 1 1: the NOT gate turns C = 1 into E = 0, so F = 0 and the vault stays locked. Final card: AND, OR, NOT, NAND, NOR and XOR with their symbols, outputs and rules."
+ ],
+ "caption": "Exam trap 🏦 A bank vault is locked by logic gates. Which code opens it? A) 1 1 1 B) 1 1 0 C) 0 0 1. Bet before the solution 👇",
+ "send_line": "Save this for your exam 📌"
 }
