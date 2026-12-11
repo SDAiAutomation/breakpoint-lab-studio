@@ -410,6 +410,53 @@ SYS.kick={
   }
 };
 
+// a car's suspension (Bac S 2006 Asie, Exercise II): the car drives over a speed bump and bounces; its body is modelled
+// by a mass m on a spring k (6.0e5 N/m) with a damper. The exam's curve (car A2) is y(t) = 10 e^(-t/0.32) cos(2 pi t/T),
+// T = 0.325 s (2T = 0.65 s on the graph), drawn as the car bounces (slow motion x2). Scene, model and graph share y(t).
+const CAR={T:0.325,tau:0.32,A:10,y(t){return t<0?0:this.A*Math.exp(-t/this.tau)*Math.cos(2*Math.PI*t/this.T);},
+  geom(){return {RY:900,W1:200,W2:440,wr:30,px:2.6,MX:[680,840],MB:850,MG:930,GX0:150,GS:450,GY:1190,GC:12.5,tmax:1.6};},
+  body(c,G,off,ink){const y=off;c.save();c.lineJoin='round';
+    // suspension springs (wheel hub -> body)
+    for(const wx of [G.W1,G.W2]){c.strokeStyle='#4A5058';c.lineWidth=2.4;c.beginPath();const y0=G.RY-G.wr,y1=846+y;for(let i=0;i<=8;i++){const yy=y0+(y1-y0)*i/8;c.lineTo(wx+(i%2?9:-9)*(i&&i<8?1:0),yy);}c.stroke();}
+    c.fillStyle='#2F6DB5';c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.moveTo(150,846+y);c.lineTo(150,808+y);c.quadraticCurveTo(152,796+y,170,794+y);c.lineTo(226,792+y);c.lineTo(262,752+y);c.lineTo(392,752+y);c.lineTo(434,792+y);
+    c.lineTo(476,796+y);c.quadraticCurveTo(492,800+y,492,816+y);c.lineTo(492,846+y);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#D5E6F3';c.beginPath();c.moveTo(240,790+y);c.lineTo(268,760+y);c.lineTo(322,760+y);c.lineTo(322,790+y);c.closePath();c.fill();c.stroke();
+    c.beginPath();c.moveTo(334,790+y);c.lineTo(334,760+y);c.lineTo(388,760+y);c.lineTo(418,790+y);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#F2C14E';c.fillRect(478,806+y,12,10);c.restore();},
+  wheels(c,G,ang,ink){for(const wx of [G.W1,G.W2]){c.save();c.fillStyle='#22262C';c.beginPath();c.arc(wx,G.RY-G.wr,G.wr,0,7);c.fill();c.fillStyle='#B9C0C8';c.beginPath();c.arc(wx,G.RY-G.wr,13,0,7);c.fill();
+    c.strokeStyle='#5B636C';c.lineWidth=3;for(let i=0;i<3;i++){const a=ang+i*2.094;c.beginPath();c.moveTo(wx,G.RY-G.wr);c.lineTo(wx+12*Math.cos(a),G.RY-G.wr+12*Math.sin(a));c.stroke();}c.restore();}},
+  model(c,G,off,ink){const [x0,x1]=G.MX,bt=G.MB+off,sx=x0+42,dx=x1-42;c.save();c.strokeStyle=ink;c.lineWidth=2.6;
+    c.beginPath();const n=10;for(let i=0;i<=n;i++){const yy=G.MG+(bt-G.MG)*i/n;c.lineTo(sx+(i%2?14:-14)*(i&&i<n?1:0),yy);}c.stroke();
+    const mid=(G.MG+bt)/2;c.strokeRect(dx-14,mid-4,28,G.MG-mid+4);c.beginPath();c.moveTo(dx,bt);c.lineTo(dx,mid+18);c.moveTo(dx-10,mid+18);c.lineTo(dx+10,mid+18);c.stroke();
+    c.fillStyle='#E9EDF2';c.fillRect(x0,bt-70,x1-x0,70);c.strokeRect(x0,bt-70,x1-x0,70);c.restore();}
+};
+SYS.car={
+  geom(cfg){return CAR.geom();},
+  state(cfg,k){const G=this.geom(cfg),cyc=cfg.cycle??4.6,tc=k*cyc,hit=cfg.hit??0.9,tp=(tc-hit)/2;return {G,k,tc,tp,yc:CAR.y(tp)};},
+  bodies(st){return {M:[760,st.G.MB-35-st.yc*st.G.px]};},
+  draw(cfg,st){const G=st.G,off=-st.yc*G.px;
+    sans('THE CAR (slow motion ×2)',80,690,22,SUB,1,'left');sans('MODEL',G.MX[0],690,22,SUB,1,'left');
+    // road, dashes scrolling, the speed bump passing under the front wheel at 'hit'
+    line(80,G.RY,560,G.RY,3);const v=260,sh=(st.tc*v)%60;for(let x=80-sh;x<560;x+=60)if(x>80)line(x,G.RY+14,Math.min(x+28,560),G.RY+14,3,'#B9C0C8');
+    {const hit=cfg.hit??0.9,bx=G.W2+(hit-st.tc)*v;if(bx>60&&bx<600){c.save();c.fillStyle='#E8A33D';c.strokeStyle=INK;c.lineWidth=2.4;c.beginPath();c.moveTo(bx-36,G.RY);c.quadraticCurveTo(bx,G.RY-26,bx+36,G.RY);c.closePath();c.fill();c.stroke();c.restore();}}
+    CAR.body(c,G,off,INK);CAR.wheels(c,G,st.tc*v/G.wr,INK);
+    // the model: ground, spring k, damper, mass m
+    line(G.MX[0]-10,G.MG,G.MX[1]+10,G.MG,3);for(let x=G.MX[0];x<G.MX[1]+10;x+=16)line(x,G.MG,x-10,G.MG+12,2,SUB);
+    CAR.model(c,G,off,INK);math('m',760,G.MB-35+off+2,38,INK);math('k',G.MX[0]+18,(G.MG+G.MB+off)/2+12,34,INK,'right');
+    sans('m = ?',760,G.MG+36,28,'#7A4FD0');
+    // the graph y(t)
+    const X=t=>G.GX0+G.GS*t,Y=y=>G.GY-G.GC*y;
+    for(let yy=-12;yy<=12;yy+=4){line(G.GX0,Y(yy),X(G.tmax),Y(yy),1,'#D9DCE0');sans(String(yy),G.GX0-12,Y(yy),20,SUB,1,'right');}
+    for(let tt=0;tt<=1.6001;tt+=0.2){line(X(tt),Y(12),X(tt),Y(-12),1,'#D9DCE0');if(tt>0)sans(tt.toFixed(1),X(tt),Y(0)+20,20,SUB);}
+    arrow(G.GX0,Y(-12.5),G.GX0,Y(13.5),2.4,INK,12);arrow(G.GX0,Y(0),X(G.tmax)+30,Y(0),2.4,INK,12);
+    sans('y (cm)',G.GX0+12,Y(13.5),22,INK,1,'left');sans('t (s)',X(G.tmax)+26,Y(0)-22,22,INK,1,'right');
+    {const a=X(0),b=X(2*CAR.T),yy=Y(-9.8);arrow(a+30,yy,a,yy,2.6,'#C0392B',12);arrow(b-30,yy,b,yy,2.6,'#C0392B',12);line(a,yy,b,yy,2.6,'#C0392B');
+     line(b,Y(0),b,yy+8,1.8,'#C0392B',[5,5]);sans('2T = 0.65 s',(a+b)/2,yy+26,26,'#C0392B');}
+    if(st.tp>0){const tm=Math.min(st.tp,G.tmax);c.save();c.strokeStyle='#2F6DB5';c.lineWidth=3.4;c.beginPath();for(let i=0;i<=200;i++){const tt=tm*i/200;i?c.lineTo(X(tt),Y(CAR.y(tt))):c.moveTo(X(tt),Y(CAR.y(tt)));}c.stroke();
+      c.fillStyle='#2F6DB5';c.beginPath();c.arc(X(tm),Y(CAR.y(tm)),7,0,7);c.fill();c.restore();}
+    VEC.length=0;}
+};
+
 // ---------------------------------------------------------------- timeline and frame
 let CFG=null,TL=null;
 function setupTL(cfg){const cyc=cfg.cycle||4.2,n=cfg.cycles||3,D=cfg.duration||cyc*n,ev=[];
