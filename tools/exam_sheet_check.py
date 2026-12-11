@@ -10,7 +10,10 @@ Loads the solution in the engine, measures every stroke of every page (the real 
   2. overlaps: no stroke of a block touches a stroke of another block that is on screen at the same time (text vs
      text, text vs figure; the figure's own layers are drawn to sit on each other);
   3. contrast: glyphs >= 4.5:1 on the paper (3:1 for large ones), strokes >= 2:1;
-  4. size: each text block has a line at least 30 px tall (readable on a phone).
+  4. size: each text block has a line at least 30 px tall (readable on a phone);
+  5. boxed equations (decision 11/12/2026): a frame drawn around an equation in a text block keeps a clear margin.
+     Everything on screen at the same time (its own block included) is either inside the frame or at least
+     BOX_GAP px away from it: no line, fraction or other frame may cross or touch it.
 Exit code 1 on any failure: tools/merge_parts.sh runs it first, so a page that fails is never rendered.
 --sheet draws each text block's last state with the failing boxes in red (the visual check, before/after).
 """
@@ -46,6 +49,26 @@ def ratio(a, b):
 
 def hit(a, b, g):
     return a["x"] - g < b["x"] + b["w"] and b["x"] - g < a["x"] + a["w"] and a["y"] - g < b["y"] + b["h"] and b["y"] - g < a["y"] + a["h"]
+
+
+BOX_GAP = 6
+
+
+def frames(B):
+    """The frames of a text block: hollow outlines (not glyphs) that enclose at least one of its glyphs."""
+    out = []
+    for it in B["items"]:
+        if it["glyph"] or it["w"] < 60 or it["h"] < 30:
+            continue
+        inside = [g for g in B["items"] if g is not it and g["glyph"] and it["x"] <= g["x"] + g["w"] / 2 <= it["x"] + it["w"]
+                  and it["y"] <= g["y"] + g["h"] / 2 <= it["y"] + it["h"]]
+        if inside:
+            out.append(it)
+    return out
+
+
+def within(i, f):
+    return f["x"] <= i["x"] and i["x"] + i["w"] <= f["x"] + f["w"] and f["y"] <= i["y"] and i["y"] + i["h"] <= f["y"] + f["h"]
 
 
 def report(cfg_path):
@@ -109,6 +132,21 @@ def check(rep):
                     if hit(i, j, gap):
                         fail(B, j, "overlaps block %d" % (A["i"] + 1))
                         bad.setdefault(A["i"], []).append(i)
+                        break
+    # 5. boxed equations: nothing on screen at the same time crosses or touches a frame
+    for B in rep:
+        if B["layer"] == "fig":
+            continue
+        for f in frames(B):
+            for A in rep:
+                if not (A["t0"] < B["until"] and B["t0"] < A["until"]):
+                    continue
+                for it in A["items"]:
+                    if it is f or within(it, f):
+                        continue
+                    if hit(it, f, BOX_GAP):
+                        fail(B, f, "boxed equation touched by block %d (x %d-%d, y %d-%d)" % (A["i"] + 1, it["x"], it["x"] + it["w"], it["y"], it["y"] + it["h"]))
+                        bad.setdefault(A["i"], []).append(it)
                         break
     return fails, bad
 

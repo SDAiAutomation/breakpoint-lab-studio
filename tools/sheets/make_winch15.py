@@ -149,10 +149,10 @@ TEX = r"""%% Explainer 15 (solid cylinder winch + hanging mass: moment of inerti
   \node[anchor=west,font=\large,sub] at (0.9,11.6) {Solid cylinder \quad / \quad rope without slipping};
   \node[font=\LARGE] at (4.7,10.85) {$I = \tfrac{1}{2}Mr^2 \qquad a = r\,\alpha$};
   \node[anchor=west,font=\large,sub] at (0.9,9.95) {The winch};
-  \node[draw=gold,line width=1.4pt,rounded corners=6pt,inner sep=6pt,font=\LARGE] at (4.7,8.95) {$a = \dfrac{2mg}{M + 2m} < g$};
-  \node[draw=err,line width=1.4pt,rounded corners=8pt,inner sep=7pt,font=\large,err,align=center] at (4.7,7.45) {Trap: $a \neq g$, the cylinder spins up too\\$I = \tfrac12 Mr^2$, not $Mr^2$};
-  \node[font=\large] at (4.7,6.2) {\textcolor{gold}{1}\,System \ \textcolor{gold}{2}\,Frame \ \textcolor{gold}{3}\,Forces \ \textcolor{gold}{4}\,Constraint};
-  \node[font=\large] at (4.7,5.75) {\textcolor{gold}{5}\,Newton \ \textcolor{gold}{6}\,Solve \ \textcolor{gold}{7}\,Check};
+  \node[draw=gold,line width=1.4pt,rounded corners=6pt,inner sep=6pt,font=\LARGE] at (4.7,8.8) {$a = \dfrac{2mg}{M + 2m} < g$};
+  \node[draw=err,line width=1.4pt,rounded corners=8pt,inner sep=7pt,font=\large,err,align=center] at (4.7,7.05) {Trap: $a \neq g$, the cylinder spins up too\\$I = \tfrac12 Mr^2$, not $Mr^2$};
+  \node[font=\large] at (4.7,5.85) {\textcolor{gold}{1}\,System \ \textcolor{gold}{2}\,Frame \ \textcolor{gold}{3}\,Forces \ \textcolor{gold}{4}\,Constraint};
+  \node[font=\large] at (4.7,5.4) {\textcolor{gold}{5}\,Newton \ \textcolor{gold}{6}\,Solve \ \textcolor{gold}{7}\,Check};
 \end{tikzpicture}
 \end{document}
 """ % dict(FIG=FIG, FORCES=FORCES)
