@@ -11,13 +11,13 @@ D=$(date +%F); BASE="explainer-$1-$SLUG-en"; DIR="uploads/ep$1"
 mkdir -p "$UPL/$DIR/current"
 V=1; while ls "$UPL"/uploads/*/*/*"${BASE}_v$V".mp4 >/dev/null 2>&1; do V=$((V+1)); done
 NAME="${D}_${BASE}_v$V"
-rm -f "$UPL/$DIR/current/"*
+mkdir -p "$UPL/$DIR/archive"; mv "$UPL/$DIR/current/"* "$UPL/$DIR/archive/" 2>/dev/null || true   # kept: the next version number counts them
 cp "$MP4" "$UPL/$DIR/current/$NAME.mp4"
 [ -n "$COVER" ] && cp "$COVER" "$UPL/$DIR/current/${NAME}_cover.jpg"
 [ -n "$CAP" ] && cp "$CAP" "$UPL/$DIR/current/$NAME.txt"
 cd "$UPL"; git add -A "$DIR"; git commit -qm "Explainer $1 v$V (publish_explainer.sh)"; git push -q
 BR=$(git rev-parse --abbrev-ref HEAD)
-gh workflow run drive_upload.yml --ref "$BR" -f dir="$DIR"
+gh workflow run drive_upload.yml --ref "$BR" -f dir="$DIR" || { sleep 10; gh workflow run drive_upload.yml --ref "$BR" -f dir="$DIR"; }   # the API sometimes answers 500 once
 # the previous versions go to archive/ on Drive (same series folder)
 for p in $(seq 1 $((V-1))); do gh workflow run drive_archive.yml --ref main -f prefix="$(ls "$UPL"/uploads/*/*/*"${BASE}_v$p".mp4 2>/dev/null | head -1 | xargs -r basename | sed 's/\.mp4$//')" || true; done
 echo "$NAME.mp4"
