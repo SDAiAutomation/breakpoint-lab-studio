@@ -104,7 +104,9 @@ function buildTimeline(cfg){
 }
 
 // ---------------------------------------------------------------- scene pose (what Blender renders for this frame)
-const q=(x,s)=>Math.round(x/s)*s;
+const q=(x,s)=>s?Math.round(x/s)*s:Math.round(x*1e4)/1e4;   // s=0: no grid (moving shots: one exact pose per frame)
+const EXACT=0;                               // the wave of a moving shot comes from the frame number itself; snapping it
+                                             // to a grid made frames freeze then jump (episode 020, "the animation struggles")
 const STEP=1/24, SLOW=1/48;                 // wave-time grid: real speed, slow motion
 function camFor(w){                          // the camera follows the wave, pulling back as the dominoes grow
   const cw=Math.min(w+0.35,NL-2), z=1;        // from domino 18 the camera stays: the last lab domino falls whole in the
@@ -130,8 +132,8 @@ function screenW(T,t){                       // simulated wave shown on the scre
 function poseAt(T,t){
   const last=T.rounds[T.rounds.length-1];
   if(screenW(T,t)!=null) return SCREEN;
-  if(t<T.hook[1]){const r=last.cfg,tEnd=segTime(r.run,r.w0||0,CFG.hook_end_w||27.9),k=Math.round((tEnd-T.hook[1]+t)*FPS);   // the hook
-    return pose(segW(r.run,r.w0||0,Math.max(0,k/FPS)));}                                        //  = the last round's own run frames
+  if(t<T.hook[1]){const r=last.cfg,tEnd=segTime(r.run,r.w0||0,CFG.hook_end_w||27.9),k=Math.round(t*FPS)+Math.round((tEnd-T.hook[1])*FPS);   // the hook
+    return pose(segW(r.run,r.w0||0,Math.max(0,k/FPS)),null,EXACT);}                                        //  = the last round's own run frames
   if(t>=T.explain[0]){
     if(t>=T.outro[0]) return pose(last.cfg.hold_w??landL()+0.4,last.cfg.hold_cam||last.cfg.cam);
     const r=last.cfg,[ra,rb]=r.replay,n=Math.round((rb-ra)/SLOW),k=Math.round((t-T.explain[0])*FPS)%(n+40);
@@ -140,9 +142,9 @@ function poseAt(T,t){
   const r=Rr.cfg,w0=r.w0||0,segs=r.run,wEnd=segs[segs.length-1][0];
   const rf=r.refs||'';                                                       // scale references shown in this round
   if(t<Rr.go) return pose(w0,r.cam,STEP,undefined,rf);                       // the chain standing, the hero view
-  if(t<Rr.replayT0) return pose(t<Rr.runEnd?segW(segs,w0,Math.round((t-Rr.go)*FPS)/FPS):wEnd,null,STEP,undefined,rf);   // frame-aligned
-  if(t<Rr.replayT1){const [ra,rb]=r.replay,sl=r.slow||4,ts=segTime(segs,w0,ra)+(t-Rr.replayT0)/sl;
-    return pose(Math.min(rb,segW(segs,w0,ts)),null,SLOW,undefined,rf);}
+  if(t<Rr.replayT0) return pose(t<Rr.runEnd?segW(segs,w0,(Math.round(t*FPS)-Math.round(Rr.go*FPS))/FPS):wEnd,null,EXACT,undefined,rf);   // frame-aligned
+  if(t<Rr.replayT1){const [ra,rb]=r.replay,sl=r.slow||4,k=Math.round(t*FPS)-Math.round(Rr.replayT0*FPS),ts=segTime(segs,w0,ra)+k/FPS/sl;
+    return pose(Math.min(rb,segW(segs,w0,ts)),null,EXACT,undefined,rf);}
   return pose(Rr.cfg.hold_w??wEnd,r.hold_cam||null,STEP,r.hold_logo,r.hold_refs);
 }
 const poseKey=p=>p.cam==='screen'?'d_screen':`d_w${p.w.toFixed(4)}_c${p.cw.toFixed(4)}_z${p.z.toFixed(2)}`+(p.logo>=0?`_l${p.logo}`:'')+(p.refs?`_${p.refs}`:'');
