@@ -37,5 +37,6 @@
  ],
  "caption": "Exam sheet ⚡ All 7 logic gates and their truth tables. Which gate gives 1 only when A ≠ B? A) OR B) XOR C) NAND. Bet before the answer 👇",
  "send_line": "Save this for your exam 📌 and send it to a classmate",
- "keywords": "physics, electronics, logic gates, truth table, AND, OR, NOT, NAND, NOR, XOR, XNOR, digital electronics, exam revision"
+ "keywords": "physics, electronics, logic gates, truth table, AND, OR, NOT, NAND, NOR, XOR, XNOR, digital electronics, exam revision",
+ "gate_style": "solid"
 }
