@@ -6,7 +6,7 @@
 # UPL: the worktree of the uploads branch (default: the session's scratchpad/upl).
 set -euo pipefail
 N=$(printf %02d "$1"); SLUG=$2; MP4=$3; COVER=${4:-}; CAP=${5:-}
-UPL=${UPL:-/tmp/claude-0/-home-claude/dba0f2ee-87c1-5e31-bf11-0b00a4fe0739/scratchpad/upl}
+UPL=${UPL:-/home/claude/work/upl}
 D=$(date +%F); BASE="explainer-$1-$SLUG-en"; DIR="uploads/ep$1"
 mkdir -p "$UPL/$DIR/current"
 V=1; while ls "$UPL"/uploads/*/*/*"${BASE}_v$V".mp4 >/dev/null 2>&1; do V=$((V+1)); done
