@@ -1,0 +1,19 @@
+All 7 logic gates + their truth tables in one sheet ⚡
+Which gate gives 1 only when A ≠ B?
+A) OR  B) XOR  C) NAND
+Comment your bet 👇
+
+Save this for your exam 📌 and send it to a classmate who still mixes up NAND and NOR
+
+AND · OR · NOT · NAND · NOR · XOR · XNOR · truth table · boolean logic · digital electronics · computer science · physics · IGCSE / A-level / Terminale
+
+#logicgates #electronics #computerscience
+
+========================================
+PINNED COMMENT (post it, then pin it)
+Your answer: A, B or C? 👇
+
+========================================
+SOURCES
+- Cambridge IGCSE Physics 0625 syllabus, digital electronics (NOT, AND, OR, NAND, NOR truth tables)
+- XOR / XNOR: IEEE Std 91-1984 (logic symbols)
