@@ -19,5 +19,6 @@ cd "$UPL"; git add -A "$DIR"; git commit -qm "Explainer $1 v$V (publish_explaine
 BR=$(git rev-parse --abbrev-ref HEAD)
 gh workflow run drive_upload.yml --ref "$BR" -f dir="$DIR" || { sleep 10; gh workflow run drive_upload.yml --ref "$BR" -f dir="$DIR"; }   # the API sometimes answers 500 once
 # the previous versions go to archive/ on Drive (same series folder)
-for p in $(seq 1 $((V-1))); do gh workflow run drive_archive.yml --ref main -f prefix="$(ls "$UPL"/uploads/*/*/*"${BASE}_v$p".mp4 2>/dev/null | head -1 | xargs -r basename | sed 's/\.mp4$//')" || true; done
+for p in $( [ $V -gt 1 ] && echo $((V-1)) ); do   # only the version just replaced (older ones are already archived)
+  gh workflow run drive_archive.yml --ref main -f prefix="$(ls "$UPL"/uploads/*/*/*"${BASE}_v$p".mp4 2>/dev/null | head -1 | xargs -r basename | sed 's/\.mp4$//')" || true; done
 echo "$NAME.mp4"
