@@ -1,0 +1,41 @@
+{
+ "id": "explainer-17-gates-en",
+ "engine": "gates",
+ "series": "BREAKPOINT LAB · EXPLAINER 17",
+ "handle": "@BreakpointLabTV",
+ "kicker": "LOGIC GATES · ALL 7 TRUTH TABLES",
+ "question": [
+  "Which gate gives 1",
+  "only when A ≠ B?"
+ ],
+ "choices": [
+  "OR",
+  "XOR",
+  "NAND"
+ ],
+ "answer": 1,
+ "answer_gate": "xor",
+ "answer_cells": [
+  1,
+  2
+ ],
+ "answer_note": "1 only when A ≠ B",
+ "end_kicker": "SAVE THIS FOR YOUR EXAM",
+ "paper": "#FBFAF6",
+ "sound": {
+  "mode": "synth"
+ },
+ "cover_question": "Which gate gives 1 only when A ≠ B?",
+ "cover_bet": "OR, XOR or NAND?",
+ "cover_t": 0.0,
+ "source": "Logic gate truth tables: Cambridge IGCSE Physics 0625 syllabus (digital electronics: NOT, AND, OR, NAND, NOR); XOR / XNOR: IEEE Std 91-1984 (logic symbols)",
+ "sources_detail": "Truth tables are the definitions of the gates. AND: 1 only if A = B = 1. NAND = NOT AND. OR: 1 if A or B is 1. NOR = NOT OR. XOR: 1 only when A ≠ B. XNOR = NOT XOR (1 when A = B). NOT: inverts its input. Cambridge IGCSE Physics 0625 syllabus, section 4.6 Digital electronics (NOT, AND, OR, NAND, NOR); XOR and XNOR as defined in IEEE Std 91-1984.",
+ "description": [
+  "All 7 logic gates in one animation: AND, NAND, OR, NOR, XOR, XNOR and NOT. Each gate runs through every input combination (00, 01, 10, 11), the signal goes through the wire, the output lights up and its truth table is written column by column.",
+  "The bet: which gate gives 1 only when A ≠ B? It is XOR (exclusive OR): its output is 0 1 1 0. OR also gives 1 when both inputs are 1, and NAND gives 1 for 00, 01 and 10. A bar over a gate's name means the opposite output: NAND = NOT AND, NOR = NOT OR, XNOR = NOT XOR.",
+  "At the end, all 7 truth tables are on one page: save it for your exam."
+ ],
+ "caption": "Exam sheet ⚡ All 7 logic gates and their truth tables. Which gate gives 1 only when A ≠ B? A) OR B) XOR C) NAND. Bet before the answer 👇",
+ "send_line": "Save this for your exam 📌 and send it to a classmate",
+ "keywords": "physics, electronics, logic gates, truth table, AND, OR, NOT, NAND, NOR, XOR, XNOR, digital electronics, exam revision"
+}
