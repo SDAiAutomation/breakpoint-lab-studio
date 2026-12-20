@@ -28,11 +28,12 @@ const GATES={
   or:{name:'OR',n:2,f:(a,b)=>a|b,expr:'A+B'},     nor:{name:'NOR',n:2,f:(a,b)=>1-(a|b),expr:'A+B',bar:1,bub:1},
   xor:{name:'XOR',n:2,f:(a,b)=>a^b,expr:'A⊕B'},   xnor:{name:'XNOR',n:2,f:(a,b)=>1-(a^b),expr:'A⊕B',bar:1,bub:1},
   not:{name:'NOT',n:1,f:a=>1-a,expr:'A',bar:1,bub:1}};
+const FAM={and:['#EAF1FC','#C9DBF5'],nand:['#EAF1FC','#C9DBF5'],or:['#F1ECFC','#D9CCF6'],nor:['#F1ECFC','#D9CCF6'],xor:['#E5F6F0','#C3E8DA'],xnor:['#E5F6F0','#C3E8DA'],not:['#FCF1E4','#F3D9B8']};
 const COMBOS2=[[0,0],[0,1],[1,0],[1,1]],COMBOS1=[[0],[1]];
 // layout: a 2 x 4 grid of cells (each gate next to its opposite: AND | NAND, OR | NOR, XOR | XNOR, NOT | the bar rule);
 // in a cell, the gate (drawn at 0.6 scale) on the left, its truth table upright on the right (A, B, OUT columns, one row
 // per combination, as in the textbook). Right column ends at x 925 (the app's buttons).
-const ROW0=566,RH=208,CELLX=[62,532],CELLW=395,GS=0.72,TBX=200,HDR=30,TR=35;
+const ROW0=566,RH=208,CELLX=[60,532],CELLW=395,GS=1.12,TBX=214,HDR=32,TR=35;
 const cellOf=i=>({x:CELLX[i%2],y:ROW0+Math.floor(i/2)*RH});
 function setupTL(cfg){const order=cfg.gates||['and','nand','or','nor','xor','xnor','not'],t0=cfg.start??0.12,intro=cfg.intro??0.3,step=cfg.step??1.45,ev=[];
   let t=t0;const segs=[];
@@ -73,7 +74,7 @@ function wire(x1,y1,x2,y2,v,a,glow){c.save();c.globalAlpha=a;c.lineCap='round';
   if(glow>0&&v!=null){c.strokeStyle=v?'rgba(22,132,91,0.25)':'rgba(192,57,43,0.18)';c.lineWidth=12*glow;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}
   c.strokeStyle=v==null?DIM:v?ON:OFF;c.lineWidth=v==null?3:4.5;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore();}
 function dot(x,y,v,a,r=11,lit=0){c.save();c.globalAlpha=a;
-  if(lit>0&&v===1){const g=c.createRadialGradient(x,y,2,x,y,r*3.2);g.addColorStop(0,`rgba(22,200,120,${0.45*lit})`);g.addColorStop(1,'rgba(22,200,120,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*3.2,0,7);c.fill();}
+  if(lit>0&&v===1){const g=c.createRadialGradient(x,y,2,x,y,r*2.4);g.addColorStop(0,`rgba(22,200,120,${0.45*lit})`);g.addColorStop(1,'rgba(22,200,120,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*2.4,0,7);c.fill();}
   c.fillStyle=v==null?'#ffffff':v?ON:OFF;c.strokeStyle=v==null?DIM:'rgba(22,24,28,0.8)';c.lineWidth=2.5;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();c.restore();}
 function exprText(G,x,y,a,big){c.save();c.globalAlpha=a;c.font=`italic 400 ${big}px LM`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=INK;c.fillText(G.expr,x,y+2);
   if(G.bar){const w=c.measureText(G.expr).width;c.strokeStyle=INK;c.lineWidth=2.2;c.beginPath();c.moveTo(x-w/2,y-big*0.45);c.lineTo(x+w/2,y-big*0.45);c.stroke();}c.restore();}
@@ -82,7 +83,7 @@ function drawRow(s,t){const G=GATES[s.k],{x:X,y:Y}=cellOf(s.i),active=t>=s.t0&&t
   const act=active?sm(s.t0,s.t0+0.25,t)*(1-sm(s.t1-0.05,s.t1+0.3,t)):0;
   let cur=null,prog=0;for(const st of s.steps)if(t>=st.t){cur=st;prog=clamp((t-st.t)/0.5,0,1);}
   if(!active&&done){cur=s.steps[s.steps.length-1];prog=1;}
-  const a=started?(active?1:0.6):0.32;
+  const a=started?1:0.3;
   if(act>0){c.save();c.globalAlpha=act;c.fillStyle='rgba(168,110,0,0.07)';c.strokeStyle='rgba(168,110,0,0.55)';c.lineWidth=2.5;c.beginPath();c.roundRect(X-14,Y-4,CELLW+24,RH-10,16);c.fill();c.stroke();c.restore();}
   const rv=s.k===CFG.answer_gate&&TL.tAns!=null&&CFG.answer_note?sm(TL.tAns,TL.tAns+0.4,t):0;
   if(rv<1)sans(G.name+' GATE',X,Y+18,24,act>0.5?GOLD:INK,(started?1:0.45)*(1-rv),'left');
@@ -90,29 +91,44 @@ function drawRow(s,t){const G=GATES[s.k],{x:X,y:Y}=cellOf(s.i),active=t>=s.t0&&t
   // the gate, at 0.6 scale, centred on the table's rows
   const nr=s.steps.length,tabH=HDR+nr*TR,ty=Y+38,gy=ty+HDR+nr*TR/2;
   c.save();c.translate(X,gy);c.scale(GS,GS);
-  const x0=s.k==='not'?70:58,{p,out,inX}=gatePath(s.k,x0,0),ys=G.n===2?[-18,18]:[0];
+  const x0=s.k==='not'?64:52,{p,out,inX}=gatePath(s.k,x0,0),ys=G.n===2?[-18,18]:[0];
   const v=cur?cur.v:null,o=cur?G.f(...cur.v):null,pin=clamp(prog/0.45,0,1),pout=clamp((prog-0.45)/0.3,0,1);
-  ys.forEach((yy,j)=>{const vv=v?v[j]:null;wire(12,yy,inX,yy,vv,a,active?pin:0);dot(12,yy,vv,a,10);});
-  const ox=out+(G.bub?16:0),ov=cur&&pout>0?o:null,xo=228;
+  ys.forEach((yy,j)=>{const vv=v?v[j]:null;wire(10,yy,inX+4,yy,vv,a,active?pin:0);});
+  const ox=out+(G.bub?17:0),ov=cur&&pout>0?o:null,xo=166;
   wire(ox,0,xo,0,ov,a,active?pout:0);
-  c.save();c.globalAlpha=a;c.fillStyle=act>0.3?'#fff8e6':'#ffffff';c.fill(p);c.strokeStyle=INK;c.lineWidth=3.4;c.lineJoin='round';c.stroke(p);
-  if(s.k==='xor'||s.k==='xnor'){c.beginPath();c.moveTo(x0-12,-38);c.quadraticCurveTo(x0+10,0,x0-12,38);c.stroke();}
-  if(G.bub){c.fillStyle='#ffffff';c.beginPath();c.arc(out+8,0,8,0,7);c.fill();c.stroke();}c.restore();
-  exprText(G,s.k==='not'?x0+24:(G.expr.includes('⊕')?x0+52:x0+44),0,a,s.k==='not'?28:(G.expr.includes('⊕')?24:30));
-  dot(xo,0,ov,a,13,ov===1?pout:0);c.restore();
-  ys.forEach((yy,j)=>{const vv=v?v[j]:null;if(vv!=null)sans(String(vv),X-2,gy+yy*GS-(G.n===2?(j?-16:16):18),20,vv?ON:OFF,a);});
-  if(ov!=null)sans(String(ov),X+xo*GS,gy-26,20,ov?ON:OFF,a*pout);
+  // the body: a soft shadow, a gradient in the family's colour (AND blue, OR violet, XOR green, NOT amber), a gold halo
+  // while it plays, a firm ink outline with round joins
+  const [c1,c2]=FAM[s.k];c.save();c.globalAlpha=a;
+  if(act>0){c.save();c.globalAlpha=a*act;c.shadowColor='rgba(214,150,0,0.85)';c.shadowBlur=26;c.fillStyle='#fff3d1';c.fill(p);c.restore();}
+  c.save();c.shadowColor='rgba(20,24,30,0.22)';c.shadowBlur=10;c.shadowOffsetY=4;const g=c.createLinearGradient(0,-40,0,40);g.addColorStop(0,act>0.3?'#fff8e3':c1);g.addColorStop(1,act>0.3?'#f8e2a6':c2);c.fillStyle=g;c.fill(p);c.restore();
+  c.strokeStyle='#1b1f26';c.lineWidth=4;c.lineJoin='round';c.lineCap='round';c.stroke(p);
+  if(s.k==='xor'||s.k==='xnor'){c.beginPath();c.moveTo(x0-13,-38);c.quadraticCurveTo(x0+9,0,x0-13,38);c.stroke();}
+  if(G.bub){c.fillStyle='#ffffff';c.beginPath();c.arc(out+8.5,0,8.5,0,7);c.fill();c.stroke();}
+  c.restore();
+  // the expression, fitted inside the body (bar = the opposite)
+  {const bw=s.k==='not'?44:(s.k==='and'||s.k==='nand'?70:66),cxE=s.k==='not'?x0+20:x0+(s.k==='and'||s.k==='nand'?40:(G.expr.includes('⊕')?50:46));
+   c.save();c.globalAlpha=a;let big=26;c.font=`italic 400 ${big}px LM`;while(c.measureText(G.expr).width>bw&&big>14){big--;c.font=`italic 400 ${big}px LM`;}
+   c.textAlign='center';c.textBaseline='middle';c.fillStyle='#1b1f26';
+   if(G.expr.includes('⊕')){const r=big*0.26,wa=c.measureText('A').width,gap=r+4,w=2*wa+2*gap;c.textAlign='left';c.fillText('A',cxE-w/2,2);c.fillText('B',cxE+w/2-wa,2);
+     c.strokeStyle='#1b1f26';c.lineWidth=1.8;c.beginPath();c.arc(cxE,1,r,0,7);c.moveTo(cxE-r,1);c.lineTo(cxE+r,1);c.moveTo(cxE,1-r);c.lineTo(cxE,1+r);c.stroke();}
+   else c.fillText(G.expr,cxE,2);
+   if(G.bar){const w=c.measureText(G.expr).width;c.strokeStyle='#1b1f26';c.lineWidth=2.2;c.lineCap='round';c.beginPath();c.moveTo(cxE-w/2,-big*0.5);c.lineTo(cxE+w/2,-big*0.5);c.stroke();}c.restore();}
+  ys.forEach((yy,j)=>dot(10,yy,v?v[j]:null,a,10));
+  dot(xo,0,ov,a,12,ov===1?pout:0);c.restore();
+  ys.forEach((yy,j)=>{const vv=v?v[j]:null;if(vv!=null)sans(String(vv),X-4,gy+yy*GS,22,vv?ON:OFF,a,'right');else sans(j?'B':'A',X-4,gy+yy*GS,20,SUB,a,'right');});
+  if(ov!=null)sans(String(ov),X+xo*GS,gy-30,22,ov?ON:OFF,a*pout);
   drawTable(s,G,t,X+TBX,ty,act);}
 
-function drawTable(s,G,t,tx,ty,act){const cols=G.n===2?['A','B','OUT']:['A','OUT'],cw=G.n===2?[54,54,86]:[54,86],tw=cw.reduce((p,q)=>p+q,0),
+function drawTable(s,G,t,tx,ty,act){const cols=G.n===2?['A','B','OUT']:['A','OUT'],cw=G.n===2?[50,50,80]:[50,80],tw=cw.reduce((p,q)=>p+q,0),
     nr=s.steps.length,th=HDR+nr*TR,started=t>=s.t0,a=started?1:0.4,cx=[];let xx=tx;cw.forEach(w=>{cx.push(xx+w/2);xx+=w;});
-  c.save();c.globalAlpha=a;c.fillStyle='#ffffff';c.fillRect(tx,ty,tw,th);c.fillStyle='rgba(22,24,28,0.06)';c.fillRect(tx,ty,tw,HDR);
+  c.save();c.globalAlpha=a;c.shadowColor='rgba(20,24,30,0.14)';c.shadowBlur=10;c.shadowOffsetY=3;c.fillStyle='#ffffff';c.beginPath();c.roundRect(tx,ty,tw,th,8);c.fill();c.restore();
+  c.save();c.globalAlpha=a;c.fillStyle='#1d2229';c.beginPath();c.roundRect(tx,ty,tw,HDR,[8,8,0,0]);c.fill();
   c.fillStyle='rgba(22,132,91,0.05)';c.fillRect(tx+tw-cw[cw.length-1],ty+HDR,cw[cw.length-1],nr*TR);   // the OUT column, tinted
   c.strokeStyle='rgba(22,24,28,0.35)';c.lineWidth=1.2;for(let r=0;r<=nr;r++){c.beginPath();c.moveTo(tx,ty+HDR+r*TR);c.lineTo(tx+tw,ty+HDR+r*TR);c.stroke();}
   xx=tx;cw.slice(0,-1).forEach(w=>{xx+=w;c.beginPath();c.moveTo(xx,ty);c.lineTo(xx,ty+th);c.stroke();});
-  c.strokeStyle='rgba(22,24,28,0.8)';c.lineWidth=2.2;c.strokeRect(tx,ty,tw,th);
+  c.strokeStyle='rgba(22,24,28,0.85)';c.lineWidth=2.2;c.beginPath();c.roundRect(tx,ty,tw,th,8);c.stroke();
   c.lineWidth=2.2;c.beginPath();c.moveTo(tx+tw-cw[cw.length-1],ty);c.lineTo(tx+tw-cw[cw.length-1],ty+th);c.stroke();c.restore();
-  cols.forEach((h,j)=>sans(h,cx[j],ty+HDR/2+1,h==='OUT'?20:24,h==='OUT'?INK:'#6B3FC4',a));
+  cols.forEach((h,j)=>sans(h,cx[j],ty+HDR/2+1,h==='OUT'?20:22,h==='OUT'?'#F5C400':'#ffffff',a));
   // the digits, written row by row as the gate plays (inputs first, then OUT once the signal arrives)
   s.steps.forEach((st,k)=>{const ry=ty+HDR+k*TR+TR/2+2,vals=st.v.concat([G.f(...st.v)]);
     vals.forEach((v,j)=>{const isO=j===vals.length-1,tw0=st.t+(isO?0.6:0.14+0.11*j),al=sm(tw0,tw0+0.15,t);if(al<=0)return;
