@@ -350,8 +350,38 @@ SYS.vdg={
 SYS.kick={
   geom(cfg){const v0=cfg.v0??23,al=(cfg.alpha_deg??22)*Math.PI/180,g=cfg.g??9.81,dK=16.5,S=cfg.side_px_per_m??20,d0=13,yg=840,X0=90,ts=9,TX=90,TY0=960,TW=45;
     return {v0,al,g,dK,S,d0,yg,X0,ts,TX,TY0,TW,Ps:(d,h)=>[X0+S*(d-d0),yg-S*h],Pt:(d)=>[TX+ts*d,TY0+ts*TW/2],T:2*v0*Math.sin(al)/g};},
-  state(cfg,k){const G=this.geom(cfg),f=cfg.flight_frac??0.32,u=Math.min(k/0.7,1),t=G.T*f*u,x=G.v0*Math.cos(G.al)*t,y=G.v0*Math.sin(G.al)*t-0.5*G.g*t*t;
-    return {G,k,t,x,y,fade:k>0.82?clamp(1-(k-0.82)/0.18,0,1):1};},
+  // cfg.kick: a goalkeeper runs up and strikes the ball (k 0 .. kick_frac), then the flight; cam() starts close on the
+  // strike and pulls back to the whole figure while the ball flies (figure.html follows sys.cam when it exists)
+  state(cfg,k){const G=this.geom(cfg),f=cfg.flight_frac??0.32,kk=cfg.kick?(cfg.kick_frac??0.3):0,k0=0.8*kk,u=clamp((k-k0)/(0.7-k0),0,1),t=G.T*f*u,x=G.v0*Math.cos(G.al)*t,y=G.v0*Math.sin(G.al)*t-0.5*G.g*t*t;
+    return {G,k,t,x,y,kp:kk?clamp(k/kk,0,1.6):2,fade:k>0.82?clamp(1-(k-0.82)/0.18,0,1):1};},
+  cam(cfg,st){if(!cfg.kick)return null;const kk=cfg.kick_frac??0.3,e=sm(kk*0.85,kk+0.22,st.k),z0=cfg.kick_zoom??3.0,c0=cfg.kick_cam??[250,650];
+    return {z:z0+(1-z0)*e,cx:c0[0]+((cfg.cx||540)-c0[0])*e,cy:c0[1]+(640-c0[1])*e};},
+  // the goalkeeper, side view, facing the pitch: a jointed figure (hips, knees, ankles, shoulders, elbows), drawn at a
+  // readable size (the ball is drawn larger than true scale too). p: 0..1 the strike (run-up, plant, backswing, contact
+  // at 0.8, follow-through), > 1 settles back. Foot at contact = the ball.
+  keeper(G,p){const R=13,K=G.Ps(G.dK,0),bx=K[0],gy=G.yg,L1=23,L2=23,deg=Math.PI/180;
+    const lerp=(a,b,u)=>a+(b-a)*u,kf=(ks,u)=>{for(let i=1;i<ks.length;i++)if(u<=ks[i][0]){const q=(u-ks[i-1][0])/(ks[i][0]-ks[i-1][0]),e=q*q*(3-2*q);return ks[i-1][1].map((v,j)=>lerp(v,ks[i][1][j],e));}return ks[ks.length-1][1];};
+    // pose = [hipX offset from the ball, kick thigh, kick knee, plant thigh, plant knee, torso lean, arm front, arm back] (degrees, + = forward)
+    const run=u=>{const ph=u*2*Math.PI*2;return [lerp(-95,-40,u),32*Math.sin(ph),-45-25*Math.max(0,Math.sin(ph+1.2)),-32*Math.sin(ph),-45-25*Math.max(0,-Math.sin(ph+1.2)),12,-35*Math.sin(ph),35*Math.sin(ph)];};
+    let P;if(p<0.5)P=run(p/0.5);
+    else P=kf([[0.5,run(1)],[0.62,[-30,-48,-95,4,-10,8,-30,40]],[0.74,[-26,-58,-110,6,-12,4,-40,55]],[0.8,[-24,20,-18,6,-10,-4,-50,60]],[0.92,[-22,62,-5,4,-8,-14,-55,70]],[1.25,[-20,8,-8,2,-6,0,-15,15]],[1.6,[-20,6,-10,-2,-8,0,-10,10]]],p);
+    const hx=bx+P[0],hy=gy-L1-L2-4+(p<0.5?2*Math.abs(Math.sin(p/0.5*2*Math.PI*2)):0),lean=P[5]*deg;
+    const leg=(th,kn)=>{const a=th*deg,b=(th+kn)*deg,k=[hx+L1*Math.sin(a),hy+L1*Math.cos(a)],f=[k[0]+L2*Math.sin(b),k[1]+L2*Math.cos(b)];return {k,f,b};};
+    const kick=leg(P[1],P[2]),plant=leg(P[3],P[4]),T=30,sh=[hx+T*Math.sin(lean),hy-T*Math.cos(lean)],hd=[sh[0]+9*Math.sin(lean),sh[1]-13];
+    const arm=(an)=>{const a=an*deg,e=[sh[0]+14*Math.sin(a),sh[1]+14*Math.cos(a)],w=[e[0]+13*Math.sin(a+0.6),e[1]+13*Math.cos(a+0.6)];return {e,w};};
+    const A1=arm(P[6]),A2=arm(P[7]),SKIN='#8D5A3B',KIT='#F2A01F',KIT2='#C97F0E',SH='#20242b',SOCK='#F2A01F',BOOT='#16181c',GLOVE='#F7F7F2';
+    const seg=(a,b,w,col)=>{c.save();c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.restore();};
+    const boot=(L)=>{const f=L.f,dx=Math.cos(L.b),dy=-Math.sin(L.b);c.save();c.fillStyle=BOOT;c.beginPath();c.ellipse(f[0]+dx*5,f[1]+dy*5+1,8,4.2,Math.atan2(dy,dx),0,7);c.fill();c.restore();};
+    const limbLeg=(L,back)=>{const d=back?0.82:1,mix=(h)=>back?h:h;seg([hx,hy],L.k,11,back?'#15181d':SH);seg(L.k,L.f,8.5,back?KIT2:SOCK);seg([hx+(L.k[0]-hx)*0.15,hy+(L.k[1]-hy)*0.15],[hx+(L.k[0]-hx)*0.55,hy+(L.k[1]-hy)*0.55],11,back?'#15181d':SH);boot(L);};
+    c.save();c.fillStyle='rgba(22,24,28,0.18)';c.beginPath();c.ellipse(hx,gy+2,24,4,0,0,7);c.fill();c.restore();
+    // back limbs first (plant leg, back arm), then torso, then the kicking leg and front arm
+    limbLeg(plant,true);seg(sh,A2.e,7,KIT2);seg(A2.e,A2.w,6.5,KIT2);c.save();c.fillStyle=GLOVE;c.strokeStyle=INK;c.lineWidth=1.4;c.beginPath();c.arc(A2.w[0],A2.w[1],4.6,0,7);c.fill();c.stroke();c.restore();
+    seg([hx,hy+2],sh,17,KIT);seg([hx,hy+3],[hx+2*Math.sin(lean),hy-4],18,SH);
+    c.save();c.fillStyle=KIT2;c.font='700 9px P, DJ';c.textAlign='center';c.textBaseline='middle';c.translate((hx+sh[0])/2,(hy+sh[1])/2);c.rotate(lean);c.fillStyle='#ffffff';c.fillText('1',-2,0);c.restore();
+    seg([sh[0],sh[1]],[hd[0],hd[1]+6],6,SKIN);
+    c.save();c.fillStyle=SKIN;c.beginPath();c.arc(hd[0],hd[1],7.5,0,7);c.fill();c.fillStyle='#1c1410';c.beginPath();c.arc(hd[0]-1,hd[1]-2,7.6,Math.PI*1.02,Math.PI*1.95);c.fill();c.restore();
+    limbLeg(kick,false);seg(sh,A1.e,7,KIT);seg(A1.e,A1.w,6.5,KIT);c.save();c.fillStyle=GLOVE;c.strokeStyle=INK;c.lineWidth=1.4;c.beginPath();c.arc(A1.w[0],A1.w[1],4.8,0,7);c.fill();c.stroke();c.restore();
+    return {foot:kick.f};},
   bodies(st){const G=st.G;return {B:G.Ps(G.dK+st.x,st.y)};},
   ball(x,y,r,a=1){c.save();c.globalAlpha=a;c.fillStyle='#FFFFFF';c.strokeStyle=INK;c.lineWidth=2.2;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
     c.fillStyle=INK;c.beginPath();for(let i=0;i<5;i++){const q=-Math.PI/2+i*2*Math.PI/5;c.lineTo(x+r*0.42*Math.cos(q),y+r*0.42*Math.sin(q));}c.closePath();c.fill();c.restore();},
@@ -359,7 +389,7 @@ SYS.kick={
     // ---- side view (true scale, 12 m .. 61 m)
     const g0=Ps(G.d0,0),g1=Ps(G.d0+45,0);
     c.save();c.fillStyle='#6FAE58';c.fillRect(g0[0],G.yg,g1[0]-g0[0],12);c.restore();line(g0[0],G.yg,g1[0],G.yg,2.6);
-    sans('SIDE VIEW (true scale) · distances from the kick',g0[0],676,22,SUB,1,'left');
+    sans('SIDE VIEW (true scale) · distances from the kick',g0[0],676,22,SUB,cfg.kick?sm((cfg.kick_frac??0.3)*0.9,(cfg.kick_frac??0.3)+0.2,st.k):1,'left');
     for(const r of [0,10,20,30,40]){const x=Ps(G.dK+r,0)[0];line(x,G.yg+12,x,G.yg+22,2.4,INK);sans(r?r+' m':'0',x,G.yg+38,22,INK);}
     {const K=Ps(G.dK,0),r=13,B0=[K[0],K[1]-r];line(B0[0],B0[1],B0[0]+150,B0[1],1.6,SUB,[5,6]);
      c.save();c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.arc(B0[0],B0[1],84,-G.al,0);c.stroke();c.restore();math('α',B0[0]+96,B0[1]-12,34,INK,'left');
@@ -375,7 +405,7 @@ SYS.kick={
        ask('d','',(x0+xl)/2,yd,26);ask('d','',(k0+kl)/2,ym,24);}}
     // the ball in the side view (+ trail)
     for(let j=1;j<8;j++){const kj=j/8*Math.min(st.k,0.7);const sj=this.state(cfg,kj);if(kj>=st.k)break;const p=Ps(G.dK+sj.x,sj.y);c.save();c.globalAlpha=0.2*st.fade;c.fillStyle=INK;c.beginPath();c.arc(p[0],p[1]-13,7,0,7);c.fill();c.restore();}
-    {const p=Ps(G.dK+st.x,st.y);this.ball(p[0],p[1]-13,13,st.fade);}
+    {const p=Ps(G.dK+st.x,st.y);if(cfg.kick)this.keeper(G,st.kp);this.ball(p[0],p[1]-13,13,st.fade);}
     // zoom lines from the side view to the top view's centre line
     {const a=Pt(G.d0),b=Pt(G.d0+45);c.save();c.strokeStyle=SUB;c.lineWidth=1.4;c.setLineDash([6,6]);c.beginPath();c.moveTo(g0[0],G.yg+12);c.lineTo(a[0],TY0);c.moveTo(g1[0],G.yg+12);c.lineTo(b[0],TY0);c.stroke();c.restore();}
     // ---- the pitch from above (90 m x 45 m)

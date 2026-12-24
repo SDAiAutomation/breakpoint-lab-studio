@@ -57,7 +57,9 @@ function frame(t){const cfg=CFG,cyc=TL.cyc,k=Math.floor(t/cyc),u=(t-k*cyc)/cyc,s
   // the figure, scaled up about its ceiling (cfg.zoom); each cycle: motion, a short hold at the end, then a clean cut to
   // the start (as an exam figure replayed); the video's own loop is the same cut
   const hold=cfg.hold??0.45,um=clamp((t-k*cyc)/(cyc-hold),0,1),Z=cfg.zoom||1.25,top=cfg.top||560;
-  c.save();c.translate(W/2,top);c.scale(Z,Z);c.translate(-(cfg.cx||540),-640);sys.draw(cfg,sys.state(cfg,um));c.restore();
+  {const st=sys.state(cfg,um),cam=sys.cam?sys.cam(cfg,st):null;c.save();
+   if(cam&&cam.z>1.001){c.beginPath();c.rect(0,cfg.cam_clip_top||628,W,(cfg.cam_clip_bottom||1440)-(cfg.cam_clip_top||628));c.clip();}   // a close camera stays under the header
+   c.translate(W/2,top);c.scale(Z*(cam?cam.z:1),Z*(cam?cam.z:1));c.translate(-(cam?cam.cx:(cfg.cx||540)),-(cam?cam.cy:640));sys.draw(cfg,st);c.restore();}
   // the channel's mark under the figure (dark + gold, as on every set)
   c.save();c.font='700 30px P, DJ';c.textBaseline='middle';const w1=c.measureText('BREAKPOINT ').width,w2=c.measureText('LAB').width,x0=W/2-(w1+w2)/2;
   c.fillStyle='#2a2e36';c.fillText('BREAKPOINT ',x0,cfg.logo_y||1425);c.fillStyle=GOLD;c.fillText('LAB',x0+w1,cfg.logo_y||1425);c.restore();}

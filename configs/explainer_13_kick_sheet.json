@@ -1,6 +1,6 @@
 {
  "_doc": "Engine v3 spec of Explainer 13 (goalkeeper's kick). python3 tools/sheets/sheet.py configs/explainer_13_kick_sheet.json",
- "num": 13,
+ "num": 18,
  "slug": "kick",
  "chapter": "Projectile motion",
  "mechanics": true,
