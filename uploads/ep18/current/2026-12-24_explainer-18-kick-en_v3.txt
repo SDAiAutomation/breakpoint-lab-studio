@@ -1,20 +1,14 @@
-Exam trap ⚽ A goalkeeper kicks the ball from his box at 23 m/s (84 km/h), 22° up. Can he score? Where does it land? A) 37 m B) 19 m C) 74 m, straight into the goal? And even at the best angle? Bet before the solution 👇
+Exam trap ⚽ A goalkeeper kicks the ball from his box at 23 m/s (84 km/h), 22° up. Can he score? Where does it land?
+A) 37 m  B) 19 m  C) 74 m, straight into the goal?
+And even at the best angle? Bet before the solution 👇
 
-THE EXPERIMENT
-Real exam exercise (Bac 2022, France, September): a goalkeeper clears the ball from the edge of his box at 23 m/s, 22° above the horizontal. In the free-fall model, where does the ball land, and can he score directly (the goal is 73.5 m away)?
+👉 Answer in the video. Then the real question: how hard would he need to kick to score from 73.5 m (no wind, no spin)?
+• at his angle (22°): 32 m/s = 116 km/h
+• at the best angle (45°): 27 m/s = 97 km/h
+Range: d = v₀² sin(2α) / g, so v₀ = √(g·d / sin 2α)
 
-Only the weight acts, so a = g: x = v₀cosα·t and y = −½gt² + v₀sinα·t. The ball is back on the ground when y = 0, at t = 2v₀sinα/g = 1.76 s, so d = v₀cosα·t ≈ 37 m (answer A): no goal. Trap: v₀sinα/g only takes the ball to the top (19 m). Twist from the exam: the real kick, filmed, lands 56 m away after 3.5 s, because the spinning ball is lifted by the air.
+Save this for your physics exam 📌 and send it to a classmate
 
-SOURCES
-- Bac 2022 (Sept., Métropole), Exercise A 'Étude d'une frappe au football' · Newton's 2nd law, free fall
-- Bac 2022 Septembre Métropole Jour 1 (Sciences physiques pour les SI), Exercice A, and its official correction (labolycee.org): goalkeeper's clearance, v0 = 23 m/s (from the chronophotography), alpha = 22 deg, g = 9.81 m/s^2, free-fall model. Q4: y = 0 at t = 2 v0 sin(alpha)/g = 1.76 s (1.8 s). Q5: x = v0 cos(alpha) t = 37 m ‹ 90 - 16.5 = 73.5 m: no goal without a bounce. Q6: the filmed ball lands 56 m away after 106 x 33 ms = 3.5 s: model not relevant. Q7: spin (5 turns/s) gives lift. Traps: 18.7 m (time to the top only), 73.5 m (the goal). Best angle (same law, d = v0^2 sin(2 alpha)/g, max at 45 deg): d_max = 23^2/9.81 = 53.9 m ‹ 73.5 m, still no goal; a goal at 45 deg needs v0 = sqrt(9.81 x 73.5) = 26.9 m/s.
+projectile motion · Newton's 2nd law · equations of motion · range · best angle 45° · football · bac / AP Physics
 
-========================================
-PINNED COMMENT (post it, then pin it)
-Next test is your call 👇 Most liked comment = next experiment. Follow so you don't miss it!
-
-========================================
-INSTAGRAM (post the _youtube-short.mp4, 19:00-21:00 Brussels time)
-Exam trap ⚽ A goalkeeper kicks the ball from his box at 23 m/s (84 km/h), 22° up. Can he score?
-Save this for your physics exam 📌
-3D animation of a published test.
+#physics #projectilemotion #football
