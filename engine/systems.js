@@ -362,7 +362,7 @@ SYS.kick={
   keeper(G,p){const R=13,K=G.Ps(G.dK,0),bx=K[0],gy=G.yg,L1=23,L2=23,deg=Math.PI/180;
     const lerp=(a,b,u)=>a+(b-a)*u,kf=(ks,u)=>{for(let i=1;i<ks.length;i++)if(u<=ks[i][0]){const q=(u-ks[i-1][0])/(ks[i][0]-ks[i-1][0]),e=q*q*(3-2*q);return ks[i-1][1].map((v,j)=>lerp(v,ks[i][1][j],e));}return ks[ks.length-1][1];};
     // pose = [hipX offset from the ball, kick thigh, kick knee, plant thigh, plant knee, torso lean, arm front, arm back] (degrees, + = forward)
-    const run=u=>{const ph=u*2*Math.PI*2;return [lerp(-95,-40,u),32*Math.sin(ph),-45-25*Math.max(0,Math.sin(ph+1.2)),-32*Math.sin(ph),-45-25*Math.max(0,-Math.sin(ph+1.2)),12,-35*Math.sin(ph),35*Math.sin(ph)];};
+    const run=u=>{const ph=u*2*Math.PI*2;return [lerp(-72,-40,u),32*Math.sin(ph),-45-25*Math.max(0,Math.sin(ph+1.2)),-32*Math.sin(ph),-45-25*Math.max(0,-Math.sin(ph+1.2)),12,-35*Math.sin(ph),35*Math.sin(ph)];};
     let P;if(p<0.5)P=run(p/0.5);
     else P=kf([[0.5,run(1)],[0.62,[-30,-48,-95,4,-10,8,-30,40]],[0.74,[-26,-58,-110,6,-12,4,-40,55]],[0.8,[-24,20,-18,6,-10,-4,-50,60]],[0.92,[-22,62,-5,4,-8,-14,-55,70]],[1.25,[-20,8,-8,2,-6,0,-15,15]],[1.6,[-20,6,-10,-2,-8,0,-10,10]]],p);
     const hx=bx+P[0],hy=gy-L1-L2-4+(p<0.5?2*Math.abs(Math.sin(p/0.5*2*Math.PI*2)):0),lean=P[5]*deg;

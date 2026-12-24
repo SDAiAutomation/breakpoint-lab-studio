@@ -4,9 +4,9 @@
  "system": "kick",
  "series": "BREAKPOINT LAB · EXPLAINER 18",
  "handle": "@BreakpointLabTV",
- "kicker": "EXAM TRAP · PROJECTILE MOTION · FOOTBALL",
+ "kicker": "EXAM TRAP · PROJECTILE MOTION · EVEN AT THE BEST ANGLE?",
  "question": [
-  "Where does the ball land?"
+  "Can the keeper score?"
  ],
  "data_y": 462,
  "data_size": 36,
@@ -102,14 +102,14 @@
   "Real exam exercise (Bac 2022, France, September): a goalkeeper clears the ball from the edge of his box at 23 m/s, 22° above the horizontal. In the free-fall model, where does the ball land, and can he score directly (the goal is 73.5 m away)?",
   "Only the weight acts, so a = g: x = v₀cosα·t and y = −½gt² + v₀sinα·t. The ball is back on the ground when y = 0, at t = 2v₀sinα/g = 1.76 s, so d = v₀cosα·t ≈ 37 m (answer A): no goal. Trap: v₀sinα/g only takes the ball to the top (19 m). Twist from the exam: the real kick, filmed, lands 56 m away after 3.5 s, because the spinning ball is lifted by the air."
  ],
- "caption": "Exam trap ⚽ A goalkeeper kicks the ball at 23 m/s (84 km/h), 22° up. Where does it land? A) 37 m B) 19 m C) 74 m, straight into the goal? Bet before the solution 👇",
+ "caption": "Exam trap ⚽ A goalkeeper kicks the ball from his box at 23 m/s (84 km/h), 22° up. Can he score? Where does it land? A) 37 m B) 19 m C) 74 m, straight into the goal? And even at the best angle? Bet before the solution 👇",
  "send_line": "Save this for your physics exam 📌",
  "kick": true,
  "kick_frac": 0.42,
- "kick_zoom": 4.0,
+ "kick_zoom": 3.3,
  "kick_cam": [
-  215,
-  700
+  205,
+  680
  ],
- "cam_clip_bottom": 1380
+ "cam_clip_bottom": 1348
 }
