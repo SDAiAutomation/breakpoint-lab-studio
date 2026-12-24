@@ -99,6 +99,25 @@
      ]
     },
     "after": 10
+   },
+   {
+    "dur": 2.6,
+    "from": 0,
+    "to": 0.7,
+    "set": {
+     "alpha_deg": 45,
+     "flight_frac": 1,
+     "kick": false,
+     "show_landing": true
+    },
+    "readout": {
+     "w": 250,
+     "lines": [
+      "α = 45°",
+      "x = {x:1} m"
+     ]
+    },
+    "after": 11
    }
   ]
  },

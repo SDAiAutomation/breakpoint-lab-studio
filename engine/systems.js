@@ -369,18 +369,39 @@ SYS.kick={
     const leg=(th,kn)=>{const a=th*deg,b=(th+kn)*deg,k=[hx+L1*Math.sin(a),hy+L1*Math.cos(a)],f=[k[0]+L2*Math.sin(b),k[1]+L2*Math.cos(b)];return {k,f,b};};
     const kick=leg(P[1],P[2]),plant=leg(P[3],P[4]),T=30,sh=[hx+T*Math.sin(lean),hy-T*Math.cos(lean)],hd=[sh[0]+9*Math.sin(lean),sh[1]-13];
     const arm=(an)=>{const a=an*deg,e=[sh[0]+14*Math.sin(a),sh[1]+14*Math.cos(a)],w=[e[0]+13*Math.sin(a+0.6),e[1]+13*Math.cos(a+0.6)];return {e,w};};
-    const A1=arm(P[6]),A2=arm(P[7]),SKIN='#8D5A3B',KIT='#F2A01F',KIT2='#C97F0E',SH='#20242b',SOCK='#F2A01F',BOOT='#16181c',GLOVE='#F7F7F2';
-    const seg=(a,b,w,col)=>{c.save();c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.restore();};
-    const boot=(L)=>{const f=L.f,dx=Math.cos(L.b),dy=-Math.sin(L.b);c.save();c.fillStyle=BOOT;c.beginPath();c.ellipse(f[0]+dx*5,f[1]+dy*5+1,8,4.2,Math.atan2(dy,dx),0,7);c.fill();c.restore();};
-    const limbLeg=(L,back)=>{const d=back?0.82:1,mix=(h)=>back?h:h;seg([hx,hy],L.k,11,back?'#15181d':SH);seg(L.k,L.f,8.5,back?KIT2:SOCK);seg([hx+(L.k[0]-hx)*0.15,hy+(L.k[1]-hy)*0.15],[hx+(L.k[0]-hx)*0.55,hy+(L.k[1]-hy)*0.55],11,back?'#15181d':SH);boot(L);};
-    c.save();c.fillStyle='rgba(22,24,28,0.18)';c.beginPath();c.ellipse(hx,gy+2,24,4,0,0,7);c.fill();c.restore();
-    // back limbs first (plant leg, back arm), then torso, then the kicking leg and front arm
-    limbLeg(plant,true);seg(sh,A2.e,7,KIT2);seg(A2.e,A2.w,6.5,KIT2);c.save();c.fillStyle=GLOVE;c.strokeStyle=INK;c.lineWidth=1.4;c.beginPath();c.arc(A2.w[0],A2.w[1],4.6,0,7);c.fill();c.stroke();c.restore();
-    seg([hx,hy+2],sh,17,KIT);seg([hx,hy+3],[hx+2*Math.sin(lean),hy-4],18,SH);
-    c.save();c.fillStyle=KIT2;c.font='700 9px P, DJ';c.textAlign='center';c.textBaseline='middle';c.translate((hx+sh[0])/2,(hy+sh[1])/2);c.rotate(lean);c.fillStyle='#ffffff';c.fillText('1',-2,0);c.restore();
-    seg([sh[0],sh[1]],[hd[0],hd[1]+6],6,SKIN);
-    c.save();c.fillStyle=SKIN;c.beginPath();c.arc(hd[0],hd[1],7.5,0,7);c.fill();c.fillStyle='#1c1410';c.beginPath();c.arc(hd[0]-1,hd[1]-2,7.6,Math.PI*1.02,Math.PI*1.95);c.fill();c.restore();
-    limbLeg(kick,false);seg(sh,A1.e,7,KIT);seg(A1.e,A1.w,6.5,KIT);c.save();c.fillStyle=GLOVE;c.strokeStyle=INK;c.lineWidth=1.4;c.beginPath();c.arc(A1.w[0],A1.w[1],4.8,0,7);c.fill();c.stroke();c.restore();
+    const A1=arm(P[6]),A2=arm(P[7]);
+    // drawn with volumes: tapered limbs (capsules), a shaped torso, shorts, socks with a band, boots with studs, big gloves,
+    // a profile head (ear, nose, hair). Far limbs one shade darker.
+    const SKIN='#8A5536',SKIN2='#6E4229',KIT='#F2A01F',KIT2='#C77F12',KITL='#FFC65A',SHO='#23272e',SHO2='#14171c',SOCK='#F2A01F',SOCK2='#C77F12',BOOT='#15171b',GLOVE='#F4F6F2',GLOVE2='#2FA36B',OUTL='#15181e';
+    const cap=(a,b,w1,w2,col)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;c.save();c.fillStyle=col;c.strokeStyle=OUTL;c.lineWidth=1.3;
+      c.beginPath();c.moveTo(a[0]+nx*w1/2,a[1]+ny*w1/2);c.lineTo(b[0]+nx*w2/2,b[1]+ny*w2/2);c.arc(b[0],b[1],w2/2,Math.atan2(ny,nx),Math.atan2(ny,nx)+Math.PI,true);
+      c.lineTo(a[0]-nx*w1/2,a[1]-ny*w1/2);c.arc(a[0],a[1],w1/2,Math.atan2(-ny,-nx),Math.atan2(-ny,-nx)+Math.PI,true);c.closePath();c.fill();c.stroke();c.restore();};
+    const mid=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
+    const bootD=(L,far)=>{const f=L.f,a=L.b+Math.PI/2,dx=Math.sin(L.b+Math.PI/2),dy=Math.cos(L.b+Math.PI/2);c.save();c.translate(f[0],f[1]);c.rotate(-L.b);
+      c.fillStyle=far?'#0c0d10':BOOT;c.strokeStyle=OUTL;c.lineWidth=1.2;c.beginPath();c.moveTo(-4,-3);c.quadraticCurveTo(-5,4,-3,5);c.lineTo(10,5);c.quadraticCurveTo(13,4,12,1);c.quadraticCurveTo(8,-3,3,-4);c.closePath();c.fill();c.stroke();
+      c.fillStyle='#e9e9e4';for(const sx of [-2,3,8])c.fillRect(sx,5,2,2);c.restore();};
+    const legD=(L,far)=>{const kn=L.k,an=L.f;cap([hx,hy],kn,13,10,far?SKIN2:SKIN);cap(mid(kn,an,0.12),an,9.6,7,far?SOCK2:SOCK);
+      cap(mid(kn,an,0.2),mid(kn,an,0.26),9.6,9.4,far?'#8f5a0b':'#FFFFFF');               // the sock's band (thin)
+      cap([hx,hy],mid([hx,hy],kn,0.5),15,13,far?SHO2:SHO);bootD(L,far);};
+    const armD=(A,far)=>{cap(sh,A.e,9,8,far?KIT2:KIT);cap(A.e,A.w,8,6.5,far?KIT2:KIT);
+      c.save();c.fillStyle=GLOVE;c.strokeStyle=OUTL;c.lineWidth=1.3;c.beginPath();c.ellipse(A.w[0],A.w[1],6.2,5.4,0,0,7);c.fill();c.stroke();
+      c.fillStyle=GLOVE2;c.beginPath();c.ellipse(A.w[0],A.w[1],6.2,2,0,0,7);c.fill();c.restore();};
+    c.save();c.fillStyle='rgba(22,24,28,0.18)';c.beginPath();c.ellipse(hx,gy+2,26,4,0,0,7);c.fill();c.restore();
+    legD(plant,true);armD(A2,true);
+    // torso: a shirt shape from the hips to the shoulders, collar and number
+    {const ux=Math.sin(lean),uy=-Math.cos(lean),nx=-uy,ny=ux,hw=8,cw=10.5,b0=[hx-ux*2,hy-uy*2],t0=[sh[0]+ux*2,sh[1]+uy*2];
+     c.save();c.fillStyle=KIT;c.strokeStyle=OUTL;c.lineWidth=1.4;c.beginPath();c.moveTo(b0[0]+nx*hw,b0[1]+ny*hw);c.quadraticCurveTo(hx+ux*16+nx*(cw+2),hy+uy*16+ny*(cw+2),t0[0]+nx*cw,t0[1]+ny*cw);
+     c.quadraticCurveTo(t0[0]+ux*4,t0[1]+uy*4,t0[0]-nx*cw,t0[1]-ny*cw);c.quadraticCurveTo(hx+ux*16-nx*(cw+1),hy+uy*16-ny*(cw+1),b0[0]-nx*hw,b0[1]-ny*hw);c.closePath();c.fill();c.stroke();
+     c.strokeStyle=KITL;c.lineWidth=2;c.beginPath();c.moveTo(t0[0]+nx*4,t0[1]+ny*4);c.lineTo(b0[0]+nx*4,b0[1]+ny*4);c.stroke();
+     c.translate(hx+ux*16,hy+uy*16);c.rotate(lean);c.font='700 11px P, DJ';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffffff';c.strokeStyle=KIT2;c.lineWidth=2;c.strokeText('1',-3,0);c.fillText('1',-3,0);c.restore();}
+    cap([hx,hy+1],[hx+2*Math.sin(lean),hy-5],18,17,SHO);                                   // waist of the shorts
+    // neck and head in profile (facing +x): ear, nose, hair
+    cap(sh,[hd[0]-1,hd[1]+5],6,6,SKIN);
+    c.save();c.translate(hd[0],hd[1]);c.rotate(lean*0.6);c.fillStyle=SKIN;c.strokeStyle=OUTL;c.lineWidth=1.3;c.beginPath();c.ellipse(0,0,8,8.6,0,0,7);c.fill();c.stroke();
+    c.beginPath();c.moveTo(7.5,-1);c.lineTo(10,2.5);c.lineTo(7.4,3.4);c.fill();
+    c.fillStyle='#1a120d';c.beginPath();c.ellipse(-1.5,-4,8.6,5.6,-0.15,Math.PI*0.95,Math.PI*2.05);c.fill();
+    c.fillStyle=SKIN2;c.beginPath();c.ellipse(-2,0.5,1.8,2.6,0,0,7);c.fill();c.fillStyle='#1a120d';c.beginPath();c.arc(4.2,-0.8,1,0,7);c.fill();c.restore();
+    legD(kick,false);armD(A1,false);
     return {foot:kick.f};},
   bodies(st){const G=st.G;return {B:G.Ps(G.dK+st.x,st.y)};},
   ball(x,y,r,a=1){c.save();c.globalAlpha=a;c.fillStyle='#FFFFFF';c.strokeStyle=INK;c.lineWidth=2.2;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
@@ -396,16 +417,18 @@ SYS.kick={
      VEC.length=0;vec('v_0',B0[0],B0[1],B0[0]+150*Math.cos(G.al),B0[1]-150*Math.sin(G.al));math('v_0',B0[0]+150*Math.cos(G.al)+8,B0[1]-150*Math.sin(G.al)-8,36,'#7A4FD0','left');}
     // the unknown d: an arrow "d = ?"; once the solution reveals it (ANSWER.d), the true range is drawn on both views
     // (dimension from the kick to the landing point, a cross where it lands), at the figure's own scale
-    {const x0=Ps(G.dK,0)[0],yd=G.yg+70,R=ANSWER.d,a=R?clamp(R.a??1,0,1):0,D=G.v0*G.v0*Math.sin(2*G.al)/G.g,xl=Ps(G.dK+D,0)[0];
+    {const GB=cfg._base?this.geom(cfg._base):G,x0=Ps(G.dK,0)[0],yd=G.yg+70,R=ANSWER.d,a=R?clamp(R.a??1,0,1):0,D=GB.v0*GB.v0*Math.sin(2*GB.al)/GB.g,xl=Ps(G.dK+D,0)[0];   // the answer is the exercise's, even during a replay with other values
      if(a<1){c.save();c.globalAlpha=1-a;line(x0,yd-10,x0,yd+10,2.4,'#7A4FD0');arrow(x0,yd,x0+120,yd,2.6,'#7A4FD0',12);c.restore();sans('d = ?',x0+134,yd,28,'#7A4FD0',1-a,'left');}
      if(a>0){c.save();c.globalAlpha=a;const A='#6B3FC4',X='#C0392B';line(x0,yd-12,x0,yd+12,2.2,A);line(xl,yd-12,xl,yd+12,2.2,A);arrow((x0+xl)/2,yd,x0,yd,2.6,A,12);arrow((x0+xl)/2,yd,xl,yd,2.6,A,12);
        line(xl-9,G.yg-9,xl+9,G.yg+9,3,X);line(xl-9,G.yg+9,xl+9,G.yg-9,3,X);
        const cy=G.TY0+G.ts*G.TW/2,k0=Pt(G.dK)[0],kl=Pt(G.dK+D)[0],ym=cy+62;arrow((k0+kl)/2,ym,k0,ym,2.6,A,12);arrow((k0+kl)/2,ym,kl,ym,2.6,A,12);line(kl,cy-10,kl,ym+10,2,A);
        line(kl-9,cy-9,kl+9,cy+9,3,X);line(kl-9,cy+9,kl+9,cy-9,3,X);c.restore();
        ask('d','',(x0+xl)/2,yd,26);ask('d','',(k0+kl)/2,ym,24);}}
-    // the ball in the side view (+ trail)
+    // the ball in the side view (+ trail), kept inside the figure (a steep replay must not cross the header)
+    c.save();c.beginPath();c.rect(-2000,690,g1[0]+2016,4000);c.clip();
     for(let j=1;j<8;j++){const kj=j/8*Math.min(st.k,0.7);const sj=this.state(cfg,kj);if(kj>=st.k)break;const p=Ps(G.dK+sj.x,sj.y);c.save();c.globalAlpha=0.2*st.fade;c.fillStyle=INK;c.beginPath();c.arc(p[0],p[1]-13,7,0,7);c.fill();c.restore();}
     {const p=Ps(G.dK+st.x,st.y);if(cfg.kick)this.keeper(G,st.kp);this.ball(p[0],p[1]-13,13,st.fade);}
+    c.restore();
     // zoom lines from the side view to the top view's centre line
     {const a=Pt(G.d0),b=Pt(G.d0+45);c.save();c.strokeStyle=SUB;c.lineWidth=1.4;c.setLineDash([6,6]);c.beginPath();c.moveTo(g0[0],G.yg+12);c.lineTo(a[0],TY0);c.moveTo(g1[0],G.yg+12);c.lineTo(b[0],TY0);c.stroke();c.restore();}
     // ---- the pitch from above (90 m x 45 m)
@@ -427,6 +450,10 @@ SYS.kick={
      line(K[0]+14,cy,K[0]+150,cy,2.2,'#FFFFFF',[8,8]);arrow(K[0]+130,cy,K[0]+160,cy,2.2,'#FFFFFF',10);}
     // the ball's shadow on the pitch
     {const p=Pt(G.dK+st.x);c.save();c.globalAlpha=0.55*st.fade;c.fillStyle='#1d2b17';c.beginPath();c.ellipse(p[0],cy,7,4,0,0,7);c.fill();c.restore();}
+    // cfg.show_landing (a replay with other values): where this kick lands, marked on the pitch with its distance
+    if(cfg.show_landing&&st.k>=0.69){const p=Pt(G.dK+st.x),A='#C0392B';line(p[0]-9,cy-9,p[0]+9,cy+9,3,A);line(p[0]-9,cy+9,p[0]+9,cy-9,3,A);
+      c.save();c.fillStyle='rgba(255,255,255,0.94)';c.beginPath();c.roundRect(p[0]-58,cy-62,116,40,9);c.fill();c.strokeStyle=A;c.lineWidth=2;c.stroke();c.restore();
+      sans(Math.round(st.x)+' m',p[0],cy-42,26,A);}
   }
 };
 

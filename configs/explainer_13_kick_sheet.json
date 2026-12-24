@@ -134,12 +134,30 @@
    "step": "Check",
    "lines": [
     "$37$ m $< 73.5$ m: no goal",
-    "~filmed in the exam: $56$ m in $3.5$ s",
-    "~the spin (5 turns/s) lifts the ball"
+    "best angle $45^\\circ$: $d = v_0^{2}/g = 54$ m",
+    "~still no goal: he would need $v_0 = 27$ m/s"
    ],
    "highlight": [
     "goal"
-   ]
+   ],
+   "cue": {
+    "dur": 2.6,
+    "from": 0,
+    "to": 0.7,
+    "set": {
+     "alpha_deg": 45,
+     "flight_frac": 1,
+     "kick": false,
+     "show_landing": true
+    },
+    "readout": {
+     "w": 250,
+     "lines": [
+      "α = 45°",
+      "x = {x:1} m"
+     ]
+    }
+   }
   }
  ],
  "card": {
@@ -164,7 +182,8 @@
    }
   ],
   "trap": [
-   "Time to the top $\\times\\,2$ = flight time"
+   "Time to the top $\\times\\,2$ = flight time",
+   "Max range at $45^\\circ$: $d_{max} = v_0^{2}/g$"
   ]
  }
 }
