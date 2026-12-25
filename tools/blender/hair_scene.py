@@ -126,7 +126,7 @@ def bench(sc):
     box(sc, "Backdrop", (2.4, 0.02, 1.8), (BX, BY + 0.38, TOP_T + 0.8), back)
     # the BREAKPOINT LAB base (catcher) with its foam pad
     before = set(sc.objects)
-    add_logo_base(sc, width=0.36, height=SOCLE_H, depth=0.20, top_z=TOP_T + SOCLE_H)
+    add_logo_base(sc, width=0.27, height=SOCLE_H, depth=0.20, top_z=TOP_T + SOCLE_H)   # fits the width of the tight shot
     for o in [o for o in sc.objects if o not in before]:
         o.location.x += BX
         o.location.y += BY
