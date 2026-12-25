@@ -590,6 +590,77 @@ SYS.vault={
     sans('VAULT',835,1070,24,INK);if(ANSWER.F)ask('F','F = ?',835,1118,30);else sans('F = ?',835,1118,30,'#7A4FD0',0.75+0.25*Math.sin(st.t*6));VEC.length=0;}
 };
 
+// ---------------------------------------------------------------- skater on a quarter pipe (energy): Bac S Antilles 2017, Exo II part 4
+// A skater rolls on flat ground at v_K, rides up a frictionless quarter pipe, stops at height h (v = 0) and rolls back.
+// Motion from energy conservation, v^2 = v_K^2 - 2 g y, integrated once per geometry (k 0..1: in, up, stop at k = 0.5,
+// down, out). Live energy bars (KE, PE, Em). Unknown: ask('h'). cfg.mass: a heavier rider (drawn broader), same h.
+const SKATE={cache:{},
+  sim(G){const key=[G.vK,G.R,G.s,G.g,G.x0,G.xr].join(),C=this.cache[key];if(C)return C;
+    const pts=[],dt=0.0005,Lf=(G.xr-G.x0)/G.s;let t=0,x=0;
+    while(x<Lf){pts.push({t,s:x,th:0});x+=G.vK*dt;t+=dt;}                       // flat, s in metres from x0
+    let th=0;for(;;){const y=G.R*(1-Math.cos(th)),v2=G.vK*G.vK-2*G.g*y;if(v2<=1e-6)break;pts.push({t,s:Lf,th});th+=Math.sqrt(v2)/G.R*dt;t+=dt;}
+    const Tup=t,R={pts,Tup,Tstop:Tup,thStop:th};this.cache[key]=R;return R;},
+  at(G,tt){const S=this.sim(G),T=S.Tup,u=tt<=T?tt:2*T-tt,P=S.pts;let lo=0,hi=P.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(P[m].t<u)lo=m;else hi=m;}const p=P[lo];
+    const th=p.th,onRamp=th>0,x=onRamp?G.xr+G.Rp*Math.sin(th):G.x0+p.s*G.s,y=onRamp?G.yg-G.Rp*(1-Math.cos(th)):G.yg;
+    const hm=G.R*(1-Math.cos(th)),v=Math.sqrt(Math.max(0,G.vK*G.vK-2*G.g*hm));return {x,y,th,hm,v,dir:tt<=T?1:-1};}};
+SYS.skate={
+  geom(cfg){const s=cfg.px_per_m??260,yg=cfg.ground_y??1290,xr=cfg.ramp_x??470,R=cfg.ramp_R??1.3,g=cfg.g??9.8,vK=cfg.vK??4.5;
+    return {s,yg,xr,R,Rp:R*s,g,vK,x0:cfg.start_x??130,deck:cfg.deck_x??860,hJ:vK*vK/(2*g)};},
+  state(cfg,k){const G=this.geom(cfg),S=SKATE.sim(G),T=2*S.Tup,tt=clamp(k,0,1)*T,P=SKATE.at(G,tt),m=cfg.mass??75;
+    return {G,k,...P,m,Ec:0.5*m*P.v*P.v,Ep:m*G.g*P.hm,Em:0.5*m*G.vK*G.vK,top:Math.abs(tt-S.Tup)<0.06*T};},
+  bodies(st){return {S:[st.x,st.y]};},
+  skater(x,y,th,broad){const cap=(a,b,w1,w2,col)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;c.save();c.fillStyle=col;c.strokeStyle=INK;c.lineWidth=1.6;
+      c.beginPath();c.moveTo(a[0]+nx*w1/2,a[1]+ny*w1/2);c.lineTo(b[0]+nx*w2/2,b[1]+ny*w2/2);c.arc(b[0],b[1],w2/2,Math.atan2(ny,nx),Math.atan2(ny,nx)+Math.PI,true);
+      c.lineTo(a[0]-nx*w1/2,a[1]-ny*w1/2);c.arc(a[0],a[1],w1/2,Math.atan2(-ny,-nx),Math.atan2(-ny,-nx)+Math.PI,true);c.closePath();c.fill();c.stroke();c.restore();};
+    const SKIN='#8A5536',SKIN2='#6E4229',TEE='#2F6DB5',TEE2='#24569E',PANT='#3b4250',PANT2='#2a3039',SHOE='#f2f2ee',DECK='#C0392B',WH='#F5C400',k=broad?1.22:1;
+    c.save();c.translate(x,y);c.rotate(-th);                                       // local frame: board along +x, up = -y
+    // the board: deck with kicktails, trucks, wheels
+    c.save();c.lineCap='round';c.strokeStyle=INK;c.lineWidth=2;c.fillStyle=DECK;c.beginPath();c.moveTo(-46,-24);c.quadraticCurveTo(-40,-17,-30,-17);c.lineTo(30,-17);c.quadraticCurveTo(40,-17,46,-24);
+    c.lineTo(46,-19);c.quadraticCurveTo(40,-12,30,-12);c.lineTo(-30,-12);c.quadraticCurveTo(-40,-12,-46,-19);c.closePath();c.fill();c.stroke();
+    for(const wx of [-26,26]){c.fillStyle='#9aa0a8';c.fillRect(wx-6,-12,12,4);c.fillStyle=WH;c.beginPath();c.arc(wx,-6,6.5,0,7);c.fill();c.stroke();c.fillStyle=INK;c.beginPath();c.arc(wx,-6,1.8,0,7);c.fill();}c.restore();
+    // the rider, knees bent, arms out
+    const fb=[-17,-19],ff=[17,-19],kb=[-14,-62],kf=[22,-60],hip=[2,-100],sh=[10,-168],hd=[16,-192];
+    cap(fb,kb,12,13,PANT2);cap(kb,hip,15,18,PANT2);
+    c.save();c.fillStyle=SHOE;c.strokeStyle=INK;c.lineWidth=1.4;c.beginPath();c.ellipse(fb[0],fb[1]-1,13,6,0,0,7);c.fill();c.stroke();c.restore();
+    cap(sh,[-30,-130],11,10,TEE2);cap([-30,-130],[-52,-112],9,8,SKIN2);
+    // torso
+    c.save();c.fillStyle=TEE;c.strokeStyle=INK;c.lineWidth=1.6;c.beginPath();c.moveTo(hip[0]-14*k,hip[1]+4);c.quadraticCurveTo(hip[0]-20*k,hip[1]-40,sh[0]-15*k,sh[1]);
+    c.quadraticCurveTo(sh[0],sh[1]-7,sh[0]+15*k,sh[1]+2);c.quadraticCurveTo(hip[0]+24*k,hip[1]-38,hip[0]+16*k,hip[1]+4);c.closePath();c.fill();c.stroke();c.restore();
+    cap([hip[0]-14*k,hip[1]+2],[hip[0]+16*k,hip[1]+2],12,12,PANT);
+    cap(hip,kf,18,15,PANT);cap(kf,ff,13,12,PANT);
+    c.save();c.fillStyle=SHOE;c.strokeStyle=INK;c.lineWidth=1.4;c.beginPath();c.ellipse(ff[0]+2,ff[1]-1,13,6,0,0,7);c.fill();c.stroke();c.restore();
+    cap(sh,[44,-142],11,10,TEE);cap([44,-142],[70,-128],9,8,SKIN);
+    cap(sh,[hd[0]-2,hd[1]+10],9,9,SKIN);
+    c.save();c.translate(hd[0],hd[1]);c.fillStyle=SKIN;c.strokeStyle=INK;c.lineWidth=1.6;c.beginPath();c.ellipse(0,0,13,14,0,0,7);c.fill();c.stroke();
+    c.fillStyle='#E9A23B';c.beginPath();c.moveTo(-14,-2);c.quadraticCurveTo(-14,-18,2,-18);c.quadraticCurveTo(14,-18,15,-6);c.lineTo(22,-5);c.lineTo(14,-2);c.closePath();c.fill();c.stroke();   // cap (peak forward)
+    c.fillStyle=INK;c.beginPath();c.arc(7,1,1.7,0,7);c.fill();c.fillStyle=SKIN2;c.beginPath();c.ellipse(-4,2,2.4,3.4,0,0,7);c.fill();c.restore();
+    c.restore();},
+  draw(cfg,st){const G=st.G,{s,yg,xr,Rp,deck}=G,top=yg-Rp,J=SKATE.sim(G).thStop,xJ=xr+Rp*Math.sin(J),yJ=yg-Rp*(1-Math.cos(J));
+    // ground and the quarter pipe (wood, steel coping)
+    c.save();c.fillStyle='#EEF0F2';c.fillRect(60,yg,deck-30,26);c.restore();line(60,yg,deck+30,yg,4,INK);
+    c.save();c.fillStyle='#EBD3A8';c.strokeStyle=INK;c.lineWidth=4;c.lineJoin='round';c.beginPath();c.moveTo(xr,yg);c.arc(xr,yg-Rp,Rp,Math.PI/2,0,true);c.lineTo(deck,top);c.lineTo(deck,yg);c.closePath();c.fill();c.stroke();
+    c.strokeStyle='rgba(120,80,30,0.25)';c.lineWidth=2;for(let i=1;i<5;i++){c.beginPath();c.moveTo(xr+Rp+i*0,top+i*Rp/5);c.lineTo(deck,top+i*Rp/5);c.stroke();}
+    c.fillStyle='#C9CED6';c.beginPath();c.arc(xr+Rp,top,7,0,7);c.fill();c.stroke();c.restore();
+    sans('quarter pipe · no friction',xr+Rp/2,yg+52,22,SUB,1);
+    // K (where v_K is measured) and J (the highest point reached), the level of J, the unknown height
+    line(xr-60,yg-8,xr-60,yg+8,3,INK);math('K',xr-60,yg+40,32,INK,'center');
+    const rv=ANSWER.h?clamp(ANSWER.h.a??1,0,1):0;
+    c.save();c.setLineDash([9,7]);line(xJ+14,yJ,deck+28,yJ,2,'#6B3FC4');c.restore();
+    c.save();c.fillStyle='#6B3FC4';c.beginPath();c.arc(xJ,yJ,6,0,7);c.fill();c.restore();math('J',xJ-26,yJ-22,32,'#6B3FC4','center');
+    {const xd=deck+28;line(xd,yg,xd,yJ,2.4,'#6B3FC4');arrowHead(xd,yJ,0,-1,16,'#6B3FC4');arrowHead(xd,yg,0,1,16,'#6B3FC4');
+     ask('h','h = ?',xd-96,(yg+yJ)/2,30);}
+    // energy bars: KE, PE, and their sum Em (constant: no friction)
+    {const bx=110,by=960,bh=200,bw=48,gap=26,f=v=>bh*clamp(v/st.Em,0,1);sans('ENERGY',bx+(3*bw+2*gap)/2,by-bh-28,22,SUB,1);
+     [['KE',st.Ec,'#2F6DB5'],['PE',st.Ep,'#16845B'],['Em',st.Em,'#A86E00']].forEach(([n,v,col],i)=>{const x=bx+i*(bw+gap);
+       c.save();c.fillStyle='#ffffff';c.strokeStyle='rgba(22,24,28,0.5)';c.lineWidth=2;c.fillRect(x,by-bh,bw,bh);c.strokeRect(x,by-bh,bw,bh);c.fillStyle=col;c.fillRect(x+3,by-f(v),bw-6,f(v));c.restore();
+       sans(n,x+bw/2,by+22,22,col,1);});}
+    // the rider (on the flat: the v_K arrow with him)
+    this.skater(st.x,st.y,st.th,(cfg.mass??75)>100);
+    if(st.th===0&&st.dir>0){const ay=st.y-215;vec('vK',st.x+40,ay,st.x+150,ay,'#6B3FC4');math('v_K',st.x+160,ay-4,32,'#6B3FC4','left');}
+    if(st.top)sans('v = 0',xJ-200,yJ-120,28,'#C0392B',1);
+    VEC.length=0;}
+};
+
 const VEC=[];
 const ANSWER={};
 function ask(id,text,x,y,size=28,col='#7A4FD0'){const r=ANSWER[id];const a=r?clamp(r.a??1,0,1):0;
