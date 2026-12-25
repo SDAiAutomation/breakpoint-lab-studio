@@ -115,7 +115,7 @@ def bench(sc):
     topm = rough_var(mat("BL_BenchTop", **{"Base Color": (0.16, 0.17, 0.18, 1)}), 0.45, 0.6, 40.0)
     brass = rough_var(mat("BL_Brass", **{"Base Color": (0.80, 0.60, 0.28, 1), "Metallic": 1.0}), 0.22, 0.35, 900.0, 0.05)
     foam = rough_var(mat("BL_Foam", **{"Base Color": (0.05, 0.05, 0.055, 1)}), 0.85, 0.95, 900.0, 0.3)
-    back = mat("BL_Backdrop", **{"Base Color": (0.018, 0.019, 0.022, 1), "Roughness": 0.95})
+    back = mat("BL_Backdrop", **{"Base Color": (0.006, 0.006, 0.007, 1), "Roughness": 1.0})   # black velvet
     hairm = mat("BL_Hair", **{"Base Color": (0.42, 0.27, 0.15, 1), "Roughness": 0.28, "Coat Weight": 0.4,
                               "Coat Roughness": 0.15})
     # bench, backdrop
@@ -123,7 +123,7 @@ def bench(sc):
     for sx in (-0.56, 0.56):
         for sy in (-0.16, 0.36):
             box(sc, f"BenchLeg{sx}{sy}", (0.04, 0.04, TOP_T - 0.04), (BX + sx, BY + sy, (TOP_T - 0.04) / 2), steel, 0.002)
-    box(sc, "Backdrop", (1.6, 0.02, 1.4), (BX, BY + 0.38, TOP_T + 0.6), back)
+    box(sc, "Backdrop", (2.4, 0.02, 1.8), (BX, BY + 0.38, TOP_T + 0.8), back)
     # the BREAKPOINT LAB base (catcher) with its foam pad
     before = set(sc.objects)
     add_logo_base(sc, width=0.36, height=SOCLE_H, depth=0.20, top_z=TOP_T + SOCLE_H)
@@ -265,8 +265,8 @@ def crane(sc):
     add_logo_base(sc, width=2.2, height=0.45, depth=0.7, top_z=0.45)
     for o in [o for o in sc.objects if o not in before]:
         o.parent = emp
-    emp.location = (-2.1, -1.4, 0)
-    emp.rotation_euler = (0, 0, math.radians(12))
+    emp.location = (-0.95, -2.2, 0)                   # whole in the hall shot (checked: x -2.1..0.1 visible)
+    emp.rotation_euler = (0, 0, math.radians(6))
     area(sc, "CraneKey", 4.0, 900, (-4, -7, 6), rot=(math.radians(55), 0, math.radians(-30)))
 
 
@@ -330,6 +330,9 @@ def build(res=(1080, 1920)):
     hall(sc)
     bench(sc)
     crane(sc)
+    for o in sc.objects:                                # lights light the scene but are never seen
+        if o.type == 'LIGHT':
+            o.visible_camera = False
     cd = bpy.data.cameras.new("Cam")
     cam = bpy.data.objects.new("Cam", cd)
     sc.collection.objects.link(cam)
@@ -340,8 +343,12 @@ def build(res=(1080, 1920)):
 
 
 CAMS = {   # location, aim, lens, focus distance (None: no depth of field)
-    "bench": ((BX, BY - 3.17, 1.251), (BX, BY, 1.251), 85.0, None),
-    "close": ((BX, BY - 0.15, Z_CLAMP - 0.026), (BX, BY, Z_CLAMP - 0.026), 100.0, 0.15),
+    # wide bench shot (question, answer): the BREAKPOINT LAB base, the stand, the hanger
+    "bench_wide": ((BX, BY - 3.17, 1.251), (BX, BY, 1.251), 85.0, None),
+    # loading: from the clamp (y 650) to the foam (y 1430): the masses 90 px wide, the hair a glint on the black backdrop
+    "bench": ((BX, BY - 1.88, Z_CLAMP - 0.086), (BX, BY, Z_CLAMP - 0.086), 85.0, None),
+    # the snap: clamp at y 700, break point at y 1410, the hair 3-4 px wide
+    "close": ((BX, BY - 0.29, Z_CLAMP - 0.0095), (BX, BY, Z_CLAMP - 0.0095), 100.0, 0.29),
     "hall": ((2.0, -15.8, 2.6), (0.0, 0.0, 2.45), 35.0, None),
     "hall_low": ((1.6, -4.2, 0.45), (0.0, 0.0, 1.05), 35.0, None),
 }

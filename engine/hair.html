@@ -101,7 +101,7 @@ function poseAt(T,t){
   if(t>=T.explain[0]){
     if(t>=T.outro[0]) return poseFor(last.cfg,runLen(last.cfg),last.cfg.hold_cam);
     const r=R1,[ra,rb]=r.replay,sl=r.slow||4,n=Math.round((rb-ra)*sl*FPS),k=(FI(t)-FI(T.explain[0]))%(n+30);   // WHY: the snap again, slowly
-    return poseHang(ra+Math.min(k,n)/FPS/sl,r.replay_cam||'close');}
+    return poseHang(ra+Math.min(k,n)/FPS/sl,'bench');}
   let Rr=T.rounds[0];for(const x of T.rounds) if(t>=x.start) Rr=x;const r=Rr.cfg;
   if(t<Rr.go) return poseFor(r,r.kind==='hang'?-1:0,r.hero_cam);
   if(t<Rr.replayT0) return poseFor(r,Math.min(runLen(r),(FI(t)-FI(Rr.go))/FPS));

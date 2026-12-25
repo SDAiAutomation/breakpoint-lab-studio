@@ -15,14 +15,14 @@
       "kind": "hang",
       "question": "One hair: how many grams?",
       "question_sub": "10 G, 50 G or 100 G? ↓",
-      "hero_cam": "bench",
+      "hero_cam": "bench_wide",
       "replay": [
         6.28,
         6.88
       ],
       "slow": 6,
       "replay_cam": "close",
-      "hold_cam": "bench",
+      "hold_cam": "bench_wide",
       "stamp": {
         "text": "UP TO 100 G",
         "color": "green"
@@ -30,7 +30,8 @@
       "fact": [
         "Scientific American:",
         "one hair holds up to 100 g"
-      ]
+      ],
+      "run_after": 1.8
     },
     {
       "title": "ROUND 2 · A WHOLE HEAD",
