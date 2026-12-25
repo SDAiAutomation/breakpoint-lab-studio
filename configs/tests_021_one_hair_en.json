@@ -1,0 +1,201 @@
+{
+  "engine": "hair",
+  "id": "tests-021-one-hair-en",
+  "series": "HAIR TEST · TEST 021",
+  "handle": "@BreakpointLabTV",
+  "hook": [
+    "One human hair:",
+    "how much can it hold?"
+  ],
+  "hook_series": false,
+  "replay_label": "SLOW-MO",
+  "rounds": [
+    {
+      "title": "ROUND 1 · ONE HAIR",
+      "kind": "hang",
+      "question": "One hair: how many grams?",
+      "question_sub": "10 G, 50 G or 100 G? ↓",
+      "hero_cam": "bench",
+      "replay": [
+        6.28,
+        6.88
+      ],
+      "slow": 6,
+      "replay_cam": "close",
+      "hold_cam": "bench",
+      "stamp": {
+        "text": "UP TO 100 G",
+        "color": "green"
+      },
+      "fact": [
+        "Scientific American:",
+        "one hair holds up to 100 g"
+      ]
+    },
+    {
+      "title": "ROUND 2 · A WHOLE HEAD",
+      "kind": "crane",
+      "question": "100,000 hairs: how much?",
+      "question_sub": "1 T, 10 T or 100 T? ↓",
+      "hero_cam": "hall",
+      "replay": [
+        1.2,
+        2.6
+      ],
+      "slow": 2,
+      "replay_cam": "hall_low",
+      "hold_cam": "hall",
+      "stamp": {
+        "text": "10 TONNES",
+        "color": "green"
+      },
+      "fact": [
+        "100,000 hairs × 100 g",
+        "= 10 t (simulated)"
+      ]
+    }
+  ],
+  "explain": {
+    "title": "WHY?",
+    "lines": [
+      "1 hair: up to 100 g",
+      "A head: 100,000 hairs",
+      "100,000 × 100 g = 10 t"
+    ]
+  },
+  "source": [
+    "Scientific American / Science Buddies:",
+    "Test the Strength of Hair",
+    "Round 2 simulated: 100,000 × 100 g"
+  ],
+  "cta": "Subscribe: you pick the next test",
+  "next_test": "Same thickness: which is tougher?",
+  "caption": "How much weight can one human hair hold before it snaps? And a whole head of hair? Comment your bet 👇 #physics #science #hair #experiment #strength",
+  "keywords": "Hair strength test: one human hair holds up to about 100 g (Scientific American). A head has about 100,000 hairs: 10 tonnes in theory. Science experiment.",
+  "description": [
+    "How much weight can a single human hair hold before it snaps? And what about a whole head of hair?",
+    "Round 1: a single hair hangs from a test stand. We add 10 g masses one by one. The hair stretches, then snaps at 100 g. Scientific American (Science Buddies, \"Test the Strength of Hair\") says one hair can hold up to about 100 grams.",
+    "Round 2: an average head has about 100,000 hairs. If every hair took the same share of the load, 100,000 x 100 g = 10,000 kg: 10 tonnes. This round is a simulation: in reality the load is never shared perfectly, so a real ponytail would break much earlier.",
+    "Why: each hair is a thin but strong fibre. One alone is easy to snap, but the strengths add up when the load is shared.",
+    "Filmed in the Breakpoint Lab: the masses, timing and stretch are illustrative; the 100 g limit and the 100,000 hairs come from the source."
+  ],
+  "sources_detail": [
+    "Scientific American / Science Buddies, 'Test the Strength of Hair': a single strand can carry a weight of up to 100 grams; an average person's head has about 100,000 hairs. https://www.scientificamerican.com/article/test-the-strength-of-hair/",
+    "Round 2 (simulated): 100,000 hairs x 100 g = 10,000,000 g = 10 t, only if every hair took an equal share."
+  ],
+  "short": {
+    "rounds": [
+      1
+    ]
+  },
+  "sound": {
+    "mode": "hybrid",
+    "find": {
+      "clink": {
+        "q": [
+          "metal weight clink",
+          "coin drop metal",
+          "brass weight",
+          "small metal clink"
+        ],
+        "hear": "a small brass weight dropping onto another brass weight, a short bright metallic clink, close",
+        "role": "click",
+        "max_dur": 0.5,
+        "gain_db": -6
+      },
+      "snap": {
+        "q": [
+          "thread snap",
+          "string snap",
+          "rubber band snap",
+          "snap thin"
+        ],
+        "hear": "a thin thread or hair snapping, a tiny sharp snap, close",
+        "role": "click",
+        "make": "a tiny sharp snap of a thin thread",
+        "max_dur": 0.4,
+        "gain_db": -2
+      },
+      "thud": {
+        "q": [
+          "soft thud",
+          "object dropped on foam",
+          "dull thud",
+          "small weight falling cushion"
+        ],
+        "hear": "a small metal weight falling onto a foam pad, a soft dull thud with a tiny clink",
+        "role": "hit",
+        "max_dur": 0.8,
+        "gain_db": -3
+      },
+      "crane": {
+        "q": [
+          "overhead crane",
+          "electric hoist",
+          "crane motor",
+          "winch motor"
+        ],
+        "hear": "an electric overhead crane hoist motor running steadily in a large hall, no voices",
+        "role": "vehicle",
+        "sustain": true,
+        "length": 8,
+        "span": {
+          "from": [
+            "crane"
+          ],
+          "to": "stamp"
+        },
+        "gain_db": -8,
+        "fade_in": 0.3,
+        "fade_out": 0.3
+      },
+      "strain": {
+        "q": [
+          "rope creak",
+          "rope stretching",
+          "rope tension creak",
+          "creaking rope"
+        ],
+        "hear": "a thick rope creaking under a heavy load",
+        "role": "hit",
+        "max_dur": 2.5,
+        "gain_db": -6
+      },
+      "clank": {
+        "q": [
+          "heavy metal clank",
+          "chain clank",
+          "steel block lift",
+          "heavy metal hit"
+        ],
+        "hear": "a heavy steel load lifting off the floor, a deep metallic clank, no voices",
+        "role": "hit",
+        "max_dur": 1.5,
+        "gain_db": -3
+      },
+      "hall": {
+        "q": [
+          "warehouse ambience",
+          "large hall room tone",
+          "hangar ambience",
+          "industrial room tone"
+        ],
+        "hear": "the quiet room tone of a large indoor test hall, no voices, no music",
+        "role": "ambience",
+        "sustain": true,
+        "length": 90,
+        "bed": true,
+        "level_dbfs": -44
+      }
+    },
+    "events": {
+      "clink": "clink",
+      "snap": "snap",
+      "thud": "thud",
+      "strain": "strain",
+      "clank": "clank"
+    }
+  },
+  "blender_scene": "tools/blender/hair_scene.py",
+  "pinned_comment": "How much can ONE hair hold before it snaps? 🤔\nTeam 10 g, Team 50 g or Team 100 g? Comment your bet 👇\n(Most liked idea = a future test)"
+}
