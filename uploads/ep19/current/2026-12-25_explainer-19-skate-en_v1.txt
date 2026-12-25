@@ -1,0 +1,23 @@
+Exam trap 🛹 A skater hits the ramp at 4.5 m/s. No friction. How high does he ride up? A) 2.1 m B) 1.0 m C) 0.23 m. And does a heavier skater go higher? Bet before the solution 👇
+
+THE EXPERIMENT
+A skater (75 kg) reaches the ramp at K with v_K = 4.5 m/s and rides up a frictionless quarter pipe until he stops at J. How high is J? (Bac S 2017 Antilles-Guyane, exercise II, part 4.)
+
+No friction and the ramp's reaction is perpendicular to the motion, so the mechanical energy is conserved: Em(K) = Em(J). At K all the extra energy is kinetic (1/2 m v_K^2), at J it is all potential (m g h). So h = v_K^2 / (2g) = 4.5^2 / (2 x 9.8) = 1.0 m.
+
+Common mistake: forgetting the 1/2 of the kinetic energy gives 2.1 m. The mass cancels: a 150 kg rider stops at the same height.
+
+SOURCES
+- Bac S 2017 (Sept., Antilles-Guyane), Exercise II 'Quand Newton vient en aide aux skateurs', part 4 · conservation of mechanical energy
+- Bac S Antilles-Guyane Sept. 2017, Exo II part 4 (labolycee statement + official correction): the skater rolls without friction, v_K = 4.5 m/s, stops at the top of the ramp (v_J = 0). Em(K) = Em(J): 1/2 m vK^2 + m g H = m g (H + h') =› h' = vK^2/(2g) = 4.5^2/(2 x 9.8) = 1.03 = 1.0 m (correction: h' = 1.0 m). Traps: vK^2/g = 2.07 = 2.1 m (the 1/2 of Ec forgotten); vK/(2g) = 0.23 m (v not squared). m = 75 kg cancels. Energies shown: Em = 1/2 x 75 x 4.5^2 = 759 J.
+
+========================================
+PINNED COMMENT (post it, then pin it)
+Next test is your call 👇 Most liked comment = next experiment. Follow so you don't miss it!
+
+========================================
+INSTAGRAM (post the _youtube-short.mp4, 19:00-21:00 Brussels time)
+Exam trap 🛹 A skater hits the ramp at 4.5 m/s. No friction. How high does he ride up?
+Save this for your physics exam 📌
+physics, mechanical energy, kinetic energy, potential energy, conservation of energy, skateboard, quarter pipe, exam revision, bac
+3D animation of a published test.
