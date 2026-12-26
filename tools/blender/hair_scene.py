@@ -262,11 +262,11 @@ def crane(sc):
     emp = bpy.data.objects.new("HallBaseRig", None)
     sc.collection.objects.link(emp)
     before = set(sc.objects)
-    add_logo_base(sc, width=2.2, height=0.45, depth=0.7, top_z=0.45)
+    add_logo_base(sc, width=3.0, height=0.5, depth=0.8, top_z=0.5)
     for o in [o for o in sc.objects if o not in before]:
         o.parent = emp
-    emp.location = (-0.95, -2.2, 0)                   # whole in the hall shot (checked: x -2.1..0.1 visible)
-    emp.rotation_euler = (0, 0, math.radians(6))
+    emp.location = (-2.6, 2.0, 0)                     # left of the block, behind it: logo above y 1440, not hidden
+    emp.rotation_euler = (0, 0, 0)
     area(sc, "CraneKey", 4.0, 900, (-4, -7, 6), rot=(math.radians(55), 0, math.radians(-30)))
 
 
@@ -349,8 +349,9 @@ CAMS = {   # location, aim, lens, focus distance (None: no depth of field)
     "bench": ((BX, BY - 1.88, Z_CLAMP - 0.086), (BX, BY, Z_CLAMP - 0.086), 85.0, None),
     # the snap: clamp at y 700, break point at y 1410, the hair 3-4 px wide
     "close": ((BX, BY - 0.29, Z_CLAMP - 0.0095), (BX, BY, Z_CLAMP - 0.0095), 100.0, 0.29),
-    "hall": ((2.0, -15.8, 2.6), (0.0, 0.0, 2.45), 35.0, None),
-    "hall_low": ((1.6, -4.2, 0.45), (0.0, 0.0, 1.05), 35.0, None),
+    # whole setup, floor (y 1400) to crane beam (y 245): the crane that pulls is in the shot (checked by projection)
+    "hall": ((0.8, -31.6, 4.95), (0.8, 0.0, 4.95), 35.0, None),
+    "low": ((1.6, -4.2, 0.45), (0.0, 0.0, 1.05), 35.0, None),      # lift-off, low (renamed: the base moved, new images)
 }
 
 

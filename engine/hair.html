@@ -161,6 +161,9 @@ function overlay(cfg,T,t,p){
       ctxt(r.question_sub,W/2,515,fitText(r.question_sub,900,40),COL.ink,a);
       if(cfg.bet_line!==false&&r.bet!==false) ctxt(cfg.bet_line||'Comment your bet 👇',W/2,575,fitText(cfg.bet_line||'Comment your bet 👇',900,32),COL.sub,a);}
     if(!stampOn&&t>=Rr.go-0.2&&!inRp) counter(175,780,p,fade(Rr.go-0.2,t,0.25)*(1-fade(Rr.stampT-0.2,t,0.2)));
+    if(r.labels&&t>=Rr.go&&t<Rr.stampT-0.2&&!inRp){const a=fade(Rr.go,t,0.3)*(1-fade(Rr.stampT-0.5,t,0.3));   // what is what in the wide shot
+      for(const L of r.labels){c.save();c.globalAlpha=a;c.strokeStyle='rgba(255,255,255,0.9)';c.lineWidth=4;c.beginPath();c.moveTo(L.x,L.y);c.lineTo(L.ax,L.ay);c.stroke();
+        c.fillStyle='#fff';c.beginPath();c.arc(L.ax,L.ay,7,0,Math.PI*2);c.fill();c.restore();pill(L.text,L.x,L.y,30,'rgba(29,33,38,0.88)',a);}}
     if(inRp){const a=fade(Rr.replayT0,t,0.15)*(1-fade(Rr.replayT1-0.15,t,0.15));
       pill((cfg.replay_label||'SLOW-MO')+' ×'+Math.round(r.slow||4),W/2,640,28,'rgba(224,48,63,0.92)',a);}
     if(stampOn){

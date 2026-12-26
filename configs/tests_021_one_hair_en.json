@@ -44,7 +44,7 @@
         2.6
       ],
       "slow": 2,
-      "replay_cam": "hall_low",
+      "replay_cam": "low",
       "hold_cam": "hall",
       "stamp": {
         "text": "10 TONNES",
@@ -53,6 +53,22 @@
       "fact": [
         "100,000 hairs × 100 g",
         "= 10 t (simulated)"
+      ],
+      "labels": [
+        {
+          "text": "CRANE",
+          "x": 770,
+          "y": 660,
+          "ax": 500,
+          "ay": 372
+        },
+        {
+          "text": "100,000 HAIRS",
+          "x": 240,
+          "y": 1110,
+          "ax": 462,
+          "ay": 1160
+        }
       ]
     }
   ],
