@@ -22,7 +22,7 @@ import os
 import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lab_set import add_logo_base                                       # noqa: E402
@@ -102,6 +102,15 @@ def curve_obj(sc, name, npts, radius, m):
     o.data.materials.append(m)
     sc.collection.objects.link(o)
     o["bb"] = name
+    return o
+
+
+def recentre(o, c):
+    """box() bakes its position into the mesh (origin at 0): put the origin back at c, so that
+    setting .location later moves the object to c instead of adding c twice (the 10 t block floated 0.84 m)"""
+    c = Vector(c)
+    o.data.transform(Matrix.Translation(-c))
+    o.location = c
     return o
 
 
@@ -238,13 +247,13 @@ def crane(sc):
     box(sc, "Hoist", (0.4, 0.34, 0.5), (0, 0, GANTRY_Z - 0.75), yellow, 0.03)
     for sx in (-0.05, 0.05):
         cyl(sc, f"HoistWire{sx}", 0.012, (sx, 0, CHAIN_TOP), (sx, 0, CHAIN_TOP - 0.5), steel, 12)["wire"] = sx
-    box(sc, "HookBlock", (0.3, 0.2, 0.35), (0, 0, 5.0), yellow, 0.02)
+    recentre(box(sc, "HookBlock", (0.3, 0.2, 0.35), (0, 0, 5.0), yellow, 0.02), (0, 0, 5.0))
     bpy.ops.mesh.primitive_torus_add(major_radius=0.09, minor_radius=0.025, location=(0, 0, 4.6), rotation=(math.pi / 2, 0, 0))
     hk = bpy.context.object
     hk.data.materials.append(steel)
     _link(sc, hk, "CraneHook")
     # the 10 t block (steel, 1.08 m cube = 10 t), its lifting eye, shackle and stencil
-    blk = box(sc, "Block", (1.08, 1.08, 1.08), (0, 0, PZ + 0.54), paint, 0.01)
+    blk = recentre(box(sc, "Block", (1.08, 1.08, 1.08), (0, 0, PZ + 0.54), paint, 0.01), (0, 0, PZ + 0.54))
     bpy.ops.mesh.primitive_torus_add(major_radius=0.10, minor_radius=0.025, location=(0, 0, PZ + 1.15), rotation=(math.pi / 2, 0, 0))
     eye = bpy.context.object
     eye.data.materials.append(steel)
