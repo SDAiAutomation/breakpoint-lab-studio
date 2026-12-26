@@ -1,0 +1,240 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Hair strength engine, Blender version (Breakpoint Lab, episode 021): how much can one hair hold?
+     Scientific American / Science Buddies, "Test the Strength of Hair": a single hair can hold up to about 100 g; an
+     average head has about 100,000 hairs, so in theory 100,000 x 100 g = 10 t (if every hair took the same share).
+     Round 1 ("hang", lab bench): a hair hangs from a test stand on the BREAKPOINT LAB base, a 10 g mass hanger hangs from
+     it and 10 g slotted masses slide down the hanger rod one by one; the hair stretches, then snaps at 100 g.
+     Round 2 ("crane", lab hall): a ponytail of 100,000 hairs on the hall crane lifts a 10 t steel block (simulated).
+     The scene is rendered in Blender (tools/blender/hair_scene.py); this page lays out the video, says which pose each
+     frame shows (one exact pose per frame in moving shots, from the frame number itself: no grid, no judder) and draws
+     the texts and the live load counter. -->
+<style>
+@font-face{font-family:P;src:url("fonts/Poppins-Bold.ttf");font-weight:700}
+@font-face{font-family:DJ;src:url("fonts/DejaVuSans-Bold.ttf");font-weight:700}
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script>
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const FPS=30;
+const out=document.getElementById('out'),c=out.getContext('2d');const W=1080,H=1920;
+const COL={green:'#1F9D55',red:'#E0303F',ink:'#1d2126',sub:'#5b636c',brand:'#F7C21A'};
+const r4=x=>Math.round(x*1e4)/1e4;
+
+// ---------------------------------------------------------------- round 1: one hair, 10 g at a time (SI, seconds)
+const HANGER_G=10, DISC_G=10, BREAK_G=100;              // hanger + 9 discs = 100 g: the hair snaps (source: up to 100 g)
+const ND=(BREAK_G-HANGER_G)/DISC_G;                     // 9 discs
+const PER=0.7, DROP=0.16, SETTLE=0.65;                  // one disc every 0.7 s, slides down the rod in 0.16 s
+const EXT100=0.015;                                     // the hair (6 cm) stretches 1.5 cm at 100 g (visual only, no number)
+const FOAM=0.055;                                       // the hanger falls 5.5 cm onto the foam pad when the hair snaps
+const landT=k=>(k-1)*PER+0.12+DROP;                     // disc k lands (k = 1..ND)
+const SNAP_T=landT(ND)+SETTLE;                          // the hair snaps
+function hang(tau){                                     // state of round 1 at tau seconds after the start of the loading
+  let k=0;for(let i=1;i<=ND;i++) if(tau>=landT(i)) k=i;
+  const load=HANGER_G+DISC_G*k;
+  let fly=-1,flyH=0;                                    // the disc in flight and its height above the stack (m)
+  for(let i=1;i<=ND;i++){const t0=landT(i)-DROP;if(tau>=t0&&tau<landT(i)){fly=i;const u=(tau-t0)/DROP;flyH=0.045*(1-u*u);}}
+  let ext=EXT100*load/100;                              // static stretch, plus a damped bounce after each landing
+  if(k>0){const u=tau-landT(k);ext-=EXT100*DISC_G/100*Math.exp(-u/0.16)*Math.cos(2*Math.PI*4.2*u);}
+  if(tau<0) ext=EXT100*HANGER_G/100;
+  let snap=-1,fall=0;
+  if(tau>=SNAP_T){snap=tau-SNAP_T;const tf=Math.sqrt(2*FOAM/9.81);
+    if(snap<tf) fall=0.5*9.81*snap*snap; else {const u=snap-tf;fall=FOAM-0.006*Math.exp(-u/0.08)*Math.abs(Math.sin(u*38));}
+    ext=EXT100;k=ND;fly=-1;}
+  return {k,load:tau>=SNAP_T?BREAK_G:load,fly,flyH:r4(flyH),ext:r4(ext),snap:r4(snap),fall:r4(fall)};
+}
+// ---------------------------------------------------------------- round 2: 100,000 hairs on the hall crane (simulated)
+const TENS=1.8, LIFT=2.2, HLIFT=0.35;                   // rope takes the load in 1.8 s, then lifts the block 35 cm in 2.2 s
+function crane(tau){
+  const ten=sm(0,TENS,tau), lift=HLIFT*sm(TENS,TENS+LIFT,tau);
+  const u=tau-(TENS+LIFT*0.5), sway=u>0?0.018*Math.exp(-u/1.6)*Math.sin(u*2.6):0;
+  return {ten:r4(ten),lift:r4(lift),sway:r4(sway),load:10*ten};
+}
+
+// ---------------------------------------------------------------- timeline
+const D_={hook:2.4,title:1.3,show:0.7,question:2.6,after:1.0,rpGap:0.25,stampGap:0.3,stampHold:0.9,fact:3.0,
+          explainLead:0.8,line:2.6,explainTail:2.2,outro:6.6};
+function runLen(r){return r.kind==='hang'?SNAP_T+(r.run_after??1.4):TENS+LIFT+(r.run_after??1.8);}
+function buildTimeline(cfg){
+  const T={rounds:[],events:[]},ev=e=>T.events.push(e);
+  let t=D_.hook;T.hook=[0,D_.hook];
+  const h0=SNAP_T-D_.hook+0.05;                          // the hook: the last discs and the stretched hair, cut just before the snap
+  for(let k=1;k<=ND;k++){const th=landT(k)-h0;if(th>=0&&th<D_.hook) ev({type:'clink',t:th,material:'disc',speed:1});}
+  cfg.rounds.forEach((r,i)=>{
+    const Rr={cfg:r,i};Rr.start=t;ev({type:'round',t});
+    Rr.titleEnd=t+D_.title;Rr.qStart=Rr.titleEnd+D_.show;Rr.qEnd=Rr.qStart+D_.question;
+    ev({type:'question',t0:Rr.qStart,t1:Rr.qEnd});
+    Rr.go=Rr.qEnd;Rr.runEnd=Rr.go+runLen(r);
+    if(r.kind==='hang'){for(let k=1;k<=ND;k++) ev({type:'clink',t:Rr.go+landT(k),material:'disc',speed:1});
+      ev({type:'snap',t:Rr.go+SNAP_T,speed:1});ev({type:'thud',t:Rr.go+SNAP_T+Math.sqrt(2*FOAM/9.81),speed:1});}
+    else {ev({type:'crane',t:Rr.go,speed:1});ev({type:'strain',t:Rr.go+0.3,speed:1});ev({type:'clank',t:Rr.go+TENS,speed:1});}
+    Rr.afterEnd=Rr.runEnd+D_.after;
+    const [ra,rb]=r.replay, sl=r.slow||4;
+    Rr.replayT0=Rr.afterEnd+D_.rpGap;Rr.replayT1=Rr.replayT0+(rb-ra)*sl;
+    ev({type:'replay',t0:Rr.replayT0,t1:Rr.replayT1});
+    if(r.kind==='hang'){if(ra<=SNAP_T&&rb>SNAP_T){ev({type:'snap',t:Rr.replayT0+(SNAP_T-ra)*sl,speed:1/sl});
+        ev({type:'thud',t:Rr.replayT0+(SNAP_T+Math.sqrt(2*FOAM/9.81)-ra)*sl,speed:1/sl});}}
+    else if(ra<=TENS&&rb>TENS) ev({type:'clank',t:Rr.replayT0+(TENS-ra)*sl,speed:1/sl});
+    Rr.stampT=Rr.replayT1+D_.stampGap;ev({type:'stamp',t:Rr.stampT,color:r.stamp.color});
+    Rr.factT=Rr.stampT+D_.stampHold;ev({type:'card',t:Rr.factT});
+    Rr.end=Rr.factT+D_.fact;t=Rr.end;T.rounds.push(Rr);
+  });
+  const nl=cfg.explain.lines.length, ex=D_.explainLead+nl*D_.line+D_.explainTail;
+  T.explain=[t,t+ex];ev({type:'explain',t0:t,t1:t+ex});t+=ex;
+  T.outro=[t,t+D_.outro];ev({type:'card',t});ev({type:'cta',t:t+1.4});t+=D_.outro;
+  T.duration=t;T.hookStart=h0;T.events.sort((a,b)=>(a.t??a.t0)-(b.t??b.t0));
+  return T;
+}
+
+// ---------------------------------------------------------------- scene pose (what Blender renders for this frame)
+const FI=t=>Math.round(t*FPS);
+function poseHang(tau,cam){const s=hang(tau);return {sc:'bench',cam:cam||'bench',...s};}
+function poseCrane(tau,cam){const s=crane(tau);return {sc:'hall',cam:cam||'hall',ten:s.ten,lift:s.lift,sway:s.sway,load:s.load};}
+function poseFor(r,tau,cam){return r.kind==='hang'?poseHang(tau,cam):poseCrane(tau,cam);}
+function poseAt(T,t){
+  const R1=T.rounds[0].cfg,last=T.rounds[T.rounds.length-1];
+  if(t<T.hook[1]) return poseHang(T.hookStart+FI(t)/FPS);
+  if(t>=T.explain[0]){
+    if(t>=T.outro[0]) return poseFor(last.cfg,runLen(last.cfg),last.cfg.hold_cam);
+    const r=R1,[ra,rb]=r.replay,sl=r.slow||4,n=Math.round((rb-ra)*sl*FPS),k=(FI(t)-FI(T.explain[0]))%(n+30);   // WHY: the snap again, slowly
+    return poseHang(ra+Math.min(k,n)/FPS/sl,'bench');}
+  let Rr=T.rounds[0];for(const x of T.rounds) if(t>=x.start) Rr=x;const r=Rr.cfg;
+  if(t<Rr.go) return poseFor(r,r.kind==='hang'?-1:0,r.hero_cam);
+  if(t<Rr.replayT0) return poseFor(r,Math.min(runLen(r),(FI(t)-FI(Rr.go))/FPS));
+  if(t<Rr.replayT1){const [ra,rb]=r.replay,sl=r.slow||4,k=FI(t)-FI(Rr.replayT0);
+    return poseFor(r,Math.min(rb,ra+k/FPS/sl),r.replay_cam);}
+  return poseFor(r,runLen(r),r.hold_cam);
+}
+function poseKey(p){
+  if(p.sc==='bench') return `h_${p.cam}_k${p.k}_f${p.fly}_${p.flyH.toFixed(4)}_e${p.ext.toFixed(4)}_s${p.snap.toFixed(4)}`;
+  return `c_${p.cam}_t${p.ten.toFixed(4)}_l${p.lift.toFixed(4)}_w${p.sway.toFixed(4)}`;}
+const keyPose=p=>{const q={...p};delete q.load;return q;};
+
+// ---------------------------------------------------------------- drawing helpers (same look as the other engines)
+const fade=(t0,t,d=0.25)=>clamp((t-t0)/d,0,1);
+const pop=(t0,t)=>{const k=clamp((t-t0)/0.25,0,1);return 1+0.18*Math.sin(k*Math.PI)*(1-k);};
+function rrect(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function panel(x,y,w,h,r,fill,a=1){if(a<=0)return;c.save();c.globalAlpha=a;c.fillStyle=fill;rrect(x,y,w,h,r);c.fill();c.restore();}
+function fitText(s,maxW,size){c.font=`700 ${size}px P, DJ`;while(c.measureText(s).width>maxW&&size>18){size-=2;c.font=`700 ${size}px P, DJ`;}return size;}
+function ctxt(s,x,y,size,color,a=1){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`700 ${size}px P, DJ`;c.textAlign='center';c.textBaseline='middle';
+  c.lineJoin='round';c.lineWidth=size*0.16;c.strokeStyle='rgba(255,255,255,0.85)';c.strokeText(s,x,y);
+  c.shadowColor='rgba(0,0,0,0.18)';c.shadowBlur=size*0.12;c.shadowOffsetY=size*0.04;c.fillStyle=color;c.fillText(s,x,y);c.restore();}
+function pill(s,x,y,size,fill,a=1){if(a<=0)return;const fs=size;c.font=`700 ${fs}px P, DJ`;const w=c.measureText(s).width+fs*1.1;
+  panel(x-w/2,y-fs*0.85,w,fs*1.7,fs*0.85,fill,a);c.save();c.globalAlpha=a;c.font=`700 ${fs}px P, DJ`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(s,x,y+1);c.restore();}
+function drawHandle(cfg){
+  if(!cfg.handle) return;
+  c.save(); c.font='700 24px P, DJ'; c.textBaseline='middle'; c.textAlign='left';
+  const tw=c.measureText(cfg.handle).width, gap=12, dot=7, y=256, x=W/2-(tw+gap+2*dot)/2;
+  c.fillStyle='#f5c400'; c.beginPath(); c.arc(x+dot,y,dot,0,Math.PI*2); c.fill();
+  c.lineWidth=2; c.strokeStyle='rgba(22,24,29,0.85)'; c.stroke();
+  c.globalAlpha=0.8; c.fillStyle='#2a2e36'; c.fillText(cfg.handle,x+2*dot+gap,y+1); c.restore();
+}
+// live instrument: the load on the hair (g) or on the ponytail (t)
+function counter(x,y,p,a){
+  if(a<=0||p.load==null) return;
+  const crane=p.sc==='hall', v=crane?p.load.toFixed(1)+' t':Math.round(p.load)+' g', broke=!crane&&p.snap>=0;
+  panel(x-135,y-62,270,170,26,'rgba(255,255,255,0.84)',a);
+  c.save();c.globalAlpha=a;c.textAlign='center';c.textBaseline='middle';
+  c.font='700 24px P, DJ';c.fillStyle=COL.sub;c.fillText(broke?'SNAPPED AT':(crane?'LOAD':'LOAD ON 1 HAIR'),x,y-30);
+  c.font=`700 ${fitText(v,240,62)}px P, DJ`;c.fillStyle=broke?COL.red:COL.ink;c.fillText(v,x,y+28);
+  if(crane){c.font='700 22px P, DJ';c.fillStyle=COL.sub;c.fillText('SIMULATED',x,y+82);}
+  c.restore();
+}
+function overlay(cfg,T,t,p){
+  if(t>=T.hook[1]||cfg.hook_series!==false) ctxt(cfg.series,W/2,292,34,COL.sub,0.9);
+  drawHandle(cfg);
+  if(t<T.hook[1]){const a=1-fade(T.hook[1]-0.3,t,0.3),hn=cfg.hook.length;
+    cfg.hook.forEach((l,i)=>ctxt(l,W/2,400+i*95,fitText(l,960,84),hn>1&&i===hn-1?COL.red:COL.ink,a));
+    counter(175,780,p,a);return;}
+  if(t<T.hook[1]+0.18){c.save();c.globalAlpha=1-fade(T.hook[1],t,0.18);c.fillStyle='#fff';c.fillRect(0,0,W,H);c.restore();}
+  if(t<T.explain[0]){
+    let Rr=T.rounds[0];for(const r of T.rounds) if(t>=r.start) Rr=r;const r=Rr.cfg, stampOn=t>=Rr.stampT;
+    const inRp=t>=Rr.replayT0&&t<Rr.replayT1;
+    if(t<Rr.titleEnd+0.2){const a=1-fade(Rr.titleEnd-0.1,t,0.3),pp=pop(Rr.start,t);c.save();c.translate(W/2,430);c.scale(pp,pp);ctxt(r.title,0,0,fitText(r.title,960,72),COL.ink,a);c.restore();}
+    else if(t<Rr.qStart){}
+    else if(t<Rr.go-0.05){const a=fade(Rr.qStart,t)*(1-fade(Rr.go-0.2,t,0.15));
+      ctxt(r.question,W/2,415,fitText(r.question,960,86),COL.red,a);
+      ctxt(r.question_sub,W/2,515,fitText(r.question_sub,900,40),COL.ink,a);
+      if(cfg.bet_line!==false&&r.bet!==false) ctxt(cfg.bet_line||'Comment your bet 👇',W/2,575,fitText(cfg.bet_line||'Comment your bet 👇',900,32),COL.sub,a);}
+    if(!stampOn&&t>=Rr.go-0.2&&!inRp) counter(175,780,p,fade(Rr.go-0.2,t,0.25)*(1-fade(Rr.stampT-0.2,t,0.2)));
+    if(inRp){const a=fade(Rr.replayT0,t,0.15)*(1-fade(Rr.replayT1-0.15,t,0.15));
+      pill((cfg.replay_label||'SLOW-MO')+' ×'+Math.round(r.slow||4),W/2,640,28,'rgba(224,48,63,0.92)',a);}
+    if(stampOn){
+      const k=clamp((t-Rr.stampT)/0.18,0,1),sc2=lerp(2.2,1,k*k)+(k>=1?0.05*Math.exp(-(t-Rr.stampT-0.18)*10)*Math.sin((t-Rr.stampT-0.18)*40):0);
+      const col=r.stamp.color==='green'?COL.green:COL.red;
+      c.save();c.translate(W/2,425);c.rotate(-0.08);c.scale(sc2,sc2);c.globalAlpha=Math.min(1,k*1.5);
+      c.strokeStyle=col;c.lineWidth=10;rrect(-340,-72,680,144,22);c.stroke();c.fillStyle='rgba(255,255,255,0.7)';rrect(-340,-72,680,144,22);c.fill();
+      const fs=fitText(r.stamp.text,620,84);c.font=`700 ${fs}px P, DJ`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(r.stamp.text,0,5);c.restore();}
+    if(t>=Rr.factT){const a=fade(Rr.factT,t,0.3)*(1-fade(Rr.end-0.25,t));(r.fact||[]).forEach((l,i)=>ctxt(l,W/2,555+i*50,fitText(l,980,38),COL.ink,a));}
+    if(t<Rr.start+0.3){c.save();c.globalAlpha=1-fade(Rr.start,t,0.3);c.fillStyle='#fff';c.fillRect(0,0,W,H);c.restore();}
+    return;}
+  if(t<T.explain[0]+0.3){c.save();c.globalAlpha=1-fade(T.explain[0],t,0.3);c.fillStyle='#fff';c.fillRect(0,0,W,H);c.restore();}
+  if(t<T.outro[0]){const e=cfg.explain,t0=T.explain[0],n=e.lines.length;
+    ctxt(e.title,W/2,350,fitText(e.title,960,60),COL.ink,fade(t0,t));
+    e.lines.forEach((l,i)=>ctxt(l,W/2,430+i*62,fitText(l,960,46),i===n-1?COL.green:COL.sub,fade(t0+D_.explainLead+i*D_.line,t,0.3)));
+    return;}
+  const t0=T.outro[0];
+  const nx=cfg.next_test, sw=nx?Math.min(2.6,(T.outro[1]-T.outro[0])*0.4):1e9, sa=fade(t0,t)*(1-fade(t0+sw,t,0.25));
+  ctxt('SOURCE',W/2,345,28,COL.sub,sa);
+  cfg.source.forEach((l,i)=>ctxt(l,W/2,395+i*48,fitText(l,980,32),COL.ink,sa));
+  if(nx&&t>=t0+sw){const na=fade(t0+sw+0.1,t,0.25);ctxt(cfg.next_label||'NEXT TEST',W/2,345,30,COL.sub,na);ctxt(nx,W/2,425,fitText(nx,960,62),COL.red,na);}
+  if(t>=t0+1.4){const a=fade(t0+1.4,t,0.25),pp=pop(t0+1.4,t);
+    c.save();c.translate(W/2,560);c.scale(pp,pp);panel(-380,-50,760,100,50,COL.brand,a);
+    c.font=`700 ${fitText(cfg.cta,700,42)}px P, DJ`;c.textAlign='center';c.textBaseline='middle';c.globalAlpha=a;c.fillStyle=COL.ink;c.fillText(cfg.cta,0,2);c.restore();}
+}
+
+// ---------------------------------------------------------------- scene images
+const IMG={};
+function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;});}
+async function sceneImage(key){
+  if(!(key in IMG)) IMG[key]=await loadImg((CFG.scene_dir||'../work/bscene')+'/'+key+'.jpg');
+  return IMG[key];
+}
+function placeholder(key,p){window.PLACEHOLDER=true;          // before the Blender render: a schematic side view
+  c.fillStyle='#3a3d42';c.fillRect(0,0,W,H);c.fillStyle='#55585e';c.fillRect(0,1300,W,620);
+  c.strokeStyle='#ddd';c.lineWidth=3;
+  if(p.sc==='bench'){const s=p.cam==='close'?14000:3600, top=700, L=0.12+p.ext;
+    c.fillStyle='#888';c.fillRect(300,top-20,480,20);
+    const brk=p.snap>=0, yb=top+(L+(brk?p.fall:0))*s;
+    c.beginPath();c.moveTo(540,top);c.lineTo(540,brk?top+0.03*s:yb);c.stroke();
+    c.fillStyle='#c9a227';for(let i=0;i<=p.k;i++) c.fillRect(540-45,yb+20+i*12-((p.k)*12),90,10);
+    if(p.fly>0){c.fillRect(540-45,yb+20-p.k*12-12-p.flyH*s,90,10);}
+  } else {const yb=1300-p.lift*900;c.fillStyle='#6b6e73';c.fillRect(380,yb-320,320,320);
+    c.strokeStyle='#8a5a2b';c.lineWidth=14;c.beginPath();c.moveTo(540,300);c.lineTo(540+p.sway*900,yb-320);c.stroke();}
+  c.save();c.font='700 20px P, DJ';c.textAlign='center';c.fillStyle='#eee';c.fillText(key,W/2,1500);c.restore();
+}
+
+// ---------------------------------------------------------------- API used by render.js
+let CFG=null,TL=null;
+window.setup=function(cfg){CFG=cfg;TL=buildTimeline(cfg);
+  const seen=new Map();const Nf=Math.round(TL.duration*FPS);
+  for(let i=0;i<Nf;i++){const p=poseAt(TL,i/FPS),k=poseKey(p);if(!seen.has(k)) seen.set(k,{key:k,...keyPose(p)});}
+  return {duration:TL.duration,events:TL.events,poses:[...seen.values()],
+          rounds:TL.rounds.map(Rr=>({title:Rr.cfg.title,go:Rr.go,run_end:Rr.runEnd,replay:[Rr.replayT0,Rr.replayT1]}))};};
+window.poseKeyAt=t=>poseKey(poseAt(TL,t));
+async function drawFrame(t){
+  const p=poseAt(TL,t),key=poseKey(p),im=await sceneImage(key);
+  let z=1;                                                // slow push-in on held images: the picture never freezes
+  if(t>=TL.outro[0]) z=1+0.06*sm(TL.outro[0],TL.duration,t);
+  else if(t<TL.explain[0]) for(const Rr of TL.rounds){ if(t>=Rr.runEnd&&t<Rr.replayT0) z=1+0.03*sm(Rr.runEnd,Rr.replayT0,t);
+    else if(t>=Rr.replayT1&&t<Rr.end) z=1+0.05*sm(Rr.replayT1,Rr.end,t);
+    else if(t>=Rr.start&&t<Rr.go) z=1+0.06*sm(Rr.start,Rr.go,t);}
+  const zw=W*z,zh=H*z,ox=(W-zw)/2,oy=(H-zh)*0.55;
+  if(im){c.imageSmoothingQuality='high';c.drawImage(im,ox,oy,zw,zh);} else placeholder(key,p);
+  if(!window.CLEAN) overlay(CFG,TL,t,p);
+}
+window.renderFrame=async function(t,type='image/jpeg'){
+  const L=0.45;
+  if(t>TL.duration-L){
+    await drawFrame(0);const first=document.createElement('canvas');first.width=W;first.height=H;first.getContext('2d').drawImage(out,0,0);
+    await drawFrame(t);c.save();c.globalAlpha=clamp((t-(TL.duration-L))/L,0,1);c.drawImage(first,0,0);c.restore();
+    return out.toDataURL(type,0.93);}
+  await drawFrame(t);return out.toDataURL(type,0.93);
+};
+window.ready=Promise.all([document.fonts.load('700 40px P'),document.fonts.load('700 40px DJ')]).then(()=>true);
+</script>
+</body></html>
