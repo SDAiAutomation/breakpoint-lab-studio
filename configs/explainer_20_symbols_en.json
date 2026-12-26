@@ -1,0 +1,45 @@
+{
+ "id": "explainer-20-symbols-en",
+ "engine": "symbols",
+ "series": "BREAKPOINT LAB · EXPLAINER 20",
+ "handle": "@BreakpointLabTV",
+ "kicker": "CIRCUIT SYMBOLS · SAVE THIS FOR YOUR EXAM",
+ "question": [
+  "Which meter goes",
+  "in parallel?"
+ ],
+ "choices": [
+  "Ammeter",
+  "Voltmeter",
+  "Both"
+ ],
+ "choices_w": 250,
+ "answer": 1,
+ "answer_cell": "voltmeter",
+ "symbols": [
+  "battery",
+  "resistor",
+  "lamp",
+  "switch",
+  "ammeter",
+  "voltmeter",
+  "diode",
+  "capacitor"
+ ],
+ "end_kicker": "SAVE THIS FOR YOUR EXAM",
+ "sound": {
+  "mode": "synth"
+ },
+ "cover_question": "Which meter goes in parallel?",
+ "cover_bet": "Ammeter, voltmeter or both?",
+ "source": "Circuit symbols and units: Cambridge IGCSE Physics 0625 syllabus (electrical symbols, ammeter in series, voltmeter in parallel); SI units (BIPM)",
+ "sources_detail": "Symbols as in the Cambridge IGCSE Physics 0625 syllabus list of electrical symbols (cell/battery, resistor, lamp, switch, ammeter, voltmeter, diode/LED, capacitor). An ammeter measures the current I through a component, so it is connected in series; a voltmeter measures the potential difference U across a component, so it is connected in parallel. Units: volt (V), ohm (Ω), watt (W), ampere (A), farad (F) (SI, BIPM).",
+ "description": [
+  "The 8 circuit symbols you need for your physics exam, each one shown working in a small circuit: cell/battery, resistor, lamp, switch, ammeter, voltmeter, diode (LED) and capacitor, with the quantity and the unit that goes with it.",
+  "The bet: which meter goes in parallel? The voltmeter. It measures the voltage U across a component, so it is connected across it (in parallel). The ammeter measures the current I that flows through, so it goes in series.",
+  "At the end, all 8 symbols are on one page: save it for your exam."
+ ],
+ "caption": "Exam sheet ⚡ The 8 circuit symbols you need for your exam. Which meter goes in parallel? A) Ammeter B) Voltmeter C) Both. Bet before the answer 👇",
+ "send_line": "Save this for your exam 📌 and send it to a classmate",
+ "keywords": "physics, electricity, circuit symbols, ammeter, voltmeter, resistor, diode, capacitor, units, exam revision, IGCSE, GCSE"
+}
