@@ -93,7 +93,7 @@ function buildTimeline(cfg){
 // ---------------------------------------------------------------- scene pose (what Blender renders for this frame)
 const FI=t=>Math.round(t*FPS);
 function poseHang(tau,cam){const s=hang(tau);return {sc:'bench',cam:cam||'bench',...s};}
-function poseCrane(tau,cam){const s=crane(tau);return {sc:'hall',cam:cam||'hall',ten:s.ten,lift:s.lift,sway:s.sway,load:s.load};}
+function poseCrane(tau,cam){const s=crane(tau);return {sc:'hall',cam:cam||'gantry',ten:s.ten,lift:s.lift,sway:s.sway,load:s.load};}
 function poseFor(r,tau,cam){return r.kind==='hang'?poseHang(tau,cam):poseCrane(tau,cam);}
 function poseAt(T,t){
   const R1=T.rounds[0].cfg,last=T.rounds[T.rounds.length-1];

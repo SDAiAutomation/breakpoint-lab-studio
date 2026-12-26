@@ -362,7 +362,7 @@ CAMS = {   # location, aim, lens, focus distance (None: no depth of field)
     # the snap: clamp at y 700, break point at y 1410, the hair 3-4 px wide
     "close": ((BX, BY - 0.29, Z_CLAMP - 0.0095), (BX, BY, Z_CLAMP - 0.0095), 100.0, 0.29),
     # whole setup, gantry beam (y ~350) to the plinth (logo y ~1370): what pulls is in the shot (checked by projection)
-    "hall": ((0.0, -17.0, 4.6), (0.0, 0.0, 2.5), 35.0, None),
+    "gantry": ((0.0, -17.0, 4.6), (0.0, 0.0, 2.5), 35.0, None),
     "low": ((0.4, -8.4, 1.1), (0.0, 0.0, 1.0), 35.0, None),         # front, closer: block, gap and logo plinth in frame
 }
 
@@ -388,7 +388,7 @@ def set_pose(p, sc=None):
         set_bench(sc, p)
     else:
         set_crane(sc, p)
-    set_camera(sc, p.get("cam") or ("bench" if p.get("sc") == "bench" else "hall"))
+    set_camera(sc, p.get("cam") or ("bench" if p.get("sc") == "bench" else "gantry"))
 
 
 def render_poses(poses, out, rng=None, samples=None, pct=100):

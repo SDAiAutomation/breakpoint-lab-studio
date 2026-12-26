@@ -38,14 +38,14 @@
       "kind": "crane",
       "question": "100,000 hairs: how much?",
       "question_sub": "1 T, 10 T or 100 T? ↓",
-      "hero_cam": "hall",
+      "hero_cam": "gantry",
       "replay": [
         1.2,
         2.6
       ],
       "slow": 2,
       "replay_cam": "low",
-      "hold_cam": "hall",
+      "hold_cam": "gantry",
       "stamp": {
         "text": "10 TONNES",
         "color": "green"
