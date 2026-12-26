@@ -46,6 +46,7 @@ Chaîne YouTube/TikTok **Breakpoint Lab**, handle **@BreakpointLabTV**. Séries 
 - **Respiration** : marges autour des textes, une ligne de plus vaut mieux qu'un texte serré ; ≤ 2 tailles de texte par écran.
 - **Caméra douce et constante** : même cadrage d'une manche à l'autre (on compare), mouvements lents et lissés, pas de saut sauf coupe franche.
 - **Son sans surprise** : pas de pic plus fort que le reste (limiteur −1 dBTP), pas de silence > 3 s hors effet voulu.
+- **Tout ce qui agit est à l'image** (décision du 26/12/2026, épisode 021 : le pont roulant qui soulève le bloc était hors cadre, on ne comprenait pas qui tirait) : avant le rendu complet, vérifier plan par plan que ce qui tire, pousse, porte ou casse se voit et se reconnaît sans le son ; sinon élargir le cadre et/ou poser une étiquette avec une flèche (`"labels"`). Les images clés montrées à l'utilisateur couvrent chaque plan différent, pas seulement quelques-uns.
 - **Planche de contrôle** (`tools/review_sheet.py`) : les images clés avec, par-dessus, ce que le téléphone dessine (TikTok + YouTube Shorts). Le workflow la fait à chaque rendu ; pour une nouvelle vidéo, la faire et la montrer à l'utilisateur AVANT le rendu complet.
 
 ## Instagram (Reels) : série Explainers (décision du 28/11/2026)
