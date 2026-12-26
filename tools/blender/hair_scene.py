@@ -11,8 +11,8 @@ panels, overhead softboxes), same materials and lights (domino_scene helpers).
   stainless test stand holds a clamp; one hair (6 cm, 0.12 mm) hangs from it with a 10 g mass hanger; 10 g brass slotted
   masses slide down the hanger rod one by one; the hair stretches, then snaps at 100 g (source: up to 100 g), the upper
   piece recoils and curls, the hanger falls onto the foam. Dark backdrop behind so the hair catches the rim light.
-- Round 2, hall crane (station A, simulated): a ponytail of 100,000 hairs (a thick braid) hangs from the hall crane and
-  lifts a 10 t steel block 35 cm; the BREAKPOINT LAB base stands beside it.
+- Round 2, lab gantry crane (station A, simulated): a ponytail of 100,000 hairs (a thick braid) hangs from the chain
+  hoist of a 6 m gantry and lifts a 10 t steel block 35 cm off the BREAKPOINT LAB plinth.
 
 pose = {sc 'bench'|'hall', cam, ...} (bench: k discs landed, fly/flyH disc in flight, ext stretch, snap s since snap,
 fall; hall: ten 0..1, lift m, sway rad)
@@ -22,7 +22,7 @@ import os
 import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lab_set import add_logo_base                                       # noqa: E402
@@ -41,6 +41,9 @@ Z_CLAMP = 1.383                # bottom of the clamp: the hair starts here
 HOOK_H, ROD_L, BASE_T = 0.008, 0.075, 0.003
 DISC_R, DISC_T = 0.0125, 0.0024
 ROPE_L = 3.0                   # ponytail length on the crane
+PZ = 0.30                      # the block stands on the BREAKPOINT LAB plinth (0.30 m)
+GANTRY_Z = 6.2                 # gantry beam (centre)
+CHAIN_TOP = GANTRY_Z - 1.0     # bottom of the chain hoist
 
 
 def hall(sc):
@@ -99,6 +102,15 @@ def curve_obj(sc, name, npts, radius, m):
     o.data.materials.append(m)
     sc.collection.objects.link(o)
     o["bb"] = name
+    return o
+
+
+def recentre(o, c):
+    """box() bakes its position into the mesh (origin at 0): put the origin back at c, so that
+    setting .location later moves the object to c instead of adding c twice (the 10 t block floated 0.84 m)"""
+    c = Vector(c)
+    o.data.transform(Matrix.Translation(-c))
+    o.location = c
     return o
 
 
@@ -224,22 +236,29 @@ def crane(sc):
                                            "Coat Roughness": 0.2}), 0.25, 0.45, 400.0, 0.4, coord="Object")
     tie = mat("BL_HairTie", **{"Base Color": (0.02, 0.02, 0.02, 1), "Roughness": 0.6})
     white = mat("BL_Stencil", **{"Base Color": (0.85, 0.85, 0.82, 1), "Roughness": 0.6})
-    box(sc, "CraneBeam", (0.7, 44, 0.9), (0, 0, 12.6), yellow, 0.02)
-    box(sc, "Trolley", (1.4, 1.2, 0.7), (0, 0, 11.85), yellow, 0.02)
-    for sx in (-0.18, 0.18):
-        cyl(sc, f"HoistWire{sx}", 0.012, (sx, 0, 11.5), (sx, 0, 4.9), steel, 12)["wire"] = sx
-    box(sc, "HookBlock", (0.5, 0.3, 0.55), (0, 0, 5.0), yellow, 0.02)
+    # a lab gantry crane (6.2 m): A-frame legs, a beam, a trolley and a chain hoist, all in the shot
+    box(sc, "GantryBeam", (5.0, 0.28, 0.42), (0, 0, GANTRY_Z), yellow, 0.02)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cyl(sc, f"GantryLeg{sx}{sy}", 0.09, (sx * 2.6, sy * 0.9, 0.0), (sx * 2.0, sy * 0.12, GANTRY_Z - 0.2), yellow, 16)
+        box(sc, f"GantryFoot{sx}", (0.35, 2.1, 0.16), (sx * 2.6, 0, 0.08), yellow, 0.02)
+        box(sc, f"GantryPlate{sx}", (0.5, 0.5, 0.12), (sx * 2.0, 0, GANTRY_Z - 0.25), yellow, 0.02)
+    box(sc, "Trolley", (0.55, 0.5, 0.28), (0, 0, GANTRY_Z - 0.35), steel, 0.02)
+    box(sc, "Hoist", (0.4, 0.34, 0.5), (0, 0, GANTRY_Z - 0.75), yellow, 0.03)
+    for sx in (-0.05, 0.05):
+        cyl(sc, f"HoistWire{sx}", 0.012, (sx, 0, CHAIN_TOP), (sx, 0, CHAIN_TOP - 0.5), steel, 12)["wire"] = sx
+    recentre(box(sc, "HookBlock", (0.3, 0.2, 0.35), (0, 0, 5.0), yellow, 0.02), (0, 0, 5.0))
     bpy.ops.mesh.primitive_torus_add(major_radius=0.09, minor_radius=0.025, location=(0, 0, 4.6), rotation=(math.pi / 2, 0, 0))
     hk = bpy.context.object
     hk.data.materials.append(steel)
     _link(sc, hk, "CraneHook")
     # the 10 t block (steel, 1.08 m cube = 10 t), its lifting eye, shackle and stencil
-    blk = box(sc, "Block", (1.08, 1.08, 1.08), (0, 0, 0.54), paint, 0.01)
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.10, minor_radius=0.025, location=(0, 0, 1.15), rotation=(math.pi / 2, 0, 0))
+    blk = recentre(box(sc, "Block", (1.08, 1.08, 1.08), (0, 0, PZ + 0.54), paint, 0.01), (0, 0, PZ + 0.54))
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.10, minor_radius=0.025, location=(0, 0, PZ + 1.15), rotation=(math.pi / 2, 0, 0))
     eye = bpy.context.object
     eye.data.materials.append(steel)
     _link(sc, eye, "BlockEye")
-    bpy.ops.object.text_add(location=(0, -0.545, 0.48), rotation=(math.pi / 2, 0, 0))
+    bpy.ops.object.text_add(location=(0, -0.545, PZ + 0.48), rotation=(math.pi / 2, 0, 0))
     tx = bpy.context.object
     tx.data.body = "10 t"
     tx.data.align_x = 'CENTER'
@@ -258,37 +277,30 @@ def crane(sc):
         t = bpy.context.object
         t.data.materials.append(tie)
         _link(sc, t, nme)
-    # the BREAKPOINT LAB base beside the block
-    emp = bpy.data.objects.new("HallBaseRig", None)
-    sc.collection.objects.link(emp)
-    before = set(sc.objects)
-    add_logo_base(sc, width=2.2, height=0.45, depth=0.7, top_z=0.45)
-    for o in [o for o in sc.objects if o not in before]:
-        o.parent = emp
-    emp.location = (-0.95, -2.2, 0)                   # whole in the hall shot (checked: x -2.1..0.1 visible)
-    emp.rotation_euler = (0, 0, math.radians(6))
+    # the block rests on the BREAKPOINT LAB base (a low plinth) and lifts off it
+    add_logo_base(sc, width=2.6, height=PZ, depth=1.6, top_z=PZ)
     area(sc, "CraneKey", 4.0, 900, (-4, -7, 6), rot=(math.radians(55), 0, math.radians(-30)))
 
 
 def set_crane(sc, p):
     ten, lift, sway = float(p["ten"]), float(p["lift"]), float(p["sway"])
-    hook_z = 1.08 + 0.17 + ROPE_L + lift - 0.25 * (1 - ten)      # slack until the rope takes the load
+    hook_z = PZ + 1.08 + 0.17 + ROPE_L + lift - 0.25 * (1 - ten)  # slack until the rope takes the load
     hook = Vector((0, 0, hook_z))
     sc.objects["CraneHook"].location = hook + Vector((0, 0, 0.06))
-    sc.objects["HookBlock"].location = hook + Vector((0, 0, 0.42))
+    sc.objects["HookBlock"].location = hook + Vector((0, 0, 0.3))
     for o in sc.objects:
         if "wire" in o:
-            top, bot = Vector((o["wire"], 0, 11.5)), Vector((o["wire"], 0, hook_z + 0.7))
+            top, bot = Vector((o["wire"], 0, CHAIN_TOP)), Vector((o["wire"], 0, hook_z + 0.47))
             o.location = (top + bot) / 2
-            o.scale = (1, 1, (top - bot).length / float(o.get("len0", 6.6)))
+            o.scale = (1, 1, max(0.01, (top - bot).length) / float(o.get("len0", 0.5)))
     # the block hangs below the hook, swinging by `sway` (rotation about the x axis through the hook)
     rot = lambda v: Vector((v.x, v.y * math.cos(sway) - (v.z - hook_z) * math.sin(sway),
                             hook_z + v.y * math.sin(sway) + (v.z - hook_z) * math.cos(sway)))
     blk = sc.objects["Block"]
-    blk.location = rot(Vector((0, 0, 0.54 + lift)))
+    blk.location = rot(Vector((0, 0, PZ + 0.54 + lift)))
     blk.rotation_euler = (sway, 0, 0)
     sc.objects["BlockEye"].hide_render = False
-    bot = rot(Vector((0, 0, 1.08 + 0.17 + lift)))
+    bot = rot(Vector((0, 0, PZ + 1.08 + 0.17 + lift)))
     n = 90
     for s in range(3):
         pts = []
@@ -349,8 +361,9 @@ CAMS = {   # location, aim, lens, focus distance (None: no depth of field)
     "bench": ((BX, BY - 1.88, Z_CLAMP - 0.086), (BX, BY, Z_CLAMP - 0.086), 85.0, None),
     # the snap: clamp at y 700, break point at y 1410, the hair 3-4 px wide
     "close": ((BX, BY - 0.29, Z_CLAMP - 0.0095), (BX, BY, Z_CLAMP - 0.0095), 100.0, 0.29),
-    "hall": ((2.0, -15.8, 2.6), (0.0, 0.0, 2.45), 35.0, None),
-    "hall_low": ((1.6, -4.2, 0.45), (0.0, 0.0, 1.05), 35.0, None),
+    # whole setup, gantry beam (y ~350) to the plinth (logo y ~1370): what pulls is in the shot (checked by projection)
+    "gantry": ((0.0, -17.0, 4.6), (0.0, 0.0, 2.5), 35.0, None),
+    "low": ((0.4, -8.4, 1.1), (0.0, 0.0, 1.0), 35.0, None),         # front, closer: block, gap and logo plinth in frame
 }
 
 
@@ -375,7 +388,7 @@ def set_pose(p, sc=None):
         set_bench(sc, p)
     else:
         set_crane(sc, p)
-    set_camera(sc, p.get("cam") or ("bench" if p.get("sc") == "bench" else "hall"))
+    set_camera(sc, p.get("cam") or ("bench" if p.get("sc") == "bench" else "gantry"))
 
 
 def render_poses(poses, out, rng=None, samples=None, pct=100):

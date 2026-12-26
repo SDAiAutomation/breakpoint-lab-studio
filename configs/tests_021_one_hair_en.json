@@ -38,14 +38,14 @@
       "kind": "crane",
       "question": "100,000 hairs: how much?",
       "question_sub": "1 T, 10 T or 100 T? ↓",
-      "hero_cam": "hall",
+      "hero_cam": "gantry",
       "replay": [
         1.2,
         2.6
       ],
       "slow": 2,
-      "replay_cam": "hall_low",
-      "hold_cam": "hall",
+      "replay_cam": "low",
+      "hold_cam": "gantry",
       "stamp": {
         "text": "10 TONNES",
         "color": "green"
@@ -53,6 +53,22 @@
       "fact": [
         "100,000 hairs × 100 g",
         "= 10 t (simulated)"
+      ],
+      "labels": [
+        {
+          "text": "CRANE",
+          "x": 810,
+          "y": 580,
+          "ax": 565,
+          "ay": 478
+        },
+        {
+          "text": "100,000 HAIRS",
+          "x": 290,
+          "y": 1020,
+          "ax": 530,
+          "ay": 880
+        }
       ]
     }
   ],
