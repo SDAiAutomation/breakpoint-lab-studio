@@ -1,0 +1,20 @@
+8 circuit symbols on one page ⚡
+You plug an ammeter in parallel. What happens?
+A) Nothing  B) It reads 0  C) Short circuit
+Bet before the answer 👇
+
+Save this for your exam 📌 and send it to the classmate who'd plug the ammeter in parallel
+
+cell · battery · resistor · lamp · switch · ammeter · voltmeter · diode · LED · capacitor · units · short circuit · electricity
+
+#physics #electricity #circuits
+
+========================================
+PINNED COMMENT (post it, then pin it)
+A, B or C? 👇 Be honest, what did you pick?
+
+========================================
+SOURCES
+- Cambridge IGCSE Physics 0625 syllabus: electrical symbols; ammeter in series (very low resistance), voltmeter in parallel
+- Ohm's law I = U/R: an ammeter (≈ 0 Ω) across a lamp takes almost all the current, the lamp goes out
+- SI units (BIPM): volt, ohm, watt, ampere, farad
