@@ -3,6 +3,7 @@
 #   tools/render_one.sh configs/<config>.json out.mp4
 set -euo pipefail
 CFG=$1; OUT=$2; W=$(mktemp -d); E=${NODE_PATH:-/opt/npm-tools/node_modules}
+python3 tools/brief_check.py "$CFG" || { echo "render_one: brief check failed, nothing rendered" >&2; exit 1; }
 NODE_PATH=$E node engine/render.js timeline "$CFG" $W/tl.json >/dev/null
 NODE_PATH=$E node engine/render.js video "$CFG" $W/v.mp4 >/dev/null
 python3 engine/audio.py $W/tl.json $W/a.wav >/dev/null

@@ -5,17 +5,17 @@
  "handle": "@BreakpointLabTV",
  "kicker": "CIRCUIT SYMBOLS · SAVE THIS FOR YOUR EXAM",
  "question": [
-  "Which meter goes",
-  "in parallel?"
+  "Ammeter in parallel:",
+  "what happens?"
  ],
  "choices": [
-  "Ammeter",
-  "Voltmeter",
-  "Both"
+  "Nothing",
+  "Reads 0",
+  "Short circuit"
  ],
- "choices_w": 250,
- "answer": 1,
- "answer_cell": "voltmeter",
+ "choices_w": 300,
+ "answer": 2,
+ "answer_cell": "ammeter",
  "symbols": [
   "battery",
   "resistor",
@@ -30,16 +30,46 @@
  "sound": {
   "mode": "synth"
  },
- "cover_question": "Which meter goes in parallel?",
- "cover_bet": "Ammeter, voltmeter or both?",
- "source": "Circuit symbols and units: Cambridge IGCSE Physics 0625 syllabus (electrical symbols, ammeter in series, voltmeter in parallel); SI units (BIPM)",
- "sources_detail": "Symbols as in the Cambridge IGCSE Physics 0625 syllabus list of electrical symbols (cell/battery, resistor, lamp, switch, ammeter, voltmeter, diode/LED, capacitor). An ammeter measures the current I through a component, so it is connected in series; a voltmeter measures the potential difference U across a component, so it is connected in parallel. Units: volt (V), ohm (Ω), watt (W), ampere (A), farad (F) (SI, BIPM).",
+ "cover_question": "Ammeter in parallel: what happens?",
+ "cover_bet": "Nothing, reads 0 or short circuit?",
+ "source": "Circuit symbols and units: Cambridge IGCSE Physics 0625 syllabus (electrical symbols, ammeter in series, voltmeter in parallel); SI units (BIPM); ammeter resistance ≈ 0 Ω (Ohm's law, I = U/R)",
+ "sources_detail": "Symbols as in the Cambridge IGCSE Physics 0625 syllabus list of electrical symbols (cell/battery, resistor, lamp, switch, ammeter, voltmeter, diode/LED, capacitor). An ammeter is connected in series and has a very small resistance (ideally 0 Ω); a voltmeter is connected in parallel and has a very large resistance. Put across a lamp, the ammeter is a near-zero-resistance path in parallel with it: by Ohm's law (I = U/R) almost all the current goes through the ammeter, the lamp goes out and the large current can blow the meter's fuse. Units: volt (V), ohm (Ω), watt (W), ampere (A), farad (F) (SI, BIPM).",
  "description": [
-  "The 8 circuit symbols you need for your physics exam, each one shown working in a small circuit: cell/battery, resistor, lamp, switch, ammeter, voltmeter, diode (LED) and capacitor, with the quantity and the unit that goes with it.",
-  "The bet: which meter goes in parallel? The voltmeter. It measures the voltage U across a component, so it is connected across it (in parallel). The ammeter measures the current I that flows through, so it goes in series.",
-  "At the end, all 8 symbols are on one page: save it for your exam."
+  "The 8 circuit symbols you need for your physics exam on one sheet: cell/battery, resistor, lamp, switch, ammeter, voltmeter, diode (LED) and capacitor, each in a small working circuit with its quantity and unit.",
+  "The bet: what happens if you connect an ammeter in parallel, across a lamp? A short circuit. An ammeter has almost no resistance (ideally 0 Ω), so almost all the current goes through it instead of the lamp: the lamp goes out and the big current can blow the meter's fuse. That is why an ammeter always goes in series, and a voltmeter in parallel.",
+  "Save the sheet for your exam."
  ],
- "caption": "Exam sheet ⚡ The 8 circuit symbols you need for your exam. Which meter goes in parallel? A) Ammeter B) Voltmeter C) Both. Bet before the answer 👇",
- "send_line": "Save this for your exam 📌 and send it to a classmate",
- "keywords": "physics, electricity, circuit symbols, ammeter, voltmeter, resistor, diode, capacitor, units, exam revision, IGCSE, GCSE"
+ "caption": "Exam sheet ⚡ 8 circuit symbols on one page. You connect an ammeter in parallel: what happens? A) Nothing B) It reads 0 C) Short circuit. Bet before the answer 👇",
+ "send_line": "Save this for your exam 📌 and send it to the classmate who'd plug the ammeter in parallel",
+ "keywords": "physics, electricity, circuit symbols, ammeter, voltmeter, resistor, diode, capacitor, units, exam revision, IGCSE, GCSE",
+ "mode": "tour",
+ "cell_s": 1.4,
+ "demo_s": 5.2,
+ "demo_setup": "Put the ammeter across the lamp…",
+ "demo_lines": [
+  "Short circuit!",
+  "Ammeter ≈ 0 Ω: lamp goes out"
+ ],
+ "brief": {
+  "stop": {
+   "score": 4,
+   "why": "Frame 0: the full 8-symbol sheet + a gold highlight already running + a bet most students think they know"
+  },
+  "stay": {
+   "score": 4,
+   "why": "20 s; the answer is only shown in the big short-circuit demo after the tour"
+  },
+  "save": {
+   "score": 5,
+   "why": "Every symbol + quantity + unit on one page, readable in the first second"
+  },
+  "send": {
+   "score": 4,
+   "why": "A trap classmates fall into (ammeter in parallel) + 'send it to the classmate who would'"
+  },
+  "comment": {
+   "score": 4,
+   "why": "Split bet: 'Reads 0' sounds logical, 'Nothing' too; people argue in comments"
+  }
+ }
 }

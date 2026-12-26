@@ -4,6 +4,7 @@
 #   tools/merge_parts.sh configs/<exercise>.json configs/<solution>.json out.mp4
 set -euo pipefail
 EX=$1; SO=$2; OUT=$3; W=$(mktemp -d); E=${NODE_PATH:-/opt/npm-tools/node_modules}
+python3 tools/brief_check.py "$EX" || { echo "merge_parts: brief check failed, nothing rendered" >&2; exit 1; }
 # layout gate: a solution page that overflows, overlaps, lacks contrast or leaves the safe zone is never rendered
 S=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('_generated','').split(' ',1)[-1] if json.load(open(sys.argv[1])).get('_generated') else '')" "$SO")
 [ -n "$S" ] && { python3 tools/sheets/sheet.py "$S" || { echo "merge_parts: sheet spec failed" >&2; exit 1; }; }

@@ -9,6 +9,15 @@ Chaîne YouTube/TikTok **Breakpoint Lab**, handle **@BreakpointLabTV**. Séries 
 - Stats (Sheet) : W vues YouTube, X likes, Y abonnés gagnés, Z partages, AB vues TikTok (AA = numéro d'épisode).
 - Numéro à l'écran (`series`, ex. « PHYSICS · TEST 008 ») = numéro d'épisode (colonne AA de la Sheet), jamais le numéro de ligne (colonne A). Il ne fait que monter : dernier numéro publié + 1, même si l'on change de série. On ne réutilise jamais un numéro déjà en ligne.
 
+## Brief viralité : bloquant avant toute production (décision du 26/12/2026)
+On est un studio de réflexion sur la viralité avant d'être un studio de production. Avant d'écrire une scène ou une config, on répond par écrit à 5 questions, chacune notée sur 5 avec sa raison, dans le bloc `"brief"` de la config (`{"stop"|"stay"|"save"|"send"|"comment": {"score", "why"}}`) :
+- **stop** : pourquoi on s'arrête à l'image 0 (ça bouge + une question dont on croit connaître la réponse) ;
+- **stay** : pourquoi on reste (réponse seulement après l'action, vidéo courte) ;
+- **save** : pourquoi on enregistre (« j'en aurai besoin » : fiche d'examen lisible dès la 1re seconde) ;
+- **send** : à qui on l'envoie et pourquoi (un piège où un ami tombe, un « tu savais ça ? ») ;
+- **comment** : la question divise vraiment (pas une réponse que tout le monde connaît, pas une réponse visible à l'écran).
+`tools/brief_check.py` bloque le rendu (`render_one.sh`, `merge_parts.sh`) si le bloc manque, si une raison est vide ou si une note est < 3 : on change l'angle ou le sujet avant de produire. Le brief va aussi dans la colonne J (notes) de la Sheet, pour comparer ensuite les notes aux envois, enregistrements et abonnés réels.
+
 ## Ligne éditoriale (ce qui fait des vues)
 - **Titres** (YouTube Studio, nov. 2026) : toujours une question à 2-3 choix ou un paradoxe (« Lift 2 balls: how many fly out? 1, 2 or 3? »). Jamais la réponse ni le chiffre clé dans le titre, jamais de titre descriptif de labo (« A 15 cm concrete cube: crushed, then pulled »).
 - **Sujets** : bonus aux tests de rupture ou de limite (canette, diamant, spaghetti). Un classique déjà vu partout (Mentos, plume dans le vide) n'est pas exclu pour sa physique, mais il lui faut un angle ou un pari neuf ; sans angle neuf, il passe derrière.
