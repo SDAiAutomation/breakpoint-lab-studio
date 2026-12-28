@@ -1,0 +1,18 @@
+Exam trap 🪧 Two cables hold a 10 kg sign at 30°. What is the tension in each?
+A) 50 N  B) 100 N  C) 200 N
+Bet before the solution 👇
+
+Save this for your physics exam 📌 and send it to the classmate who'd say 50 N
+
+statics · equilibrium · tension · free body diagram · ΣF = 0 · Newton's first law · vectors
+
+#physics #statics #studytok
+
+========================================
+PINNED COMMENT (post it, then pin it)
+Honestly, what did you pick before the solution: A, B or C? 👇
+
+========================================
+SOURCES
+- Static equilibrium (ΣF = 0): OpenStax University Physics Vol. 1, §12.1–12.2
+- T = mg / (2 sin α) = 100 / (2 × 0.5) = 100 N: each cable holds the full weight at 30°, not half
