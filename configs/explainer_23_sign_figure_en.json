@@ -1,0 +1,133 @@
+{
+ "id": "explainer-23-sign-figure-en",
+ "engine": "figure",
+ "system": "sign",
+ "series": "BREAKPOINT LAB · EXPLAINER 23",
+ "handle": "@BreakpointLabTV",
+ "kicker": "EXAM TRAP · STATICS · TWO CABLES",
+ "question": [
+  "Tension in each cable?"
+ ],
+ "data_lines": [
+  "m = 10{ kg} · g = 10{ m/s²}",
+  "{Both cables at} α = 30° {to the horizontal}",
+  "{The sign hangs at rest}"
+ ],
+ "data_y": 462,
+ "data_size": 36,
+ "choices": [
+  "50{ N}",
+  "100{ N}",
+  "200{ N}"
+ ],
+ "choices_y": 598,
+ "choices_w": 230,
+ "m": 10,
+ "g": 10,
+ "alpha_deg": 30,
+ "al0_deg": 50,
+ "cable_px": 480,
+ "ceil_y": 720,
+ "cx_s": 540,
+ "px_per_N": 1.5,
+ "sign_text": "CAFÉ",
+ "cycle": 3.6,
+ "cycles": 1,
+ "duration": 3.6,
+ "hold": 0.7,
+ "zoom": 1.0,
+ "cx": 540,
+ "top": 640,
+ "paper": "#FBFAF6",
+ "logo_y": 1402,
+ "cover_t": 3.4,
+ "cover_question": "Each cable holds half the weight?",
+ "cover_bet": "50, 100 or 200 N?",
+ "sound": {
+  "mode": "synth"
+ },
+ "source": "Static equilibrium (ΣF = 0) · OpenStax University Physics Vol. 1, §12.1–12.2",
+ "sources_detail": "A sign of mass m = 10 kg (mg = 100 N with g = 10 m/s²) hangs at rest from a knot O held by two identical cables, each at alpha = 30° to the horizontal. At rest the forces on (knot + sign) add to zero. x: T1 cos(alpha) − T2 cos(alpha) = 0 → T1 = T2 = T. y: 2 T sin(alpha) − mg = 0 → T = mg/(2 sin alpha) = 100/(2 × 0.5) = 100 N. Each cable holds the full weight of the sign, not half: only the vertical part of each tension (T sin alpha = 50 N) holds the sign up. Vertical cables (alpha = 90°): T = mg/2 = 50 N; the flatter the cables, the bigger T.",
+ "description": [
+  "A classic statics exercise: a 10 kg shop sign hangs from two identical cables, each at 30° to the horizontal (g = 10 m/s²). What is the tension in each cable: 50, 100 or 200 N?",
+  "At rest the forces add to zero (ΣF = 0). Horizontally the two pulls cancel, so T₁ = T₂ = T. Vertically only the upward part of each tension holds the sign: 2 T sin 30° = mg, so T = mg / (2 sin α) = 100 N (answer B).",
+  "The trap: 'each cable holds half, 50 N'. That is only true for vertical cables. The flatter the cables, the bigger the tension."
+ ],
+ "caption": "Exam trap 🪧 Two cables hold a 10 kg sign at 30°: what is the tension in each? A, B or C? Bet before the solution 👇",
+ "send_line": "Save this for your physics exam 📌 and send it to the classmate who'd say 50 N",
+ "physics": {
+  "_doc": "Single source of the physics (tools/physics_check.py). Symmetric cables at angle a to the horizontal; knot + sign at rest.",
+  "params": {
+   "g": 10,
+   "m": [
+    0.5,
+    50
+   ],
+   "a": [
+    0.2,
+    1.5
+   ]
+  },
+  "unknowns": [
+   "T1",
+   "T2"
+  ],
+  "equations": [
+   "T2*cos(a) - T1*cos(a)",
+   "T1*sin(a) + T2*sin(a) - m*g"
+  ],
+  "result": {
+   "T1": "m*g/(2*sin(a))",
+   "T2": "m*g/(2*sin(a))"
+  },
+  "limits": [
+   {
+    "set": {
+     "a": "pi/2"
+    },
+    "T1": "m*g/2",
+    "why": "vertical cables: half the weight each"
+   }
+  ],
+  "answer": {
+   "set": {
+    "m": "10",
+    "a": "pi/6"
+   },
+   "T1": "100",
+   "choice": "B",
+   "choice_values": [
+    50,
+    100,
+    200
+   ]
+  },
+  "case": {
+   "m": "10",
+   "a": "pi/6"
+  }
+ },
+ "sign_w": 360,
+ "brief": {
+  "stop": {
+   "score": 4,
+   "why": "Frame 0: the cables already flattening, the sign rising, and a bet most get wrong (50 N)"
+  },
+  "stay": {
+   "score": 3,
+   "why": "Exam-sheet solution (~35 s): the answer only at the Solve screen; the 90°→30° replay keeps it moving"
+  },
+  "save": {
+   "score": 5,
+   "why": "Card: ΣF = 0, T = mg/(2 sin α), vertical case, the trap: a classic statics exam question"
+  },
+  "send": {
+   "score": 4,
+   "why": "The 'half each' trap: send it to the classmate who'd say 50 N"
+  },
+  "comment": {
+   "score": 3,
+   "why": "Not a goal on this account; the A/B/C bet still makes people pick"
+  }
+ }
+}

@@ -1,0 +1,155 @@
+{
+ "_doc": "Engine v3 spec of Explainer 23 (shop sign on two cables, statics). python3 tools/sheets/sheet.py configs/explainer_23_sign_sheet.json",
+ "num": 23,
+ "slug": "sign",
+ "chapter": "Statics",
+ "mechanics": true,
+ "exercise": "configs/explainer_23_sign_figure_en.json",
+ "keywords": "physics, statics, equilibrium, tension, cables, Newton's first law, free body diagram, vectors, exam revision",
+ "text_top": 8.25,
+ "figure": {
+  "K": 0.85,
+  "SX": 75,
+  "DY": 128,
+  "k": 1,
+  "answers": {
+   "T": "T = 100 N"
+  }
+ },
+ "marks": {
+  "O": [
+   440,
+   890,
+   200,
+   150,
+   "#6B3FC4"
+  ],
+  "T": [
+   390,
+   705,
+   300,
+   90,
+   "#6B3FC4"
+  ]
+ },
+ "screens": [
+  {
+   "step": "Forces",
+   "lines": [
+    "Knot $O$ + sign, Earth frame",
+    "$\\vec T_1$, $\\vec T_2$ along the cables, $m\\vec g$ at $G$"
+   ],
+   "highlight": [
+    "O"
+   ],
+   "fig": [
+    "\\fill[ink] (540,960) circle (6);",
+    "\\draw[F,violet!80!black] (540,960) -- (431,897); \\node[violet!80!black,anchor=east,font=\\large] at (428,890) {$\\vec T_1$};",
+    "\\draw[F,violet!80!black] (540,960) -- (649,897); \\node[violet!80!black,anchor=west,font=\\large] at (652,890) {$\\vec T_2$};",
+    "\\fill[ink] (540,1099) circle (5);",
+    "\\draw[F,wgt] (540,1099) -- (540,1249); \\node[wgt,anchor=west,font=\\large] at (550,1230) {$m\\vec g$};"
+   ]
+  },
+  {
+   "step": "Newton",
+   "lines": [
+    "At rest: $\\vec T_1 + \\vec T_2 + m\\vec g = \\vec 0$"
+   ]
+  },
+  {
+   "step": "Project",
+   "lines": [
+    "$x$: $T_1\\cos\\alpha = T_2\\cos\\alpha$: $T_1 = T_2 = T$",
+    "$y$: $2T\\sin\\alpha = mg$",
+    "\\R{$T = \\dfrac{mg}{2\\sin\\alpha}$}"
+   ]
+  },
+  {
+   "type": "mistake",
+   "wrong": "$T = \\dfrac{mg}{2} = 50$ N",
+   "why": [
+    "only $T\\sin\\alpha$ holds the sign up:",
+    "true only for vertical cables"
+   ],
+   "cue": {
+    "dur": 3.0,
+    "from": 0,
+    "to": 0.7,
+    "set": {
+     "al0_deg": 88,
+     "alpha_deg": 30,
+     "true_len": true
+    },
+    "readout": {
+     "w": 250,
+     "lines": [
+      "α = {ad:0}°",
+      "T = {T:0} N"
+     ]
+    }
+   }
+  },
+  {
+   "step": "Solve",
+   "parts": [
+    [
+     "$T = \\dfrac{10\\times 10}{2\\times 0.5}$"
+    ],
+    [
+     "$T =$ \\R{$100$ N}"
+    ]
+   ],
+   "reveal": "T",
+   "answer": "B",
+   "highlight": [
+    "T"
+   ]
+  },
+  {
+   "step": "Check",
+   "lines": [
+    "each cable holds $mg$ at $30^\\circ$",
+    "~flatter cables $\\Rightarrow$ bigger $T$"
+   ],
+   "cue": {
+    "dur": 3.0,
+    "from": 0,
+    "to": 0.7,
+    "set": {
+     "al0_deg": 30,
+     "alpha_deg": 12,
+     "true_len": true
+    },
+    "readout": {
+     "w": 250,
+     "lines": [
+      "α = {ad:0}°",
+      "T = {T:0} N"
+     ]
+    }
+   }
+  }
+ ],
+ "card": {
+  "title": "Statics: two cables",
+  "rows": [
+   {
+    "label": "At rest",
+    "eq": "$\\vec T_1 + \\vec T_2 + m\\vec g = \\vec 0$"
+   },
+   {
+    "label": "Two equal cables at $\\alpha$ to the horizontal",
+    "eq": "$T = \\dfrac{mg}{2\\sin\\alpha}$",
+    "key": true
+   },
+   {
+    "label": "Vertical cables only",
+    "eq": "$T = \\dfrac{mg}{2}$"
+   }
+  ],
+  "trap": [
+   "Each cable does NOT hold $mg/2$",
+   "Flatter cables, bigger tension"
+  ]
+ }
+}

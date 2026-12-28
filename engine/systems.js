@@ -590,6 +590,40 @@ SYS.vault={
     sans('VAULT',835,1070,24,INK);if(ANSWER.F)ask('F','F = ?',835,1118,30);else sans('F = ?',835,1118,30,'#7A4FD0',0.75+0.25*Math.sin(st.t*6));VEC.length=0;}
 };
 
+
+// ---------------------------------------------------------------- a shop sign held by two cables (statics, ΣF = 0)
+// Two cables of length L from the ceiling anchors A and B meet at the knot O, which carries the sign (mass m) on a short
+// vertical wire. Exercise: the anchors slide apart (the cables flatten from cfg.al0_deg to cfg.alpha_deg, the sign
+// rises), then it rests: T = ? on each cable. Tensions from O along the cables, weight mg from the sign's centre G.
+// st.ad (angle, deg) and st.T (N) feed the readouts of the solution's cues; cfg.sweep (cue) restarts the slide.
+SYS.sign={
+  geom(cfg){const L=cfg.cable_px??346,yc=cfg.ceil_y??720,cx=cfg.cx_s??540;return {L,yc,cx,sw:cfg.sign_w??300,sh:cfg.sign_h??150,drop:cfg.drop_px??64,ppn:cfg.px_per_N??1.4,mg:cfg.m*cfg.g};},
+  state(cfg,k){const G=this.geom(cfg),a1=(cfg.alpha_deg??30),a0=(cfg.al0_deg??72),u=Math.min(1,k/0.7),e=u*u*(3-2*u),ad=a0+(a1-a0)*e,al=ad*Math.PI/180;
+    const sway=k<0.7?0:6*Math.sin((k-0.7)*40)*Math.exp(-(k-0.7)*9);
+    const O=[G.cx,G.yc+G.L*Math.sin(al)],Lh=G.L*Math.cos(al);return {G,k,ad,al,O,A:[G.cx-Lh,G.yc],B:[G.cx+Lh,G.yc],T:G.mg/(2*Math.sin(al)),sway,rest:k>=0.7};},
+  bodies(st){return {O:st.O};},
+  draw(cfg,st){const G=st.G,{O,A,B}=st,sw=G.sw,sh=G.sh;
+    hatch(G.cx-450,G.cx+450,G.yc,false);
+    // anchors (small rings) and the two cables
+    for(const P of [A,B]){c.save();c.fillStyle=PAPER;c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.arc(P[0],P[1]+9,9,0,7);c.fill();c.stroke();c.restore();}
+    line(A[0],A[1]+16,O[0],O[1],LW*0.8);line(B[0],B[1]+16,O[0],O[1],LW*0.8);
+    // the angle alpha of each cable to the horizontal (dashed), at O on the right
+    line(O[0]-150,O[1],O[0]+150,O[1],1.6,SUB,[6,6]);
+    c.save();c.strokeStyle=INK;c.lineWidth=2.2;c.beginPath();c.arc(O[0],O[1],62,-st.al,0);c.stroke();c.restore();
+    math('α',O[0]+88*Math.cos(-st.al/2)+4,O[1]+88*Math.sin(-st.al/2)+14,38,INK,'center');
+    // the wire and the sign (it swings a little when it stops)
+    const gx=O[0]+st.sway,top=O[1]+G.drop;line(O[0],O[1],gx,top,LW*0.8);
+    c.save();c.translate(gx,top+sh/2);c.rotate(st.sway*0.004);
+    c.fillStyle='#F3E9D2';c.strokeStyle=INK;c.lineWidth=LW;c.beginPath();c.roundRect(-sw/2,-sh/2,sw,sh,10);c.fill();c.stroke();
+    c.strokeStyle='rgba(22,24,28,0.35)';c.lineWidth=2;c.beginPath();c.roundRect(-sw/2+10,-sh/2+10,sw-20,sh-20,6);c.stroke();
+    c.font='700 54px P, DJ';c.textAlign='center';c.textBaseline='middle';c.fillStyle=INK;c.fillText(cfg.sign_text||'CAFÉ',0,-24);c.fillStyle=INK;c.beginPath();c.arc(0,0,5,0,7);c.fill();math('G',12,30,30,INK,'left');c.restore();
+    math('m',gx-sw/2-18,top+sh/2+16,44,INK,'right');
+    c.save();c.fillStyle=INK;c.beginPath();c.arc(O[0],O[1],6,0,7);c.fill();c.restore();math('O',O[0]-16,O[1]+34,36,INK,'right');
+    // no force arrows on the figure itself: the solution's Forces step draws them (T1, T2 along the cables, mg at G)
+    VEC.length=0;
+    if(st.rest){ask('T','T = ?',G.cx,G.yc+44,40);}}
+};
+
 // ---------------------------------------------------------------- skater on a quarter pipe (energy): Bac S Antilles 2017, Exo II part 4
 // A skater rolls on flat ground at v_K, rides up a frictionless quarter pipe, stops at height h (v = 0) and rolls back.
 // Motion from energy conservation, v^2 = v_K^2 - 2 g y, integrated once per geometry (k 0..1: in, up, stop at k = 0.5,
