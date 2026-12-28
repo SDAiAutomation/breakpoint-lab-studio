@@ -21,14 +21,14 @@
  "v0": 10,
  "tc": 0.1,
  "decel": 6,
- "approach_s": 0.6,
- "contact_real_s": 3.0,
+ "approach_s": 0.8,
+ "contact_real_s": 2.4,
  "impact_x": 600,
  "truck_label": "15 t",
  "car_label": "1.5 t",
  "lines": [
-  "Same force!",
-  "The car gets 10× the Δv"
+  "Same force.",
+  "Different damage."
  ],
  "sim_note": "Simulated: 15 t truck at 36 km/h, 1.5 t car",
  "sound": {
@@ -37,15 +37,15 @@
  "brief": {
   "stop": {
    "score": 4,
-   "why": "Frame 0: a 15 t truck already speeding into a small car, the question big on top"
+   "why": "Frame 0: tracking shot on a 15 t truck filling the screen at 36 km/h, a small car rushing into view, the question big on top"
   },
   "stay": {
    "score": 4,
    "why": "The answer only comes after the crash, in slow motion; 12 s"
   },
   "save": {
-   "score": 3,
-   "why": "Remember-this card: Newton 3 + a = F/m + the trap"
+   "score": 4,
+   "why": "One line to remember (same force ≠ same damage) + Newton 3 + a = F/m on the card"
   },
   "send": {
    "score": 4,
@@ -67,5 +67,9 @@
  "caption": "Truck hits car. Who feels the bigger force? A) Truck B) Car C) Same. Bet before the answer 👇",
  "send_line": "Send this to the friend who said 'the truck' 😏",
  "keywords": "physics, Newton's third law, action reaction, Newton's second law, F = ma, collision, momentum, exam revision",
- "zoom0": 0.62
+ "zoom0": 1,
+ "pan0": 300,
+ "crush_k": 1.5,
+ "shake": 9,
+ "read_s": 1.6
 }
