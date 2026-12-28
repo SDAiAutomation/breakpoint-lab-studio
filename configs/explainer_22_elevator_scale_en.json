@@ -1,0 +1,227 @@
+{
+ "id": "explainer-22-elevator-scale-en",
+ "engine": "explainer_kit",
+ "blender_scene": "tools/blender/explainers/elevator_scale.py",
+ "series": "BREAKPOINT LAB · EXPLAINER 22",
+ "handle": "@BreakpointLabTV",
+ "title": "FORCES · NEWTON'S 2nd LAW",
+ "npose": 390,
+ "unit": 120,
+ "timing": {
+  "forces": -2.0,
+  "accel": -2.0,
+  "names": 2.0,
+  "eqs": 9.6,
+  "eqGap": 0.7,
+  "remember": 10.2,
+  "end": 13.0
+ },
+ "physics": {
+  "m": 1,
+  "g": 1,
+  "phases": [
+   {
+    "t0": 0.0,
+    "t1": 3.2,
+    "a": 0.2,
+    "label": "Accelerating up"
+   },
+   {
+    "t0": 3.2,
+    "t1": 6.4,
+    "a": -0.2,
+    "label": "Accelerating down"
+   },
+   {
+    "t0": 6.4,
+    "t1": 13.0,
+    "a": -1.0,
+    "label": "Free fall"
+   }
+  ]
+ },
+ "forces": [
+  {
+   "id": "N",
+   "at": "c",
+   "dir": [
+    0,
+    1
+   ],
+   "mag": "m*(g+a)",
+   "col": "blue",
+   "name": "Normal force",
+   "sym": "^N",
+   "side": "left"
+  },
+  {
+   "id": "W",
+   "at": "c",
+   "dir": [
+    0,
+    -1
+   ],
+   "mag": "m*g",
+   "col": "green",
+   "name": "Weight",
+   "sym": "mg",
+   "side": "left",
+   "below": true
+  }
+ ],
+ "bodies": [
+  {
+   "at": "c",
+   "m": "m",
+   "forces": [
+    "N",
+    "W"
+   ],
+   "a": [
+    0,
+    "a"
+   ]
+  }
+ ],
+ "accel": [
+  {
+   "at": "c",
+   "dir": [
+    0,
+    1
+   ],
+   "mag": "a",
+   "scale": 1.5,
+   "side": "right",
+   "off": 300,
+   "label_dy": -200,
+   "label_align": "center"
+  }
+ ],
+ "readouts": [
+  {
+   "at": "s",
+   "mag": "m*(g+a)",
+   "k": 60,
+   "unit": "kg",
+   "dx": -300,
+   "dy": -40,
+   "line": true,
+   "label": "SCALE"
+  }
+ ],
+ "hook": [
+  {
+   "t": 2.0,
+   "question": [
+    "You weigh 60 kg.",
+    "Why does the scale say 72?"
+   ],
+   "answer": [
+    "Accelerating up:",
+    "N − mg = ma"
+   ],
+   "answer_colors": [
+    "ink",
+    "blue"
+   ],
+   "pulse": [
+    "N"
+   ]
+  },
+  {
+   "t": 3.5,
+   "answer": [
+    "Accelerating down:",
+    "mg − N = ma"
+   ],
+   "answer_colors": [
+    "ink",
+    "blue"
+   ],
+   "pulse": [
+    "N"
+   ]
+  },
+  {
+   "t": 6.6,
+   "answer": [
+    "Free fall:",
+    "N = 0"
+   ],
+   "answer_colors": [
+    "ink",
+    "blue"
+   ]
+  }
+ ],
+ "equations": [
+  {
+   "text": "N - mg = ma",
+   "note": "Newton's 2nd law"
+  },
+  {
+   "text": "N = m(g + a)",
+   "big": true,
+   "note": "up: m(g + a) · down: m(g − a)"
+  }
+ ],
+ "remember": "Remember this · the scale reads N, not mg",
+ "voices": [
+  {
+   "who": "blue",
+   "on": "phase:Accelerating up",
+   "delay": 0.9
+  },
+  {
+   "who": "green",
+   "on": "phase:Free fall",
+   "delay": 1.3
+  }
+ ],
+ "fx": {
+  "choices": false
+ },
+ "source": "Newton's 2nd law along the vertical (N − mg = ma); a bathroom scale measures the normal force N. Illustrative values: m = 60 kg, g = 10 m/s², a = 2 m/s².",
+ "sources_detail": "You (m = 60 kg, mg = 600 N with g = 10 m/s²) stand on a scale in an elevator. Up positive: N − mg = ma. Accelerating up (a = +2 m/s²): N = m(g + a) = 720 N, the scale (calibrated N/g) reads 72 kg. Accelerating down (a = −2 m/s²): N = m(g − 2) = 480 N, 48 kg. Constant speed or at rest: N = mg, 60 kg. Free fall (a = −g): N = 0, 0 kg. Your mass and weight never change, only N.",
+ "description": [
+  "You weigh 60 kg, yet the bathroom scale in an accelerating elevator says 72 kg. Why?",
+  "The scale doesn't measure your weight: it measures the normal force N it pushes on your feet with. Newton's second law (up positive): N − mg = ma.",
+  "Accelerating up at 2 m/s²: N = m(g + a) = 720 N, the scale reads 72 kg. Accelerating down at 2 m/s²: N = m(g − a) = 480 N, 48 kg. Free fall: N = 0, the scale reads 0. At constant speed N = mg: 60 kg.",
+  "Your mass and your weight never change; only N does. Values with g = 10 m/s². Save it for your exam."
+ ],
+ "caption": "You weigh 60 kg. So why does the elevator scale say 72? 👇",
+ "send_line": "Save this for your physics exam 📌 and send it to someone who trusts elevator scales",
+ "keywords": "normal force · apparent weight · Newton's second law · free body diagram · elevator",
+ "cover_t": 2.6,
+ "cover_question": "60 kg… or 72 kg?",
+ "cover_bet": "The scale reads N, not mg",
+ "sound": {
+  "mode": "synth"
+ },
+ "brief": {
+  "stop": {
+   "score": 4,
+   "why": "Frame 0: the elevator already speeding up, the scale jumping to 72 while the question says you weigh 60"
+  },
+  "stay": {
+   "score": 4,
+   "why": "Each phase answers a new case (72, 48, then 0 in free fall): the free fall pays off the wait; 13 s"
+  },
+  "save": {
+   "score": 5,
+   "why": "Card: N − mg = ma and N = m(g ± a), the exam method for every elevator question"
+  },
+  "send": {
+   "score": 4,
+   "why": "'Your scale lies in an elevator': everyone has stood in one"
+  },
+  "comment": {
+   "score": 3,
+   "why": "Kept low on purpose (comments are not a lever on this account): the question still makes people guess"
+  }
+ },
+ "proj": {
+  "poses": {}
+ }
+}

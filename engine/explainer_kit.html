@@ -235,6 +235,16 @@ function overlay(cfg,T,t){
       mathText(e.text,x0,y,56*K,COL[e.color]||COL.ink,a,'left');sans(e.note,x0+w+26,y-16*K,34*K,COL.sub,a,'left');}
     else mathText(e.text,W/2,y,sz,COL[e.color]||COL.ink,a);});
   diagram(cfg,T,t);
+  // readouts: an instrument's live number (e.g. a bathroom scale: k * N / g in kg), an LCD box beside its anchor
+  (cfg.readouts||[]).forEach(R=>{const p=anchor(cfg,t,R.at);if(!p)return;const al=sm(R.from??0,(R.from??0)+0.3,t)*(1-sm(T.remember-0.4,T.remember,t));if(al<=0)return;
+    const v=Math.max(0,Math.round((R.k||1)*mag(cfg,R.mag,t))),x=p.x+(R.dx||0),y=p.y+(R.dy||0),w=R.w||250,h=R.h||112;
+    c.save();c.globalAlpha=al;c.fillStyle='rgba(20,24,28,0.94)';c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,18);c.fill();
+    c.strokeStyle='rgba(255,255,255,0.9)';c.lineWidth=4;c.stroke();c.restore();
+    sans(R.label||'SCALE',x,y-h/2+20,20,'#9fb3a8',al);
+    c.save();c.globalAlpha=al;c.font='700 64px P, DJ';c.textAlign='right';c.textBaseline='middle';c.fillStyle=R.col||'#7CFFB0';c.fillText(String(v),x+w/2-86,y+12);
+    c.font='700 34px P, DJ';c.textAlign='left';c.fillText(R.unit||'',x+w/2-76,y+18);c.restore();
+    if(R.line){const q=P2(p.x,p.y);c.save();c.globalAlpha=al*0.7;c.strokeStyle='#1d2126';c.lineWidth=3;c.setLineDash([8,7]);c.beginPath();
+      c.moveTo(x+(R.dx<0?w/2:-w/2),y);c.lineTo(q.x+(R.dx<0?-40:40),q.y);c.stroke();c.restore();}});
   if(ra>0)pill(cfg.remember||'Remember this',W/2,314,32,'rgba(29,33,38,0.92)','#fff',ra);
 }
 
