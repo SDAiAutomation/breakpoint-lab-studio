@@ -1,0 +1,71 @@
+{
+ "id": "explainer-21-truck-car-en",
+ "engine": "collision",
+ "series": "BREAKPOINT LAB · EXPLAINER 21",
+ "handle": "@BreakpointLabTV",
+ "kicker": "FORCES · EXAM TRAP",
+ "end_kicker": "SAVE THIS FOR YOUR EXAM",
+ "question": [
+  "Truck hits car. Who feels",
+  "the bigger force?"
+ ],
+ "choices": [
+  "Truck",
+  "Car",
+  "Same"
+ ],
+ "choices_w": 240,
+ "answer": 2,
+ "m1": 15000,
+ "m2": 1500,
+ "v0": 10,
+ "tc": 0.1,
+ "decel": 6,
+ "approach_s": 0.6,
+ "contact_real_s": 3.0,
+ "impact_x": 600,
+ "truck_label": "15 t",
+ "car_label": "1.5 t",
+ "lines": [
+  "Same force!",
+  "The car gets 10× the Δv"
+ ],
+ "sim_note": "Simulated: 15 t truck at 36 km/h, 1.5 t car",
+ "sound": {
+  "mode": "synth"
+ },
+ "brief": {
+  "stop": {
+   "score": 4,
+   "why": "Frame 0: a 15 t truck already speeding into a small car, the question big on top"
+  },
+  "stay": {
+   "score": 4,
+   "why": "The answer only comes after the crash, in slow motion; 12 s"
+  },
+  "save": {
+   "score": 3,
+   "why": "Remember-this card: Newton 3 + a = F/m + the trap"
+  },
+  "send": {
+   "score": 4,
+   "why": "Classic trap: 'I bet you say the truck', made to send to a classmate"
+  },
+  "comment": {
+   "score": 5,
+   "why": "Most people answer 'Truck': splits the comments"
+  }
+ },
+ "source": "Newton's 3rd law (action-reaction) and 2nd law (a = F/m); momentum conservation in a perfectly inelastic collision. Simulated values.",
+ "sources_detail": "Truck m1 = 15 000 kg at v0 = 10 m/s (36 km/h) hits a stationary car m2 = 1 500 kg. During contact the truck pushes the car and the car pushes the truck with forces of the same size in opposite directions (Newton's 3rd law), so each receives the same impulse J. Perfectly inelastic: v = m1 v0 / (m1 + m2) = 9.09 m/s. Δv(car) = 9.1 m/s, Δv(truck) = 10 − 9.09 = 0.9 m/s: ratio 10 = m1/m2, as a = F/m with the same F. Contact time 0.1 s (illustrative), force profile sine-shaped.",
+ "description": [
+  "A 15-tonne truck at 36 km/h hits a 1.5-tonne car stopped at a light. Who feels the bigger force?",
+  "The same. By Newton's third law, the truck pushes the car exactly as hard as the car pushes the truck, in the opposite direction, at every instant of the crash.",
+  "So why is the car wrecked? Newton's second law: a = F/m. The same force on a car 10 times lighter gives it 10 times the acceleration: in this simulation the car's speed jumps by 9.1 m/s, the truck's drops by only 0.9 m/s.",
+  "Simulation (perfectly inelastic collision, 0.1 s contact). Save the card for your exam."
+ ],
+ "caption": "Truck hits car. Who feels the bigger force? A) Truck B) Car C) Same. Bet before the answer 👇",
+ "send_line": "Send this to the friend who said 'the truck' 😏",
+ "keywords": "physics, Newton's third law, action reaction, Newton's second law, F = ma, collision, momentum, exam revision",
+ "zoom0": 0.62
+}
