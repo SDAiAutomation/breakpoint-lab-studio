@@ -8,8 +8,8 @@
  "keywords": "physics, gravitation, satellite, circular orbit, orbital speed, angular velocity, Terminale, exam revision",
  "text_top": 8.25,
  "figure": {
-  "K": 0.76,
-  "SX": 124,
+  "K": 0.85,
+  "SX": 75,
   "DY": 165,
   "k": 1,
   "answers": {
@@ -18,24 +18,24 @@
  },
  "marks": {
   "S": [
-   788,
-   924,
-   94,
-   94,
+   726,
+   761,
+   90,
+   90,
    "#6B3FC4"
   ],
   "theta": [
-   478,
-   1176,
-   124,
-   112,
+   480,
+   912,
+   120,
+   92,
    "#6B3FC4"
   ],
   "dt": [
-   430,
-   788,
-   220,
-   66,
+   71,
+   696,
+   200,
+   62,
    "#6B3FC4"
   ]
  },
@@ -50,7 +50,7 @@
     "S"
    ],
    "fig": [
-    "\\draw[F,wgt] (835,971) -- (769,1059); \\node[wgt,anchor=west,font=\\large] at (790,1050) {$m\\vec g$};"
+    "\\draw[F,wgt] (771,806) -- (701,877); \\node[wgt,anchor=west,font=\\large] at (740,880) {$m\\vec g$};"
    ]
   },
   {

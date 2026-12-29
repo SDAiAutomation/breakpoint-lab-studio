@@ -19,7 +19,7 @@ html,body{margin:0;background:#000}canvas{display:block}#svgs{position:absolute;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 const out=document.getElementById('out'),c=out.getContext('2d');const W=1080,H=1920,FPS=30;
-</script><script src="systems.js"></script><script>
+</script><script src="earth_img.js"></script><script src="systems.js"></script><script>
 
 let CFG=null,TL=null,BLOCKS=[];
 async function loadBlock(b,i){
@@ -511,7 +511,7 @@ function penAt(t){if(!SEGS.length)return null;const F=SEGS[0],L=SEGS[SEGS.length
   if(tt>g-mv){const v=sm(g-mv,g,tt);const p=lerp(R,N.p0,v);return {x:p[0],y:p[1],lift:Math.min(1,(1-v)*2)};}
   return {x:R[0],y:R[1]+3*Math.sin(t*1.7),lift:1};}
 
-window.ready=(async()=>{await Promise.all(['700 40px P','700 40px DJ','400 40px LM','italic 400 40px LM'].map(f=>document.fonts.load(f)));return true;})();
+window.ready=(async()=>{await Promise.all(['700 40px P','700 40px DJ','400 40px LM','italic 400 40px LM'].map(f=>document.fonts.load(f)).concat([window.EARTH_READY]));return true;})();
 let IMG_INTRO=null,MARKS={},HAND=null;
 function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);const x=new XMLHttpRequest();x.open('GET',src);x.responseType='blob';x.onload=()=>{const r=new FileReader();r.onload=()=>{im.src=r.result;};r.readAsDataURL(x.response);};x.onerror=()=>res(null);x.send();});}
 window.setup=async function(cfg){CFG=cfg;BLOCKS=[];IMG_INTRO=null;MARKS={};HAND=null;

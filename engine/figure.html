@@ -21,7 +21,7 @@ html,body{margin:0;background:#000}canvas{display:block}
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 const out=document.getElementById('out'),c=out.getContext('2d');const W=1080,H=1920,FPS=30;
-</script><script src="systems.js"></script><script>
+</script><script src="earth_img.js"></script><script src="systems.js"></script><script>
 // ---------------------------------------------------------------- timeline and frame
 let CFG=null,TL=null;
 function setupTL(cfg){const cyc=cfg.cycle||4.2,n=cfg.cycles||3,D=cfg.duration||cyc*n,ev=[];
@@ -72,6 +72,6 @@ window.physicsReport=()=>{const sys=SYS[CFG.system],A=sys.bodies(sys.state(CFG,0
 window.setup=function(cfg){CFG=cfg;TL=setupTL(cfg);const N=Math.round(TL.duration*FPS),poses=[];return {duration:TL.duration,events:TL.events,poses};};
 window.poseKeyAt=t=>'f000';
 window.renderFrame=async function(t,type='image/jpeg'){frame(t);return out.toDataURL(type,0.94);};
-window.ready=Promise.all(['700 40px P','700 40px DJ','400 40px LM','italic 400 40px LM'].map(f=>document.fonts.load(f))).then(()=>true);
+window.ready=Promise.all(['700 40px P','700 40px DJ','400 40px LM','italic 400 40px LM'].map(f=>document.fonts.load(f)).concat([window.EARTH_READY])).then(()=>true);
 </script>
 </body></html>

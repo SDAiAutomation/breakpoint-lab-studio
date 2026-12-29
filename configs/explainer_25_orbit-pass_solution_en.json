@@ -60,8 +60,8 @@
  ],
  "figure": {
   "from": "../configs/explainer_25_orbit_pass_figure_en.json",
-  "K": 0.76,
-  "SX": 124,
+  "K": 0.85,
+  "SX": 75,
   "DY": 165,
   "k": 1,
   "answers": {

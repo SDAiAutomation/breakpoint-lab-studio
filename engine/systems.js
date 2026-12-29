@@ -662,30 +662,38 @@ SYS.incline_hang={
 // arc L apart (angle at the centre theta = L/R). The shuttle sweeps the orbit; the time between the two towns is asked.
 // Not to scale: the drawn angle and altitude are exaggerated (cfg.th_draw, cfg.r_ratio).
 SYS.orbit_pass={
-  geom(cfg){const O=[cfg.ox??540,cfg.oy??1460],R=cfg.r_earth_px??360,r=R*(cfg.r_ratio??1.2),th=cfg.th_draw??0.62;
+  geom(cfg){const O=[cfg.ox??540,cfg.oy??1040],R=cfg.r_earth_px??270,r=R*(cfg.r_ratio??1.22),th=cfg.th_draw??0.66;
     return {O,R,r,th,a0:-Math.PI/2-th/2,a1:-Math.PI/2+th/2};},
-  state(cfg,k){const G=this.geom(cfg),a=G.a0-0.32+(G.th+0.64)*k;return {G,k,a,S:[G.O[0]+G.r*Math.cos(a),G.O[1]+G.r*Math.sin(a)]};},
+  state(cfg,k){const G=this.geom(cfg),a=G.a0-0.32+(G.th+0.77)*k;return {G,k,a,S:[G.O[0]+G.r*Math.cos(a),G.O[1]+G.r*Math.sin(a)]};},
   bodies(st){return {S:st.S};},
   draw(cfg,st){const G=st.G,{O,R,r,a0,a1}=G;
-    c.save();c.beginPath();c.rect(0,620,W,G.O[1]-620+4);c.clip();
-    c.fillStyle='#DCE8F5';c.strokeStyle=INK;c.lineWidth=LW;c.beginPath();c.arc(O[0],O[1],R,0,7);c.fill();c.stroke();
-    c.save();c.strokeStyle='rgba(22,24,28,0.45)';c.setLineDash([10,8]);c.lineWidth=2.2;c.beginPath();c.arc(O[0],O[1],r,0,7);c.stroke();c.restore();
+    // the whole Earth (centre O, mass M, radius R) and the whole orbit
+    // the real Earth (Apollo 17 photo), clipped to the disc; a thin ink outline keeps the exam-sheet look
+    c.save();c.beginPath();c.arc(O[0],O[1],R,0,7);c.clip();
+    if(typeof EARTH_IMG!=='undefined'&&EARTH_IMG.complete&&EARTH_IMG.naturalWidth)c.drawImage(EARTH_IMG,O[0]-R*1.01,O[1]-R*1.01,R*2.02,R*2.02);
+    else{c.fillStyle='#2c5c94';c.fill();}
+    c.fillStyle='rgba(10,20,40,0.28)';c.fillRect(O[0]-R,O[1]-R,2*R,2*R);c.restore();   // a touch darker: white labels stay readable
+    c.save();c.strokeStyle=INK;c.lineWidth=LW;c.beginPath();c.arc(O[0],O[1],R,0,7);c.stroke();
+    c.strokeStyle='rgba(22,24,28,0.45)';c.setLineDash([10,8]);c.lineWidth=2.2;c.beginPath();c.arc(O[0],O[1],r,0,7);c.stroke();c.setLineDash([]);c.restore();
     for(const a of [a0,a1]){line(O[0],O[1],O[0]+r*Math.cos(a),O[1]+r*Math.sin(a),1.8,SUB,[7,6]);}
-    c.strokeStyle='#C0392B';c.lineWidth=6;c.beginPath();c.arc(O[0],O[1],R,a0,a1);c.stroke();
-    c.strokeStyle=INK;c.lineWidth=2.4;c.beginPath();c.arc(O[0],O[1],120,a0,a1);c.stroke();c.restore();
-    math('θ',O[0],O[1]-142,42,INK,'center');
-    c.save();c.fillStyle=INK;c.beginPath();c.arc(O[0],O[1]-2,6,0,7);c.fill();c.restore();math('O',O[0]+18,O[1]-14,36,INK,'left');
+    c.save();c.beginPath();c.arc(O[0],O[1],R-2,0,7);c.clip();for(const a of [a0,a1])line(O[0],O[1],O[0]+R*Math.cos(a),O[1]+R*Math.sin(a),2.4,'#ffffff',[7,6]);c.restore();   // white inside the photo
+    c.save();c.strokeStyle='#C0392B';c.lineWidth=6;c.beginPath();c.arc(O[0],O[1],R,a0,a1);c.stroke();
+    c.strokeStyle='#ffffff';c.lineWidth=2.8;c.beginPath();c.arc(O[0],O[1],78,a0,a1);c.stroke();c.restore();
+    c.save();c.shadowColor='rgba(0,0,0,0.7)';c.shadowBlur=6;
+    math('θ',O[0],O[1]-98,40,'#ffffff','center');
+    c.fillStyle='#ffffff';c.beginPath();c.arc(O[0],O[1],6,0,7);c.fill();math('O',O[0]+16,O[1]+26,36,'#ffffff','left');
+    c.font='700 30px P, DJ';c.fillStyle='#ffffff';c.textAlign='center';c.fillText(cfg.earth_label||'EARTH',O[0],O[1]+R*0.55);
+    c.font='600 26px P, DJ';c.fillStyle='#e8eef6';c.fillText(cfg.earth_sub||'mass M · radius R',O[0],O[1]+R*0.55+38);
+    math('L',O[0],O[1]-R+36,38,'#FF8A7A','center');c.restore();
     for(const [a,n,al] of [[a0,cfg.town_a||'Cherbourg','right'],[a1,cfg.town_b||'Nice','left']]){const x=O[0]+R*Math.cos(a),y=O[1]+R*Math.sin(a);
-      c.save();c.fillStyle='#C0392B';c.beginPath();c.arc(x,y,9,0,7);c.fill();c.restore();
-      c.save();c.font='700 28px P, DJ';c.fillStyle=INK;c.textAlign=al;c.textBaseline='middle';c.fillText(n,x+(al==='right'?-16:16),y+30);c.restore();}
-    math('L',O[0],O[1]-R+44,40,'#C0392B','center');
-    // the shuttle (a small satellite) on its orbit
+      c.save();c.fillStyle='#C0392B';c.beginPath();c.arc(x,y,8,0,7);c.fill();c.restore();
+      c.save();c.font='700 26px P, DJ';c.textAlign=al;c.textBaseline='middle';const tx=x+(al==='right'?-18:18),ty=y-30;c.lineJoin='round';c.strokeStyle=PAPER;c.lineWidth=7;c.strokeText(n,tx,ty);c.fillStyle=INK;c.fillText(n,tx,ty);c.restore();}
     const S=st.S;c.save();c.translate(S[0],S[1]);c.rotate(st.a+Math.PI/2);c.fillStyle='#d9dde3';c.strokeStyle=INK;c.lineWidth=2.4;
-    c.fillRect(-11,-11,22,22);c.strokeRect(-11,-11,22,22);c.fillStyle='#2b4f8a';c.fillRect(-42,-6,27,12);c.fillRect(15,-6,27,12);c.strokeRect(-42,-6,27,12);c.strokeRect(15,-6,27,12);c.restore();
-    math('h',O[0]+(R+r)/2*Math.cos(a1+0.12)+18,O[1]+(R+r)/2*Math.sin(a1+0.12),38,INK,'left');
-    c.save();c.font='700 22px P, DJ';c.fillStyle=SUB;c.textAlign='left';c.fillText('not to scale',60,O[1]-R-40);c.restore();
+    c.fillRect(-10,-10,20,20);c.strokeRect(-10,-10,20,20);c.fillStyle='#2b4f8a';c.fillRect(-38,-6,24,12);c.fillRect(14,-6,24,12);c.strokeRect(-38,-6,24,12);c.strokeRect(14,-6,24,12);c.restore();
+    math('h',O[0]+(R+r)/2*Math.cos(a1+0.42)+10,O[1]+(R+r)/2*Math.sin(a1+0.42)+12,36,INK,'left');line(O[0]+R*Math.cos(a1+0.42),O[1]+R*Math.sin(a1+0.42),O[0]+r*Math.cos(a1+0.42),O[1]+r*Math.sin(a1+0.42),2,INK);
+    c.save();c.font='700 22px P, DJ';c.fillStyle=SUB;c.textAlign='left';c.fillText('not to scale',60,O[1]+r-10);c.restore();
     VEC.length=0;
-    ask('dt','Δt = ?',O[0],O[1]-r-52,40);}
+    ask('dt','Δt = ?',O[0]-r*1.12,O[1]-r*0.95,38);}
 };
 
 // ---------------------------------------------------------------- skater on a quarter pipe (energy): Bac S Antilles 2017, Exo II part 4
