@@ -1,0 +1,20 @@
+Exam trap 📐 A (70 g) falls and pulls B (80 g) up a 30° incline. What is the tension in the rope?
+A) 0.70 N  B) 0.56 N  C) 0.40 N
+Bet before the solution 👇
+
+A real Terminale exercise, solved with the method your teacher expects: system, frame, forces, Newton's 2nd law, projection.
+
+Save this for your physics exam 📌 and send it to the classmate who'd write T = m_A g
+
+Newton's second law · linked bodies · pulley · inclined plane · tension · free body diagram
+
+#physics #mechanics #studytok
+
+========================================
+PINNED COMMENT (post it, then pin it)
+Honestly, what did you pick before the solution: A, B or C? 👇
+
+========================================
+SOURCES
+- Exercise from Wahab Diop, Cours de physique Terminale S (Lycée Limamou Laye), « Systèmes articulés »
+- a = g (mA − mB sin α)/(mA + mB) = 2 m/s², T = mA (g − a) = 0.56 N
