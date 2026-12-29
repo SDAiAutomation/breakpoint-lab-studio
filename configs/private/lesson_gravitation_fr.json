@@ -1,0 +1,803 @@
+{
+ "id": "private-lesson-gravitation-fr",
+ "engine": "lesson",
+ "scenes": [
+  {
+   "id": "title",
+   "fig": "title",
+   "dur": 11,
+   "kicker": "TERMINALE S2 · CHAPITRE P4",
+   "title": "Gravitation universelle",
+   "lines": [
+    {
+     "t": 1.5,
+     "tex": "Ce qu'il faut retenir :",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 3.0,
+     "tex": "\\textbf{1.} La loi de Newton (l'attraction)",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 4.2,
+     "tex": "\\textbf{2.} Le champ de gravitation $\\vec g$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 5.4,
+     "tex": "\\textbf{3.} Le mouvement d'un satellite",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 6.6,
+     "tex": "\\textbf{4.} La 3\\textsuperscript{e} loi de Kepler",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 7.8,
+     "tex": "\\textbf{5.} Le satellite géostationnaire",
+     "size": "M",
+     "box": false
+    }
+   ]
+  },
+  {
+   "id": "newton",
+   "fig": "newton",
+   "dur": 34,
+   "kicker": "1 · LOI DE GRAVITATION UNIVERSELLE",
+   "title": "Deux masses s'attirent toujours",
+   "lines": [
+    {
+     "t": 1.5,
+     "tex": "Deux corps ponctuels $A$ et $B$ s'attirent :",
+     "size": "L",
+     "box": false
+    },
+    {
+     "t": 5.0,
+     "tex": "$F = K\\,\\dfrac{m_A\\,m_B}{d^{2}}$",
+     "size": "XL",
+     "box": true
+    },
+    {
+     "t": 10.0,
+     "tex": "\\color{sub}$K = 6{,}67\\times10^{-11}$ SI (constante de gravitation)",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 14.5,
+     "tex": "$d$ double $\\Rightarrow F$ divisée par $4$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 19.0,
+     "tex": "Même intensité, sens opposés : \\color{ink}$\\vec F_{A/B} = -\\,\\vec F_{B/A}$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 24.0,
+     "tex": "$\\vec F_{A/B} = -\\,K\\,\\dfrac{m_A m_B}{d^{2}}\\,\\vec u_{AB}$",
+     "size": "L",
+     "box": true
+    },
+    {
+     "t": 28.5,
+     "tex": "\\color{sub}$\\vec u_{AB}$ : vecteur unitaire de $A$ vers $B$",
+     "size": "M",
+     "box": false
+    }
+   ]
+  },
+  {
+   "id": "sphere",
+   "fig": "sphere",
+   "dur": 24,
+   "kicker": "1 · CORPS SPHÉRIQUES",
+   "title": "La Terre agit depuis son centre",
+   "lines": [
+    {
+     "t": 1.5,
+     "tex": "Une sphère homogène agit comme si toute",
+     "size": "L",
+     "box": false
+    },
+    {
+     "t": 3.0,
+     "tex": "sa masse $M$ était concentrée en son centre $O$.",
+     "size": "L",
+     "box": false
+    },
+    {
+     "t": 8.0,
+     "tex": "Pour un corps à l'altitude $h$ : $d = R + h$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 13.0,
+     "tex": "$F = K\\,\\dfrac{M\\,m}{(R+h)^{2}}$",
+     "size": "XL",
+     "box": true
+    },
+    {
+     "t": 18.5,
+     "tex": "\\color{sub}$R$ : rayon de la Terre, $h$ : altitude",
+     "size": "M",
+     "box": false
+    }
+   ]
+  },
+  {
+   "id": "field",
+   "fig": "field",
+   "dur": 44,
+   "kicker": "2 · CHAMP DE GRAVITATION",
+   "title": "$\\vec g$ : la force par kilogramme",
+   "lines": [
+    {
+     "t": 1.5,
+     "tex": "Définition : $\\vec g = \\dfrac{\\vec F}{m}$, dirigé vers le centre $O$",
+     "size": "L",
+     "box": false
+    },
+    {
+     "t": 7.0,
+     "tex": "$g = K\\,\\dfrac{M}{(R+h)^{2}}$",
+     "size": "XL",
+     "box": true
+    },
+    {
+     "t": 12.5,
+     "tex": "Au sol ($h = 0$) : $g_0 = K\\,\\dfrac{M}{R^{2}}$ \\ $\\Rightarrow$ \\ $KM = g_0R^{2}$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 19.0,
+     "tex": "On remplace $KM$ :",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 22.0,
+     "tex": "$g = g_0\\left(\\dfrac{R}{R+h}\\right)^{2}$",
+     "size": "XL",
+     "box": true
+    },
+    {
+     "t": 29.0,
+     "tex": "\\color{sub}Plus on monte, plus $g$ diminue (en $1/r^{2}$)",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 34.0,
+     "tex": "\\color{sub}$g_0 = 9{,}81$ m/s$^2$ \\ \\ $R = 6400$ km",
+     "size": "M",
+     "box": false
+    }
+   ]
+  },
+  {
+   "id": "orbit",
+   "fig": "orbit",
+   "dur": 62,
+   "kicker": "3 · MOUVEMENT D'UN SATELLITE",
+   "title": "La méthode (à savoir par cœur)",
+   "lines": [
+    {
+     "t": 1.5,
+     "tex": "\\textbf{Système} : le satellite \\quad \\textbf{Référentiel} : géocentrique",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 5.5,
+     "tex": "\\textbf{Force} : seulement $\\vec F = m\\vec g$ \\quad \\textbf{TCI} : $m\\vec a = m\\vec g$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 10.0,
+     "tex": "$\\vec a = \\vec g$",
+     "size": "XL",
+     "box": true
+    },
+    {
+     "t": 15.0,
+     "tex": "\\color{sub}Base de Frenet ($\\vec\\tau$, $\\vec n$) : $\\vec g$ est selon $\\vec n$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 20.0,
+     "tex": "$a_\\tau = \\dfrac{dv}{dt} = 0 \\Rightarrow v = $ cte : \\textbf{circulaire uniforme}",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 27.0,
+     "tex": "$a_n = \\dfrac{v^{2}}{R+h} = g \\Rightarrow$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 31.0,
+     "tex": "$v = \\sqrt{\\dfrac{g_0R^{2}}{R+h}}$",
+     "size": "XL",
+     "box": true
+    },
+    {
+     "t": 38.0,
+     "tex": "$\\omega = \\dfrac{v}{R+h}$ \\qquad $T = \\dfrac{2\\pi(R+h)}{v}$",
+     "size": "L",
+     "box": false
+    },
+    {
+     "t": 45.0,
+     "tex": "$T = 2\\pi\\sqrt{\\dfrac{(R+h)^{3}}{g_0R^{2}}}$",
+     "size": "XL",
+     "box": true
+    },
+    {
+     "t": 52.0,
+     "tex": "\\color{sub}$v$ ne dépend pas de la masse du satellite",
+     "size": "M",
+     "box": false
+    }
+   ]
+  },
+  {
+   "id": "iss",
+   "fig": "iss",
+   "dur": 30,
+   "kicker": "3 · EXEMPLE",
+   "title": "La station spatiale ($h = 400$ km)",
+   "lines": [
+    {
+     "t": 1.5,
+     "tex": "$R + h = 6400 + 400 = 6800$ km $= 6{,}8\\times10^{6}$ m",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 6.5,
+     "tex": "$v = \\sqrt{\\dfrac{9{,}81\\times(6{,}4\\times10^{6})^{2}}{6{,}8\\times10^{6}}}$",
+     "size": "L",
+     "box": false
+    },
+    {
+     "t": 12.5,
+     "tex": "$v \\approx 7{,}69\\times10^{3}$ m/s",
+     "size": "L",
+     "box": true
+    },
+    {
+     "t": 18.0,
+     "tex": "$T = \\dfrac{2\\pi\\times6{,}8\\times10^{6}}{7{,}69\\times10^{3}} \\approx 5{,}56\\times10^{3}$ s",
+     "size": "L",
+     "box": false
+    },
+    {
+     "t": 23.5,
+     "tex": "$T \\approx 1$ h $33$ min",
+     "size": "L",
+     "box": true
+    }
+   ]
+  },
+  {
+   "id": "kepler",
+   "fig": "kepler",
+   "dur": 28,
+   "kicker": "4 · 3e LOI DE KEPLER",
+   "title": "Plus loin = plus lent",
+   "lines": [
+    {
+     "t": 1.5,
+     "tex": "On élève $T$ au carré :",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 5.0,
+     "tex": "$\\dfrac{T^{2}}{(R+h)^{3}} = \\dfrac{4\\pi^{2}}{g_0R^{2}} = $ constante",
+     "size": "XL",
+     "box": true
+    },
+    {
+     "t": 12.0,
+     "tex": "Même constante pour \\textbf{tous} les satellites de la Terre",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 17.0,
+     "tex": "\\color{sub}Le plus éloigné a la plus grande période",
+     "size": "M",
+     "box": false
+    }
+   ]
+  },
+  {
+   "id": "geo",
+   "fig": "geo",
+   "dur": 34,
+   "kicker": "5 · SATELLITE GÉOSTATIONNAIRE",
+   "title": "Immobile vu de la Terre",
+   "lines": [
+    {
+     "t": 1.5,
+     "tex": "\\textbf{3 conditions} :",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 3.5,
+     "tex": "$\\bullet$ orbite circulaire dans le plan de l'équateur",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 6.0,
+     "tex": "$\\bullet$ même sens de rotation que la Terre",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 8.5,
+     "tex": "$\\bullet$ $T = 23$ h $56$ min $= 86\\,164$ s",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 14.0,
+     "tex": "Kepler $\\Rightarrow (R+h)^{3} = \\dfrac{g_0R^{2}T^{2}}{4\\pi^{2}}$",
+     "size": "L",
+     "box": false
+    },
+    {
+     "t": 21.0,
+     "tex": "$h \\approx 3{,}6\\times10^{4}$ km",
+     "size": "XL",
+     "box": true
+    },
+    {
+     "t": 27.0,
+     "tex": "\\color{sub}Utilisé pour la télévision et la météo",
+     "size": "M",
+     "box": false
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "fig": "none",
+   "dur": 28,
+   "kicker": "À RETENIR",
+   "title": "Gravitation : la fiche",
+   "lines": [
+    {
+     "t": 1.0,
+     "tex": "$F = K\\,\\dfrac{m_Am_B}{d^{2}}$",
+     "size": "L",
+     "box": true
+    },
+    {
+     "t": 3.5,
+     "tex": "$g = g_0\\left(\\dfrac{R}{R+h}\\right)^{2}$ \\quad $KM = g_0R^{2}$",
+     "size": "L",
+     "box": true
+    },
+    {
+     "t": 6.0,
+     "tex": "Satellite : $\\vec a = \\vec g$ \\ $\\Rightarrow$ \\ circulaire uniforme",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 8.5,
+     "tex": "$v = \\sqrt{\\dfrac{g_0R^{2}}{R+h}}$ \\qquad $T = \\dfrac{2\\pi(R+h)}{v}$",
+     "size": "L",
+     "box": true
+    },
+    {
+     "t": 11.0,
+     "tex": "$\\dfrac{T^{2}}{(R+h)^{3}} = \\dfrac{4\\pi^{2}}{g_0R^{2}}$",
+     "size": "L",
+     "box": true
+    },
+    {
+     "t": 13.5,
+     "tex": "\\color{sub}Méthode : système, référentiel géocentrique, force, TCI, Frenet",
+     "size": "M",
+     "box": false
+    }
+   ]
+  }
+ ],
+ "handle": "",
+ "sound": {
+  "mode": "synth"
+ },
+ "g0": 9.81,
+ "R_km": 6400,
+ "assets": {
+  "title": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/a877e389f091.png",
+    "w": 759,
+    "h": 74
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/fb4720f7ded0.png",
+     "w": 406,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/e4e83e53ba59.png",
+     "w": 633,
+     "h": 66
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/40ce49d3d40f.png",
+     "w": 552,
+     "h": 62
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/409ae9ad1904.png",
+     "w": 588,
+     "h": 53
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/337a11efea65.png",
+     "w": 417,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/48ba0fc2e59f.png",
+     "w": 560,
+     "h": 61
+    }
+   ]
+  },
+  "newton": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/6ee21700e4d7.png",
+    "w": 1073,
+    "h": 88
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/0eead2b8565c.png",
+     "w": 841,
+     "h": 68
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/5ee77df35d88.png",
+     "w": 399,
+     "h": 132
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/f88ebebe48f1.png",
+     "w": 865,
+     "h": 68
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/4f5dfae063fa.png",
+     "w": 517,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/e65b40cc4373.png",
+     "w": 859,
+     "h": 79
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/e16e8b011738.png",
+     "w": 533,
+     "h": 114
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/6312e1eee4b2.png",
+     "w": 650,
+     "h": 60
+    }
+   ]
+  },
+  "sphere": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/de6d585ef85f.png",
+    "w": 1060,
+    "h": 88
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/709f67f3aec7.png",
+     "w": 876,
+     "h": 68
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/cc34ec4a29f6.png",
+     "w": 945,
+     "h": 58
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/fff5818935da.png",
+     "w": 748,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/0905af576e4b.png",
+     "w": 433,
+     "h": 162
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/625bde36968c.png",
+     "w": 637,
+     "h": 61
+    }
+   ]
+  },
+  "field": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/d5bd08134c23.png",
+    "w": 926,
+    "h": 89
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/2b8f7e64cc28.png",
+     "w": 882,
+     "h": 141
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/e7ee38465295.png",
+     "w": 417,
+     "h": 162
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/b9e56d39d753.png",
+     "w": 832,
+     "h": 109
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/71d4249fc2b9.png",
+     "w": 372,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/3b8569ffdf29.png",
+     "w": 421,
+     "h": 162
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/8dd8ecdafb58.png",
+     "w": 748,
+     "h": 68
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/97a32510b30c.png",
+     "w": 567,
+     "h": 68
+    }
+   ]
+  },
+  "orbit": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/4665919f050e.png",
+    "w": 1083,
+    "h": 95
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/8f9fed4daa72.png",
+     "w": 965,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/1dd8385b8454.png",
+     "w": 859,
+     "h": 72
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/ccfac0264d93.png",
+     "w": 162,
+     "h": 78
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/edc449a3981d.png",
+     "w": 677,
+     "h": 66
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/3963cfb99e11.png",
+     "w": 871,
+     "h": 110
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/6802cbd01647.png",
+     "w": 362,
+     "h": 117
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/4928363cc3c8.png",
+     "w": 318,
+     "h": 164
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/c93a07ee423d.png",
+     "w": 679,
+     "h": 133
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/bd76d70568cb.png",
+     "w": 458,
+     "h": 182
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/1269ccd2c170.png",
+     "w": 746,
+     "h": 61
+    }
+   ]
+  },
+  "iss": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/9aca77852bf8.png",
+    "w": 1081,
+    "h": 95
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/74046fb69302.png",
+     "w": 850,
+     "h": 65
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/8fc35723875e.png",
+     "w": 535,
+     "h": 147
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/fa41a8f234d7.png",
+     "w": 420,
+     "h": 76
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/63980bde6be0.png",
+     "w": 739,
+     "h": 142
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/7f68988ef96d.png",
+     "w": 344,
+     "h": 58
+    }
+   ]
+  },
+  "kepler": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/5e789a8563af.png",
+    "w": 705,
+    "h": 88
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/e14fc72d9bd4.png",
+     "w": 406,
+     "h": 53
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/06fa029c27fb.png",
+     "w": 753,
+     "h": 169
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/9323650d4dff.png",
+     "w": 949,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/20b385f0ffe3.png",
+     "w": 737,
+     "h": 61
+    }
+   ]
+  },
+  "geo": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/0558916ed85d.png",
+    "w": 818,
+    "h": 74
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/90419ab1391a.png",
+     "w": 297,
+     "h": 52
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/00b2b7dbb993.png",
+     "w": 818,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/db7290e758dc.png",
+     "w": 692,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/4765e6275970.png",
+     "w": 553,
+     "h": 53
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/46128397ccde.png",
+     "w": 638,
+     "h": 132
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/db60582459b2.png",
+     "w": 455,
+     "h": 84
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/c16aabd822ec.png",
+     "w": 676,
+     "h": 61
+    }
+   ]
+  },
+  "recap": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/fed8050e1699.png",
+    "w": 714,
+    "h": 74
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/088410de94ef.png",
+     "w": 329,
+     "h": 114
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/21861d261343.png",
+     "w": 686,
+     "h": 140
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/4e58b72b064c.png",
+     "w": 743,
+     "h": 62
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/54302e47bafe.png",
+     "w": 702,
+     "h": 147
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/30b4ffaab20c.png",
+     "w": 379,
+     "h": 145
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-lesson-gravitation-fr/7a728d26720a.png",
+     "w": 1154,
+     "h": 61
+    }
+   ]
+  }
+ }
+}

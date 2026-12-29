@@ -6,6 +6,8 @@ import json, sys
 KEYS = {"stop": "stop scrolling at frame 0", "stay": "stay until the answer", "save": "save it",
         "send": "send it to someone", "comment": "comment (a bet that splits people)"}
 cfg = json.load(open(sys.argv[1])); b = cfg.get("brief"); bad = []
+if str(cfg.get("id", "")).startswith("private-"):
+    print("brief_check: private video (not published), no brief needed"); sys.exit(0)
 if not isinstance(b, dict): bad.append('no "brief" block')
 else:
     for k, what in KEYS.items():
