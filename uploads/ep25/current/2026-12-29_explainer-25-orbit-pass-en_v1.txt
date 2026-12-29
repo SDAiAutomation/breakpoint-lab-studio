@@ -1,0 +1,20 @@
+Exam trap 🛰️ A shuttle orbiting at 300 km passes over two towns 940 km apart. How long between them?
+A) 121 s  B) 127 s  C) 1 h 31 min
+Bet before the solution 👇
+
+A real Terminale gravitation exercise (Space Shuttle Columbia, 1983), solved with the method your teacher expects: frame, force, Newton, orbital speed, angle at the centre.
+
+Save this for your physics exam 📌 and send it to the classmate who'd divide 940 by v
+
+gravitation · satellite · circular orbit · orbital speed · angular velocity · Newton's law of gravitation
+
+#physics #space #studytok
+
+========================================
+PINNED COMMENT (post it, then pin it)
+Honestly, what did you pick before the solution: A, B or C? 👇
+
+========================================
+SOURCES
+- Terminale S2 exercise series, chapter P4 Gravitation, exercise 1 (Columbia, 28 Nov 1983)
+- v = R √(g0/(R+h)) = 7.74 km/s, ω = v/(R+h) = 1.16×10⁻³ rad/s, θ = L/R = 0.147 rad, Δt = θ/ω = 127 s
