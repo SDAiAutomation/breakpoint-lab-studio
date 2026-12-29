@@ -624,6 +624,38 @@ SYS.sign={
     if(st.rest){ask('T','T = ?',G.cx,G.yc+44,40);}}
 };
 
+
+// ---------------------------------------------------------------- incline + hanging mass over a pulley (Terminale "systèmes articulés")
+// B (mass mB) slides UP a frictionless incline (angle alpha), pulled by a rope over a light pulley at the top; A (mass mA)
+// hangs on the other side and falls. Both move with the same a (inextensible rope). The rope tension is the unknown.
+SYS.incline_hang={
+  geom(cfg){const al=(cfg.alpha_deg??30)*Math.PI/180,yg=cfg.ground_y??1250,L=cfg.L??600,P0=[cfg.x0??140,yg],
+      u=[Math.cos(al),-Math.sin(al)],n=[-Math.sin(al),-Math.cos(al)],T=[P0[0]+L*u[0],yg+L*u[1]],w=104,h=66,r=44;
+    const Pc=[T[0]+u[0]*(r*0.9)+n[0]*(h/2-r),T[1]+u[1]*(r*0.9)+n[1]*(h/2-r)];   // the rope (at mid-block height) is tangent to its top
+    return {al,yg,L,P0,u,n,T,w,h,r,Pc,sB0:cfg.sB0??150,aw:88,ay0:cfg.a_y0??130};},
+  state(cfg,k){const G=this.geom(cfg),d=(cfg.travel??230)*k*k,sB=G.sB0+d;
+    return {G,d,sB,CB:[G.P0[0]+G.u[0]*sB+G.n[0]*G.h/2,G.P0[1]+G.u[1]*sB+G.n[1]*G.h/2],CA:[G.Pc[0]+G.r,G.Pc[1]+G.ay0+d]};},
+  bodies(st){return {B:st.CB,A:st.CA};},
+  draw(cfg,st){const G=st.G,{P0,T,u,n,w,h,r,Pc}=G,CB=st.CB,CA=st.CA;
+    hatch(P0[0]-60,T[0]+230,G.yg,true);line(P0[0],P0[1],T[0],T[1],LW);line(T[0],T[1],T[0],G.yg,LW);
+    // the pulley on a short bracket at the top corner
+    line(T[0],T[1],Pc[0],Pc[1],LW*0.7);
+    const t1=[Pc[0]+n[0]*r,Pc[1]+n[1]*r],Q=[CB[0]+u[0]*w/2,CB[1]+u[1]*w/2];line(Q[0],Q[1],t1[0],t1[1],LW*0.85);
+    line(Pc[0]+r,Pc[1],CA[0],CA[1]-G.aw/2,LW*0.85);
+    pulley(Pc[0],Pc[1],r,-st.d/r);
+    // B on the incline (rotated), A hanging
+    c.save();c.translate(CB[0],CB[1]);c.rotate(-G.al);c.fillStyle=FILL;c.strokeStyle=INK;c.lineWidth=LW;c.fillRect(-w/2,-h/2,w,h);c.strokeRect(-w/2,-h/2,w,h);c.restore();
+    math('B',CB[0],CB[1]+16,44);
+    c.save();c.fillStyle=FILL;c.strokeStyle=INK;c.lineWidth=LW;c.fillRect(CA[0]-G.aw/2,CA[1]-G.aw/2,G.aw,G.aw);c.strokeRect(CA[0]-G.aw/2,CA[1]-G.aw/2,G.aw,G.aw);c.restore();
+    math('A',CA[0],CA[1]+16,44);
+    c.save();c.lineWidth=2.4;c.strokeStyle=INK;c.beginPath();c.arc(P0[0],P0[1],82,-G.al,0);c.stroke();c.restore();
+    math('α',P0[0]+112,P0[1]-14,44);
+    arrow(T[0]+250,T[1]-170,T[0]+250,T[1]-70,2.6);math('g',T[0]+232,T[1]-120,46,INK,'right');
+    VEC.length=0;
+    // the unknown: the rope's tension (asked on the hanging rope, above A)
+    ask('T','T = ?',CA[0]+G.aw/2+70,CA[1]-G.aw/2-50,40);}
+};
+
 // ---------------------------------------------------------------- skater on a quarter pipe (energy): Bac S Antilles 2017, Exo II part 4
 // A skater rolls on flat ground at v_K, rides up a frictionless quarter pipe, stops at height h (v = 0) and rolls back.
 // Motion from energy conservation, v^2 = v_K^2 - 2 g y, integrated once per geometry (k 0..1: in, up, stop at k = 0.5,
