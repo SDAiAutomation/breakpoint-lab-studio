@@ -656,6 +656,38 @@ SYS.incline_hang={
     ask('T','T = ?',CA[0]+G.aw/2+70,CA[1]-G.aw/2-50,40);}
 };
 
+
+// ---------------------------------------------------------------- a satellite passing over two towns (gravitation, Terminale)
+// Earth (centre O, radius R) seen in a cut through the orbit plane, the orbit at altitude h, two towns on the surface an
+// arc L apart (angle at the centre theta = L/R). The shuttle sweeps the orbit; the time between the two towns is asked.
+// Not to scale: the drawn angle and altitude are exaggerated (cfg.th_draw, cfg.r_ratio).
+SYS.orbit_pass={
+  geom(cfg){const O=[cfg.ox??540,cfg.oy??1460],R=cfg.r_earth_px??360,r=R*(cfg.r_ratio??1.2),th=cfg.th_draw??0.62;
+    return {O,R,r,th,a0:-Math.PI/2-th/2,a1:-Math.PI/2+th/2};},
+  state(cfg,k){const G=this.geom(cfg),a=G.a0-0.32+(G.th+0.64)*k;return {G,k,a,S:[G.O[0]+G.r*Math.cos(a),G.O[1]+G.r*Math.sin(a)]};},
+  bodies(st){return {S:st.S};},
+  draw(cfg,st){const G=st.G,{O,R,r,a0,a1}=G;
+    c.save();c.beginPath();c.rect(0,620,W,G.O[1]-620+4);c.clip();
+    c.fillStyle='#DCE8F5';c.strokeStyle=INK;c.lineWidth=LW;c.beginPath();c.arc(O[0],O[1],R,0,7);c.fill();c.stroke();
+    c.save();c.strokeStyle='rgba(22,24,28,0.45)';c.setLineDash([10,8]);c.lineWidth=2.2;c.beginPath();c.arc(O[0],O[1],r,0,7);c.stroke();c.restore();
+    for(const a of [a0,a1]){line(O[0],O[1],O[0]+r*Math.cos(a),O[1]+r*Math.sin(a),1.8,SUB,[7,6]);}
+    c.strokeStyle='#C0392B';c.lineWidth=6;c.beginPath();c.arc(O[0],O[1],R,a0,a1);c.stroke();
+    c.strokeStyle=INK;c.lineWidth=2.4;c.beginPath();c.arc(O[0],O[1],120,a0,a1);c.stroke();c.restore();
+    math('θ',O[0],O[1]-142,42,INK,'center');
+    c.save();c.fillStyle=INK;c.beginPath();c.arc(O[0],O[1]-2,6,0,7);c.fill();c.restore();math('O',O[0]+18,O[1]-14,36,INK,'left');
+    for(const [a,n,al] of [[a0,cfg.town_a||'Cherbourg','right'],[a1,cfg.town_b||'Nice','left']]){const x=O[0]+R*Math.cos(a),y=O[1]+R*Math.sin(a);
+      c.save();c.fillStyle='#C0392B';c.beginPath();c.arc(x,y,9,0,7);c.fill();c.restore();
+      c.save();c.font='700 28px P, DJ';c.fillStyle=INK;c.textAlign=al;c.textBaseline='middle';c.fillText(n,x+(al==='right'?-16:16),y+30);c.restore();}
+    math('L',O[0],O[1]-R+44,40,'#C0392B','center');
+    // the shuttle (a small satellite) on its orbit
+    const S=st.S;c.save();c.translate(S[0],S[1]);c.rotate(st.a+Math.PI/2);c.fillStyle='#d9dde3';c.strokeStyle=INK;c.lineWidth=2.4;
+    c.fillRect(-11,-11,22,22);c.strokeRect(-11,-11,22,22);c.fillStyle='#2b4f8a';c.fillRect(-42,-6,27,12);c.fillRect(15,-6,27,12);c.strokeRect(-42,-6,27,12);c.strokeRect(15,-6,27,12);c.restore();
+    math('h',O[0]+(R+r)/2*Math.cos(a1+0.12)+18,O[1]+(R+r)/2*Math.sin(a1+0.12),38,INK,'left');
+    c.save();c.font='700 22px P, DJ';c.fillStyle=SUB;c.textAlign='left';c.fillText('not to scale',60,O[1]-R-40);c.restore();
+    VEC.length=0;
+    ask('dt','Δt = ?',O[0],O[1]-r-52,40);}
+};
+
 // ---------------------------------------------------------------- skater on a quarter pipe (energy): Bac S Antilles 2017, Exo II part 4
 // A skater rolls on flat ground at v_K, rides up a frictionless quarter pipe, stops at height h (v = 0) and rolls back.
 // Motion from energy conservation, v^2 = v_K^2 - 2 g y, integrated once per geometry (k 0..1: in, up, stop at k = 0.5,

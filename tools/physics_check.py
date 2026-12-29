@@ -117,13 +117,15 @@ def check(ex_cfg, so_cfg=None, motion=None):
         e = env_for(P, A["set"])
         s = solve(P, e)
         for u in P["result"]:
-            if u in A and abs(s[u] - ev(A[u], e)) > 1e-6:
+            tol = A.get("tol", 0) * abs(s[u]) or 1e-6          # "tol": relative tolerance for a rounded answer (e.g. 0.005 = 0.5 %)
+            if u in A and abs(s[u] - ev(A[u], e)) > tol:
                 fail("answer: %s = %.4g, stated %s" % (u, s[u], A[u]))
         ch = ex_cfg.get("choices")
         if ch:
             vals = A.get("choice_values") or [ev(re.sub(r"(\d)([a-zA-Z(])", r"\1*\2", c), e) for c in ch]       # "2g/5" -> 2*g/5
             u = [k for k in P["result"] if k in A][0]
-            right = [i for i, v in enumerate(vals) if abs(v - s[u]) < 1e-6]
+            tl = A.get("tol", 0) * abs(s[u]) or 1e-6
+            right = [i for i, v in enumerate(vals) if abs(v - s[u]) < tl]
             if len(right) != 1:
                 fail("choices %s: %d match the answer (need exactly 1)" % (ch, len(right)))
             elif "choice" in A and chr(65 + right[0]) != A["choice"]:
