@@ -1,0 +1,890 @@
+{
+ "id": "private-correction-gravitation-ex1-fr",
+ "engine": "lesson",
+ "scenes": [
+  {
+   "id": "title",
+   "fig": "title",
+   "kicker": "CORRECTION · TERMINALE S2 · P4",
+   "title": "Exercice 1 : corrigé détaillé",
+   "dur": 13.0,
+   "lines": [
+    {
+     "t": 1.5,
+     "tex": "1. Loi de gravitation universelle",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 2.7,
+     "tex": "2. Champ de gravitation $\\vec g$ et $g_0$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 3.9,
+     "tex": "3. $g = g_0\\left(\\frac{R}{R+h}\\right)^2$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 5.1,
+     "tex": "4.1 Vitesse constante \\quad 4.2 $V$ et $\\omega$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 6.3,
+     "tex": "4.3 3\\textsuperscript{e} loi de Kepler \\quad 4.4 Cherbourg -- Nice",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 8.0,
+     "tex": "\\color{sub}Données : $R = 6400$ km, $g_0 = 9{,}81$ m/s$^2$, $h = 300$ km",
+     "size": "M",
+     "box": false
+    }
+   ]
+  },
+  {
+   "id": "q1",
+   "fig": "newton",
+   "kicker": "QUESTION 1",
+   "title": "Loi de gravitation universelle",
+   "dur": 40.0,
+   "lines": [
+    {
+     "t": 1.5,
+     "tex": "Deux corps ponctuels $A$ et $B$, de masses $m_A$ et $m_B$,",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 3.5,
+     "tex": "séparés par la distance $d$, s'attirent mutuellement.",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 7.5,
+     "tex": "Les forces sont portées par la droite $(AB)$,",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 9.5,
+     "tex": "ont la même intensité et des sens opposés :",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 13.0,
+     "tex": "$F_{A/B} = F_{B/A} = K\\,\\dfrac{m_A\\,m_B}{d^{2}}$",
+     "size": "XL",
+     "box": true
+    },
+    {
+     "t": 20.0,
+     "tex": "Expression vectorielle :",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 22.5,
+     "tex": "$\\vec F_{A/B} = -\\,K\\,\\dfrac{m_A\\,m_B}{d^{2}}\\,\\vec u_{AB}$",
+     "size": "L",
+     "box": true
+    },
+    {
+     "t": 29.0,
+     "tex": "\\color{sub}$\\vec u_{AB}$ : vecteur unitaire dirigé de $A$ vers $B$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 33.0,
+     "tex": "\\color{sub}Schéma : $\\vec F_{A/B}$ s'applique en $B$ et pointe vers $A$",
+     "size": "M",
+     "box": false
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "fig": "sphere",
+   "kicker": "QUESTION 2",
+   "title": "Le champ de gravitation $\\vec g$",
+   "dur": 40.0,
+   "lines": [
+    {
+     "t": 1.5,
+     "tex": "La Terre (masse $M$, sphérique et homogène) agit",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 3.5,
+     "tex": "comme si toute sa masse était en son centre $O$.",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 7.5,
+     "tex": "Un corps de masse $m$ à l'altitude $h$ est à $d = R+h$ de $O$ :",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 11.5,
+     "tex": "$\\vec F = -\\,K\\,\\dfrac{M\\,m}{(R+h)^{2}}\\,\\vec u$",
+     "size": "L",
+     "box": false
+    },
+    {
+     "t": 16.0,
+     "tex": "\\color{sub}$\\vec u$ : vecteur unitaire de $O$ vers le corps",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 20.0,
+     "tex": "Par définition : $\\vec g = \\dfrac{\\vec F}{m}$ \\ donc :",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 24.0,
+     "tex": "$\\vec g = -\\,K\\,\\dfrac{M}{(R+h)^{2}}\\,\\vec u$",
+     "size": "XL",
+     "box": true
+    },
+    {
+     "t": 31.0,
+     "tex": "Au sol ($h = 0$) :",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 33.0,
+     "tex": "$g_0 = K\\,\\dfrac{M}{R^{2}}$",
+     "size": "XL",
+     "box": true
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "fig": "field",
+   "kicker": "QUESTION 3",
+   "title": "Montrer que $g = g_0\\left(\\frac{R}{R+h}\\right)^2$",
+   "dur": 32.0,
+   "lines": [
+    {
+     "t": 1.5,
+     "tex": "On divise $g$ par $g_0$ :",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 4.0,
+     "tex": "$\\dfrac{g}{g_0} = \\dfrac{K\\,M/(R+h)^{2}}{K\\,M/R^{2}}$",
+     "size": "L",
+     "box": false
+    },
+    {
+     "t": 10.0,
+     "tex": "$K$ et $M$ se simplifient :",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 12.5,
+     "tex": "$\\dfrac{g}{g_0} = \\dfrac{R^{2}}{(R+h)^{2}}$",
+     "size": "L",
+     "box": false
+    },
+    {
+     "t": 18.0,
+     "tex": "$g = g_0\\left(\\dfrac{R}{R+h}\\right)^{2}$",
+     "size": "XL",
+     "box": true
+    },
+    {
+     "t": 25.0,
+     "tex": "\\color{sub}Retenir aussi : $K M = g_0 R^{2}$ (très utile pour la suite)",
+     "size": "M",
+     "box": false
+    }
+   ]
+  },
+  {
+   "id": "q41",
+   "fig": "orbit",
+   "kicker": "QUESTION 4.1",
+   "title": "Le mouvement est uniforme",
+   "dur": 40.0,
+   "lines": [
+    {
+     "t": 1.5,
+     "tex": "\\textbf{Système} : la navette \\quad \\textbf{Référentiel} : géocentrique (galiléen)",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 5.5,
+     "tex": "\\textbf{Bilan des forces} : seulement $\\vec F = m\\,\\vec g$ (frottements négligés)",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 10.0,
+     "tex": "\\textbf{TCI} : $m\\,\\vec a = m\\,\\vec g$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 13.0,
+     "tex": "$\\vec a = \\vec g$",
+     "size": "XL",
+     "box": true
+    },
+    {
+     "t": 18.0,
+     "tex": "Dans la base de Frenet $(\\vec\\tau,\\vec n)$ :",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 20.5,
+     "tex": "$\\vec g$ est dirigé vers $O$, donc selon $\\vec n$ : $a_\\tau = 0$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 26.0,
+     "tex": "$a_\\tau = \\dfrac{dV}{dt} = 0 \\ \\Rightarrow\\ V = $ constante",
+     "size": "L",
+     "box": true
+    },
+    {
+     "t": 33.0,
+     "tex": "\\color{sub}Trajectoire circulaire + $V$ constante : mouvement circulaire uniforme",
+     "size": "M",
+     "box": false
+    }
+   ]
+  },
+  {
+   "id": "q42",
+   "fig": "orbit",
+   "kicker": "QUESTION 4.2",
+   "title": "Expressions de $V$ et $\\omega$",
+   "dur": 50.0,
+   "lines": [
+    {
+     "t": 1.5,
+     "tex": "Selon $\\vec n$ : $a_n = \\dfrac{V^{2}}{R+h} = g = g_0\\,\\dfrac{R^{2}}{(R+h)^{2}}$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 8.0,
+     "tex": "On multiplie par $(R+h)$ : $V^{2} = \\dfrac{g_0R^{2}}{R+h}$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 13.5,
+     "tex": "$V = R\\,\\sqrt{\\dfrac{g_0}{R+h}}$",
+     "size": "XL",
+     "box": true
+    },
+    {
+     "t": 20.0,
+     "tex": "$\\omega = \\dfrac{V}{R+h} = \\sqrt{\\dfrac{g_0R^{2}}{(R+h)^{3}}}$",
+     "size": "L",
+     "box": true
+    },
+    {
+     "t": 27.0,
+     "tex": "Application : $R+h = 6400 + 300 = 6700$ km $= 6{,}7\\times10^{6}$ m",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 32.0,
+     "tex": "$V = 6{,}4\\times10^{6}\\times\\sqrt{\\dfrac{9{,}81}{6{,}7\\times10^{6}}}$",
+     "size": "L",
+     "box": false
+    },
+    {
+     "t": 38.0,
+     "tex": "$V \\approx 7{,}74\\times10^{3}$ m/s",
+     "size": "L",
+     "box": true
+    },
+    {
+     "t": 43.0,
+     "tex": "$\\omega = \\dfrac{7{,}74\\times10^{3}}{6{,}7\\times10^{6}} \\approx 1{,}16\\times10^{-3}$ rad/s",
+     "size": "L",
+     "box": true
+    }
+   ]
+  },
+  {
+   "id": "q43",
+   "fig": "kepler",
+   "kicker": "QUESTION 4.3",
+   "title": "3\\textsuperscript{e} loi de Kepler",
+   "dur": 44.0,
+   "lines": [
+    {
+     "t": 1.5,
+     "tex": "Période (durée d'un tour) : $T = \\dfrac{2\\pi}{\\omega} = \\dfrac{2\\pi(R+h)}{V}$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 7.0,
+     "tex": "$T = 2\\pi\\sqrt{\\dfrac{(R+h)^{3}}{g_0R^{2}}}$",
+     "size": "L",
+     "box": false
+    },
+    {
+     "t": 12.5,
+     "tex": "On élève au carré : $T^{2} = \\dfrac{4\\pi^{2}(R+h)^{3}}{g_0R^{2}}$",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 18.0,
+     "tex": "$\\dfrac{T^{2}}{(R+h)^{3}} = \\dfrac{4\\pi^{2}}{g_0R^{2}} = $ constante",
+     "size": "XL",
+     "box": true
+    },
+    {
+     "t": 25.0,
+     "tex": "\\color{sub}C'est la 3\\textsuperscript{e} loi de Kepler (même constante pour tous les satellites)",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 30.0,
+     "tex": "$T = \\dfrac{2\\pi}{1{,}156\\times10^{-3}} \\approx 5{,}44\\times10^{3}$ s $\\approx 1$ h $31$ min",
+     "size": "L",
+     "box": true
+    },
+    {
+     "t": 37.0,
+     "tex": "$\\dfrac{T^{2}}{(R+h)^{3}} = \\dfrac{4\\pi^{2}}{9{,}81\\times(6{,}4\\times10^{6})^{2}} \\approx 9{,}8\\times10^{-14}$ s$^2$/m$^3$",
+     "size": "L",
+     "box": true
+    }
+   ]
+  },
+  {
+   "id": "q44",
+   "fig": "cities",
+   "kicker": "QUESTION 4.4",
+   "title": "Cherbourg -- Nice : combien de temps ?",
+   "dur": 41.0,
+   "lines": [
+    {
+     "t": 1.5,
+     "tex": "On néglige la rotation de la Terre : les deux villes sont fixes.",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 5.5,
+     "tex": "Elles sont sur la surface, séparées par l'arc $L = 940$ km.",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 10.0,
+     "tex": "Angle au centre de la Terre : $\\theta = \\dfrac{L}{R} = \\dfrac{940}{6400} \\approx 0{,}147$ rad",
+     "size": "L",
+     "box": false
+    },
+    {
+     "t": 17.0,
+     "tex": "La navette balaie ce même angle $\\theta$ à la vitesse angulaire $\\omega$ :",
+     "size": "M",
+     "box": false
+    },
+    {
+     "t": 21.5,
+     "tex": "$\\Delta t = \\dfrac{\\theta}{\\omega} = \\dfrac{0{,}147}{1{,}156\\times10^{-3}}$",
+     "size": "L",
+     "box": false
+    },
+    {
+     "t": 27.0,
+     "tex": "$\\Delta t \\approx 127$ s $\\approx 2$ min $7$ s",
+     "size": "XL",
+     "box": true
+    },
+    {
+     "t": 33.0,
+     "tex": "\\color{sub}Vérification : arc sur l'orbite $(R+h)\\,\\theta \\approx 984$ km, à $7{,}74$ km/s $\\Rightarrow 127$ s",
+     "size": "M",
+     "box": false
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "fig": "none",
+   "kicker": "RÉSULTATS",
+   "title": "Exercice 1 : à retenir",
+   "dur": 25.0,
+   "lines": [
+    {
+     "t": 1.0,
+     "tex": "$g = g_0\\left(\\dfrac{R}{R+h}\\right)^{2}$ \\qquad $\\vec a = \\vec g$ $\\Rightarrow$ uniforme",
+     "size": "L",
+     "box": true
+    },
+    {
+     "t": 3.5,
+     "tex": "$V = R\\sqrt{\\dfrac{g_0}{R+h}} \\approx 7{,}74$ km/s",
+     "size": "L",
+     "box": true
+    },
+    {
+     "t": 6.0,
+     "tex": "$\\omega \\approx 1{,}16\\times10^{-3}$ rad/s \\qquad $T \\approx 5{,}44\\times10^{3}$ s",
+     "size": "L",
+     "box": true
+    },
+    {
+     "t": 8.5,
+     "tex": "$\\dfrac{T^{2}}{(R+h)^{3}} = \\dfrac{4\\pi^{2}}{g_0R^{2}}$",
+     "size": "L",
+     "box": true
+    },
+    {
+     "t": 11.0,
+     "tex": "$\\Delta t = \\dfrac{\\theta}{\\omega} \\approx 127$ s",
+     "size": "L",
+     "box": true
+    }
+   ]
+  }
+ ],
+ "handle": "",
+ "sound": {
+  "mode": "synth"
+ },
+ "assets": {
+  "title": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/3ceb0de2dce2.png",
+    "w": 932,
+    "h": 88
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/12fb5b065747.png",
+     "w": 596,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/ad3705e62af7.png",
+     "w": 599,
+     "h": 62
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/f66a8d31d7e2.png",
+     "w": 312,
+     "h": 84
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/5a8b9968f492.png",
+     "w": 642,
+     "h": 53
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/938094885f85.png",
+     "w": 805,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/97aaaa7280c4.png",
+     "w": 979,
+     "h": 68
+    }
+   ]
+  },
+  "q1": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/fff75da2c8d6.png",
+    "w": 976,
+    "h": 88
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/fc8f8e0b47c5.png",
+     "w": 955,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/f3fe75bd765b.png",
+     "w": 921,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/9a7e0e5fe0b9.png",
+     "w": 787,
+     "h": 66
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/98bdf74b5098.png",
+     "w": 793,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/9d8f68de4fc3.png",
+     "w": 675,
+     "h": 132
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/beea4eeda215.png",
+     "w": 436,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/e7d08255471e.png",
+     "w": 541,
+     "h": 114
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/408a2b843648.png",
+     "w": 763,
+     "h": 62
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/a8104d97043b.png",
+     "w": 886,
+     "h": 79
+    }
+   ]
+  },
+  "q2": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/fba694b9bec4.png",
+    "w": 894,
+    "h": 89
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/35d42ef0481f.png",
+     "w": 902,
+     "h": 66
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/ea2c8fa13cbc.png",
+     "w": 869,
+     "h": 53
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/76f8a7afa69c.png",
+     "w": 1074,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/1a8e6f569c29.png",
+     "w": 450,
+     "h": 139
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/bb1ce1c96825.png",
+     "w": 708,
+     "h": 62
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/97e4e181bc15.png",
+     "w": 568,
+     "h": 121
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/a2b6a06eb017.png",
+     "w": 517,
+     "h": 162
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/df0b02ea303c.png",
+     "w": 308,
+     "h": 66
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/29fcfef4e9a2.png",
+     "w": 290,
+     "h": 147
+    }
+   ]
+  },
+  "q3": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/81d9d77a5da1.png",
+    "w": 879,
+    "h": 143
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/152ea008fb49.png",
+     "w": 375,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/a23e2e9d0818.png",
+     "w": 451,
+     "h": 145
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/eaff3ce3351b.png",
+     "w": 440,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/f73f599179e5.png",
+     "w": 322,
+     "h": 145
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/3b8569ffdf29.png",
+     "w": 421,
+     "h": 162
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/37a594c4f0d6.png",
+     "w": 966,
+     "h": 68
+    }
+   ]
+  },
+  "q41": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/21f5a1dcaafa.png",
+    "w": 952,
+    "h": 74
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/01de8b6f218a.png",
+     "w": 1139,
+     "h": 66
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/a61b5f09be99.png",
+     "w": 1136,
+     "h": 75
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/05e1a834dc71.png",
+     "w": 330,
+     "h": 62
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/ccfac0264d93.png",
+     "w": 162,
+     "h": 78
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/cd6a579e9e4f.png",
+     "w": 563,
+     "h": 66
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/cc146b0942f5.png",
+     "w": 761,
+     "h": 62
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/86502ed51439.png",
+     "w": 697,
+     "h": 127
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/2dfbfb5fe66a.png",
+     "w": 1270,
+     "h": 61
+    }
+   ]
+  },
+  "q42": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/c37c522acb74.png",
+    "w": 752,
+    "h": 88
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/6a18a453bc13.png",
+     "w": 743,
+     "h": 125
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/e003a6f448ea.png",
+     "w": 734,
+     "h": 117
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/c21869432d81.png",
+     "w": 391,
+     "h": 147
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/68b1cdf2198c.png",
+     "w": 532,
+     "h": 164
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/56aa10680c96.png",
+     "w": 1102,
+     "h": 65
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/6cd47e8a9ff5.png",
+     "w": 598,
+     "h": 147
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/5391cd4feaae.png",
+     "w": 434,
+     "h": 76
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/4dc8baf050c8.png",
+     "w": 761,
+     "h": 142
+    }
+   ]
+  },
+  "q43": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/450ff55ca1ae.png",
+    "w": 545,
+    "h": 92
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/5c675c8fbbf2.png",
+     "w": 909,
+     "h": 112
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/1c615e5fb2a3.png",
+     "w": 392,
+     "h": 147
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/d4ad4f1701ad.png",
+     "w": 704,
+     "h": 122
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/06fa029c27fb.png",
+     "w": 753,
+     "h": 169
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/dcdbb769804c.png",
+     "w": 1200,
+     "h": 66
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/66e34827299c.png",
+     "w": 983,
+     "h": 134
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/47c8e8ea3704.png",
+     "w": 1093,
+     "h": 145
+    }
+   ]
+  },
+  "q44": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/398f4ac9c17a.png",
+    "w": 1362,
+    "h": 88
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/a594436cd8c7.png",
+     "w": 1109,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/7d38aefc174d.png",
+     "w": 1023,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/94b20d606b0d.png",
+     "w": 1172,
+     "h": 126
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/f95c4647d46d.png",
+     "w": 1096,
+     "h": 61
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/8a098daa27ba.png",
+     "w": 514,
+     "h": 137
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/f798298d59fc.png",
+     "w": 600,
+     "h": 66
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/6b07af8d5dc1.png",
+     "w": 1299,
+     "h": 66
+    }
+   ]
+  },
+  "recap": {
+   "title": {
+    "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/124407823f5a.png",
+    "w": 728,
+    "h": 74
+   },
+   "lines": [
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/cc3d48bf5366.png",
+     "w": 845,
+     "h": 140
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/68927421d9c1.png",
+     "w": 596,
+     "h": 130
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/517022df32c6.png",
+     "w": 933,
+     "h": 76
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/30b4ffaab20c.png",
+     "w": 379,
+     "h": 145
+    },
+    {
+     "file": "/home/claude/breakpoint-lab-studio/work/lesson/private-correction-gravitation-ex1-fr/e662fd31916d.png",
+     "w": 353,
+     "h": 127
+    }
+   ]
+  }
+ },
+ "kepler_readout": false
+}

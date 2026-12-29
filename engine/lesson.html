@@ -80,13 +80,25 @@ const FIG={
   kepler(u,lt){const X=540,Y=FY,R=95;earth(X,Y,R,lt*0.08);const r1=170,r2=290,w1=1.4,w2=w1*Math.pow(r1/r2,1.5);
     for(const [r,w,col] of [[r1,w1,BLU],[r2,w2,RED]]){c.save();c.strokeStyle=col;c.globalAlpha=0.45;c.setLineDash([8,8]);c.lineWidth=2.5;c.beginPath();c.arc(X,Y,r,0,7);c.stroke();c.restore();
       const a=lt*w;sat(X+r*Math.cos(a),Y+r*Math.sin(a),a+Math.PI/2,0.7);}
-    readout([`T₁ = ${(2*Math.PI/w1).toFixed(1).replace('.',',')} s (proche)`,`T₂ = ${(2*Math.PI/w2).toFixed(1).replace('.',',')} s (loin)`],40,320,470);},
+    if(CFG.kepler_readout!==false)readout([`T₁ = ${(2*Math.PI/w1).toFixed(1).replace('.',',')} s (proche)`,`T₂ = ${(2*Math.PI/w2).toFixed(1).replace('.',',')} s (loin)`],40,320,470);},
   geo(u,lt){const X=540,Y=FY+40,R=110,r=260,w=0.5,a=lt*w-1.2;earth(X,Y,R,a);
     c.save();c.strokeStyle=RED;c.lineWidth=4;c.beginPath();c.moveTo(X,Y);c.lineTo(X+R*Math.cos(a),Y+R*Math.sin(a));c.stroke();c.restore();
     c.save();c.strokeStyle='rgba(22,24,28,0.3)';c.setLineDash([8,8]);c.lineWidth=2;c.beginPath();c.arc(X,Y,r,0,7);c.stroke();c.restore();
     c.save();c.strokeStyle='rgba(192,57,43,0.35)';c.setLineDash([5,7]);c.lineWidth=2;c.beginPath();c.moveTo(X+R*Math.cos(a),Y+R*Math.sin(a));c.lineTo(X+r*Math.cos(a),Y+r*Math.sin(a));c.stroke();c.restore();
     sat(X+r*Math.cos(a),Y+r*Math.sin(a),a+Math.PI/2,0.8);
     c.save();c.font='700 28px P, DJ';c.fillStyle=SUB;c.textAlign='center';c.fillText('Vue depuis le pôle Nord : il reste au-dessus',X,330);c.fillText('du même point de l\u2019équateur',X,364);c.restore();},
+  cities(u,lt){const X=540,Y=FY+330,R=330,r=430,th=0.62,a0=-Math.PI/2-th/2,a1=-Math.PI/2+th/2;
+    c.save();c.beginPath();c.rect(0,300,W,670);c.clip();earth(X,Y,R,0);
+    c.strokeStyle='rgba(22,24,28,0.35)';c.setLineDash([8,8]);c.lineWidth=2;c.beginPath();c.arc(X,Y,r,0,7);c.stroke();c.setLineDash([]);
+    for(const a of [a0,a1]){c.strokeStyle=SUB;c.setLineDash([6,6]);c.beginPath();c.moveTo(X,Y);c.lineTo(X+r*Math.cos(a),Y+r*Math.sin(a));c.stroke();c.setLineDash([]);}
+    c.strokeStyle=RED;c.lineWidth=6;c.beginPath();c.arc(X,Y,R,a0,a1);c.stroke();
+    c.strokeStyle=GOLDC;c.lineWidth=3;c.beginPath();c.arc(X,Y,110,a0,a1);c.stroke();c.restore();
+    lbl('θ',X,Y-140,42,GOLDC);
+    for(const [a,n] of [[a0,'Cherbourg'],[a1,'Nice']]){const x=X+R*Math.cos(a),y=Y+R*Math.sin(a);c.save();c.fillStyle=RED;c.beginPath();c.arc(x,y,9,0,7);c.fill();c.restore();
+      c.save();c.font='700 28px P, DJ';c.fillStyle=INK;c.textAlign=a<-Math.PI/2?'right':'left';c.fillText(n,x+(a<-Math.PI/2?-18:18),y+34);c.restore();}
+    lbl('L = 940 km',X,Y-R-42,34,RED);
+    const k=((lt*0.18)%1),a=a0-0.25+(th+0.5)*k;sat(X+r*Math.cos(a),Y+r*Math.sin(a),a+Math.PI/2,0.75);
+    c.save();c.font='700 24px P, DJ';c.fillStyle=SUB;c.textAlign='center';c.fillText('(échelle non respectée)',X,340);c.restore();},
   none(){}
 };
 // ---- text: lines stacked under the figure; the stack scrolls up when it fills the zone -------------------------------
