@@ -62,7 +62,8 @@
    "step": "Newton",
    "lines": [
     "$B$: $\\vec P_B + \\vec R + \\vec T = m_B\\vec a$",
-    "$A$: $\\vec P_A + \\vec T' = m_A\\vec a$"
+    "$A$: $\\vec P_A + \\vec T' = m_A\\vec a$",
+    "Light pulley, inextensible rope: \\R{$T' = T$}"
    ]
   },
   {
