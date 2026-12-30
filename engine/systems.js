@@ -858,6 +858,39 @@ SYS.conical={
     if(!cfg.hide_ask||(ANSWER.th&&(ANSWER.th.a??1)>0))ask('th','tan θ = ?',cfg.ask_x??790,cfg.ask_y??860,38);}
 };
 
+// ---------------------------------------------------------------- apparent weight: a person on a scale in an elevator speeding up, going up
+// The cabin rises (floor marks of the shaft scroll down, faster and faster: it accelerates); the scale shows "?? kg" until the
+// answer, then N/g. Two forces on the person: mg (green) and N (blue, from the scale), N > mg. st.rv (0..1): the answer drawn.
+SYS.elevator_scale={
+  geom(cfg){return {X0:cfg.x0??340,X1:cfg.x1??740,Y0:cfg.y0??770,Y1:cfg.y1??1262,m:cfg.m??60,g:cfg.g??10,a:cfg.a??2};},
+  state(cfg,k){const G=this.geom(cfg),T=cfg.duration??4.4,t=k*T;return {G,k,off:(cfg.v0??60)*t+0.5*(cfg.acc_px??70)*t*t,rv:cfg._rv??0};},
+  bodies(st){return {person:[540,1025]};},
+  draw(cfg,st){const G=st.G,{X0,X1,Y0,Y1}=G;
+    // the shaft: two walls with floor marks scrolling down (the cabin goes up)
+    const SB=cfg.shaft_bottom??1290,ST=cfg.shaft_top??700;for(const x of [X0-40,X1+40])line(x,ST,x,SB,LW*0.8,SUB);
+    c.save();c.font='600 22px P, DJ';c.fillStyle=SUB;c.textAlign='right';
+    for(let j=-2;j<9;j++){const y=640+((j*150+st.off)%1050+1050)%1050;if(y<ST||y>SB)continue;line(X0-40,y,X0-100,y,5,SUB);line(X1+40,y,X1+100,y,5,SUB);}c.restore();
+    // the cable and the cabin
+    line(540,ST,540,Y0,3,INK);c.save();c.fillStyle='#F2F0EA';c.strokeStyle=INK;c.lineWidth=LW;c.beginPath();c.rect(X0,Y0,X1-X0,Y1-Y0);c.fill();c.stroke();c.restore();
+    // the acceleration, given in the question (up, speeding up)
+    arrow(X1-62,1070,X1-62,900,5,INK,22);math('a',X1-46,930,42,INK,'left');
+    sans(cfg.acc_label||'speeding up',X1-74,1104,21,SUB,1);
+    // the person (a plain pictogram), 60 kg
+    c.save();c.fillStyle='#8A9099';c.beginPath();c.arc(540,905,30,0,7);c.fill();c.beginPath();c.roundRect(500,942,80,170,22);c.fill();
+    c.fillRect(512,1100,22,106);c.fillRect(546,1100,22,106);c.restore();
+    sans(cfg.m_label||'you: 60 kg',X0+20,860,26,INK,1,'left');
+    // the scale, its display on its front face
+    c.save();c.fillStyle='#d9dde3';c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.roundRect(448,1206,184,56,9);c.fill();c.stroke();
+    c.fillStyle='#1f2a24';c.beginPath();c.roundRect(486,1213,108,42,7);c.fill();c.restore();
+    c.save();c.font='700 27px DJ, P';c.textAlign='center';c.textBaseline='middle';const shown=cfg._rv===undefined||st.rv>0.5;   // the solution (no _rv) already knows the answer
+    c.fillStyle=shown?'#7CFFB2':'#9fb5a8';c.fillText(shown?(cfg.reading||'72 kg'):'?? kg',540,1235);c.restore();
+    VEC.length=0;
+    if(st.rv>0){c.save();c.globalAlpha=st.rv;const ML=150,NL=ML*(G.g+G.a)/G.g;
+      arrow(540,1025,540,1025+ML,5,WGT,24);math('mg',560,1025+ML-6,44,WGT,'left');
+      arrow(540,1025,540,1025-NL,5,NRM,24);math('N',560,1025-NL+30,46,NRM,'left');c.restore();}
+    if(!cfg.hide_ask||(ANSWER.N&&(ANSWER.N.a??1)>0))ask('N','N = ?',cfg.ask_x??700,cfg.ask_y??735,38);}
+};
+
 const VEC=[];
 const ANSWER={};
 function ask(id,text,x,y,size=28,col='#7A4FD0'){const r=ANSWER[id];const a=r?clamp(r.a??1,0,1):0;

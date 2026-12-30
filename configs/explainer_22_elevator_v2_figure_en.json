@@ -1,0 +1,125 @@
+{
+ "id": "explainer-22-elevator-scale-v2-figure-en",
+ "engine": "figure",
+ "system": "elevator_scale",
+ "series": "BREAKPOINT LAB · EXAM SHEET #22",
+ "handle": "@BreakpointLabTV",
+ "kicker": "EXAM TRAP · FORCES · APPARENT WEIGHT",
+ "question": [
+  "Going up faster: scale reads?"
+ ],
+ "choices": [
+  "{More}",
+  "{Less}",
+  "{60 kg}"
+ ],
+ "choices_y": 450,
+ "choices_w": 250,
+ "choices_size": 34,
+ "quick": {
+  "t": 2.6,
+  "right": 0,
+  "line": "More: 72 kg. The floor pushes harder",
+  "who": "N",
+  "size": 38
+ },
+ "m": 60,
+ "g": 10,
+ "a": 2,
+ "reading": "72 kg",
+ "duration": 4.4,
+ "cycle": 4.4,
+ "cycles": 1,
+ "hold": 0,
+ "hide_ask": true,
+ "zoom": 1.1,
+ "cx": 540,
+ "top": 640,
+ "paper": "#FBFAF6",
+ "logo_y": 1418,
+ "cover_t": 1.2,
+ "sound": {
+  "mode": "synth"
+ },
+ "source": "Newton's 2nd law; a bathroom scale measures the normal force N (OpenStax University Physics Vol. 1, §6.1, apparent weight)",
+ "sources_detail": "Person of mass m = 60 kg standing on a scale in an elevator accelerating upward at a = 2 m/s² (speeding up while going up), g = 10 m/s². Ground frame, axis up. Forces on the person: weight mg down, normal force N up (from the scale). Newton's 2nd law: N − mg = ma, so N = m(g + a) = 60 × 12 = 720 N. The scale shows N/g = 72 kg. Accelerating downward at 2 m/s²: N = m(g − a) = 480 N, 48 kg. Free fall: N = 0.",
+ "description": [
+  "A classic exam trap: you weigh 60 kg and stand on a bathroom scale in an elevator that speeds up going up. Does the scale read more, less, or 60 kg?",
+  "The scale does not measure your weight: it measures how hard it pushes on your feet, the normal force N. Newton's 2nd law on you, axis up: N − mg = ma, so N = m(g + a) = 60 × (10 + 2) = 720 N, and the scale shows 720/10 = 72 kg (answer A).",
+  "Accelerating downward it would show 48 kg, and 0 in free fall. The trap: thinking the scale reads your weight mg."
+ ],
+ "caption": "You weigh 60 kg. The elevator speeds up going up: what does the scale read? ⚖️",
+ "send_line": "Save this for your physics exam 📌 and send it to the friend who trusts elevator scales",
+ "keywords": "apparent weight · normal force · Newton's second law · elevator · free body diagram",
+ "physics": {
+  "_doc": "Single source (tools/physics_check.py). Person on a scale, elevator accelerating up at a: N - m g = m a. Choices (scale reading as a force): A More (m(g+a)), B Less (m(g-a)), C 60 kg (mg).",
+  "params": {
+   "g": 10,
+   "m": [
+    30,
+    120
+   ],
+   "a": [
+    0,
+    5
+   ]
+  },
+  "unknowns": [
+   "N"
+  ],
+  "equations": [
+   "N - m*g - m*a"
+  ],
+  "result": {
+   "N": "m*(g+a)"
+  },
+  "limits": [
+   {
+    "set": {
+     "a": "0"
+    },
+    "N": "m*g",
+    "why": "elevator at rest or at constant speed: the scale reads the weight"
+   }
+  ],
+  "answer": {
+   "set": {
+    "m": "60",
+    "a": "2"
+   },
+   "N": "720",
+   "choice": "A",
+   "choice_values": [
+    720,
+    480,
+    600
+   ]
+  },
+  "case": {
+   "m": "60",
+   "a": "2"
+  }
+ },
+ "brief": {
+  "stop": {
+   "score": 4,
+   "why": "Frame 0: the elevator already rising, the scale shows ?? kg, a 1-second bet (more / less / 60 kg)"
+  },
+  "stay": {
+   "score": 4,
+   "why": "The display jumps to 72 kg at 2.6 s, then a 25 s method"
+  },
+  "save": {
+   "score": 4,
+   "why": "Exam sheet #22: N = m(g + a), N = m(g − a), N = 0 in free fall"
+  },
+  "send": {
+   "score": 4,
+   "why": "Everyone has stood on a scale; send it to the friend who trusts elevator scales"
+  },
+  "comment": {
+   "score": 3,
+   "why": "'60 kg, mass doesn't change' vs 'more' divides before the reveal"
+  }
+ }
+}

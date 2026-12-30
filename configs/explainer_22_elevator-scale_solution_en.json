@@ -1,0 +1,158 @@
+{
+ "id": "explainer-22-elevator-scale-solution-en",
+ "engine": "handwrite",
+ "_generated": "tools/sheets/sheet.py configs/explainer_22_elevator_v2_sheet.json",
+ "series": "BREAKPOINT LAB · EXAM SHEET #22 · WHY",
+ "series_suffix": "EXAM SHEET #22",
+ "handle": "@BreakpointLabTV",
+ "tail": 0.6,
+ "keywords": "physics, apparent weight, normal force, elevator, Newton's second law, exam revision",
+ "sound": {
+  "mode": "synth"
+ },
+ "text_speed": 5800,
+ "fig_speed": 6200,
+ "start": 0.0,
+ "min_item": 0.006,
+ "intro": {
+  "img": "../work/explainer_22_ex_last.png",
+  "dur": 0.9,
+  "E": [
+   540,
+   960
+  ],
+  "cut": 660
+ },
+ "tex": "tools/sheets/gen/elevator-scale_solution.tex",
+ "pencil": {
+  "gain": [
+   0.1,
+   0.06
+  ],
+  "gap": [
+   0.55,
+   0.25
+  ]
+ },
+ "marks": "../assets/sheets/explainer_22/marks.json",
+ "paper_style": "grid",
+ "ink": {
+  "ink": "#1E2F6E",
+  "sub": "#3A4E86"
+ },
+ "hand_img": {
+  "img": "../assets/hand/hand_short.png",
+  "tip": [
+   247.5,
+   255.3
+  ],
+  "scale": 0.48,
+  "write": true
+ },
+ "text_bold": 0.7,
+ "grid_alpha": 0.6,
+ "steps": [
+  "Forces",
+  "Newton",
+  "Solve",
+  "Check",
+  "Exam sheet"
+ ],
+ "figure": {
+  "from": "../configs/explainer_22_elevator_v2_figure_en.json",
+  "K": 0.85,
+  "SX": 75,
+  "DY": 120,
+  "k": 1,
+  "answers": {
+   "N": "N = 720 N → 72 kg"
+  },
+  "cues": []
+ },
+ "blocks": [
+  {
+   "svg": "../assets/sheets/explainer_22/sol_1.svg",
+   "layer": "text",
+   "instant": true,
+   "hold": 1.35,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_22/sol_2.svg",
+   "layer": "text",
+   "hold": 1.8,
+   "step": 1,
+   "highlight": [
+    "you"
+   ],
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_22/sol_3.svg",
+   "layer": "fig",
+   "hold": 0.6,
+   "step": 1,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_22/sol_4.svg",
+   "layer": "text",
+   "hold": 2.2,
+   "clear": true,
+   "step": 2,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_22/sol_5.svg",
+   "layer": "text",
+   "hold": 0.6,
+   "clear": true,
+   "step": 3,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_22/sol_6.svg",
+   "layer": "text",
+   "hold": 2.14,
+   "step": 3,
+   "highlight": [
+    "N"
+   ],
+   "reveal": "N",
+   "chime": 1,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_22/sol_7.svg",
+   "layer": "text",
+   "hold": 1.6,
+   "clear": true,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_22/sol_8.svg",
+   "layer": "text",
+   "hold": 1.6,
+   "clear": true,
+   "step": 4,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_22/sol_9.svg",
+   "layer": "text",
+   "clear": true,
+   "clear_fig": true,
+   "signature": true,
+   "hold": 3.0,
+   "step": 5,
+   "gap": 0.002
+  }
+ ],
+ "description": [
+  "A classic exam trap: you weigh 60 kg and stand on a bathroom scale in an elevator that speeds up going up. Does the scale read more, less, or 60 kg?",
+  "The scale does not measure your weight: it measures how hard it pushes on your feet, the normal force N. Newton's 2nd law on you, axis up: N − mg = ma, so N = m(g + a) = 60 × (10 + 2) = 720 N, and the scale shows 720/10 = 72 kg (answer A).",
+  "Accelerating downward it would show 48 kg, and 0 in free fall. The trap: thinking the scale reads your weight mg."
+ ],
+ "caption": "You weigh 60 kg. The elevator speeds up going up: what does the scale read? ⚖️",
+ "send_line": "Save this for your physics exam 📌 and send it to the friend who trusts elevator scales"
+}

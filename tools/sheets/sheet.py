@@ -257,7 +257,7 @@ PAGES
         for i in range(1, len(pages) + 1):
             subprocess.run(["pdftocairo", "-svg", "-f", str(i), "-l", str(i), pdf, os.path.join(ROOT, svgdir, "sol_%d.svg" % i)], check=True)
     # ------------------------------------------------------------------ the configs
-    series = ("BREAKPOINT LAB · EXAM SHEET #%d" if num >= 26 else "BREAKPOINT LAB · EXPLAINER %d") % num   # from ep 26: a numbered collection to complete (follows)
+    series = ("BREAKPOINT LAB · EXAM SHEET #%d" if (num >= 26 or S.get("exam_sheet")) else "BREAKPOINT LAB · EXPLAINER %d") % num   # from ep 26: a numbered collection to complete (follows)
     if EX.get("series") != series and not sandbox:
         EX["series"] = series
         json.dump(EX, open(ex_path, "w"), indent=1, ensure_ascii=False)
@@ -268,7 +268,7 @@ PAGES
         so_path = os.path.join(sandbox, "solution.json")
     SO = {
         "id": "explainer-%02d-%s-solution-en" % (num, slug), "engine": "handwrite", "_generated": "tools/sheets/sheet.py " + os.path.relpath(spec_path, ROOT),
-        "series": series + (" · WHY" if S.get("why_title") else " · SOLUTION"), "series_suffix": ("EXAM SHEET #%d" if num >= 26 else "EXPLAINER %d") % num, "handle": "@BreakpointLabTV",
+        "series": series + (" · WHY" if S.get("why_title") else " · SOLUTION"), "series_suffix": ("EXAM SHEET #%d" if (num >= 26 or S.get("exam_sheet")) else "EXPLAINER %d") % num, "handle": "@BreakpointLabTV",
         "tail": 0.6, "keywords": S.get("keywords", old.get("keywords", "")), "sound": {"mode": "synth"},
         "text_speed": S.get("text_speed", 4000), "fig_speed": S.get("fig_speed", 4600),   # faster for the funnel test (~25 s)
         "start": 0.0, "min_item": S.get("min_item", 0.011),

@@ -1,0 +1,125 @@
+{
+ "_doc": "Engine v3 spec of Exam sheet #22 v2 (funnel test: apparent weight, remade in the locked format, 30/12/2026). python3 tools/sheets/sheet.py configs/explainer_22_elevator_v2_sheet.json",
+ "num": 22,
+ "slug": "elevator-scale",
+ "chapter": "Forces",
+ "mechanics": true,
+ "exam_sheet": true,
+ "exercise": "configs/explainer_22_elevator_v2_figure_en.json",
+ "keywords": "physics, apparent weight, normal force, elevator, Newton's second law, exam revision",
+ "why_title": "Why does it read 72?",
+ "text_top": 8.25,
+ "text_speed": 5800,
+ "fig_speed": 6200,
+ "min_item": 0.006,
+ "figure": {
+  "K": 0.85,
+  "SX": 75,
+  "DY": 120,
+  "k": 1,
+  "answers": {
+   "N": "N = 720 N → 72 kg"
+  }
+ },
+ "marks": {
+  "you": [
+   488,
+   868,
+   104,
+   350,
+   "#6B3FC4"
+  ],
+  "N": [
+   540,
+   704,
+   320,
+   62,
+   "#6B3FC4"
+  ]
+ },
+ "screens": [
+  {
+   "step": "Forces",
+   "lines": [
+    "You, ground frame, axis up",
+    "$m\\vec g$ down, $\\vec N$ up (the scale)"
+   ],
+   "highlight": [
+    "you"
+   ],
+   "hold": 1.8,
+   "fig_hold": 0.6,
+   "fig": [
+    "\\draw[F,nrm] (540,1025) -- (540,845); \\node[nrm,anchor=west,font=\\large] at (556,862) {$\\vec N$};",
+    "\\draw[F,wgt] (540,1025) -- (540,1175); \\node[wgt,anchor=west,font=\\large] at (556,1160) {$m\\vec g$};"
+   ]
+  },
+  {
+   "step": "Newton",
+   "lines": [
+    "$\\vec N + m\\vec g = m\\vec a$",
+    "On the up axis: $N - mg = ma$"
+   ],
+   "hold": 2.2
+  },
+  {
+   "step": "Solve",
+   "parts": [
+    [
+     "$N = m(g + a) = 60 \\times 12$"
+    ],
+    [
+     "\\R{$N = 720$ N}: the scale shows 72 kg"
+    ]
+   ],
+   "reveal": "N",
+   "answer": "A",
+   "answer_badge": false,
+   "highlight": [
+    "N"
+   ]
+  },
+  {
+   "type": "mistake",
+   "wrong": "The scale reads your weight $mg$",
+   "why": [
+    "It reads $N$, the push on your feet",
+    "here $N > mg$"
+   ],
+   "hold": 1.6
+  },
+  {
+   "step": "Check",
+   "lines": [
+    "Speeding up going down: $N = m(g - a)$, 48 kg",
+    "Free fall: $N = 0$"
+   ],
+   "hold": 1.6
+  }
+ ],
+ "card": {
+  "title": "Apparent weight",
+  "rows": [
+   {
+    "label": "Newton, axis up",
+    "eq": "$N - mg = ma$"
+   },
+   {
+    "label": "Speeding up, going up",
+    "eq": "$N = m\\,(g + a)$",
+    "key": true
+   },
+   {
+    "label": "Free fall",
+    "eq": "$N = 0$"
+   }
+  ],
+  "trap": [
+   "The scale reads N,",
+   "not your weight mg"
+  ],
+  "send": "Send this to the friend who trusts elevator scales",
+  "next": "Next trap Sat: the banked curve",
+  "hold": 3.0
+ }
+}
