@@ -792,7 +792,7 @@ SYS.banked={
       c.save();c.strokeStyle='rgba(192,57,43,0.55)';c.lineWidth=3;c.beginPath();c.arc(P[0],P[1],pr,a+0.12,a+0.75);c.stroke();c.restore();}   // its trail
     c.save();c.font='600 24px P, DJ';c.fillStyle=SUB;c.textAlign='left';c.fillText(cfg.plan_label||'seen from above',P[0]+pr+34,P[1]+8);c.restore();
     // the cut: the axis of the turn (centre to the left), the banked road, the ground
-    line(ax,G.B0[1]-470,ax,B0[1]+40,2.2,SUB,[12,9]);sans(cfg.axis_label||'centre',ax,G.B0[1]-494,24,SUB,1);
+    line(ax,G.B0[1]-470,ax,B0[1]+40,2.2,SUB,[12,9]);sans(cfg.axis_label||'center',ax,G.B0[1]-494,24,SUB,1);
     c.save();c.fillStyle='rgba(22,24,28,0.07)';c.beginPath();c.moveTo(B0[0],B0[1]);c.lineTo(E[0],E[1]);c.lineTo(E[0],B0[1]);c.closePath();c.fill();c.restore();
     for(let x=B0[0]+24;x<E[0]-4;x+=24){const yt=B0[1]-(x-B0[0])*Math.tan(th);line(x,yt,x-16,yt+20,2.2);}
     line(ax-30,B0[1],B0[0],B0[1],LW);line(B0[0],B0[1],E[0],E[1],LW);line(E[0],E[1],E[0],B0[1],LW*0.7);line(B0[0],B0[1],E[0],B0[1],LW*0.7);
@@ -816,9 +816,9 @@ SYS.banked={
       arrow(Gc[0],Gc[1],Gc[0],Gc[1]+ML,5,WGT,24);math('mg',Gc[0]+16,Gc[1]+ML-4,44,WGT,'left');
       arrow(Gc[0],Gc[1],Gc[0]+n[0]*NL,Gc[1]+n[1]*NL,5,NRM,24);math('N',Gc[0]+n[0]*NL*0.6+36,Gc[1]+n[1]*NL*0.6+8,46,NRM,'left');
       const T=[Gc[0]+n[0]*NL,Gc[1]+n[1]*NL];line(Gc[0],T[1],Gc[0],Gc[1]-40,1.8,NRM,[6,6]);arrow(Gc[0],T[1],T[0],T[1],4,NRM,20);   // N's horizontal part, to the centre
-      sans(cfg.to_centre||'to the centre',T[0]-16,T[1]+2,24,NRM,1,'right');c.restore();}
+      sans(cfg.to_centre||'to the center',T[0]-16,T[1]+2,24,NRM,1,'right');c.restore();}
     // the asked result
-    ask('th','tan θ = ?',cfg.ask_x??735,cfg.ask_y??925,38);}
+    if(!cfg.hide_ask||(ANSWER.th&&(ANSWER.th.a??1)>0))ask('th','tan θ = ?',cfg.ask_x??735,cfg.ask_y??925,38);}   // hide_ask: no calculation in the hook, the result appears at Solve
 };
 
 const VEC=[];

@@ -38,14 +38,14 @@
   "mode": "synth"
  },
  "source": "Newton's 2nd law, uniform circular motion: banked curve without friction (OpenStax University Physics Vol. 1, §6.3)",
- "sources_detail": "Car of mass m on a road banked at θ, turning on a horizontal circle of radius r at speed v, no friction. Ground frame. Forces: weight mg (vertical) and the normal force N (perpendicular to the road). Newton's 2nd law, a = v²/r towards the centre. Vertical: N cos θ − mg = 0. Towards the centre: N sin θ = m v²/r. Dividing: tan θ = v²/(g r), the design speed v = √(g r tan θ). Example: v = 20 m/s (72 km/h), r = 100 m, g = 10 m/s²: tan θ = 400/1000 = 0.4, θ ≈ 22°.",
+ "sources_detail": "Car of mass m on a road banked at θ, turning on a horizontal circle of radius r at speed v, no friction. Ground frame. Forces: weight mg (vertical) and the normal force N (perpendicular to the road). Newton's 2nd law, a = v²/r towards the center. Vertical: N cos θ − mg = 0. Towards the center: N sin θ = m v²/r. Dividing: tan θ = v²/(g r), the design speed v = √(g r tan θ). Example: v = 20 m/s (72 km/h), r = 100 m, g = 10 m/s²: tan θ = 400/1000 = 0.4, θ ≈ 22°.",
  "description": [
   "A classic exam question: a car on a banked curve with zero friction. Can it still turn? Turns, slides out or slides down?",
-  "Only two forces act: the weight mg and the normal force N, perpendicular to the tilted road. N leans towards the centre: its horizontal part N sin θ is exactly the centripetal force m v²/r. Vertical: N cos θ = mg. So tan θ = v²/(g r): at that design speed the car turns with no friction at all (answer A).",
+  "Only two forces act: the weight mg and the normal force N, perpendicular to the tilted road. N leans towards the center: its horizontal part N sin θ is exactly the centripetal force m v²/r. Vertical: N cos θ = mg. So tan θ = v²/(g r): at that design speed the car turns with no friction at all (answer A).",
   "Example: 72 km/h (20 m/s) on a 100 m radius curve needs θ ≈ 22°. The trap: thinking a car needs friction to turn. Faster than the design speed it would slide out, slower it would slide down."
  ],
  "caption": "A banked curve with zero friction: can the car still turn? 🏎️",
- "send_line": "Save this for your physics exam 📌 and send it to the friend who thinks tyres do the turning",
+ "send_line": "Save this for your physics exam 📌 and send it to the friend who thinks tires do the turning",
  "keywords": "banked curve · circular motion · centripetal force · normal force · Newton's second law · free body diagram",
  "physics": {
   "_doc": "Single source of the physics (tools/physics_check.py). Banked curve, no friction: N cos th = m g, N sin th = m w / r with w = v^2. Fin = the inward (centripetal) force. Choices: A Turns (inward force m g tan th), B Slides out (no inward force), C Slides down (outward).",
@@ -85,7 +85,7 @@
      "th": "0"
     },
     "Fin": "0",
-    "why": "flat road, no friction: nothing pushes the car to the centre"
+    "why": "flat road, no friction: nothing pushes the car to the center"
    }
   ],
   "answer": {
@@ -116,7 +116,7 @@
   },
   "stay": {
    "score": 4,
-   "why": "Answer at 2.6 s (N lights up and leans to the centre), then a 25 s method"
+   "why": "Answer at 2.6 s (N lights up and leans to the center), then a 25 s method"
   },
   "save": {
    "score": 4,
@@ -131,5 +131,6 @@
    "why": "Turns vs slides out divides before the reveal"
   }
  },
- "choices_size": 34
+ "choices_size": 34,
+ "hide_ask": true
 }

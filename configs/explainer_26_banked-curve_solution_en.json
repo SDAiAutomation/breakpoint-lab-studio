@@ -125,10 +125,8 @@
   {
    "svg": "../assets/sheets/explainer_26/sol_7.svg",
    "layer": "text",
-   "instant": true,
-   "hold": 1.3,
-   "chime": 2,
-   "step": 3,
+   "hold": 1.6,
+   "clear": true,
    "gap": 0.002
   },
   {
@@ -136,18 +134,11 @@
    "layer": "text",
    "hold": 1.6,
    "clear": true,
-   "gap": 0.002
-  },
-  {
-   "svg": "../assets/sheets/explainer_26/sol_9.svg",
-   "layer": "text",
-   "hold": 1.6,
-   "clear": true,
    "step": 4,
    "gap": 0.002
   },
   {
-   "svg": "../assets/sheets/explainer_26/sol_10.svg",
+   "svg": "../assets/sheets/explainer_26/sol_9.svg",
    "layer": "text",
    "clear": true,
    "clear_fig": true,
@@ -159,9 +150,9 @@
  ],
  "description": [
   "A classic exam question: a car on a banked curve with zero friction. Can it still turn? Turns, slides out or slides down?",
-  "Only two forces act: the weight mg and the normal force N, perpendicular to the tilted road. N leans towards the centre: its horizontal part N sin θ is exactly the centripetal force m v²/r. Vertical: N cos θ = mg. So tan θ = v²/(g r): at that design speed the car turns with no friction at all (answer A).",
+  "Only two forces act: the weight mg and the normal force N, perpendicular to the tilted road. N leans towards the center: its horizontal part N sin θ is exactly the centripetal force m v²/r. Vertical: N cos θ = mg. So tan θ = v²/(g r): at that design speed the car turns with no friction at all (answer A).",
   "Example: 72 km/h (20 m/s) on a 100 m radius curve needs θ ≈ 22°. The trap: thinking a car needs friction to turn. Faster than the design speed it would slide out, slower it would slide down."
  ],
  "caption": "A banked curve with zero friction: can the car still turn? 🏎️",
- "send_line": "Save this for your physics exam 📌 and send it to the friend who thinks tyres do the turning"
+ "send_line": "Save this for your physics exam 📌 and send it to the friend who thinks tires do the turning"
 }

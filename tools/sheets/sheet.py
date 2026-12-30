@@ -170,7 +170,7 @@ def build(spec_path, run_tex=True, sandbox=None):
 \end{scope}
   %s
 \end{tikzpicture}""" % ("\n  ".join(sc.get("fig", [])), "\n  ".join(sc.get("fig_cm", []))), layer="fig", hold=sc.get("fig_hold", 1.0), **({"step": title[0]} if title else {}))
-        if sc.get("answer"):
+        if sc.get("answer") and sc.get("answer_badge", True):   # answer_badge false: the answer was already given at ~3 s (funnel test)
             n = add(r"""\begin{tikzpicture}\page
   \node[anchor=east,draw=acc,line width=1.4pt,rounded corners=12pt,inner sep=4pt,font=\pop\fontsize{14}{14}\selectfont,acc] at (9.1,15.32) {Answer %s};
 \end{tikzpicture}""" % sc["answer"], layer="text", instant=True, hold=1.3, chime=2, **({"step": title[0]} if title else {}))
