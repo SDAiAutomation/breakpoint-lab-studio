@@ -118,6 +118,8 @@ def build(spec_path, run_tex=True, sandbox=None):
     if not EX.get("physics"):
         errs.append("the exercise has no physics block")
     C = S.get("card")
+    if num >= 26 and not (C or {}).get("send"):
+        errs.append('from ep 26 the card needs "send": a named recipient, e.g. "Send this to the classmate who\'d write T = mg" (decided 30/12/2026)')
     if not C or not (any(r.get("key") for r in C.get("rows", [])) or any(r.get("table") for r in C.get("rows", []))) or not C.get("trap"):
         errs.append("card: rows with one key row, and the trap, are required")
     if errs:
@@ -195,12 +197,17 @@ def build(spec_path, run_tex=True, sandbox=None):
         rows.append(r"\CARDMETHOD{%s}" % r" \ ".join(ms[:h]))
         if ms[h:]:
             rows.append(r"\CARDMETHOD{%s}" % r" \ ".join(ms[h:]))
+    # share + follow, on the card, right under the sheet people save (decided 30/12/2026): a named recipient, then the series promise
+    cta = ""
+    if C.get("send"):
+        cta = ("\n" + r"  \node[font=\pop\fontsize{10}{12}\selectfont,acc,align=center,text width=8.4cm] at (5.05,5.72) {\language=255\hyphenpenalty=10000 \textcolor{err}{$\rightarrow$} %s};" % C["send"]
+               + "\n" + r"  \node[font=\pop\fontsize{10}{10}\selectfont,align=center] at (5.05,4.98) {%s};" % C.get("follow", "Follow for the next trap"))
     add(r"""\begin{tikzpicture}\page
   \node[font=\pop\fontsize{16}{16}\selectfont] at (5.05,14.95) {Remember this};
   \node[font=\pop\fontsize{12}{12}\selectfont,gold] at (5.05,14.25) {Exam sheet \#%d \ $\cdot$ \ %s};
-  \CARD{13.8}{4.95}{
-    %s}
-\end{tikzpicture}""" % (num, C["title"], "\n    ".join(rows)), layer="text", clear=True, clear_fig=True, signature=True,
+  \CARD{13.8}{%s}{
+    %s}%s
+\end{tikzpicture}""" % (num, C["title"], "6.62" if cta else "4.95", "\n    ".join(rows), cta), layer="text", clear=True, clear_fig=True, signature=True,
         hold=C.get("hold", 3.0), step=len(steps) + 1)
 
     # ------------------------------------------------------------------ TeX
@@ -243,7 +250,7 @@ PAGES
         for i in range(1, len(pages) + 1):
             subprocess.run(["pdftocairo", "-svg", "-f", str(i), "-l", str(i), pdf, os.path.join(ROOT, svgdir, "sol_%d.svg" % i)], check=True)
     # ------------------------------------------------------------------ the configs
-    series = "BREAKPOINT LAB · EXPLAINER %d" % num
+    series = ("BREAKPOINT LAB · EXAM SHEET #%d" if num >= 26 else "BREAKPOINT LAB · EXPLAINER %d") % num   # from ep 26: a numbered collection to complete (follows)
     if EX.get("series") != series and not sandbox:
         EX["series"] = series
         json.dump(EX, open(ex_path, "w"), indent=1, ensure_ascii=False)
@@ -254,7 +261,7 @@ PAGES
         so_path = os.path.join(sandbox, "solution.json")
     SO = {
         "id": "explainer-%02d-%s-solution-en" % (num, slug), "engine": "handwrite", "_generated": "tools/sheets/sheet.py " + os.path.relpath(spec_path, ROOT),
-        "series": series + " · SOLUTION", "series_suffix": "EXPLAINER %d" % num, "handle": "@BreakpointLabTV",
+        "series": series + " · SOLUTION", "series_suffix": ("EXAM SHEET #%d" if num >= 26 else "EXPLAINER %d") % num, "handle": "@BreakpointLabTV",
         "tail": 0.6, "keywords": S.get("keywords", old.get("keywords", "")), "sound": {"mode": "synth"},
         "text_speed": 4000, "fig_speed": 4600, "start": 0.0, "min_item": 0.011,
         "intro": {"img": "../work/explainer_%02d_ex_last.png" % num, "dur": 0.9, "E": [540, 960], "cut": EX.get("intro_cut", 660)},
