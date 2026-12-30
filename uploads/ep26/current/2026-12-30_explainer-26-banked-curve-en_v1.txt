@@ -1,0 +1,23 @@
+A banked curve with zero friction: can the car still turn? 🏎️
+
+THE EXPERIMENT
+A classic exam question: a car on a banked curve with zero friction. Can it still turn? Turns, slides out or slides down?
+
+Only two forces act: the weight mg and the normal force N, perpendicular to the tilted road. N leans towards the center: its horizontal part N sin θ is exactly the centripetal force m v²/r. Vertical: N cos θ = mg. So tan θ = v²/(g r): at that design speed the car turns with no friction at all (answer A).
+
+Example: 72 km/h (20 m/s) on a 100 m radius curve needs θ ≈ 22°. The trap: thinking a car needs friction to turn. Faster than the design speed it would slide out, slower it would slide down.
+
+SOURCES
+- Newton's 2nd law, uniform circular motion: banked curve without friction (OpenStax University Physics Vol. 1, §6.3)
+- Car of mass m on a road banked at θ, turning on a horizontal circle of radius r at speed v, no friction. Ground frame. Forces: weight mg (vertical) and the normal force N (perpendicular to the road). Newton's 2nd law, a = v²/r towards the center. Vertical: N cos θ − mg = 0. Towards the center: N sin θ = m v²/r. Dividing: tan θ = v²/(g r), the design speed v = √(g r tan θ). Example: v = 20 m/s (72 km/h), r = 100 m, g = 10 m/s²: tan θ = 400/1000 = 0.4, θ ≈ 22°.
+
+========================================
+PINNED COMMENT (post it, then pin it)
+Next test is your call 👇 Most liked comment = next experiment. Follow so you don't miss it!
+
+========================================
+INSTAGRAM (post the _youtube-short.mp4, 19:00-21:00 Brussels time)
+A banked curve with zero friction: can the car still turn?
+Save this for your physics exam 📌 and send it to the friend who thinks tires do the turning
+banked curve · circular motion · centripetal force · normal force · Newton's second law · free body diagram
+3D animation of a published test.
