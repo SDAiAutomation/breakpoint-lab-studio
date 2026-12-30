@@ -1,0 +1,23 @@
+Two cables hold a sign. Make them flatter: more tension, less, or the same? 🪧
+
+THE EXPERIMENT
+A classic statics trap: a 10 kg sign hangs from two cables. As the cables get flatter, does the tension in each go up, down, or stay the same?
+
+At rest, T1 + T2 + mg = 0. By symmetry T1 = T2 = T, and only the vertical parts hold the sign: 2T sin α = mg, so T = mg / (2 sin α). At α = 72° (steep), T ≈ 53 N; at α = 30°, T = 100 N, the full weight in each cable (answer A).
+
+The trap: 'each cable holds half the weight' is only true for vertical cables. The flatter the cables, the bigger the tension: near horizontal it explodes.
+
+SOURCES
+- Static equilibrium (ΣF = 0) · OpenStax University Physics Vol. 1, §12.1–12.2
+- Sign of mass m = 10 kg, g = 10 m/s², hung from two symmetric cables at angle α to the horizontal. At rest: T1 + T2 + mg = 0. x: T1 cos α = T2 cos α so T1 = T2 = T. y: 2T sin α = mg, T = mg/(2 sin α). α = 72°: T = 100/(2 × 0.951) ≈ 52.6 N. α = 30°: T = 100/(2 × 0.5) = 100 N. α = 12°: T ≈ 240 N.
+
+========================================
+PINNED COMMENT (post it, then pin it)
+Next test is your call 👇 Most liked comment = next experiment. Follow so you don't miss it!
+
+========================================
+INSTAGRAM (post the _youtube-short.mp4, 19:00-21:00 Brussels time)
+Two cables hold a sign. Make them flatter: more tension, less, or the same?
+Save this for your physics exam 📌 and send it to the classmate who'd say each cable holds half
+statics · equilibrium · tension · two cables · Newton's first law · free body diagram
+3D animation of a published test.
