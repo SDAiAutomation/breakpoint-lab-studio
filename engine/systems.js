@@ -598,9 +598,9 @@ SYS.vault={
 // st.ad (angle, deg) and st.T (N) feed the readouts of the solution's cues; cfg.sweep (cue) restarts the slide.
 SYS.sign={
   geom(cfg){const L=cfg.cable_px??346,yc=cfg.ceil_y??720,cx=cfg.cx_s??540;return {L,yc,cx,sw:cfg.sign_w??300,sh:cfg.sign_h??150,drop:cfg.drop_px??64,ppn:cfg.px_per_N??1.4,mg:cfg.m*cfg.g};},
-  state(cfg,k){const G=this.geom(cfg),a1=(cfg.alpha_deg??30),a0=(cfg.al0_deg??72),u=Math.min(1,k/0.7),e=u*u*(3-2*u),ad=a0+(a1-a0)*e,al=ad*Math.PI/180;
-    const sway=k<0.7?0:6*Math.sin((k-0.7)*40)*Math.exp(-(k-0.7)*9);
-    const O=[G.cx,G.yc+G.L*Math.sin(al)],Lh=G.L*Math.cos(al);return {G,k,ad,al,O,A:[G.cx-Lh,G.yc],B:[G.cx+Lh,G.yc],T:G.mg/(2*Math.sin(al)),sway,rest:k>=0.7};},
+  state(cfg,k){const G=this.geom(cfg),a1=(cfg.alpha_deg??30),a0=(cfg.al0_deg??72),fk=cfg.flat_k??0.7,u=Math.min(1,k/fk),e=u*u*(3-2*u),ad=a0+(a1-a0)*e,al=ad*Math.PI/180;
+    const sway=k<fk?0:6*Math.sin((k-fk)*40)*Math.exp(-(k-fk)*9);
+    const O=[G.cx,G.yc+G.L*Math.sin(al)],Lh=G.L*Math.cos(al);return {G,k,ad,al,O,A:[G.cx-Lh,G.yc],B:[G.cx+Lh,G.yc],T:G.mg/(2*Math.sin(al)),sway,rest:k>=fk,rv:cfg._rv??0};},
   bodies(st){return {O:st.O};},
   draw(cfg,st){const G=st.G,{O,A,B}=st,sw=G.sw,sh=G.sh;
     hatch(G.cx-450,G.cx+450,G.yc,false);
@@ -621,7 +621,12 @@ SYS.sign={
     c.save();c.fillStyle=INK;c.beginPath();c.arc(O[0],O[1],6,0,7);c.fill();c.restore();math('O',O[0]-16,O[1]+34,36,INK,'right');
     // no force arrows on the figure itself: the solution's Forces step draws them (T1, T2 along the cables, mg at G)
     VEC.length=0;
-    if(st.rest){ask('T','T = ?',G.cx,G.yc+44,40);}}
+    // the answer (funnel-test exercise): T1, T2 along the cables (yellow), mg at G (green), drawn to scale (px_per_N)
+    if(st.rv>0){c.save();c.globalAlpha=st.rv;const TL=st.T*G.ppn,ML=G.mg*G.ppn;
+      for(const [P,nm,al] of [[A,'T₁','right'],[B,'T₂','left']]){const d=[P[0]-O[0],P[1]-O[1]],n=Math.hypot(d[0],d[1]),E=[O[0]+d[0]/n*TL,O[1]+d[1]/n*TL];
+        arrow(O[0],O[1],E[0],E[1],5,TNS,24);math(nm,E[0]+(al==='right'?-10:10),E[1]+40,44,TNS,al);}
+      arrow(gx,top+sh/2,gx,top+sh/2+ML,5,WGT,24);math('mg',gx+18,top+sh/2+ML-8,44,WGT,'left');c.restore();}
+    if(st.rest&&(!cfg.hide_ask||(ANSWER.T&&(ANSWER.T.a??1)>0))){ask('T','T = ?',G.cx,G.yc+44,40);}}
 };
 
 

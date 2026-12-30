@@ -1,0 +1,158 @@
+{
+ "id": "explainer-28-two-rope-sign-solution-en",
+ "engine": "handwrite",
+ "_generated": "tools/sheets/sheet.py configs/explainer_28_two_rope_sign_sheet.json",
+ "series": "BREAKPOINT LAB · EXAM SHEET #28 · WHY",
+ "series_suffix": "EXAM SHEET #28",
+ "handle": "@BreakpointLabTV",
+ "tail": 0.6,
+ "keywords": "physics, statics, equilibrium, tension, cables, Newton's first law, free body diagram, vectors, exam revision",
+ "sound": {
+  "mode": "synth"
+ },
+ "text_speed": 5800,
+ "fig_speed": 6200,
+ "start": 0.0,
+ "min_item": 0.006,
+ "intro": {
+  "img": "../work/explainer_28_ex_last.png",
+  "dur": 0.9,
+  "E": [
+   540,
+   960
+  ],
+  "cut": 660
+ },
+ "tex": "tools/sheets/gen/two-rope-sign_solution.tex",
+ "pencil": {
+  "gain": [
+   0.1,
+   0.06
+  ],
+  "gap": [
+   0.55,
+   0.25
+  ]
+ },
+ "marks": "../assets/sheets/explainer_28/marks.json",
+ "paper_style": "grid",
+ "ink": {
+  "ink": "#1E2F6E",
+  "sub": "#3A4E86"
+ },
+ "hand_img": {
+  "img": "../assets/hand/hand_short.png",
+  "tip": [
+   247.5,
+   255.3
+  ],
+  "scale": 0.48,
+  "write": true
+ },
+ "text_bold": 0.7,
+ "grid_alpha": 0.6,
+ "steps": [
+  "Forces",
+  "Newton",
+  "Solve",
+  "Check",
+  "Exam sheet"
+ ],
+ "figure": {
+  "from": "../configs/explainer_28_two_rope_sign_figure_en.json",
+  "K": 0.85,
+  "SX": 75,
+  "DY": 120,
+  "k": 1,
+  "answers": {
+   "T": "T = 100 N"
+  },
+  "cues": []
+ },
+ "blocks": [
+  {
+   "svg": "../assets/sheets/explainer_28/sol_1.svg",
+   "layer": "text",
+   "instant": true,
+   "hold": 1.35,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_28/sol_2.svg",
+   "layer": "text",
+   "hold": 1.8,
+   "step": 1,
+   "highlight": [
+    "O"
+   ],
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_28/sol_3.svg",
+   "layer": "fig",
+   "hold": 0.6,
+   "step": 1,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_28/sol_4.svg",
+   "layer": "text",
+   "hold": 2.0,
+   "clear": true,
+   "step": 2,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_28/sol_5.svg",
+   "layer": "text",
+   "hold": 0.6,
+   "clear": true,
+   "step": 3,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_28/sol_6.svg",
+   "layer": "text",
+   "hold": 1.5,
+   "step": 3,
+   "highlight": [
+    "T"
+   ],
+   "reveal": "T",
+   "chime": 1,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_28/sol_7.svg",
+   "layer": "text",
+   "hold": 1.8,
+   "clear": true,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_28/sol_8.svg",
+   "layer": "text",
+   "hold": 1.8,
+   "clear": true,
+   "step": 4,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_28/sol_9.svg",
+   "layer": "text",
+   "clear": true,
+   "clear_fig": true,
+   "signature": true,
+   "hold": 3.0,
+   "step": 5,
+   "gap": 0.002
+  }
+ ],
+ "description": [
+  "A classic statics trap: a 10 kg sign hangs from two cables. As the cables get flatter, does the tension in each go up, down, or stay the same?",
+  "At rest, T1 + T2 + mg = 0. By symmetry T1 = T2 = T, and only the vertical parts hold the sign: 2T sin α = mg, so T = mg / (2 sin α). At α = 72° (steep), T ≈ 53 N; at α = 30°, T = 100 N, the full weight in each cable (answer A).",
+  "The trap: 'each cable holds half the weight' is only true for vertical cables. The flatter the cables, the bigger the tension: near horizontal it explodes."
+ ],
+ "caption": "Two cables hold a sign. Make them flatter: more tension, less, or the same? 🪧",
+ "send_line": "Save this for your physics exam 📌 and send it to the classmate who'd say each cable holds half"
+}

@@ -1,0 +1,128 @@
+{
+ "_doc": "Engine v3 spec of Exam sheet #28 (funnel test: two-cable sign, remake of ep 23 in the locked format). python3 tools/sheets/sheet.py configs/explainer_28_two_rope_sign_sheet.json",
+ "num": 28,
+ "slug": "two-rope-sign",
+ "chapter": "Statics",
+ "mechanics": true,
+ "exercise": "configs/explainer_28_two_rope_sign_figure_en.json",
+ "keywords": "physics, statics, equilibrium, tension, cables, Newton's first law, free body diagram, vectors, exam revision",
+ "text_top": 8.25,
+ "figure": {
+  "K": 0.85,
+  "SX": 75,
+  "DY": 120,
+  "k": 1,
+  "answers": {
+   "T": "T = 100 N"
+  }
+ },
+ "marks": {
+  "O": [
+   440,
+   890,
+   200,
+   150,
+   "#6B3FC4"
+  ],
+  "T": [
+   390,
+   705,
+   300,
+   90,
+   "#6B3FC4"
+  ]
+ },
+ "screens": [
+  {
+   "step": "Forces",
+   "lines": [
+    "Knot $O$ + sign, ground frame",
+    "$\\vec T_1$, $\\vec T_2$ along the cables, $m\\vec g$ at $G$"
+   ],
+   "highlight": [
+    "O"
+   ],
+   "fig": [
+    "\\fill[ink] (540,960) circle (6);",
+    "\\draw[F,tens] (540,960) -- (410,885); \\node[gold,anchor=east,font=\\large] at (404,880) {$\\vec T_1$};",
+    "\\draw[F,tens] (540,960) -- (670,885); \\node[gold,anchor=west,font=\\large] at (676,880) {$\\vec T_2$};",
+    "\\fill[ink] (540,1099) circle (5);",
+    "\\draw[F,wgt] (540,1099) -- (540,1249); \\node[wgt,anchor=west,font=\\large] at (550,1230) {$m\\vec g$};"
+   ],
+   "hold": 1.8,
+   "fig_hold": 0.6
+  },
+  {
+   "step": "Newton",
+   "lines": [
+    "At rest: $\\vec T_1 + \\vec T_2 + m\\vec g = \\vec 0$",
+    "$x$: $T_1 = T_2 = T$",
+    "$y$: $2T\\sin\\alpha = mg$"
+   ],
+   "hold": 2.0
+  },
+  {
+   "step": "Solve",
+   "parts": [
+    [
+     "$T = \\dfrac{mg}{2\\sin\\alpha} = \\dfrac{10\\times 10}{2\\times 0.5}$"
+    ],
+    [
+     "$T =$ \\R{$100$ N}"
+    ]
+   ],
+   "reveal": "T",
+   "answer": "A",
+   "highlight": [
+    "T"
+   ],
+   "answer_badge": false
+  },
+  {
+   "type": "mistake",
+   "wrong": "$T = \\dfrac{mg}{2} = 50$ N",
+   "why": [
+    "only $T\\sin\\alpha$ holds the sign up:",
+    "true only for vertical cables"
+   ],
+   "hold": 1.8
+  },
+  {
+   "step": "Check",
+   "lines": [
+    "$\\alpha = 30^\\circ$: each cable holds $mg$",
+    "flatter cables $\\Rightarrow$ bigger $T$"
+   ],
+   "hold": 1.8
+  }
+ ],
+ "card": {
+  "title": "Statics: two cables",
+  "rows": [
+   {
+    "label": "At rest",
+    "eq": "$\\vec T_1 + \\vec T_2 + m\\vec g = \\vec 0$"
+   },
+   {
+    "label": "Two equal cables at $\\alpha$ (horizontal)",
+    "eq": "$T = \\dfrac{mg}{2\\sin\\alpha}$",
+    "key": true
+   },
+   {
+    "label": "Vertical cables only",
+    "eq": "$T = \\dfrac{mg}{2}$"
+   }
+  ],
+  "trap": [
+   "Each cable does NOT hold $mg/2$",
+   "Flatter cables, bigger tension"
+  ],
+  "send": "Send this to the classmate who'd say each cable holds half",
+  "next": "Next trap Sat: the book on the wall",
+  "hold": 3.0
+ },
+ "why_title": "Why does tension grow?",
+ "text_speed": 5800,
+ "fig_speed": 6200,
+ "min_item": 0.006
+}

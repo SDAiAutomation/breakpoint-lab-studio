@@ -1,0 +1,135 @@
+{
+ "id": "explainer-28-two-rope-sign-figure-en",
+ "engine": "figure",
+ "system": "sign",
+ "series": "BREAKPOINT LAB · EXAM SHEET #28",
+ "handle": "@BreakpointLabTV",
+ "kicker": "EXAM TRAP · STATICS · TWO CABLES",
+ "question": [
+  "Flatter cables: tension?"
+ ],
+ "choices": [
+  "{More}",
+  "{Less}",
+  "{Same}"
+ ],
+ "choices_y": 450,
+ "choices_w": 250,
+ "m": 10,
+ "g": 10,
+ "alpha_deg": 30,
+ "al0_deg": 58,
+ "cable_px": 480,
+ "ceil_y": 720,
+ "cx_s": 540,
+ "px_per_N": 1.5,
+ "sign_text": "OPEN",
+ "cycle": 4.4,
+ "cycles": 1,
+ "duration": 4.4,
+ "hold": 0,
+ "zoom": 1.0,
+ "cx": 540,
+ "top": 640,
+ "paper": "#FBFAF6",
+ "logo_y": 1418,
+ "cover_t": 1.2,
+ "sound": {
+  "mode": "synth"
+ },
+ "source": "Static equilibrium (ΣF = 0) · OpenStax University Physics Vol. 1, §12.1–12.2",
+ "sources_detail": "Sign of mass m = 10 kg, g = 10 m/s², hung from two symmetric cables at angle α to the horizontal. At rest: T1 + T2 + mg = 0. x: T1 cos α = T2 cos α so T1 = T2 = T. y: 2T sin α = mg, T = mg/(2 sin α). α = 72°: T = 100/(2 × 0.951) ≈ 52.6 N. α = 30°: T = 100/(2 × 0.5) = 100 N. α = 12°: T ≈ 240 N.",
+ "description": [
+  "A classic statics trap: a 10 kg sign hangs from two cables. As the cables get flatter, does the tension in each go up, down, or stay the same?",
+  "At rest, T1 + T2 + mg = 0. By symmetry T1 = T2 = T, and only the vertical parts hold the sign: 2T sin α = mg, so T = mg / (2 sin α). At α = 72° (steep), T ≈ 53 N; at α = 30°, T = 100 N, the full weight in each cable (answer A).",
+  "The trap: 'each cable holds half the weight' is only true for vertical cables. The flatter the cables, the bigger the tension: near horizontal it explodes."
+ ],
+ "caption": "Two cables hold a sign. Make them flatter: more tension, less, or the same? 🪧",
+ "send_line": "Save this for your physics exam 📌 and send it to the classmate who'd say each cable holds half",
+ "physics": {
+  "_doc": "Single source (tools/physics_check.py). Symmetric cables at angle a to the horizontal; knot + sign at rest. Choices (tension after flattening from 72° to 30°): A More (100 N), B Less (40 N), C Same (52.6 N, the value at 72°).",
+  "params": {
+   "g": 10,
+   "m": [
+    0.5,
+    50
+   ],
+   "a": [
+    0.2,
+    1.5
+   ]
+  },
+  "unknowns": [
+   "T1",
+   "T2"
+  ],
+  "equations": [
+   "T2*cos(a) - T1*cos(a)",
+   "T1*sin(a) + T2*sin(a) - m*g"
+  ],
+  "result": {
+   "T1": "m*g/(2*sin(a))",
+   "T2": "m*g/(2*sin(a))"
+  },
+  "limits": [
+   {
+    "set": {
+     "a": "pi/2"
+    },
+    "T1": "m*g/2",
+    "why": "vertical cables: half the weight each"
+   }
+  ],
+  "answer": {
+   "set": {
+    "m": "10",
+    "a": "pi/6"
+   },
+   "T1": "100",
+   "choice": "A",
+   "choice_values": [
+    100,
+    40,
+    52.57
+   ]
+  },
+  "case": {
+   "m": "10",
+   "a": "pi/6"
+  }
+ },
+ "sign_w": 360,
+ "brief": {
+  "stop": {
+   "score": 4,
+   "why": "Frame 0: the cables already flattening, the sign rising; a 1-second bet (more / less / same)"
+  },
+  "stay": {
+   "score": 4,
+   "why": "Answer at 2.6 s with the two tension arrows longer than half the weight, then the method"
+  },
+  "save": {
+   "score": 4,
+   "why": "Exam sheet #28: T = mg/(2 sin α), the classic two-cable result"
+  },
+  "send": {
+   "score": 4,
+   "why": "'Each cable holds half' is what most students write: send it to them"
+  },
+  "comment": {
+   "score": 3,
+   "why": "'Same, the weight doesn't change' vs 'more' divides before the reveal"
+  }
+ },
+ "choices_size": 34,
+ "quick": {
+  "t": 2.6,
+  "right": 0,
+  "line": "More: flat cables pull harder",
+  "who": "F",
+  "size": 42
+ },
+ "flat_k": 0.55,
+ "hide_ask": true,
+ "keywords": "statics · equilibrium · tension · two cables · Newton's first law · free body diagram"
+}
