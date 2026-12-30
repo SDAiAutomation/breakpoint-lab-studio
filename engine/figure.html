@@ -28,6 +28,7 @@ function setupTL(cfg){const cyc=cfg.cycle||4.2,n=cfg.cycles||3,D=cfg.duration||c
   // the pulleys' bearings tick faster as the rope speeds up (sound follows the real speed), soft whoosh at frame 0
   ev.push({type:'whoosh',t:0.05});const hold=cfg.hold??0.45,dt=0.1,v=[];for(let t=0;t<D;t+=dt){const tc=t%cyc;v.push(tc<cyc-hold?+(tc/(cyc-hold)).toFixed(3):0);}
   ev.push({type:'spin',t:0,dt,v,cycle:cyc});
+  if(cfg.quick)ev.push({type:'chime',t:cfg.quick.t,n:0});   // the answer at ~3 s (funnel test, 30/12/2026)
   return {duration:D,events:ev,cyc};}
 function frame(t){const cfg=CFG,cyc=TL.cyc,k=Math.floor(t/cyc),u=(t-k*cyc)/cyc,sys=SYS[cfg.system];
   if(cfg.paper)c.fillStyle=cfg.paper;else{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fdfcf9');g.addColorStop(1,'#f3f1ea');c.fillStyle=g;}c.fillRect(0,0,W,H);   // cfg.paper: flat, the solution's paper (the morph)
@@ -47,9 +48,14 @@ function frame(t){const cfg=CFG,cyc=TL.cyc,k=Math.floor(t/cyc),u=(t-k*cyc)/cyc,s
   // frame 0; the right one is revealed with the solution, never here)
   if(cfg.kicker)sans(cfg.kicker,W/2,338,28,'#C0392B',1);
   if(cfg.choices){const n=cfg.choices.length,pw=cfg.choices_w||200,gap=cfg.choices_w?20:28,x0=W/2-(n*pw+(n-1)*gap)/2,cy=cfg.choices_y||522;
-    cfg.choices.forEach((ch,i)=>{const x=x0+i*(pw+gap);c.save();c.fillStyle='#ffffff';c.strokeStyle='rgba(22,24,28,0.55)';c.lineWidth=2.5;
-      c.beginPath();c.roundRect(x,cy,pw,62,31);c.fill();c.stroke();c.restore();
-      sans(String.fromCharCode(65+i),x+38,cy+31,32,'#6B3FC4',1);math(ch,x+pw/2+22,cy+45,42,INK,'center');});}
+    const Q=cfg.quick,qa=Q?sm(Q.t,Q.t+0.3,t):0;
+    cfg.choices.forEach((ch,i)=>{const x=x0+i*(pw+gap),ok=Q&&i===Q.right,fa=Q&&!ok?1-0.6*qa:1;c.save();c.globalAlpha=fa;
+      c.fillStyle=ok&&qa>0?`rgba(27,127,67,${0.14*qa})`:'#ffffff';c.strokeStyle=ok&&qa>0?'#1B7F43':'rgba(22,24,28,0.55)';c.lineWidth=ok?2.5+2.5*qa:2.5;
+      c.fillStyle='#ffffff';c.beginPath();c.roundRect(x,cy,pw,62,31);c.fill();if(ok&&qa>0){c.fillStyle=`rgba(27,127,67,${0.16*qa})`;c.fill();}c.stroke();c.restore();
+      if(ok&&qa>0){sans('\u2713',x+38,cy+31,36,'#1B7F43',qa);sans(String.fromCharCode(65+i),x+38,cy+31,32,'#6B3FC4',1-qa);}else sans(String.fromCharCode(65+i),x+38,cy+31,32,'#6B3FC4',fa);
+      c.save();c.globalAlpha=fa;math(ch,x+pw/2+20,cy+(cfg.choices_size?41:45),cfg.choices_size||42,ok&&qa>0?'#1B7F43':INK,'center');c.restore();});
+    if(Q&&qa>0){const ya=cy+62+52,s0=1+0.18*(1-sm(Q.t,Q.t+0.45,t));c.save();c.translate(W/2,ya);c.scale(s0,s0);sans(Q.line,0,0,Q.size||46,'#1B7F43',qa);c.restore();
+      capsule(Q,t,W/2,ya);}}
   // "Pause & try": a pill under the data while the figure keeps moving (no sound with it)
   if(cfg.pause_t!=null&&t>=cfg.pause_t){const a=sm(cfg.pause_t,cfg.pause_t+0.25,t);c.save();c.globalAlpha=a;c.font='700 34px P, DJ';const s='Pause & try it',w=c.measureText(s).width+60;
     c.fillStyle='rgba(29,33,38,0.92)';c.beginPath();c.roundRect(W/2-w/2,520,w,58,29);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(s,W/2,550);c.restore();}
@@ -57,12 +63,23 @@ function frame(t){const cfg=CFG,cyc=TL.cyc,k=Math.floor(t/cyc),u=(t-k*cyc)/cyc,s
   // the figure, scaled up about its ceiling (cfg.zoom); each cycle: motion, a short hold at the end, then a clean cut to
   // the start (as an exam figure replayed); the video's own loop is the same cut
   const hold=cfg.hold??0.45,um=clamp((t-k*cyc)/(cyc-hold),0,1),Z=cfg.zoom||1.25,top=cfg.top||560;
+  cfg._rv=cfg.quick?sm(cfg.quick.t,cfg.quick.t+0.4,t):0;
   {const st=sys.state(cfg,um),cam=sys.cam?sys.cam(cfg,st):null;c.save();
    if(cam&&cam.z>1.001){c.beginPath();c.rect(0,cfg.cam_clip_top||628,W,(cfg.cam_clip_bottom||1440)-(cfg.cam_clip_top||628));c.clip();}   // a close camera stays under the header
    c.translate(W/2,top);c.scale(Z*(cam?cam.z:1),Z*(cam?cam.z:1));c.translate(-(cam?cam.cx:(cfg.cx||540)),-(cam?cam.cy:640));sys.draw(cfg,st);c.restore();}
   // the channel's mark under the figure (dark + gold, as on every set)
   c.save();c.font='700 30px P, DJ';c.textBaseline='middle';const w1=c.measureText('BREAKPOINT ').width,w2=c.measureText('LAB').width,x0=W/2-(w1+w2)/2;
   c.fillStyle='#2a2e36';c.fillText('BREAKPOINT ',x0,cfg.logo_y||1425);c.fillStyle=GOLD;c.fillText('LAB',x0+w1,cfg.logo_y||1425);c.restore();}
+
+// the series' signature (funnel test, 30/12/2026): a small capsule in the colour of the force that answers (blue N, green mg,
+// yellow F, red f) pops up beside the answer line and hops once; nothing else of the old characters
+function capsule(Q,t,cx,cy){const col={N:'#1F5FBF',mg:'#1B7F43',F:'#E8A10C',f:'#C0392B'}[Q.who||'N'],a=sm(Q.t+0.1,Q.t+0.35,t),hop=Math.max(0,Math.sin(clamp((t-Q.t-0.35)/0.5,0,1)*Math.PI))*26;
+  if(a<=0)return;c.font=`700 ${Q.size||46}px P, DJ`;const w=c.measureText(Q.line).width,x=cx+w/2+52,y=cy-hop+4,s=0.6+0.4*a;
+  c.save();c.translate(x,y);c.scale(s,s);c.globalAlpha=a;c.fillStyle='rgba(22,24,28,0.16)';c.beginPath();c.ellipse(0,34+hop/s,26,6,0,0,7);c.fill();
+  c.fillStyle=col;c.strokeStyle='#16181c';c.lineWidth=3;c.beginPath();c.roundRect(-22,-34,44,68,22);c.fill();c.stroke();
+  c.fillStyle='#ffffff';for(const ex of [-9,9]){c.beginPath();c.arc(ex,-10,6.5,0,7);c.fill();}c.fillStyle='#16181c';for(const ex of [-8,10]){c.beginPath();c.arc(ex,-9,3.2,0,7);c.fill();}
+  c.strokeStyle='#ffffff';c.lineWidth=3;c.beginPath();c.arc(0,4,9,0.15*Math.PI,0.85*Math.PI);c.stroke();
+  c.strokeStyle=col;c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(-20,-4);c.lineTo(-34,-24-hop*0.3);c.moveTo(20,-4);c.lineTo(34,-24-hop*0.3);c.stroke();c.restore();}
 
 // for tools/physics_check.py: the vectors drawn on the figure and how each body really moves over one cycle
 window.physicsReport=()=>{const sys=SYS[CFG.system],A=sys.bodies(sys.state(CFG,0)),B=sys.bodies(sys.state(CFG,1));frame(0.5);const motion={};

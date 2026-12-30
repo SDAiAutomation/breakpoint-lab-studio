@@ -30,7 +30,7 @@ def fail(m):
 
 
 def ev(expr, env):
-    return eval(expr, {"__builtins__": {}, "sqrt": math.sqrt, "sin": math.sin, "cos": math.cos, "pi": math.pi, "exp": math.exp, "log": math.log, "tan": math.tan}, dict(env))
+    return eval(expr, {"__builtins__": {}, "sqrt": math.sqrt, "sin": math.sin, "cos": math.cos, "pi": math.pi, "exp": math.exp, "log": math.log, "tan": math.tan, "atan": math.atan}, dict(env))
 
 
 def solve(P, env):

@@ -263,7 +263,8 @@ PAGES
         "id": "explainer-%02d-%s-solution-en" % (num, slug), "engine": "handwrite", "_generated": "tools/sheets/sheet.py " + os.path.relpath(spec_path, ROOT),
         "series": series + " · SOLUTION", "series_suffix": ("EXAM SHEET #%d" if num >= 26 else "EXPLAINER %d") % num, "handle": "@BreakpointLabTV",
         "tail": 0.6, "keywords": S.get("keywords", old.get("keywords", "")), "sound": {"mode": "synth"},
-        "text_speed": 4000, "fig_speed": 4600, "start": 0.0, "min_item": 0.011,
+        "text_speed": S.get("text_speed", 4000), "fig_speed": S.get("fig_speed", 4600),   # faster for the funnel test (~25 s)
+        "start": 0.0, "min_item": S.get("min_item", 0.011),
         "intro": {"img": "../work/explainer_%02d_ex_last.png" % num, "dur": 0.9, "E": [540, 960], "cut": EX.get("intro_cut", 660)},
         "tex": os.path.relpath(tex_path, ROOT), "pencil": {"gain": [0.1, 0.06], "gap": [0.55, 0.25]},
         "marks": "../%s/marks.json" % svgdir, "paper_style": "grid", "ink": {"ink": "#1E2F6E", "sub": "#3A4E86"},

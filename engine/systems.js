@@ -771,6 +771,56 @@ SYS.skate={
     VEC.length=0;}
 };
 
+// ---------------------------------------------------------------- a car on a banked curve, no friction (circular motion)
+// Exam cut: the road's cross-section, banked at theta (the centre of the turn to the left, on the axis), the car seen
+// from behind; a small top view shows it going round (the motion from frame 0). Only two forces: mg (green) and N (blue,
+// normal to the road); N's horizontal part points to the centre: it makes the car turn. st.rv (0..1): the answer drawn.
+const NRM='#1F5FBF',WGT='#1B7F43';
+SYS.banked={
+  geom(cfg){const th=(cfg.theta_deg??22)*Math.PI/180,B0=[cfg.bx??330,cfg.by??1262],L=cfg.road??600,u=[Math.cos(th),-Math.sin(th)],n=[-Math.sin(th),-Math.cos(th)],
+      ax=cfg.axis_x??170,sc=cfg.car_s??330,C=[B0[0]+u[0]*sc,B0[1]+u[1]*sc],hb=cfg.car_h??62,wr=24,G=[C[0]+n[0]*(wr*1.6+hb/2),C[1]+n[1]*(wr*1.6+hb/2)];
+    return {th,B0,L,u,n,ax,C,G,hb,wr,E:[B0[0]+u[0]*L,B0[1]+u[1]*L],P:[cfg.plan_x??330,cfg.plan_y??760],pr:cfg.plan_r??100};},
+  state(cfg,k){const G=this.geom(cfg);return {G,k,phi:-Math.PI/2+2*Math.PI*(cfg.laps??1.25)*k,rv:cfg._rv??0};},
+  bodies(st){return {car:st.G.G};},
+  draw(cfg,st){const G=st.G,{th,B0,u,n,ax,C,hb,wr,E,P,pr}=G,Gc=G.G;
+    // top view: the turn, the car going round it (counter-clockwise), the centre on the axis
+    c.save();c.strokeStyle='rgba(22,24,28,0.30)';c.lineWidth=30;c.beginPath();c.arc(P[0],P[1],pr,0,7);c.stroke();
+    c.strokeStyle=INK;c.lineWidth=2.2;for(const rr of [pr-15,pr+15]){c.beginPath();c.arc(P[0],P[1],rr,0,7);c.stroke();}c.restore();
+    c.save();c.fillStyle=INK;c.beginPath();c.arc(P[0],P[1],5,0,7);c.fill();c.restore();
+    {const a=st.phi,x=P[0]+pr*Math.cos(a),y=P[1]+pr*Math.sin(a);c.save();c.translate(x,y);c.rotate(a);c.fillStyle='#C0392B';c.strokeStyle=INK;c.lineWidth=2;
+      c.beginPath();c.roundRect(-11,-20,22,40,6);c.fill();c.stroke();c.fillStyle='#e9eef3';c.fillRect(-8,-14,16,8);c.restore();
+      c.save();c.strokeStyle='rgba(192,57,43,0.55)';c.lineWidth=3;c.beginPath();c.arc(P[0],P[1],pr,a+0.12,a+0.75);c.stroke();c.restore();}   // its trail
+    c.save();c.font='600 24px P, DJ';c.fillStyle=SUB;c.textAlign='left';c.fillText(cfg.plan_label||'seen from above',P[0]+pr+34,P[1]+8);c.restore();
+    // the cut: the axis of the turn (centre to the left), the banked road, the ground
+    line(ax,G.B0[1]-470,ax,B0[1]+40,2.2,SUB,[12,9]);sans(cfg.axis_label||'centre',ax,G.B0[1]-494,24,SUB,1);
+    c.save();c.fillStyle='rgba(22,24,28,0.07)';c.beginPath();c.moveTo(B0[0],B0[1]);c.lineTo(E[0],E[1]);c.lineTo(E[0],B0[1]);c.closePath();c.fill();c.restore();
+    for(let x=B0[0]+24;x<E[0]-4;x+=24){const yt=B0[1]-(x-B0[0])*Math.tan(th);line(x,yt,x-16,yt+20,2.2);}
+    line(ax-30,B0[1],B0[0],B0[1],LW);line(B0[0],B0[1],E[0],E[1],LW);line(E[0],E[1],E[0],B0[1],LW*0.7);line(B0[0],B0[1],E[0],B0[1],LW*0.7);
+    c.save();c.lineWidth=2.4;c.strokeStyle=INK;c.beginPath();c.arc(B0[0],B0[1],92,-th,0);c.stroke();c.restore();math('θ',B0[0]+120,B0[1]-10,44);
+    // r: from the axis to the car
+    {const yr=Gc[1];line(ax,yr,Gc[0]-20,yr,2.2,SUB,[10,7]);arrowHead(ax,yr,-1,0,16,SUB);c.save();c.fillStyle=SUB;c.beginPath();c.arc(Gc[0],yr,4,0,7);c.fill();c.restore();math('r',(ax+Gc[0])/2-40,yr-14,42,INK);}
+    // the car from behind, tilted with the road
+    c.save();c.translate(C[0],C[1]);c.rotate(-th);
+    c.fillStyle='#2a2e36';for(const x of [-58,58]){c.beginPath();c.roundRect(x-14,-wr*2,28,wr*2,8);c.fill();}
+    c.fillStyle='#C0392B';c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.roundRect(-86,-wr*1.6-hb,172,hb,14);c.fill();c.stroke();
+    c.beginPath();c.moveTo(-58,-wr*1.6-hb);c.lineTo(-40,-wr*1.6-hb-46);c.lineTo(40,-wr*1.6-hb-46);c.lineTo(58,-wr*1.6-hb);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#dfe7ee';c.beginPath();c.moveTo(-44,-wr*1.6-hb-6);c.lineTo(-32,-wr*1.6-hb-38);c.lineTo(32,-wr*1.6-hb-38);c.lineTo(44,-wr*1.6-hb-6);c.closePath();c.fill();
+    c.fillStyle='#F5C400';for(const x of [-70,54])c.fillRect(x,-wr*1.6-hb+14,16,10);c.restore();
+    // v into the page (the car drives away from us, round the turn)
+    c.save();c.fillStyle='#ffffff';c.strokeStyle=INK;c.lineWidth=2.6;const vx=Gc[0]+n[0]*0+u[0]*0,vy=Gc[1];c.beginPath();c.arc(vx,vy,15,0,7);c.fill();c.stroke();
+    c.beginPath();c.moveTo(vx-9,vy-9);c.lineTo(vx+9,vy+9);c.moveTo(vx+9,vy-9);c.lineTo(vx-9,vy+9);c.stroke();c.restore();
+    sans(cfg.nofric||'no friction',E[0]-90,B0[1]+42,26,'#C0392B',1);
+    // the answer (exercise reveal): mg and N, and N's horizontal part towards the centre
+    VEC.length=0;
+    if(st.rv>0){c.save();c.globalAlpha=st.rv;const NL=200,ML=NL*Math.cos(th);
+      arrow(Gc[0],Gc[1],Gc[0],Gc[1]+ML,5,WGT,24);math('mg',Gc[0]+16,Gc[1]+ML-4,44,WGT,'left');
+      arrow(Gc[0],Gc[1],Gc[0]+n[0]*NL,Gc[1]+n[1]*NL,5,NRM,24);math('N',Gc[0]+n[0]*NL*0.6+36,Gc[1]+n[1]*NL*0.6+8,46,NRM,'left');
+      const T=[Gc[0]+n[0]*NL,Gc[1]+n[1]*NL];line(Gc[0],T[1],Gc[0],Gc[1]-40,1.8,NRM,[6,6]);arrow(Gc[0],T[1],T[0],T[1],4,NRM,20);   // N's horizontal part, to the centre
+      sans(cfg.to_centre||'to the centre',T[0]-16,T[1]+2,24,NRM,1,'right');c.restore();}
+    // the asked result
+    ask('th','tan θ = ?',cfg.ask_x??735,cfg.ask_y??925,38);}
+};
+
 const VEC=[];
 const ANSWER={};
 function ask(id,text,x,y,size=28,col='#7A4FD0'){const r=ANSWER[id];const a=r?clamp(r.a??1,0,1):0;
