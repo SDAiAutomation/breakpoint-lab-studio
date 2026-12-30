@@ -137,9 +137,14 @@ def build(spec_path, run_tex=True, sandbox=None):
         blocks.append(b)
         return len(blocks)
 
+    # the method's title: "Solution" until ep 25; from ep 26 the answer is given at ~3 s, so the part that follows is the WHY,
+    # a promise named per topic ("Why it turns"), decided 30/12/2026 (blocking from ep 27)
+    why = S.get("why_title")
+    if num >= 27 and not why:
+        die('from ep 27 the spec needs "why_title" (e.g. "Why it turns"): the method explains the answer given at ~3 s')
     add(r"""\begin{tikzpicture}\page
-  \node[font=\pop\fontsize{19}{19}\selectfont] at (5.4,15.32) {Solution};
-\end{tikzpicture}""", layer="text", instant=True, hold=1.35)
+  \node[font=\pop\fontsize{19}{19}\selectfont] at (5.4,15.32) {%s};
+\end{tikzpicture}""" % (why or "Solution"), layer="text", instant=True, hold=1.35)
     first, cues, step_no = True, [], {n: i + 1 for i, n in enumerate(steps)}
     for sc in S["screens"]:
         kind = sc.get("type", "step")
@@ -261,7 +266,7 @@ PAGES
         so_path = os.path.join(sandbox, "solution.json")
     SO = {
         "id": "explainer-%02d-%s-solution-en" % (num, slug), "engine": "handwrite", "_generated": "tools/sheets/sheet.py " + os.path.relpath(spec_path, ROOT),
-        "series": series + " · SOLUTION", "series_suffix": ("EXAM SHEET #%d" if num >= 26 else "EXPLAINER %d") % num, "handle": "@BreakpointLabTV",
+        "series": series + (" · WHY" if S.get("why_title") else " · SOLUTION"), "series_suffix": ("EXAM SHEET #%d" if num >= 26 else "EXPLAINER %d") % num, "handle": "@BreakpointLabTV",
         "tail": 0.6, "keywords": S.get("keywords", old.get("keywords", "")), "sound": {"mode": "synth"},
         "text_speed": S.get("text_speed", 4000), "fig_speed": S.get("fig_speed", 4600),   # faster for the funnel test (~25 s)
         "start": 0.0, "min_item": S.get("min_item", 0.011),

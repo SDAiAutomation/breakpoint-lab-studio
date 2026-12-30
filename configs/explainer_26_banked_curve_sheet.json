@@ -119,5 +119,6 @@
  },
  "text_speed": 5800,
  "fig_speed": 6200,
- "min_item": 0.006
+ "min_item": 0.006,
+ "why_title": "Why it turns"
 }
