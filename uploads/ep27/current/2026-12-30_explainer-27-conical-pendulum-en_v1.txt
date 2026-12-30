@@ -1,0 +1,23 @@
+A mass spins on a string: what actually pulls it inwards? 🎯
+
+THE EXPERIMENT
+A classic exam question: a mass on a string spins in a horizontal circle (conical pendulum). What pulls it towards the center: its weight, the tension, or a centrifugal force?
+
+Only two forces act: the weight mg (vertical) and the tension T along the tilted string. T's horizontal part, T sin θ, points to the axis: it is the centripetal force m v²/r. Its vertical part balances the weight: T cos θ = mg. So tan θ = v²/(g r) (answer B).
+
+Check: L = 1 m and θ = 30° give r = 0.5 m and v ≈ 1.7 m/s. The trap: adding a centrifugal force pushing outwards. In the ground frame it does not exist; spin faster and the angle grows.
+
+SOURCES
+- Newton's 2nd law, uniform circular motion: conical pendulum (OpenStax University Physics Vol. 1, §6.3)
+- Bob of mass m on a string of length L, turning on a horizontal circle of radius r = L sin θ at speed v; θ = angle of the string from the vertical. Ground frame. Forces: weight mg and tension T along the string. Newton's 2nd law, a = v²/r towards the axis. Vertical: T cos θ − mg = 0. Towards the axis: T sin θ = m v²/r. Dividing: tan θ = v²/(g r). Check: L = 1 m, θ = 30°, g = 10 m/s²: r = 0.5 m, v² = g r tan θ = 10 × 0.5 × 0.577 = 2.89 m²/s², v ≈ 1.7 m/s. There is no centrifugal force in the ground frame.
+
+========================================
+PINNED COMMENT (post it, then pin it)
+Next test is your call 👇 Most liked comment = next experiment. Follow so you don't miss it!
+
+========================================
+INSTAGRAM (post the _youtube-short.mp4, 19:00-21:00 Brussels time)
+A mass spins on a string: what actually pulls it inwards?
+Save this for your physics exam 📌 and send it to the friend who still believes in centrifugal force
+conical pendulum · circular motion · centripetal force · tension · Newton's second law · free body diagram
+3D animation of a published test.
