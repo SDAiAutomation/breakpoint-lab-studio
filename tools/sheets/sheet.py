@@ -206,7 +206,9 @@ def build(spec_path, run_tex=True, sandbox=None):
     cta = ""
     if C.get("send"):
         cta = ("\n" + r"  \node[font=\pop\fontsize{10}{12}\selectfont,acc,align=center,text width=8.4cm] at (5.05,5.72) {\language=255\hyphenpenalty=10000 \textcolor{err}{$\rightarrow$} %s};" % C["send"]
-               + "\n" + r"  \node[font=\pop\fontsize{10}{10}\selectfont,align=center] at (5.05,4.98) {%s};" % C.get("follow", "Follow for the next trap"))
+               + "\n" + r"  \node[font=\pop\fontsize{10}{10}\selectfont,align=center] at (5.05,4.98) {%s};" % (
+                   # "Next trap <day>: <topic> · Follow" (Muse, 30/12/2026): ready in card.next, shown only with "next_on": true (Saliou's go)
+                   ("%s · Follow" % C["next"]) if (C.get("next") and S.get("next_on")) else C.get("follow", "Follow for the next trap")))
     add(r"""\begin{tikzpicture}\page
   \node[font=\pop\fontsize{16}{16}\selectfont] at (5.05,14.95) {Remember this};
   \node[font=\pop\fontsize{12}{12}\selectfont,gold] at (5.05,14.25) {Exam sheet \#%d \ $\cdot$ \ %s};

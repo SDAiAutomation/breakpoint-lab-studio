@@ -821,6 +821,43 @@ SYS.banked={
     if(!cfg.hide_ask||(ANSWER.th&&(ANSWER.th.a??1)>0))ask('th','tan θ = ?',cfg.ask_x??735,cfg.ask_y??925,38);}   // hide_ask: no calculation in the hook, the result appears at Solve
 };
 
+// ---------------------------------------------------------------- conical pendulum (circular motion)
+// A bob on a string of length L turns on a horizontal circle (seen slightly from above: an ellipse); the string sweeps a
+// cone of half-angle theta. Only two forces: the tension T (yellow, along the string) and mg (green). T's horizontal part
+// points to the axis: it makes the bob turn. st.rv (0..1): the answer drawn (on the bob, at the right of the cone).
+const TNS='#D99000';
+SYS.conical={
+  geom(cfg){const th=(cfg.theta_deg??30)*Math.PI/180,P=[cfg.px??540,cfg.py??700],L=cfg.Lpx??420,r=L*Math.sin(th),h=L*Math.cos(th);
+    return {th,P,L,r,h,C:[P[0],P[1]+h],ry:cfg.ry??62};},
+  state(cfg,k){const G=this.geom(cfg),fk=cfg.freeze_k??1,x=Math.min(1,k/fk),e=fk<1?1-Math.pow(1-x,1.6):x,phi=2*Math.PI*(cfg.laps??1.5)*e;   // freeze_k: the bob slows to a stop at the right of the cone (the answer is drawn there)
+    return {G,k,phi,rv:cfg._rv??0,B:[G.C[0]+G.r*Math.cos(phi),G.C[1]+G.ry*Math.sin(phi)]};},
+  bodies(st){return {bob:st.B};},
+  draw(cfg,st){const G=st.G,{th,P,L,r,C,ry}=G,B=st.B,front=Math.sin(st.phi)>0;
+    // ceiling + pivot
+    line(P[0]-120,P[1]-4,P[0]+120,P[1]-4,LW);for(let x=P[0]-110;x<=P[0]+120;x+=22)line(x,P[1]-4,x-16,P[1]-24,2.2);
+    // the cone (faint), the axis, the circle (back half dashed lighter)
+    line(P[0],P[1],C[0]-r,C[1],1.8,'rgba(22,24,28,0.30)',[8,7]);line(P[0],P[1],C[0]+r,C[1],1.8,'rgba(22,24,28,0.30)',[8,7]);
+    line(P[0],P[1],P[0],C[1]+ry+40,2.2,SUB,[12,9]);sans(cfg.axis_label||'axis',P[0]+16,C[1]+ry+46,24,SUB,1,'left');
+    c.save();c.strokeStyle='rgba(22,24,28,0.35)';c.lineWidth=2.4;c.setLineDash([9,8]);c.beginPath();c.ellipse(C[0],C[1],r,ry,0,Math.PI,2*Math.PI);c.stroke();
+    c.setLineDash([]);c.strokeStyle=INK;c.beginPath();c.ellipse(C[0],C[1],r,ry,0,0,Math.PI);c.stroke();c.restore();
+    // r, L, theta
+    line(C[0],C[1],C[0]+r-6,C[1],2,SUB,[6,6]);math('r',C[0]+r/2,C[1]+46,42,INK);
+    math('L',(P[0]+C[0]-r)/2-58,(P[1]+C[1])/2-10,42,INK,'right');
+    c.save();c.lineWidth=2.4;c.strokeStyle=INK;c.beginPath();c.arc(P[0],P[1],80,Math.PI/2-th,Math.PI/2);c.stroke();c.restore();math('θ',P[0]+24,P[1]+120,42);
+    // its trail, the string and the bob (the bob behind the axis is drawn before it would be hidden: keep it simple, always on top)
+    c.save();c.strokeStyle='rgba(192,57,43,0.55)';c.lineWidth=4;c.beginPath();c.ellipse(C[0],C[1],r,ry,0,st.phi-0.75,st.phi-0.1);c.stroke();c.restore();
+    line(P[0],P[1],B[0],B[1],3,INK);
+    c.save();c.fillStyle='#C0392B';c.strokeStyle=INK;c.lineWidth=3;const br=front?30:26;c.beginPath();c.arc(B[0],B[1],br,0,7);c.fill();c.stroke();
+    c.fillStyle='rgba(255,255,255,0.45)';c.beginPath();c.arc(B[0]-9,B[1]-10,8,0,7);c.fill();c.restore();
+    c.save();c.fillStyle=INK;c.beginPath();c.arc(P[0],P[1],7,0,7);c.fill();c.restore();
+    VEC.length=0;
+    if(st.rv>0){c.save();c.globalAlpha=st.rv;const TL=210,u=[P[0]-B[0],P[1]-B[1]],n=Math.hypot(u[0],u[1]),d=[u[0]/n,u[1]/n],T=[B[0]+d[0]*TL,B[1]+d[1]*TL],ML=TL*Math.cos(th);
+      arrow(B[0],B[1],B[0],B[1]+ML,5,WGT,24);math('mg',B[0]+18,B[1]+ML-6,44,WGT,'left');
+      arrow(B[0],B[1],T[0],T[1],5,TNS,24);math('T',B[0]+d[0]*TL*0.55+30,B[1]+d[1]*TL*0.55+6,46,TNS,'left');
+      line(B[0],T[1],B[0],B[1]-36,1.8,TNS,[6,6]);arrow(B[0],T[1],T[0],T[1],4,TNS,20);sans(cfg.to_center||'to the center',T[0]-14,T[1]-26,24,TNS,1,'right');c.restore();}
+    if(!cfg.hide_ask||(ANSWER.th&&(ANSWER.th.a??1)>0))ask('th','tan θ = ?',cfg.ask_x??790,cfg.ask_y??860,38);}
+};
+
 const VEC=[];
 const ANSWER={};
 function ask(id,text,x,y,size=28,col='#7A4FD0'){const r=ANSWER[id];const a=r?clamp(r.a??1,0,1):0;

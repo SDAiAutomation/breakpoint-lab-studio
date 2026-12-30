@@ -1,0 +1,158 @@
+{
+ "id": "explainer-27-conical-pendulum-solution-en",
+ "engine": "handwrite",
+ "_generated": "tools/sheets/sheet.py configs/explainer_27_conical_pendulum_sheet.json",
+ "series": "BREAKPOINT LAB · EXAM SHEET #27 · WHY",
+ "series_suffix": "EXAM SHEET #27",
+ "handle": "@BreakpointLabTV",
+ "tail": 0.6,
+ "keywords": "physics, circular motion, conical pendulum, centripetal force, tension, Newton's second law, exam revision",
+ "sound": {
+  "mode": "synth"
+ },
+ "text_speed": 5800,
+ "fig_speed": 6200,
+ "start": 0.0,
+ "min_item": 0.006,
+ "intro": {
+  "img": "../work/explainer_27_ex_last.png",
+  "dur": 0.9,
+  "E": [
+   540,
+   960
+  ],
+  "cut": 660
+ },
+ "tex": "tools/sheets/gen/conical-pendulum_solution.tex",
+ "pencil": {
+  "gain": [
+   0.1,
+   0.06
+  ],
+  "gap": [
+   0.55,
+   0.25
+  ]
+ },
+ "marks": "../assets/sheets/explainer_27/marks.json",
+ "paper_style": "grid",
+ "ink": {
+  "ink": "#1E2F6E",
+  "sub": "#3A4E86"
+ },
+ "hand_img": {
+  "img": "../assets/hand/hand_short.png",
+  "tip": [
+   247.5,
+   255.3
+  ],
+  "scale": 0.48,
+  "write": true
+ },
+ "text_bold": 0.7,
+ "grid_alpha": 0.6,
+ "steps": [
+  "Forces",
+  "Newton",
+  "Solve",
+  "Check",
+  "Exam sheet"
+ ],
+ "figure": {
+  "from": "../configs/explainer_27_conical_pendulum_figure_en.json",
+  "K": 0.85,
+  "SX": 75,
+  "DY": 120,
+  "k": 1,
+  "answers": {
+   "th": "tan θ = v²/(gr)"
+  },
+  "cues": []
+ },
+ "blocks": [
+  {
+   "svg": "../assets/sheets/explainer_27/sol_1.svg",
+   "layer": "text",
+   "instant": true,
+   "hold": 1.35,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_27/sol_2.svg",
+   "layer": "text",
+   "hold": 1.8,
+   "step": 1,
+   "highlight": [
+    "bob"
+   ],
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_27/sol_3.svg",
+   "layer": "fig",
+   "hold": 0.6,
+   "step": 1,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_27/sol_4.svg",
+   "layer": "text",
+   "hold": 2.4,
+   "clear": true,
+   "step": 2,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_27/sol_5.svg",
+   "layer": "text",
+   "hold": 0.6,
+   "clear": true,
+   "step": 3,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_27/sol_6.svg",
+   "layer": "text",
+   "hold": 1.5,
+   "step": 3,
+   "highlight": [
+    "th"
+   ],
+   "reveal": "th",
+   "chime": 1,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_27/sol_7.svg",
+   "layer": "text",
+   "hold": 1.6,
+   "clear": true,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_27/sol_8.svg",
+   "layer": "text",
+   "hold": 1.6,
+   "clear": true,
+   "step": 4,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_27/sol_9.svg",
+   "layer": "text",
+   "clear": true,
+   "clear_fig": true,
+   "signature": true,
+   "hold": 3.0,
+   "step": 5,
+   "gap": 0.002
+  }
+ ],
+ "description": [
+  "A classic exam question: a mass on a string spins in a horizontal circle (conical pendulum). What pulls it towards the center: its weight, the tension, or a centrifugal force?",
+  "Only two forces act: the weight mg (vertical) and the tension T along the tilted string. T's horizontal part, T sin θ, points to the axis: it is the centripetal force m v²/r. Its vertical part balances the weight: T cos θ = mg. So tan θ = v²/(g r) (answer B).",
+  "Check: L = 1 m and θ = 30° give r = 0.5 m and v ≈ 1.7 m/s. The trap: adding a centrifugal force pushing outwards. In the ground frame it does not exist; spin faster and the angle grows."
+ ],
+ "caption": "A mass spins on a string: what actually pulls it inwards? 🎯",
+ "send_line": "Save this for your physics exam 📌 and send it to the friend who still believes in centrifugal force"
+}
