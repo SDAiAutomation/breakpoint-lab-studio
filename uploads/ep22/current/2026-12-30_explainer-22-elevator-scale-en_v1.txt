@@ -1,0 +1,23 @@
+You weigh 60 kg. The elevator speeds up going up: what does the scale read? ⚖️
+
+THE EXPERIMENT
+A classic exam trap: you weigh 60 kg and stand on a bathroom scale in an elevator that speeds up going up. Does the scale read more, less, or 60 kg?
+
+The scale does not measure your weight: it measures how hard it pushes on your feet, the normal force N. Newton's 2nd law on you, axis up: N − mg = ma, so N = m(g + a) = 60 × (10 + 2) = 720 N, and the scale shows 720/10 = 72 kg (answer A).
+
+Accelerating downward it would show 48 kg, and 0 in free fall. The trap: thinking the scale reads your weight mg.
+
+SOURCES
+- Newton's 2nd law; a bathroom scale measures the normal force N (OpenStax University Physics Vol. 1, §6.1, apparent weight)
+- Person of mass m = 60 kg standing on a scale in an elevator accelerating upward at a = 2 m/s² (speeding up while going up), g = 10 m/s². Ground frame, axis up. Forces on the person: weight mg down, normal force N up (from the scale). Newton's 2nd law: N − mg = ma, so N = m(g + a) = 60 × 12 = 720 N. The scale shows N/g = 72 kg. Accelerating downward at 2 m/s²: N = m(g − a) = 480 N, 48 kg. Free fall: N = 0.
+
+========================================
+PINNED COMMENT (post it, then pin it)
+Next test is your call 👇 Most liked comment = next experiment. Follow so you don't miss it!
+
+========================================
+INSTAGRAM (post the _youtube-short.mp4, 19:00-21:00 Brussels time)
+You weigh 60 kg. The elevator speeds up going up: what does the scale read?
+Save this for your physics exam 📌 and send it to the friend who trusts elevator scales
+apparent weight · normal force · Newton's second law · elevator · free body diagram
+3D animation of a published test.
