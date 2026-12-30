@@ -41,12 +41,13 @@
   "sub": "#3A4E86"
  },
  "hand_img": {
-  "img": "../assets/hand/hand_drawn_3.png",
+  "img": "../assets/hand/hand_short.png",
   "tip": [
    247.5,
    255.3
   ],
-  "scale": 0.42
+  "scale": 0.48,
+  "write": true
  },
  "text_bold": 0.7,
  "grid_alpha": 0.6,

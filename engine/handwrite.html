@@ -150,7 +150,7 @@ function frame(t){
 
 // cfg.hand_img {img, tip:[x,y], scale}: a drawn hand (PNG, transparent background) whose pen tip sits on the writing
 // point; it sways a little around the tip and casts a soft shadow on the paper (below-right, the light from the top-left)
-function handImg(x,y,t,lift=0){const H0=HAND,s=H0.scale,a=0.025*Math.sin(t*17)+0.015*Math.sin(t*6.1);
+function handImg(x,y,t,lift=0){const H0=HAND,s=H0.scale,a=(H0.write?0.008*Math.sin(t*17)+0.012*Math.sin(t*6.1)+0.10*(W*0.62-x)/W+0.05*(H*0.55-y)/H:0.025*Math.sin(t*17)+0.015*Math.sin(t*6.1));
   c.save();c.translate(x-4*lift,y-7*lift);c.rotate(a);c.scale(s,s);   // lifted: the hand rises (up-left on screen), its shadow stays on the paper
   c.globalAlpha=0.16-0.05*lift;c.drawImage(H0.shadow,-H0.tip[0]-30+20+14*lift,-H0.tip[1]-30+26+22*lift);c.globalAlpha=1;
   c.drawImage(H0.img,-H0.tip[0],-H0.tip[1]);c.restore();}
@@ -497,13 +497,16 @@ function figureCells(){if(!CFG.figure||!FIGX)return [];const F=CFG.figure,sys=SY
 let SEGS=[];
 function buildSegs(){SEGS=[];for(const B of BLOCKS){if(B.instant||!B.items)continue;for(const it of B.items){
   const hz=it.w>=it.h,p0=hz?[it.x,it.y+it.h*0.7]:[it.x+it.w*0.5,it.y],p1=hz?[it.x+it.w,it.y+it.h*0.7]:[it.x+it.w*0.5,it.y+it.h];
-  SEGS.push({t0:it.t0,t1:it.t1,p0,p1});}}SEGS.sort((a,b)=>a.t0-b.t0);}
+  SEGS.push({t0:it.t0,t1:it.t1,p0,p1,w:it.w,h:it.h,hz});}}SEGS.sort((a,b)=>a.t0-b.t0);}
 const lerp=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
 function penAt(t){if(!SEGS.length)return null;const F=SEGS[0],L=SEGS[SEGS.length-1],OFF=[W+260,H+420],io=0.5;
   if(t<F.t0){if(t<F.t0-io)return null;const u=sm(F.t0-io,F.t0,t);const p=lerp(OFF,F.p0,u);return {x:p[0],y:p[1],lift:1-u};}
   if(t>L.t1){if(t>L.t1+io)return null;const u=sm(L.t1,L.t1+io,t);const p=lerp(L.p1,OFF,u);return {x:p[0],y:p[1],lift:u};}
   let lo=0,hi=SEGS.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(SEGS[m].t0<=t)lo=m;else hi=m-1;}
-  const A=SEGS[lo];if(t<=A.t1){const u=(t-A.t0)/Math.max(1e-6,A.t1-A.t0);const p=lerp(A.p0,A.p1,u);return {x:p[0],y:p[1],lift:0};}
+  const A=SEGS[lo];if(t<=A.t1){const u=(t-A.t0)/Math.max(1e-6,A.t1-A.t0);const p=lerp(A.p0,A.p1,u);
+    if(HAND&&HAND.write){const n=Math.max(1,Math.round((A.hz?A.w:A.h)/26)),ph=2*Math.PI*n*u,amp=(A.hz?A.h:A.w)*0.30;   // ~ one letter stroke per 26 px: up, down, a small loop
+      if(A.hz){p[0]+=0.12*amp*Math.sin(ph*2);p[1]+=-amp*0.55+amp*0.55*Math.cos(ph);}else{p[0]+=amp*0.5*Math.sin(ph);}}
+    return {x:p[0],y:p[1],lift:0};}
   const N=SEGS[lo+1],g=N.t0-A.t1,u=(t-A.t1)/g;
   if(g<0.6){const p=lerp(A.p1,N.p0,sm(0,1,u));const d=Math.hypot(N.p0[0]-A.p1[0],N.p0[1]-A.p1[1]);return {x:p[0],y:p[1],lift:Math.sin(Math.PI*u)*clamp(d/30,0,1)};}
   const far=g>=(CFG.hand_out_after??0.9),R=far?[W+220,H*0.62+0.25*A.p1[1]]:[A.p1[0]+70,A.p1[1]+130],tt=t-A.t1,mv=far?0.32:0.3;   // long pause: out of frame (never resting on what was just written)
@@ -518,7 +521,7 @@ window.setup=async function(cfg){CFG=cfg;BLOCKS=[];IMG_INTRO=null;MARKS={};HAND=
   LIVE=null;if(cfg.live){const r=await new Promise(res=>{const x=new XMLHttpRequest();x.open('GET',cfg.live.geom);x.onload=()=>res(JSON.parse(x.responseText));x.onerror=()=>res(null);x.send();});if(r)LIVE={geom:r,cues:cfg.live.cues};}
   if(cfg.hand_img){const im=await loadImg(cfg.hand_img.img);if(im){const k=document.createElement('canvas');k.width=im.width+60;k.height=im.height+60;const x=k.getContext('2d');
     x.filter='blur(14px)';x.drawImage(im,30,30);x.globalCompositeOperation='source-in';x.fillStyle='#1a1d22';x.fillRect(0,0,k.width,k.height);
-    HAND={img:im,shadow:k,tip:[cfg.hand_img.tip[0],cfg.hand_img.tip[1]],scale:cfg.hand_img.scale||0.8};}}
+    HAND={img:im,shadow:k,tip:[cfg.hand_img.tip[0],cfg.hand_img.tip[1]],scale:cfg.hand_img.scale||0.8,write:!!cfg.hand_img.write};}}
   if(cfg.marks)MARKS=await new Promise(res=>{const x=new XMLHttpRequest();x.open('GET',cfg.marks);x.onload=()=>res(JSON.parse(x.responseText));x.onerror=()=>res({});x.send();});
   if(cfg.intro)IMG_INTRO=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);const x=new XMLHttpRequest();x.open('GET',cfg.intro.img);x.responseType='blob';x.onload=()=>{const r=new FileReader();r.onload=()=>{im.src=r.result;};r.readAsDataURL(x.response);};x.onerror=()=>res(null);x.send();});   // as a data URL (a file:// image would taint the canvas); its paper made transparent, so no edge shows when it moves
   if(IMG_INTRO){const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d');x.drawImage(IMG_INTRO,0,0,W,H);

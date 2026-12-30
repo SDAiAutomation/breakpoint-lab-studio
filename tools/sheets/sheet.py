@@ -260,7 +260,7 @@ PAGES
         "intro": {"img": "../work/explainer_%02d_ex_last.png" % num, "dur": 0.9, "E": [540, 960], "cut": EX.get("intro_cut", 660)},
         "tex": os.path.relpath(tex_path, ROOT), "pencil": {"gain": [0.1, 0.06], "gap": [0.55, 0.25]},
         "marks": "../%s/marks.json" % svgdir, "paper_style": "grid", "ink": {"ink": "#1E2F6E", "sub": "#3A4E86"},
-        "hand_img": {"img": "../assets/hand/hand_drawn_3.png", "tip": [247.5, 255.3], "scale": 0.42},
+        "hand_img": {"img": "../assets/hand/hand_short.png", "tip": [247.5, 255.3], "scale": 0.48, "write": True},
         "text_bold": 0.7, "grid_alpha": 0.6, "steps": steps + ["Exam sheet"],
         "figure": {"from": "../" + os.path.relpath(ex_path, ROOT), "K": K, "SX": SX, "DY": DY, "k": F.get("k", 1),
                    "answers": F.get("answers", {}), "cues": cues},

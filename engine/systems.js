@@ -688,7 +688,11 @@ SYS.orbit_pass={
     for(const [a,n,al] of [[a0,cfg.town_a||'Cherbourg','right'],[a1,cfg.town_b||'Nice','left']]){const x=O[0]+R*Math.cos(a),y=O[1]+R*Math.sin(a);
       c.save();c.fillStyle='#C0392B';c.beginPath();c.arc(x,y,8,0,7);c.fill();c.restore();
       c.save();c.font='700 26px P, DJ';c.textAlign=al;c.textBaseline='middle';const tx=x+(al==='right'?-18:18),ty=y-30;c.lineJoin='round';c.strokeStyle=PAPER;c.lineWidth=7;c.strokeText(n,tx,ty);c.fillStyle=INK;c.fillText(n,tx,ty);c.restore();}
-    const S=st.S;c.save();c.translate(S[0],S[1]);c.rotate(st.a+Math.PI/2);c.fillStyle='#d9dde3';c.strokeStyle=INK;c.lineWidth=2.4;
+    const S=st.S,tx=-Math.sin(st.a),ty=Math.cos(st.a),ox=Math.cos(st.a),oy=Math.sin(st.a),VL=cfg.v_len??150;   // velocity: tangent to the orbit, in the direction of motion
+    arrow(S[0]+tx*26,S[1]+ty*26,S[0]+tx*VL,S[1]+ty*VL,4.4,'#1F6FD1',24);
+    const vx=S[0]+tx*(VL-34)+ox*36,vy=S[1]+ty*(VL-34)+oy*36;   // its name on the outer side of the arrow
+    math('v',vx,vy+14,44,'#1F6FD1','center');line(vx-10,vy-24,vx+12,vy-24,2.6,'#1F6FD1');arrowHead(vx+14,vy-24,1,0,10,'#1F6FD1');
+    c.save();c.translate(S[0],S[1]);c.rotate(st.a+Math.PI/2);c.scale(cfg.sat_scale??1.7,cfg.sat_scale??1.7);c.fillStyle='#d9dde3';c.strokeStyle=INK;c.lineWidth=2.4;
     c.fillRect(-10,-10,20,20);c.strokeRect(-10,-10,20,20);c.fillStyle='#2b4f8a';c.fillRect(-38,-6,24,12);c.fillRect(14,-6,24,12);c.strokeRect(-38,-6,24,12);c.strokeRect(14,-6,24,12);c.restore();
     math('h',O[0]+(R+r)/2*Math.cos(a1+0.42)+10,O[1]+(R+r)/2*Math.sin(a1+0.42)+12,36,INK,'left');line(O[0]+R*Math.cos(a1+0.42),O[1]+R*Math.sin(a1+0.42),O[0]+r*Math.cos(a1+0.42),O[1]+r*Math.sin(a1+0.42),2,INK);
     c.save();c.font='700 22px P, DJ';c.fillStyle=SUB;c.textAlign='left';c.fillText('not to scale',60,O[1]+r-10);c.restore();

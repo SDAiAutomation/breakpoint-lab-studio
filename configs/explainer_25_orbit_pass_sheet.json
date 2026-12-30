@@ -50,7 +50,7 @@
     "S"
    ],
    "fig": [
-    "\\draw[F,wgt] (771,806) -- (701,877); \\node[wgt,anchor=west,font=\\large] at (740,880) {$m\\vec g$};"
+    "\\draw[F,wgt] (745,832) -- (684,894); \\node[wgt,font=\\large,fill=white,rounded corners=3pt,inner sep=2pt] at (676,936) {$m\\vec g$};"
    ]
   },
   {
