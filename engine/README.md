@@ -64,3 +64,6 @@ Textes à l'écran : dans la zone sûre TikTok/Reels (rien d'important au-dessus
 - `"specimen": "femur_section"` : tronçon scié de diaphyse de fémur (paroi d'os dur, cavité de la moelle, crête postérieure), mêmes dimensions que le cylindre.
 - `"explain": {"scene": "bone_concrete"}` : cylindre de béton (gauche), fémur entier (droite) avec les traits rouges du tronçon testé.
 - `"hook_from": "approach"` : l'accroche montre le plateau qui descend sur l'éprouvette de `hook_round` (mouvement dès l'image 0) au lieu du ralenti figé.
+
+### Moteur `crash` (épisode 019, crash frontal)
+`"engine": "crash"`. Manches `{"kind": "wall" | "headon", "mph": 50, "start": 0.85}` : une voiture contre un mur de béton, ou deux voitures identiques face à face. Profondeur d'écrasement proportionnelle à l'énergie (½ m v², force d'écrasement constante) : ×4 à vitesse double. Compteur de vitesse en direct au-dessus de chaque voiture, ralenti ×6 de l'impact, logo sur la face avant de la piste. Événements son : `drive` (départ, tenu jusqu'au choc), `crash`.
