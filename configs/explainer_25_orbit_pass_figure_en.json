@@ -1,0 +1,137 @@
+{
+ "id": "explainer-25-orbit-pass-figure-en",
+ "engine": "figure",
+ "system": "orbit_pass",
+ "series": "BREAKPOINT LAB · EXPLAINER 25",
+ "handle": "@BreakpointLabTV",
+ "kicker": "EXAM TRAP · GRAVITATION · SATELLITES",
+ "question": [
+  "Time between the two towns?"
+ ],
+ "data_lines": [
+  "{Circular orbit,} h = 300{ km} · R = 6400{ km}",
+  "g_0 = 9.81{ m/s²} · {towns} L = 940{ km apart}",
+  "{Earth's rotation neglected}"
+ ],
+ "data_y": 462,
+ "data_size": 36,
+ "choices": [
+  "121{ s}",
+  "127{ s}",
+  "1{ h }31{ min}"
+ ],
+ "choices_y": 598,
+ "choices_w": 276,
+ "ox": 540,
+ "r_ratio": 1.22,
+ "th_draw": 0.66,
+ "town_a": "Cherbourg",
+ "town_b": "Nice",
+ "cycle": 4.0,
+ "cycles": 1,
+ "duration": 4.0,
+ "hold": 0.6,
+ "zoom": 1.0,
+ "cx": 540,
+ "top": 640,
+ "paper": "#FBFAF6",
+ "logo_y": 1402,
+ "cover_t": 2.0,
+ "sound": {
+  "mode": "synth"
+ },
+ "source": "Senegal Terminale S2 exercise series, chapter P4 Gravitation, exercise 1 (Space Shuttle Columbia, 28 Nov 1983)",
+ "sources_detail": "Shuttle on a circular orbit at h = 300 km, R = 6400 km, g0 = 9.81 m/s². Geocentric frame (Galilean), only force m g: a = g, so uniform circular motion. a_n = v²/(R+h) = g0 R²/(R+h)² gives v = R sqrt(g0/(R+h)) = 6.4e6 × sqrt(9.81/6.7e6) = 7.74e3 m/s, omega = v/(R+h) = 1.156e-3 rad/s. Towns 940 km apart on the surface: angle at the centre theta = L/R = 0.1469 rad. Earth's rotation neglected: dt = theta/omega = 127 s. Trap: L/v = 121 s (the shuttle's arc at radius R+h is (R+h) theta = 984 km).",
+ "description": [
+  "A real Terminale exam question: the Space Shuttle Columbia orbits at 300 km. Its orbit passes over Cherbourg and Nice, 940 km apart on the ground. How long between the two towns: 121 s, 127 s or 1 h 31 min? (R = 6400 km, g0 = 9.81 m/s², Earth's rotation neglected.)",
+  "Method: geocentric frame, only gravity, so a = g: uniform circular motion with v = R √(g0/(R+h)) = 7.74 km/s and ω = v/(R+h) = 1.16×10⁻³ rad/s. The towns are seen from the centre under θ = L/R = 0.147 rad, so Δt = θ/ω = 127 s (answer B).",
+  "The trap: 940 km ÷ 7.74 km/s = 121 s. But the shuttle flies 300 km higher, on a bigger circle: its arc is (R+h)θ = 984 km."
+ ],
+ "caption": "Exam trap 🛰️ A shuttle at 300 km passes over two towns 940 km apart. How long between them? A, B or C? Bet before the solution 👇",
+ "send_line": "Save this for your physics exam 📌 and send it to the classmate who'd divide 940 by v",
+ "keywords": "gravitation · satellite · circular orbit · Newton's law of gravitation · orbital speed · angular velocity · Terminale",
+ "physics": {
+  "_doc": "Single source of the physics (tools/physics_check.py). Circular orbit at altitude h; towns an arc L apart on the surface. (third equation: dt * omega = theta, with omega written out so the system stays linear in the unknowns)",
+  "params": {
+   "g0": 9.81,
+   "R": [
+    5000000.0,
+    7000000.0
+   ],
+   "h": [
+    100000.0,
+    40000000.0
+   ],
+   "L": [
+    100000.0,
+    2000000.0
+   ]
+  },
+  "unknowns": [
+   "v",
+   "w",
+   "dt"
+  ],
+  "equations": [
+   "v - R*sqrt(g0/(R+h))",
+   "w*(R+h) - v",
+   "dt*R*sqrt(g0/(R+h))/(R+h) - L/R"
+  ],
+  "result": {
+   "v": "R*sqrt(g0/(R+h))",
+   "w": "R*sqrt(g0/(R+h))/(R+h)",
+   "dt": "L*(R+h)/(R*R*sqrt(g0/(R+h)))"
+  },
+  "limits": [
+   {
+    "set": {
+     "h": "0"
+    },
+    "dt": "L/sqrt(g0*R)",
+    "why": "grazing orbit: the shuttle's arc is the ground arc"
+   }
+  ],
+  "answer": {
+   "set": {
+    "R": "6.4e6",
+    "h": "3e5",
+    "L": "9.4e5"
+   },
+   "dt": "127",
+   "choice": "B",
+   "choice_values": [
+    121,
+    127,
+    5440
+   ],
+   "tol": 0.005
+  },
+  "case": {
+   "R": "6.4e6",
+   "h": "3e5",
+   "L": "9.4e5"
+  }
+ },
+ "brief": {
+  "stop": {
+   "score": 4,
+   "why": "Frame 0: the shuttle already flying over the two towns; 'just divide by v' feels obvious and is wrong"
+  },
+  "stay": {
+   "score": 3,
+   "why": "Exam-sheet solution, answer only at Solve; ~35 s"
+  },
+  "save": {
+   "score": 5,
+   "why": "A real Terminale gravitation exercise: v = R√(g0/(R+h)), ω, the angle-at-the-centre method + card"
+  },
+  "send": {
+   "score": 4,
+   "why": "A new chapter (satellites) every Terminale student has; 'send it to the one who'd divide 940 by v'"
+  },
+  "comment": {
+   "score": 3,
+   "why": "Not a goal on this account; 121 vs 127 makes people pick"
+  }
+ }
+}

@@ -1,0 +1,157 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Collision engine (Breakpoint Lab · Explainers): Newton's 3rd law, a truck hits a car. Config: configs/explainer_21_truck_car_en.json -->
+<style>
+@font-face{font-family:P;src:url("fonts/Poppins-Bold.ttf");font-weight:700}
+@font-face{font-family:DJ;src:url("fonts/DejaVuSans-Bold.ttf");font-weight:700}
+@font-face{font-family:LM;src:url("fonts/lmroman10-regular.otf");font-style:normal;font-weight:400}
+@font-face{font-family:LM;src:url("fonts/lmroman10-italic.otf");font-style:italic;font-weight:400}
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script>
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const FPS=30,W=1080,H=1920,out=document.getElementById('out'),c=out.getContext('2d');
+let CFG=null,TL=null;
+</script><script src="systems.js"></script><script>
+function paper(){c.fillStyle=CFG.paper||'#FBFAF6';c.fillRect(0,0,W,H);c.save();c.strokeStyle='rgba(60,110,170,0.10)';c.lineWidth=1.2;
+  for(let x=0;x<=W;x+=36){c.beginPath();c.moveTo(x+0.5,0);c.lineTo(x+0.5,H);c.stroke();}for(let y=0;y<=H;y+=36){c.beginPath();c.moveTo(0,y+0.5);c.lineTo(W,y+0.5);c.stroke();}c.restore();}
+function header(t){const cfg=CFG;
+  c.save();c.font='700 24px P, DJ';c.textBaseline='middle';c.textAlign='left';const hw=c.measureText(cfg.handle).width,hx=W/2-(hw+26)/2;
+  c.fillStyle='#f5c400';c.beginPath();c.arc(hx+7,256,7,0,7);c.fill();c.lineWidth=2;c.strokeStyle='rgba(22,24,29,0.85)';c.stroke();c.fillStyle='#2a2e36';c.globalAlpha=0.8;c.fillText(cfg.handle,hx+26,257);c.restore();
+  sans(cfg.series,W/2,292,28,SUB,0.9);
+  const e=TL.tEnd!=null?sm(TL.tEnd,TL.tEnd+0.4,t):0;
+  if(e<1)sans(cfg.kicker,W/2,334,28,'#C0392B',1-e);if(e>0)sans(cfg.end_kicker||'SAVE THIS FOR YOUR EXAM',W/2,334,30,GOLD,e);
+  (cfg.question||[]).forEach((l,i)=>sans(l,W/2,386+i*58,50,INK));
+  const n=cfg.choices.length,pw=cfg.choices_w||200,gap=22,x0=W/2-(n*pw+(n-1)*gap)/2,cy=cfg.choices_y||474,r=TL.tAns!=null?sm(TL.tAns,TL.tAns+0.35,t):0;
+  cfg.choices.forEach((ch,i)=>{const x=x0+i*(pw+gap),ok=i===cfg.answer,a=ok?1:1-0.55*r;c.save();c.globalAlpha=a;
+    c.fillStyle=ok&&r>0?`rgba(22,132,91,${0.12*r})`:'#ffffff';c.fillRect(0,0,0,0);c.beginPath();c.roundRect(x,cy,pw,58,29);c.fillStyle='#ffffff';c.fill();
+    if(ok&&r>0){c.fillStyle=`rgba(22,132,91,${0.14*r})`;c.fill();}
+    c.strokeStyle=ok&&r>0?ON:'rgba(22,24,28,0.55)';c.lineWidth=ok&&r>0?2.5+2*r:2.5;c.stroke();c.restore();
+    sans(String.fromCharCode(65+i),x+36,cy+29,30,'#6B3FC4',a);sans(ch,x+pw/2+18,cy+30,32,ok&&r>0?ON:INK,a);});}
+
+
+// ---- Collision engine ----------------------------------------------------------------------------------------------------
+// A truck (cfg.m1 kg) at cfg.v0 m/s runs into a car (cfg.m2 kg) waiting at a light. Contact lasts cfg.tc s (sim time) and
+// is played in extreme slow motion: two arrows of the same length (the pair of forces of Newton's 3rd law) grow and shrink
+// together at the contact point, one on each vehicle, with a live bar each. After contact they move off stuck together
+// (perfectly inelastic: v = m1 v0 / (m1 + m2)), Δv is written over each vehicle (Δv ratio = mass ratio), then they brake to a stop.
+// End: "Remember this" card. Text in the top band; scene y 640-1180; answer lines y 1250-1330.
+const ON='#16845B',RED='#C0392B',BLUE='#2563B8',ROADY=1170,PXM=82;
+let SIM=null;
+function simOf(cfg){const m1=cfg.m1,m2=cfg.m2,v0=cfg.v0,tc=cfg.tc,vf=m1*v0/(m1+m2),dec=cfg.decel??6;
+  const tA=cfg.approach_s??0.8,slow=cfg.contact_real_s??3.0,tStop=vf/dec;
+  // real time -> sim time: approach at 1x, contact stretched to `slow` real seconds, then 1x again
+  const R1=tA,R2=tA+slow;const simAt=r=>r<R1?r:(r<R2?tA+(r-R1)/slow*tc:tA+tc+(r-R2));
+  // positions (m, along the road) of the truck front and the car rear; impact at x=0
+  function state(s){if(s<tA){return {xt:-v0*(tA-s),xc:0,vt:v0,vc:0,F:0,phase:'approach'};}
+    if(s<tA+tc){const u=(s-tA)/tc;               // impulse delivered with a sine-shaped force
+      const J=m2*vf,Fpk=J*Math.PI/(2*tc),f=Math.sin(Math.PI*u),imp=J*(1-Math.cos(Math.PI*u))/2;
+      const vc=imp/m2,vt=v0-imp/m1;const dt=s-tA;
+      // integrate positions (closed form of the cosine impulse)
+      const I=(J/2)*(dt-tc/Math.PI*Math.sin(Math.PI*u));const xc=I/m2,xt=v0*dt-I/m1;
+      return {xt,xc,vt,vc,F:f,Fpk,phase:'contact',crush:xt-xc};}
+    const c0=state(tA+tc-1e-9);const d=Math.min(s-tA-tc,tStop),v=vf-dec*d,x=vf*d-dec*d*d/2;
+    return {xt:c0.xt+x,xc:c0.xc+x,vt:v,vc:v,F:0,phase:'after',crush:c0.crush};}
+  return {m1,m2,v0,tc,vf,dec,tA,slow,R1,R2,simAt,state,tStop,dvT:v0-vf,dvC:vf};}
+function setupTL(cfg){SIM=simOf(cfg);const S=SIM,ev=[];
+  const tPk=S.R1+S.slow/2,tAns=S.R2+(CFG.reveal_after??0.25),tL1=tAns+0.55,tL2=tL1+1.4,tCard=tL2+(cfg.read_s??1.9);
+  ev.push({type:'clank',t:+S.R1.toFixed(3),speed:0.25});ev.push({type:'break',material:'can',t:+(S.R1+0.05).toFixed(3)});
+  ev.push({type:'chime',t:+tAns.toFixed(3),n:0});
+  // engine rumble following the truck's speed, tyres scraping after the hit
+  const dt=1/30,vH=[],vS=[];const T=tCard+(cfg.card_s??3.6);for(let r=0;r<T;r+=dt){const st=S.state(S.simAt(r));vH.push(+(st.vt/S.v0).toFixed(3));vS.push(+(st.phase==='after'?st.vc/S.v0:0).toFixed(3));}
+  ev.push({type:'hum',t:0,dt,v:vH});ev.push({type:'slide',t:0,dt,v:vS});
+  ev.push({type:'sample',t:+(tCard+0.1).toFixed(3),file:'assets/sound/explainers/remember_this.wav',gain:0.75,src:'remember'});
+  return {duration:T,events:ev,tPk,tAns,tL1,tL2,tCard,tEnd:tCard};}
+// ---- drawing ------------------------------------------------------------------------------------------------------
+function rr(x,y,w,h,r,fill,stroke=INK,lw=3.4){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}}
+function wheel(x,y,r,ang){c.save();c.fillStyle='#2a2e36';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle='#c9ced5';c.beginPath();c.arc(x,y,r*0.45,0,7);c.fill();
+  c.strokeStyle='#2a2e36';c.lineWidth=3;for(let k=0;k<3;k++){const a=ang+k*2.094;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*r*0.45,y+Math.sin(a)*r*0.45);c.stroke();}c.restore();}
+// truck: front at xf (px), 7 m long, facing right
+function truck(xf,ang,crush){const L=7*PXM,x0=xf-L,y=ROADY,cab=1.9*PXM;
+  c.save();c.fillStyle='rgba(20,24,30,0.12)';c.beginPath();c.ellipse(x0+L/2,y+4,L/2,9,0,0,7);c.fill();c.restore();
+  rr(x0,y-3.3*PXM,L-cab-10,2.7*PXM,8,'#E9EBEE');                       // cargo box
+  sans(CFG.truck_label||'15 t',x0+(L-cab-10)/2,y-2.0*PXM,40,INK);
+  const cx=xf-cab,cw=cab-crush*0.25;c.beginPath();c.moveTo(cx,y-0.6*PXM);c.lineTo(cx,y-2.9*PXM);c.lineTo(cx+cw*0.62,y-2.9*PXM);c.lineTo(cx+cw,y-1.7*PXM);c.lineTo(cx+cw,y-0.6*PXM);c.closePath();
+  c.fillStyle='#F2A01F';c.fill();c.strokeStyle=INK;c.lineWidth=3.4;c.stroke();
+  c.beginPath();c.moveTo(cx+cw*0.62,y-2.7*PXM);c.lineTo(cx+cw*0.93,y-1.8*PXM);c.lineTo(cx+cw*0.55,y-1.8*PXM);c.lineTo(cx+cw*0.55,y-2.7*PXM);c.closePath();c.fillStyle='#bfe0f5';c.fill();c.stroke();
+  rr(x0-4,y-0.75*PXM,L+4,0.3*PXM,4,'#5b636c',INK,2.4);                  // chassis
+  for(const wx of [x0+0.9*PXM,x0+2.0*PXM,xf-1.0*PXM])wheel(wx,y-0.5*PXM,0.5*PXM,ang);}
+// car: rear at xr (px), 4.2 m long, facing right; crush (px) folds its rear
+function car(xr,ang,crush){const L=4.2*PXM,y=ROADY,x0=xr+crush,x1=xr+L;
+  c.save();c.fillStyle='rgba(20,24,30,0.12)';c.beginPath();c.ellipse((x0+x1)/2,y+4,(x1-x0)/2,8,0,0,7);c.fill();c.restore();
+  c.beginPath();c.moveTo(x0,y-0.45*PXM);c.lineTo(x0+(crush>4?6:0),y-1.05*PXM);c.lineTo(x0+0.5*PXM,y-1.15*PXM);c.lineTo(x0+1.1*PXM,y-1.75*PXM);c.lineTo(x1-1.5*PXM,y-1.75*PXM);
+  c.lineTo(x1-0.8*PXM,y-1.15*PXM);c.lineTo(x1,y-1.0*PXM);c.lineTo(x1,y-0.45*PXM);c.closePath();c.fillStyle='#3C82E6';c.fill();c.strokeStyle=INK;c.lineWidth=3.4;c.stroke();
+  c.beginPath();c.moveTo(x0+1.25*PXM,y-1.62*PXM);c.lineTo(x1-1.6*PXM,y-1.62*PXM);c.lineTo(x1-1.0*PXM,y-1.18*PXM);c.lineTo(x0+0.75*PXM,y-1.18*PXM);c.closePath();c.fillStyle='#d6ecfb';c.fill();c.stroke();
+  if(crush>3){c.save();c.strokeStyle=INK;c.lineWidth=2.4;for(let k=0;k<3;k++){const xx=x0+6+k*crush/3.2;c.beginPath();c.moveTo(xx,y-0.5*PXM);c.lineTo(xx+5,y-0.75*PXM);c.lineTo(xx,y-0.95*PXM);c.stroke();}c.restore();}
+  sans(CFG.car_label||'1.5 t',(x0+x1)/2+6,y-0.75*PXM,30,'#ffffff');
+  for(const wx of [x0+0.85*PXM,x1-0.85*PXM])wheel(wx,y-0.35*PXM,0.38*PXM,ang);}
+function arrow(x0,y,len,col,a,label,up){if(Math.abs(len)<2||a<=0)return;const x1=x0+len,dir=Math.sign(len);c.save();c.globalAlpha=a;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=11;c.lineCap='round';
+  c.beginPath();c.moveTo(x0,y);c.lineTo(x1-dir*22,y);c.stroke();c.beginPath();c.moveTo(x1,y);c.lineTo(x1-dir*34,y-20);c.lineTo(x1-dir*34,y+20);c.closePath();c.fill();c.restore();
+  if(label)sans(label,x0+dir*Math.max(95,Math.abs(len)/2),y+(up?-38:40),28,col,a);}
+function bar(x,y,w,f,col,lab,a){c.save();c.globalAlpha=a;rr(x,y,w,26,13,'#ffffff','rgba(22,24,28,0.5)',2);if(f>0){c.beginPath();c.roundRect(x+3,y+3,(w-6)*f,20,10);c.fillStyle=col;c.fill();}c.restore();sans(lab,x+w/2,y-26,28,col,a);}
+// debris and a flash ring at the hit; pieces fly in sim time (slow during contact, then fast)
+function debris(xr,s,t){const S=SIM,u=s-S.tA;if(u<0)return;const cx=xr,cy=ROADY-0.9*PXM;
+  const fl=Math.max(0,1-(t-S.R1)/0.5);if(fl>0){c.save();c.globalAlpha=fl*0.7;c.strokeStyle='#F2A01F';c.lineWidth=6;c.beginPath();c.arc(cx,cy,20+(1-fl)*120,0,7);c.stroke();c.restore();}
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  for(let i=0;i<16;i++){const ang=-Math.PI*(0.15+0.7*rnd()),sp=2+3.5*rnd(),vx=Math.cos(ang)*sp*(rnd()<0.6?1:-1)+3,vy=Math.sin(ang)*sp;const sz=4+7*rnd(),spin=rnd()-0.5;
+    const x=cx+vx*u*PXM,y=cy+(vy*u+4.9*u*u)*PXM;if(y>ROADY-sz/2||u>1.2)continue;
+    c.save();c.globalAlpha=Math.max(0,1-u/1.2);c.translate(x,y);c.rotate(u*12*spin);c.fillStyle=i%3?'#3C82E6':'#bfe0f5';c.strokeStyle=INK;c.lineWidth=1.5;c.beginPath();c.moveTo(-sz,-sz/2);c.lineTo(sz,-sz/3);c.lineTo(sz/3,sz/2);c.closePath();c.fill();c.stroke();c.restore();}}
+function frame(t){paper();header(t);const S=SIM,s=S.simAt(t),st=S.state(s);
+  // camera: still until the hit, then follows the pair (smoothed)
+  const ff=sm(S.R2,S.R2+1.0,t);const camX=ff*(st.xc*PXM);const ox=CFG.impact_x??600;
+  const xf=ox+st.xt*PXM-camX,xr=ox+st.xc*PXM-camX;
+  // zoom: wide at frame 0 (both vehicles in view), punches in to 1x at the hit
+  const z=(CFG.zoom0??1)+(1-(CFG.zoom0??1))*sm(0,S.R1,t);const P=(CFG.pan0??0)*Math.max(0,1-t/S.R1);
+  const sk=Math.max(0,1-(t-S.R1)/0.35)*(t>=S.R1?1:0)*(CFG.shake??9),shx=sk*Math.sin(t*93),shy=sk*Math.cos(t*71);
+  c.save();c.translate(ox+P+shx,ROADY+shy);c.scale(z,z);c.translate(-ox,-ROADY);
+  // road
+  c.save();c.strokeStyle=INK;c.lineWidth=4;c.beginPath();c.moveTo(-W,ROADY);c.lineTo(2*W,ROADY);c.stroke();
+  c.strokeStyle='#9aa0a8';c.lineWidth=5;c.setLineDash([46,40]);c.lineDashOffset=camX;c.beginPath();c.moveTo(-W,ROADY+46);c.lineTo(2*W,ROADY+46);c.stroke();c.restore();
+  // speed lines behind the truck while it drives in
+  if(st.phase==='approach'){c.save();c.strokeStyle='rgba(22,24,28,0.35)';c.lineWidth=4;c.lineCap='round';for(let k=0;k<4;k++){const yy=ROADY-40-k*48,xx=xf-7*PXM-30-((t*900+k*70)%120);c.beginPath();c.moveTo(xx,yy);c.lineTo(xx-70,yy);c.stroke();}c.restore();}
+  const crushPx=Math.max(0,(st.crush||0))*PXM*(CFG.crush_k??1.5);
+  truck(xf,s*S.v0/0.5,0);car(xr,(st.xc)/0.38,Math.min(crushPx,64));debris(xr,s,t);
+  // the pair of forces during contact: same length, opposite directions, at the contact point
+  const Fl=st.phase==='contact'?st.F:0,aF=st.phase==='contact'?1:(st.phase==='after'?1-sm(S.R2,S.R2+0.4,t):0);
+  const ay=ROADY-1.3*PXM,cx0=xr+Math.min(crushPx,64),L=190*Fl;
+  const ya=ROADY-3.75*PXM;if(aF>0){c.save();c.globalAlpha=aF*0.6;c.strokeStyle=INK;c.lineWidth=2.5;c.setLineDash([8,8]);c.beginPath();c.moveTo(cx0,ya);c.lineTo(cx0,ROADY-1.2*PXM);c.stroke();c.restore();
+    c.save();c.globalAlpha=aF;c.fillStyle=INK;c.beginPath();c.arc(cx0,ya,7,0,7);c.fill();c.restore();}
+  arrow(cx0+6,ya,L,RED,aF,'on car',true);arrow(cx0-6,ya,-L,BLUE,aF,'on truck',true);
+  c.restore();
+  // live bars: force on each vehicle (same), then speed change
+  const bA=sm(S.R1,S.R1+0.25,t)*(1-sm(S.tc?S.R2+0.2:0,S.R2+0.6,t));
+  if(bA>0){bar(150,690,330,Fl,BLUE,'FORCE ON TRUCK',bA);bar(600,690,330,Fl,RED,'FORCE ON CAR',bA);sans('=',540,703,52,INK,bA*sm(S.R1+0.6,S.R1+0.9,t));}
+  // after: Δv over each vehicle (ratio = mass ratio)
+  const d1=sm(TL.tL1-0.1,TL.tL1+0.25,t)*(1-sm(TL.tCard-0.2,TL.tCard+0.2,t));
+  if(d1>0){math('Δv = '+S.dvT.toFixed(1)+' {m/s}',Math.max(190,xf-3.6*PXM),ROADY-4.0*PXM,44,BLUE,'center',d1);math('Δv = '+S.dvC.toFixed(1)+' {m/s}',Math.min(690,xr+2.1*PXM),ROADY-3.1*PXM,44,RED,'center',d1);}
+  // answer lines (after the moment, never on it)
+  const l1=sm(TL.tL1,TL.tL1+0.3,t)*(1-sm(TL.tCard-0.2,TL.tCard+0.2,t)),l2=sm(TL.tL2,TL.tL2+0.3,t)*(1-sm(TL.tCard-0.2,TL.tCard+0.2,t));
+  sans(CFG.lines[0],W/2,1290,60,ON,l1);sans(CFG.lines[1],W/2,1362,60,RED,l2);
+  if(CFG.sim_note)sans(CFG.sim_note,W/2,1424,22,SUB,0.85);
+  card(t);}
+function card(t){const k=sm(TL.tCard,TL.tCard+0.45,t);if(k<=0)return;const y0=590+40*(1-k),x0=70,w=W-140,h=830;
+  c.save();c.globalAlpha=k*0.92;c.fillStyle=CFG.paper||'#FBFAF6';c.fillRect(0,560,W,880);c.restore();
+  c.save();c.globalAlpha=k;rr(x0,y0,w,h,22,'#ffffff',INK,3.4);c.restore();
+  sans('REMEMBER THIS',W/2,y0+58,36,GOLD,k);
+  c.save();c.globalAlpha=k;rr(x0+50,y0+100,w-100,118,18,'rgba(192,57,43,0.07)',RED,3.4);c.restore();
+  sans('SAME FORCE',W/2,y0+138,46,INK,k);sans('≠ SAME DAMAGE',W/2,y0+188,46,RED,k);
+  sans("NEWTON'S 3rd LAW",W/2,y0+275,28,SUB,k);
+  math('F{ (truck → car)} = F{ (car → truck)}',W/2,y0+345,40,INK,'center',k);
+  sans('same size, opposite directions',W/2,y0+405,28,SUB,k);
+  c.save();c.globalAlpha=k*0.4;c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.moveTo(x0+60,y0+455);c.lineTo(x0+w-60,y0+455);c.stroke();c.restore();
+  sans("NEWTON'S 2nd LAW",W/2,y0+505,28,SUB,k);
+  math('a = F / m',W/2,y0+585,64,INK,'center',k);
+  sans('same F, 10× lighter → 10× the Δv',W/2,y0+665,30,SUB,k);
+  const pw=560,px=W/2-pw/2,py=y0+712;c.save();c.globalAlpha=k;rr(px,py,pw,76,38,GOLD,null);
+  c.fillStyle='#ffffff';const bx=px+52,by=py+18;c.beginPath();c.moveTo(bx,by);c.lineTo(bx+28,by);c.lineTo(bx+28,by+40);c.lineTo(bx+14,by+29);c.lineTo(bx,by+40);c.closePath();c.fill();c.restore();
+  sans('SAVE IT FOR YOUR EXAM',W/2+26,py+39,32,'#ffffff',k);}
+
+window.setup=function(cfg){CFG=cfg;TL=setupTL(cfg);return {duration:TL.duration,events:TL.events,poses:[]};};
+window.poseKeyAt=t=>'f000';
+window.renderFrame=async function(t,type='image/jpeg'){frame(t);return out.toDataURL(type,0.94);};
+window.ready=Promise.all(['700 40px P','700 40px DJ','400 40px LM','italic 400 40px LM'].map(f=>document.fonts.load(f))).then(()=>true);
+</script>
+</body></html>

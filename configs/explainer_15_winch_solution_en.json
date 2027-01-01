@@ -1,0 +1,243 @@
+{
+ "id": "explainer-15-winch-solution-en",
+ "engine": "handwrite",
+ "series": "BREAKPOINT LAB · EXPLAINER 15 · SOLUTION",
+ "handle": "@BreakpointLabTV",
+ "blocks": [
+  {
+   "svg": "../assets/sheets/explainer_15/sol_1.svg",
+   "layer": "fig",
+   "instant": true,
+   "hold": 0.0,
+   "gap": 0.002
+  },
+  {
+   "svg": "../assets/sheets/explainer_15/sol_2.svg",
+   "layer": "fig",
+   "instant": true,
+   "hold": 0.9,
+   "gap": 0.002,
+   "morph": true
+  },
+  {
+   "svg": "../assets/sheets/explainer_15/sol_3.svg",
+   "layer": "text",
+   "hold": 1.0,
+   "gap": 0.002,
+   "step": 1,
+   "highlight": [
+    "mass",
+    "cyl"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_15/sol_4.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.0,
+   "gap": 0.002,
+   "step": 2,
+   "highlight": [
+    "a",
+    "alpha"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_15/sol_5.svg",
+   "layer": "fig",
+   "hold": 0.1,
+   "gap": 0.002,
+   "step": 3
+  },
+  {
+   "svg": "../assets/sheets/explainer_15/sol_6.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.6,
+   "gap": 0.002,
+   "step": 3,
+   "highlight": [
+    "mg",
+    "Tm",
+    "Tc"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_15/sol_7.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.2,
+   "gap": 0.002,
+   "step": 4,
+   "highlight": [
+    "a",
+    "alpha"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_15/sol_8.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.6,
+   "gap": 0.002,
+   "step": 4,
+   "chime": 1,
+   "highlight": [
+    "cyl"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_15/sol_9.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.6,
+   "gap": 0.002,
+   "step": 5,
+   "highlight": [
+    "mass",
+    "cyl"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_15/sol_10.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 1.4,
+   "gap": 0.002,
+   "step": 6
+  },
+  {
+   "svg": "../assets/sheets/explainer_15/sol_11.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 0.8,
+   "gap": 0.002,
+   "step": 6
+  },
+  {
+   "svg": "../assets/sheets/explainer_15/sol_12.svg",
+   "layer": "text",
+   "hold": 0.6,
+   "gap": 0.002,
+   "step": 6
+  },
+  {
+   "svg": "../assets/sheets/explainer_15/sol_13.svg",
+   "layer": "text",
+   "hold": 0.6,
+   "gap": 0.002,
+   "step": 6,
+   "chime": 2,
+   "highlight": [
+    "a"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_15/sol_14.svg",
+   "layer": "text",
+   "instant": true,
+   "hold": 1.3,
+   "gap": 0.002,
+   "step": 6,
+   "chime": 3
+  },
+  {
+   "svg": "../assets/sheets/explainer_15/sol_15.svg",
+   "layer": "text",
+   "clear": true,
+   "hold": 0.9,
+   "gap": 0.002,
+   "step": 7
+  },
+  {
+   "svg": "../assets/sheets/explainer_15/sol_16.svg",
+   "layer": "text",
+   "clear": true,
+   "signature": true,
+   "hold": 2.8,
+   "gap": 0.002,
+   "step": 8,
+   "clear_fig": true
+  }
+ ],
+ "tail": 0.6,
+ "source": "Newton's law for rotation · S. A. W. Diop, Physique Terminale S (Lycée Limamou Laye), 'Mouvement circulaire uniformément varié', Application: the winch",
+ "caption": "Exam trap: find the acceleration of m. A, B or C? Comment your bet before the solution 👇 #physics #mechanics #studytok",
+ "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+ "keywords": "physics, moment of inertia, rotation, torque, winch, pulley, Newton's second law, exam revision",
+ "description": [
+  "Exam-style exercise: a solid cylinder (M = 2 kg, r = 10 cm) turns freely about its axle; a rope wound on it holds a mass m = 1 kg, released from rest (g = 10 m/s²). Find the acceleration of m: 5, 10 or 3.3 m/s²?",
+  "Newton's 2nd law for m (mg − T = ma), Newton's 2nd law for rotation for the cylinder (Tr = Iα, I = ½Mr²), rope without slipping (a = rα): a = 2mg/(M + 2m) = 5 m/s² (answer A). The traps: free fall (10 m/s²) ignores the cylinder, and I = Mr² (a thin ring) gives 3.3 m/s²."
+ ],
+ "sound": {
+  "mode": "synth"
+ },
+ "series_suffix": "EXPLAINER 15",
+ "text_speed": 4000,
+ "fig_speed": 4600,
+ "start": 0.0,
+ "min_item": 0.011,
+ "intro": {
+  "img": "../work/explainer_15_ex_last.png",
+  "dur": 0.9,
+  "E": [
+   490,
+   850
+  ],
+  "P": [
+   470,
+   640
+  ],
+  "S": 1.0,
+  "cut": 620
+ },
+ "tex": "tools/sheets/winch15_solution.tex",
+ "sources_detail": "Mass m: mg − T = ma. Solid cylinder about its axle: Tr = Iα with I = ½Mr² (OpenStax §10.5, table of moments of inertia). Rope without slipping: a = rα. So T = ½Ma and a = 2mg/(M + 2m) = 2 × 1 × 10/(2 + 2) = 5 m/s², T = 5 N. r cancels. OpenStax University Physics Vol. 1, §10.7 (Newton's second law for rotation).",
+ "pencil": {
+  "gain": [
+   0.1,
+   0.06
+  ],
+  "gap": [
+   0.55,
+   0.25
+  ]
+ },
+ "marks": "../assets/sheets/explainer_15/marks.json",
+ "steps": [
+  "System",
+  "Frame",
+  "Forces",
+  "Constraint",
+  "Newton",
+  "Solve",
+  "Check"
+ ],
+ "paper_style": "grid",
+ "ink": {
+  "ink": "#1E2F6E",
+  "sub": "#3A4E86"
+ },
+ "hand_img": {
+  "img": "../assets/hand/hand_drawn_3.png",
+  "tip": [
+   247.5,
+   255.3
+  ],
+  "scale": 0.42
+ },
+ "text_bold": 0.7,
+ "grid_alpha": 0.6,
+ "cover_question": "Does the mass fall at g?",
+ "cover_bet": "5, 10 or 3.3 m/s²?",
+ "live": {
+  "geom": "../assets/sheets/explainer_15/live.json",
+  "cues": [
+   {
+    "after": 14,
+    "delay": 0.1,
+    "dur": 2.2
+   }
+  ]
+ }
+}

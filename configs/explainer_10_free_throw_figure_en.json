@@ -1,0 +1,129 @@
+{
+ "id": "explainer-10-free-throw-figure-en",
+ "engine": "figure",
+ "system": "free_throw",
+ "series": "BREAKPOINT LAB · EXPLAINER 10",
+ "handle": "@BreakpointLabTV",
+ "kicker": "EXAM TRAP · FREE THROW",
+ "question": [
+  "Launch speed for a swish?"
+ ],
+ "data_lines": [
+  "H_m = 2.30{ m} · H_a = 3.05{ m} · L = 4.6{ m}",
+  "α = 49.5° · g = 9.8{ m/s²} · {no air}",
+  "{Perfect shot: the ball's centre through } C"
+ ],
+ "data_y": 462,
+ "data_size": 36,
+ "choices": [
+  "6.8{ m/s}",
+  "7.3{ m/s}",
+  "4.7{ m/s}"
+ ],
+ "choices_y": 598,
+ "choices_w": 250,
+ "Hm": 2.3,
+ "Ha": 3.05,
+ "L": 4.6,
+ "alpha_deg": 49.5,
+ "g": 9.8,
+ "px_per_m": 160,
+ "x0": 150,
+ "ground_y": 1325,
+ "ball_r": 24,
+ "cycle": 4.0,
+ "cycles": 1,
+ "duration": 4.0,
+ "hold": 0.8,
+ "zoom": 1.0,
+ "cx": 540,
+ "top": 640,
+ "paper": "#FBFAF6",
+ "logo_y": 1402,
+ "cover_t": 1.2,
+ "cover_question": "Launch speed for a swish?",
+ "cover_bet": "6.8, 7.3 or 4.7 m/s?",
+ "sound": {
+  "mode": "synth"
+ },
+ "source": "Bac 2024 Métropole (day 2), Exercise 1 'Autour du basket-ball' · projectile motion, Newton's 2nd law",
+ "sources_detail": "Bac 2024 Métropole Jour 2, Exercice 1 'Autour du basket-ball' (Q1-Q6) and its official correction (labolycee.org): ball released at Hm = 2.30 m, rim centre C at Ha = 3.05 m and L = 4.6 m, alpha = 49.5°, g = 9.8 m/s², only the weight (no air). Newton: a_x = 0, a_y = -g; x = v0 cos(alpha) t, y = -g t²/2 + v0 sin(alpha) t + Hm; trajectory y = -g x²/(2 v0² cos²alpha) + x tan(alpha) + Hm. Perfect shot y(L) = Ha: v0 = sqrt(g L²/(2 cos²alpha (L tan alpha + Hm - Ha))) = 7.28 ≈ 7.3 m/s (correction: 7.3 m/s). Traps: the same-height range formula v0 = sqrt(gL/sin 2alpha) = 6.8 m/s (ball 0.75 m short), forgetting cos²alpha = 4.7 m/s.",
+ "description": [
+  "Real exam exercise (Bac 2024, France, Métropole day 2): a basketball free throw. The ball leaves the hand at 2.30 m, the rim's centre is 3.05 m high and 4.6 m away, launch angle 49.5°, g = 9.8 m/s², no air. What launch speed for a perfect shot (the ball's centre through the rim's centre)?",
+  "Only the weight acts, so a_x = 0 and a_y = −g: x = v₀cos α·t and y = −½gt² + v₀sin α·t + H_m, so the trajectory is y = −gx²/(2v₀²cos²α) + x tan α + H_m. A perfect shot means y(L) = H_a: v₀ = √(gL²/(2cos²α(L tan α + H_m − H_a))) ≈ 7.3 m/s (answer B). The trap: the range formula √(gL/sin 2α) = 6.8 m/s assumes the hoop is at hand height; it is 0.75 m higher, so that ball falls short."
+ ],
+ "caption": "Exam trap 🏀 Free throw: what launch speed for a swish? A, B or C? Comment your bet before the solution 👇 #physics #basketball #studytok",
+ "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+ "physics": {
+  "_doc": "Single source of the physics (tools/physics_check.py). Nonlinear in v0: Newton from 'guess'.",
+  "nonlinear": true,
+  "params": {
+   "g": 9.8,
+   "L": [
+    2,
+    8
+   ],
+   "Hm": [
+    1.8,
+    2.6
+   ],
+   "Ha": [
+    2.8,
+    3.4
+   ],
+   "alpha": [
+    0.7,
+    1.1
+   ]
+  },
+  "unknowns": [
+   "v0"
+  ],
+  "equations": [
+   "Ha - (-g*L*L/(2*v0*v0*cos(alpha)**2) + L*tan(alpha) + Hm)"
+  ],
+  "guess": {
+   "v0": "sqrt(g*L)*1.2"
+  },
+  "result": {
+   "v0": "sqrt(g*L*L/(2*cos(alpha)**2*(L*tan(alpha) + Hm - Ha)))"
+  },
+  "limits": [
+   {
+    "set": {
+     "Ha": "Hm"
+    },
+    "v0": "sqrt(g*L/sin(2*alpha))",
+    "why": "hoop at hand height: the range formula"
+   }
+  ],
+  "answer": {
+   "set": {
+    "L": "4.6",
+    "Hm": "2.30",
+    "Ha": "3.05",
+    "alpha": "49.5*pi/180"
+   },
+   "v0": "7.281888941664106",
+   "choice": "B",
+   "choice_values": [
+    6.755880984040732,
+    7.281888941664106,
+    4.729208561320901
+   ],
+   "_doc": "7.28 m/s; 6.76 = sqrt(gL/sin2a) (same height); 4.73 = cos² forgotten"
+  },
+  "vectors": {
+   "v_0": {
+    "body": "B",
+    "unknown": "v0"
+   }
+  },
+  "case": {
+   "L": "4.6",
+   "Hm": "2.30",
+   "Ha": "3.05",
+   "alpha": "49.5*pi/180"
+  }
+ }
+}

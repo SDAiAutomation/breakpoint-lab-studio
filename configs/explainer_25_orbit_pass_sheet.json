@@ -1,0 +1,127 @@
+{
+ "_doc": "Engine v3 spec of Explainer 25 (gravitation: shuttle over two towns, Terminale S2 exercise). python3 tools/sheets/sheet.py configs/explainer_25_orbit_pass_sheet.json",
+ "num": 25,
+ "slug": "orbit-pass",
+ "chapter": "Gravitation",
+ "mechanics": true,
+ "exercise": "configs/explainer_25_orbit_pass_figure_en.json",
+ "keywords": "physics, gravitation, satellite, circular orbit, orbital speed, angular velocity, Terminale, exam revision",
+ "text_top": 8.25,
+ "figure": {
+  "K": 0.85,
+  "SX": 75,
+  "DY": 165,
+  "k": 1,
+  "answers": {
+   "dt": "Δt = 127 s"
+  }
+ },
+ "marks": {
+  "S": [
+   726,
+   761,
+   90,
+   90,
+   "#6B3FC4"
+  ],
+  "theta": [
+   480,
+   912,
+   120,
+   92,
+   "#6B3FC4"
+  ],
+  "dt": [
+   71,
+   696,
+   200,
+   62,
+   "#6B3FC4"
+  ]
+ },
+ "screens": [
+  {
+   "step": "Forces",
+   "lines": [
+    "Shuttle, geocentric frame",
+    "Only force: $m\\vec g$, towards $O$"
+   ],
+   "highlight": [
+    "S"
+   ],
+   "fig": [
+    "\\draw[F,wgt] (745,832) -- (684,894); \\node[wgt,font=\\large,fill=white,rounded corners=3pt,inner sep=2pt] at (676,936) {$m\\vec g$};"
+   ]
+  },
+  {
+   "step": "Newton",
+   "lines": [
+    "$\\vec a = \\vec g$: $\\ \\frac{v^{2}}{R+h} = g_0\\frac{R^{2}}{(R+h)^{2}}$",
+    "\\R{$v = R\\sqrt{\\frac{g_0}{R+h}} = 7.74$ km/s}"
+   ]
+  },
+  {
+   "step": "Angle",
+   "lines": [
+    "$\\omega = \\frac{v}{R+h} = 1.16\\times10^{-3}$ rad/s",
+    "$\\theta = \\frac{L}{R} = \\frac{940}{6400} = 0.147$ rad"
+   ],
+   "highlight": [
+    "theta"
+   ]
+  },
+  {
+   "type": "mistake",
+   "wrong": "$\\Delta t = \\dfrac{L}{v} = 121$ s",
+   "why": [
+    "the shuttle flies 300 km higher:",
+    "its arc is $(R+h)\\,\\theta = 984$ km"
+   ]
+  },
+  {
+   "step": "Solve",
+   "parts": [
+    [
+     "$\\Delta t = \\dfrac{\\theta}{\\omega} = \\dfrac{0.147}{1.16\\times10^{-3}}$"
+    ],
+    [
+     "$\\Delta t =$ \\R{$127$ s}"
+    ]
+   ],
+   "reveal": "dt",
+   "answer": "B",
+   "highlight": [
+    "dt"
+   ]
+  },
+  {
+   "step": "Check",
+   "lines": [
+    "$984$ km at $7.74$ km/s $= 127$ s",
+    "~same angle, bigger circle"
+   ]
+  }
+ ],
+ "card": {
+  "title": "Satellites",
+  "rows": [
+   {
+    "label": "Only gravity",
+    "eq": "$\\vec a = \\vec g$"
+   },
+   {
+    "label": "Orbital speed",
+    "eq": "$v = R\\sqrt{\\dfrac{g_0}{R+h}}$",
+    "key": true
+   },
+   {
+    "label": "Time over an angle",
+    "eq": "$\\Delta t = \\dfrac{\\theta}{\\omega}$"
+   }
+  ],
+  "trap": [
+   "Not ground distance $\\div\\, v$",
+   "Use the angle $\\theta = L/R$"
+  ]
+ }
+}

@@ -1,0 +1,103 @@
+{
+ "id": "explainer-12-vdg-figure-en",
+ "engine": "figure",
+ "system": "vdg",
+ "series": "BREAKPOINT LAB · EXPLAINER 12",
+ "handle": "@BreakpointLabTV",
+ "kicker": "EXAM TRAP · PARTICLE ACCELERATOR",
+ "question": [
+  "Speed after 69 capacitors?"
+ ],
+ "data_lines": [
+  "m = 1.67×10^-27{ kg} · e = 1.6×10^-19{ C}",
+  "{From rest, after 1 capacitor: } v_1 = 2.9×10^6{ m/s}",
+  "{69 capacitors in a row: } U = 3.0{ MV in total}"
+ ],
+ "data_y": 458,
+ "data_size": 36,
+ "choices": [
+  "2.9×10^6{ m/s}",
+  "2.0×10^8{ m/s}",
+  "2.4×10^7{ m/s}"
+ ],
+ "choices_y": 586,
+ "choices_w": 292,
+ "cycle": 4.0,
+ "cycles": 1,
+ "duration": 4.0,
+ "hold": 0.6,
+ "zoom": 1.0,
+ "cx": 540,
+ "top": 640,
+ "paper": "#FBFAF6",
+ "logo_y": 1402,
+ "cover_t": 1.2,
+ "cover_question": "Speed after 69 capacitors?",
+ "cover_bet": "×1, ×69 or ×8.3?",
+ "sound": {
+  "mode": "synth"
+ },
+ "source": "Bac 2023 Polynésie (day 2), Exercise 3 'Van de Graaff accelerator' · electric work W = qU, kinetic energy theorem",
+ "sources_detail": "Bac 2023 Polynésie Jour 2, Exercice 3 'Principe de l'accélérateur de Van de Graaff' and its official correction (labolycee.org): proton (m_p = 1.67e-27 kg, e = 1.6e-19 C) released at rest, weight negligible (P = 1.64e-26 N vs F = eE = 2.4e-13 N). One capacitor (E = 1.5e6 V/m, d = 2.9e-2 m, U1 = Ed = 43.5 kV): v2 = sqrt(2eEd/m) = 2.9e6 m/s. 69 capacitors, U = 3.0 MV between the first and the last plate: kinetic energy theorem Ec(final) - 0 = W = eU, v = sqrt(2eU/m) = 2.4e7 m/s (correction), inside 2.3e7-3.1e7 m/s needed for art analysis. Traps: 69 x v1 = 2.0e8 m/s (adding speeds instead of energies), v1 = 2.9e6 (same field so same speed). Check: energy per capacitor is the same, so v grows as sqrt(n): sqrt(69) x 2.9e6 = 2.4e7 m/s.",
+ "description": [
+  "Real exam exercise (Bac 2023, France, Polynésie day 2): a Van de Graaff accelerator, modelled as 69 plane capacitors in a row. A proton starts at rest; after the first capacitor it moves at 2.9×10⁶ m/s. The total voltage across the 69 capacitors is U = 3.0 MV (m = 1.67×10⁻²⁷ kg, e = 1.6×10⁻¹⁹ C). What is its speed at the exit?",
+  "The electric force does work W = eU (the weight is negligible), so by the kinetic energy theorem ½mv² − 0 = eU and v = √(2eU/m) ≈ 2.4×10⁷ m/s (answer C), fast enough to analyse works of art (2.3 to 3.1×10⁷ m/s). The trap: 69 × 2.9×10⁶ = 2.0×10⁸ m/s. Each capacitor adds the same energy, not the same speed, so 69 capacitors give 69 times the energy and only √69 ≈ 8.3 times the speed."
+ ],
+ "caption": "Exam trap ⚡ A proton crosses 69 capacitors: how fast does it come out? A, B or C? Comment your bet before the solution 👇 #physics #studytok #bac",
+ "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+ "physics": {
+  "_doc": "Single source of the physics (tools/physics_check.py). Units: q in 1e-19 C, mp in 1e-27 kg, U in MV, v in 1e6 m/s, so 1/2 m v^2 = eU reads 0.5 mp v^2 = 100 q U.",
+  "nonlinear": true,
+  "params": {
+   "q": 1.6,
+   "mp": 1.67,
+   "U": [
+    0.1,
+    10
+   ]
+  },
+  "unknowns": [
+   "v"
+  ],
+  "equations": [
+   "0.5*mp*v*v - 100*q*U"
+  ],
+  "guess": {
+   "v": "sqrt(100*q*U/mp)"
+  },
+  "result": {
+   "v": "sqrt(200*q*U/mp)"
+  },
+  "limits": [
+   {
+    "set": {
+     "U": "3.0/69"
+    },
+    "v": "sqrt(200*q*3.0/mp)/sqrt(69)",
+    "why": "one capacitor (43.5 kV): v/sqrt(69) = 2.89 = v1 of the statement (2.9)"
+   }
+  ],
+  "answer": {
+   "set": {
+    "U": "3.0"
+   },
+   "v": "23.97603594010481",
+   "choice": "C",
+   "choice_values": [
+    2.9,
+    200.1,
+    23.97603594010481
+   ],
+   "_doc": "24.0 (x1e6 m/s) = 2.4e7; 200 = 69 v1 (speeds added); 2.9 = v1"
+  },
+  "vectors": {
+   "v": {
+    "body": "p",
+    "unknown": "v"
+   }
+  },
+  "case": {
+   "U": "3.0"
+  }
+ }
+}

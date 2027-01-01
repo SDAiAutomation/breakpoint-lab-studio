@@ -1,0 +1,179 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- (template from gates.html) Logic gates engine (Breakpoint Lab · Explainers): the 7 gates stacked on exam paper, each played in turn. Its inputs
+     go through every combination, the signal runs through the wire, the output lights, and its truth table is written
+     column by column (the tables are the point: big cells, bold digits, the column being written framed in gold).
+     The bet (cfg.question + cfg.choices) is on screen from frame 0 and is answered when its gate's table is complete
+     (cfg.answer_gate, cfg.answer: index of the right choice): the pill turns green and the cells that prove it are ringed.
+     render.js API: setup(cfg) -> {duration, events, poses}, renderFrame(t), ready.  Config: configs/explainer_17_gates_en.json -->
+<style>
+@font-face{font-family:P;src:url("fonts/Poppins-Bold.ttf");font-weight:700}
+@font-face{font-family:DJ;src:url("fonts/DejaVuSans-Bold.ttf");font-weight:700}
+@font-face{font-family:LM;src:url("fonts/lmroman10-regular.otf");font-style:normal;font-weight:400}
+@font-face{font-family:LM;src:url("fonts/lmroman10-italic.otf");font-style:italic;font-weight:400}
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script>
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const FPS=30,W=1080,H=1920,out=document.getElementById('out'),c=out.getContext('2d');
+let CFG=null,TL=null;
+</script><script src="systems.js"></script><script>
+function paper(){c.fillStyle=CFG.paper||'#FBFAF6';c.fillRect(0,0,W,H);c.save();c.strokeStyle='rgba(60,110,170,0.10)';c.lineWidth=1.2;
+  for(let x=0;x<=W;x+=36){c.beginPath();c.moveTo(x+0.5,0);c.lineTo(x+0.5,H);c.stroke();}for(let y=0;y<=H;y+=36){c.beginPath();c.moveTo(0,y+0.5);c.lineTo(W,y+0.5);c.stroke();}c.restore();}
+function header(t){const cfg=CFG;
+  c.save();c.font='700 24px P, DJ';c.textBaseline='middle';c.textAlign='left';const hw=c.measureText(cfg.handle).width,hx=W/2-(hw+26)/2;
+  c.fillStyle='#f5c400';c.beginPath();c.arc(hx+7,256,7,0,7);c.fill();c.lineWidth=2;c.strokeStyle='rgba(22,24,29,0.85)';c.stroke();c.fillStyle='#2a2e36';c.globalAlpha=0.8;c.fillText(cfg.handle,hx+26,257);c.restore();
+  sans(cfg.series,W/2,292,28,SUB,0.9);
+  const e=TL.tEnd!=null?sm(TL.tEnd,TL.tEnd+0.4,t):0;
+  if(e<1)sans(cfg.kicker,W/2,334,28,'#C0392B',1-e);if(e>0)sans(cfg.end_kicker||'SAVE THIS FOR YOUR EXAM',W/2,334,30,GOLD,e);
+  (cfg.question||[]).forEach((l,i)=>sans(l,W/2,386+i*58,50,INK));
+  const n=cfg.choices.length,pw=cfg.choices_w||200,gap=22,x0=W/2-(n*pw+(n-1)*gap)/2,cy=cfg.choices_y||474,r=TL.tAns!=null?sm(TL.tAns,TL.tAns+0.35,t):0;
+  cfg.choices.forEach((ch,i)=>{const x=x0+i*(pw+gap),ok=i===cfg.answer,a=ok?1:1-0.55*r;c.save();c.globalAlpha=a;
+    c.fillStyle=ok&&r>0?`rgba(22,132,91,${0.12*r})`:'#ffffff';c.fillRect(0,0,0,0);c.beginPath();c.roundRect(x,cy,pw,58,29);c.fillStyle='#ffffff';c.fill();
+    if(ok&&r>0){c.fillStyle=`rgba(22,132,91,${0.14*r})`;c.fill();}
+    c.strokeStyle=ok&&r>0?ON:'rgba(22,24,28,0.55)';c.lineWidth=ok&&r>0?2.5+2*r:2.5;c.stroke();c.restore();
+    sans(String.fromCharCode(65+i),x+36,cy+29,30,'#6B3FC4',a);sans(ch,x+pw/2+18,cy+30,32,ok&&r>0?ON:INK,a);});}
+
+// gate symbol (standard distinctive shapes, height 80): body starting at x0, centred on y. Returns the path, the
+// output x (tip), and inX(yy): where an input wire meets the body at height yy (on the curved back of OR / XOR)
+
+// Circuit symbols engine (Breakpoint Lab · Explainers): 8 symbols on exam paper, a 2 x 4 grid. Each cell plays in turn:
+// the symbol sits in a small circuit, the current (dots) runs and shows what it does (the lamp lights, the switch closes,
+// the resistor slows the flow, the voltmeter sits across, the diode lets one way through, the capacitor fills up), then
+// its card is written: name, quantity, unit, how it is connected. The bet (cfg.question + cfg.choices) is answered on
+// the cell cfg.answer_cell (pill green, its tag boxed). Config: configs/explainer_20_symbols_en.json
+const ON='#16845B',OFF='#C0392B',DIM='#9aa0a8',CUR='#E08A1E';
+const ROW0=568,RH=208,CELLX=[50,520],CELLW=395,INFX=228;
+const cellOf=i=>({x:CELLX[i%2],y:ROW0+Math.floor(i/2)*RH});
+// the symbols: drawn centred on (x, y) along a horizontal wire; L = half-length of the gap they take in the wire
+const SYMB={
+ battery:{name:'CELL / BATTERY',q:'U',u:'volt (V)',tag:'energy source',L:12},
+ resistor:{name:'RESISTOR',q:'R',u:'ohm (Ω)',tag:'limits current',L:30},
+ lamp:{name:'LAMP',q:'P',u:'watt (W)',tag:'turns on',L:18},
+ switch:{name:'SWITCH',q:'—',u:'—',tag:'open / closed',L:24},
+ ammeter:{name:'AMMETER',q:'I',u:'amp (A)',tag:'in SERIES',L:20},
+ voltmeter:{name:'VOLTMETER',q:'U',u:'volt (V)',tag:'in PARALLEL',L:20},
+ diode:{name:'DIODE (LED)',q:'—',u:'—',tag:'one way only',L:18},
+ capacitor:{name:'CAPACITOR',q:'C',u:'farad (F)',tag:'stores charge',L:7}};
+function symbol(k,x,y,st,a){const S=1;c.save();c.globalAlpha=a;c.strokeStyle=st.fut?'#a3a9b1':'#15181e';c.lineWidth=3.6;c.lineCap='round';c.lineJoin='round';c.fillStyle='#ffffff';
+  const col=st.fut?'#a3a9b1':'#15181e';
+  if(k==='battery'){const f=st.flip?-1:1;c.beginPath();c.moveTo(x-6*f,y-24);c.lineTo(x-6*f,y+24);c.stroke();c.lineWidth=7;c.beginPath();c.moveTo(x+6*f,y-13);c.lineTo(x+6*f,y+13);c.stroke();
+    sans('+',x-18*f,y-26,22,col,1);sans('−',x+20*f,y-26,22,col,1);}   // long plate = + ; the current leaves the + terminal
+  else if(k==='resistor'){c.beginPath();c.rect(x-30,y-11,60,22);c.fill();c.stroke();}
+  else if(k==='lamp'){if(st.lit>0){const g=c.createRadialGradient(x,y,4,x,y,46);g.addColorStop(0,`rgba(255,214,0,${0.75*st.lit})`);g.addColorStop(1,'rgba(255,214,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,46,0,7);c.fill();}
+    c.fillStyle=st.lit>0?`rgba(255,236,140,${st.lit})`:'#ffffff';c.beginPath();c.arc(x,y,18,0,7);c.fill();c.stroke();const r=12.7;c.beginPath();c.moveTo(x-r,y-r);c.lineTo(x+r,y+r);c.moveTo(x-r,y+r);c.lineTo(x+r,y-r);c.stroke();}
+  else if(k==='switch'){const an=(1-st.close)*0.55;c.fillStyle=col;c.beginPath();c.arc(x-24,y,4.5,0,7);c.arc(x+24,y,4.5,0,7);c.fill();
+    c.beginPath();c.moveTo(x-24,y);c.lineTo(x-24+48*Math.cos(an),y-48*Math.sin(an));c.stroke();}
+  else if(k==='ammeter'||k==='voltmeter'){c.beginPath();c.arc(x,y,20,0,7);c.fill();c.stroke();sans(k==='ammeter'?'A':'V',x,y+1,24,col,1);}
+  else if(k==='diode'){c.fillStyle=st.fut?'#d9dde2':'#ffffff';c.beginPath();c.moveTo(x-15,y-16);c.lineTo(x+13,y);c.lineTo(x-15,y+16);c.closePath();c.fill();c.stroke();c.beginPath();c.moveTo(x+14,y-16);c.lineTo(x+14,y+16);c.stroke();
+    if(st.lit>0){c.save();c.globalAlpha=a*st.lit;c.strokeStyle='#E0A400';c.fillStyle='#E0A400';c.lineWidth=3;c.lineCap='round';
+      for(const dx of [-6,8]){const x1=x+dx,y1=y-22,x2=x1+13,y2=y1-15;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+        const an=Math.atan2(y2-y1,x2-x1);c.beginPath();c.moveTo(x2+3*Math.cos(an),y2+3*Math.sin(an));c.lineTo(x2-8*Math.cos(an-0.5),y2-8*Math.sin(an-0.5));c.lineTo(x2-8*Math.cos(an+0.5),y2-8*Math.sin(an+0.5));c.closePath();c.fill();}c.restore();}}
+  else if(k==='capacitor'){c.beginPath();c.moveTo(x-7,y-22);c.lineTo(x-7,y+22);c.moveTo(x+7,y-22);c.lineTo(x+7,y+22);c.stroke();
+    if(st.q>0.05){sans('+',x-20,y-30,20,ON,a*st.q);sans('−',x+20,y-30,20,OFF,a*st.q);}}
+  c.restore();}
+// a small loop circuit: the symbol (and, per cell, a second part) on the top edge, a cell on the bottom edge
+function loopOf(k,X,Y){const x0=X+8,x1=X+204,yt=Y+(k==='voltmeter'?96:62),yb=Y+176,cx=(x0+x1)/2;
+  const top=k==='ammeter'?[['ammeter',cx-48],['lamp',cx+48]]:k==='voltmeter'?[['lamp',cx]]:k==='battery'?[['battery',cx]]:[[k,cx]];
+  const bot=k==='battery'?[['lamp',cx]]:[['battery',cx]];return {x0,x1,yt,yb,cx,top,bot};}
+function setupTL(cfg){if(cfg.mode==='tour')return setupTour(cfg);const order=cfg.symbols||Object.keys(SYMB),t0=cfg.start??0.12,dur=cfg.cell_s??4.2,ev=[],segs=[];let t=t0;
+  order.forEach((k,i)=>{const s={k,i,t0:t,t1:t+dur};segs.push(s);ev.push({type:'card',t:+t.toFixed(3)});
+    [1.6,2.0,2.4].forEach(d=>ev.push({type:'sample',t:+(t+d).toFixed(3),file:'assets/sound/explainers/pencil.wav',gain:0.32,src:'write'}));
+    if(k==='lamp'||k==='diode'||k==='switch')ev.push({type:'cta',t:+(t+(k==='switch'?1.2:0.5)).toFixed(3)});t+=dur;});
+  const ans=segs.find(s=>s.k===cfg.answer_cell),tAns=ans?ans.t1-0.6:null;if(tAns)ev.push({type:'chime',t:+tAns.toFixed(3),n:0});
+  const tEnd=t+0.3;ev.push({type:'sample',t:+(tEnd+0.1).toFixed(3),file:'assets/sound/explainers/remember_this.wav',gain:0.75,src:'remember'});
+  return {duration:tEnd+(cfg.end_hold??3.2),events:ev,segs,tAns,tEnd};}
+// "tour" mode (v2, brief rule): the whole sheet is on screen from frame 0 (the reason to save it), a gold highlight runs
+// over the cells (cfg.cell_s each, the active cell replays its circuit), then cfg.demo is played big in the centre
+// (demo "ammeter_parallel": an ammeter put across the lamp shorts it: the current goes through the ammeter, the lamp
+// goes out). The bet is answered during the demo; the sheet comes back for the end card.
+function setupTour(cfg){const order=cfg.symbols||Object.keys(SYMB),t0=cfg.start??0.0,dur=cfg.cell_s??1.4,ev=[],segs=[];let t=t0;
+  order.forEach((k,i)=>{segs.push({k,i,t0:t,t1:t+dur});ev.push({type:'sample',t:+(t+0.05).toFixed(3),file:'assets/sound/explainers/pencil.wav',gain:0.28,src:'write'});
+    if(k==='lamp'||k==='diode'||k==='switch')ev.push({type:'cta',t:+(t+(k==='switch'?1.0:0.35)).toFixed(3)});t+=dur;});
+  const D0=t+0.1,DD=cfg.demo_s??5.2,tShort=D0+1.3,tAns=D0+1.9;
+  ev.push({type:'cta',t:+tShort.toFixed(3)});ev.push({type:'chime',t:+tAns.toFixed(3),n:0});
+  const tEnd=D0+DD+0.4;ev.push({type:'sample',t:+(tEnd+0.1).toFixed(3),file:'assets/sound/explainers/remember_this.wav',gain:0.75,src:'remember'});
+  return {duration:tEnd+(cfg.end_hold??3.0),events:ev,segs,tAns,tEnd,D0,DD,tShort,tour:true};}
+function drawCell(s,t){const D=SYMB[s.k],{x:X,y:Y}=cellOf(s.i),started=TL.tour||t>=s.t0,active=t>=s.t0&&t<s.t1+0.05,fut=!started,lt=t-s.t0,dur=s.t1-s.t0;
+  const act=active?sm(s.t0,s.t0+0.25,t)*(1-sm(s.t1-0.05,s.t1+0.3,t)):0;
+  if(act>0){c.save();c.globalAlpha=act;c.fillStyle='#fff7e6';c.strokeStyle='#C98E12';c.lineWidth=3;c.beginPath();c.roundRect(X-16,Y-6,CELLW+22,RH-6,18);c.fill();c.stroke();c.restore();}
+  // the circuit's state: what the current does in this cell (after the cell played, its final state stays)
+  const p=fut?0:(active?lt:(TL.tour?9:dur));const st={fut,lit:0,close:1,q:0,flow:1};
+  if(s.k==='switch'){st.close=sm(1.0,1.3,p);st.flow=st.close;}
+  if(s.k==='resistor')st.flow=0.45;
+  if(s.k==='capacitor'){st.q=1-Math.exp(-p/0.9);st.flow=Math.exp(-p/0.9);}
+  st.lit=fut?0:clamp(st.flow*1.4,0,1)*sm(0.2,0.6,p);
+  const L=loopOf(s.k,X,Y),wcol=fut?'#c3c8ce':'#15181e';
+  // wires with the gaps of the parts, then the parts
+  const seg=(xa,ya,xb,yb)=>{c.save();c.strokeStyle=wcol;c.lineWidth=3.2;c.lineCap='round';c.beginPath();c.moveTo(xa,ya);c.lineTo(xb,yb);c.stroke();c.restore();};
+  const edge=(y,parts)=>{let xa=L.x0;parts.slice().sort((p1,p2)=>p1[1]-p2[1]).forEach(([k,x])=>{seg(xa,y,x-SYMB[k].L,y);xa=x+SYMB[k].L;});seg(xa,y,L.x1,y);};
+  edge(L.yt,L.top);edge(L.yb,L.bot);seg(L.x0,L.yt,L.x0,L.yb);seg(L.x1,L.yt,L.x1,L.yb);
+  if(s.k==='voltmeter'){const xa=L.cx-58,xb=L.cx+58,yv=Y+38;seg(xa,L.yt,xa,yv);seg(xb,L.yt,xb,yv);seg(xa,yv,L.cx-20,yv);seg(L.cx+20,yv,xb,yv);
+    c.save();c.fillStyle=wcol;for(const xx of [xa,xb]){c.beginPath();c.arc(xx,L.yt,5,0,7);c.fill();}c.restore();symbol('voltmeter',L.cx,yv,st,1);}
+  // the current: dots running round the loop (clockwise), not through the voltmeter, slower in a resistor, dying as a capacitor fills
+  if(!fut&&st.flow>0.02){const per=2*(L.x1-L.x0)+2*(L.yb-L.yt),sp=(s.k==='resistor'?70:150);let ph=(s.k==='capacitor'?150*0.9*(1-Math.exp(-p/0.9)):p*sp*(s.k==='switch'?st.close:1));
+    if(s.k==='switch')ph=Math.max(0,p-1.2)*sp;
+    const gaps=[...L.top.map(([k,x])=>[x,L.yt,SYMB[k].L]),...L.bot.map(([k,x])=>[x,L.yb,SYMB[k].L])];
+    c.save();c.fillStyle=CUR;c.globalAlpha=clamp(st.flow*1.5,0,1)*(active?1:0.0);
+    for(let d=0;d<per;d+=34){let u=(d+ph)%per,x,y;const w=L.x1-L.x0,h=L.yb-L.yt;
+      if(u<w){x=L.x0+u;y=L.yt;}else if(u<w+h){x=L.x1;y=L.yt+(u-w);}else if(u<2*w+h){x=L.x1-(u-w-h);y=L.yb;}else{x=L.x0;y=L.yb-(u-2*w-h);}
+      if(gaps.some(([gx,gy,gl])=>Math.abs(y-gy)<1&&Math.abs(x-gx)<gl+6))continue;c.beginPath();c.arc(x,y,5,0,7);c.fill();}
+    c.restore();}
+  L.top.forEach(([k,x])=>symbol(k,x,L.yt,k==='battery'?Object.assign({},st,{flip:true}):st,1));L.bot.forEach(([k,x])=>symbol(k,x,L.yb,(k==='lamp'?st:Object.assign({},st,{lit:0})),1));
+  // its card: name, quantity and unit, how it is used; written once the circuit has shown it
+  const ix=X+INFX,w=CELLW-INFX,wr=d=>TL.tour?1:(fut?0:sm(d,d+0.2,p));
+  sans(D.name,ix,Y+22,D.name.length>12?20:23,act>0.5?GOLD:(fut?'#a3a9b1':INK),1,'left');
+  const ty=Y+44,th=30,tr=40;c.save();c.fillStyle='rgba(20,24,30,0.10)';c.beginPath();c.roundRect(ix,ty+4,w,th+tr,8);c.fill();c.fillStyle='#ffffff';c.beginPath();c.roundRect(ix,ty,w,th+tr,8);c.fill();
+  c.fillStyle=fut?'#c5cad1':'#1d2229';c.beginPath();c.roundRect(ix,ty,w,th,[8,8,0,0]);c.fill();c.strokeStyle=fut?'#c5cad1':'#15181e';c.lineWidth=2;c.beginPath();c.roundRect(ix,ty,w,th+tr,8);c.stroke();
+  c.beginPath();c.moveTo(ix+58,ty);c.lineTo(ix+58,ty+th+tr);c.stroke();c.restore();
+  sans('qty',ix+29,ty+th/2+1,17,'#ffffff',1);sans('unit',ix+58+(w-58)/2,ty+th/2+1,17,fut?'#ffffff':'#F5C400',1);
+  if(wr(1.6)>0)math(D.q==='—'?'–':D.q,ix+29,ty+th+tr/2+3,30,'#6B3FC4','center',wr(1.6));
+  if(wr(2.0)>0)sans(D.u,ix+58+(w-58)/2,ty+th+tr/2+2,21,INK,wr(2.0));
+  const tg=wr(2.4),ok=s.k===CFG.answer_cell&&TL.tAns!=null&&t>=TL.tAns,r=ok?sm(TL.tAns,TL.tAns+0.4,t):0;
+  if(tg>0&&(CFG.hide_tags||[]).includes(s.k)){sans('?',ix+w/2,ty+th+tr+32,26,'#6B3FC4',tg);}
+  else if(tg>0){const tc=D.tag.includes('SERIES')||D.tag.includes('PARALLEL')?'#6B3FC4':ON;sans(D.tag,ix+w/2,ty+th+tr+32,22,r>0?ON:tc,tg);
+    if(r>0){c.save();c.globalAlpha=r;c.strokeStyle=ON;c.lineWidth=3.5;c.beginPath();c.roundRect(ix+4,ty+th+tr+14,w-8,36,10);c.stroke();c.restore();}}}
+function polyDots(pts,ph,step,col,a,r){let tot=0;const L=[];for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(l);tot+=l;}
+  c.save();c.fillStyle=col;c.globalAlpha=a;for(let d=0;d<tot;d+=step){let u=(d+ph)%tot,i=0;while(u>L[i]){u-=L[i];i++;}const f=u/L[i];
+    c.beginPath();c.arc(pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f,r,0,7);c.fill();}c.restore();}
+function demo(t){const z=sm(TL.D0,TL.D0+0.45,t)*(1-sm(TL.D0+TL.DD,TL.D0+TL.DD+0.45,t));if(z<=0)return;const u=t-TL.D0;
+  c.save();c.globalAlpha=0.95*z;c.fillStyle=CFG.paper||'#FBFAF6';c.fillRect(0,548,W,900);c.restore();
+  // the circuit, drawn at 2x around (540, 960): battery below, lamp on top, the ammeter brought across the lamp
+  const S=2.0,cx=540,cy=880,X=x=>cx+x*S,Y=y=>cy+y*S;c.save();c.globalAlpha=z;
+  const x0=-150,x1=150,yt=-10,yb=110,yv=-85,xa=-80,xb=80,br=sm(0.55,1.05,u),sh=sm(1.15,1.35,u);
+  const wire=(xa,ya,xb,yb,col)=>{c.save();c.strokeStyle=col||'#15181e';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(X(xa),Y(ya));c.lineTo(X(xb),Y(yb));c.stroke();c.restore();};
+  const hot=`rgb(${Math.round(21+180*sh)},${Math.round(24+10*sh)},${Math.round(30+10*sh)})`;
+  wire(x0,yt,-36,yt);wire(36,yt,x1,yt);wire(x1,yt,x1,yb,hot);wire(x1,yb,24,yb,hot);wire(-24,yb,x0,yb,hot);wire(x0,yb,x0,yt,hot);
+  // the bridge: two leads grow from the junctions up to the ammeter
+  if(br>0){const h=(yt-yv)*br;wire(xa,yt,xa,yt-h,hot);wire(xb,yt,xb,yt-h,hot);if(br>=1){wire(xa,yv,-40,yv,hot);wire(40,yv,xb,yv,hot);}
+    c.save();c.fillStyle='#15181e';for(const xx of [xa,xb]){c.beginPath();c.arc(X(xx),Y(yt),10,0,7);c.fill();}c.restore();}
+  const lit=1-sm(1.15,1.45,u);
+  // symbols at 2x: redraw them scaled about their own centres
+  const big=(k,x,y,st)=>{c.save();c.translate(X(x),Y(y));c.scale(S,S);c.translate(-X(x),-Y(y));symbol(k,X(x),Y(y),st,1);c.restore();};
+  big('lamp',0,yt,{lit});big('battery',0,yb,{});
+  if(br>=1){big('ammeter',0,yv,{});if(sh>0){const pu=0.5+0.5*Math.sin(u*14);c.save();c.globalAlpha=sh*(0.55+0.45*pu);c.strokeStyle=OFF;c.lineWidth=7;
+    c.beginPath();c.arc(X(0),Y(yv),20*S+10,0,7);c.stroke();c.restore();}}
+  // the current: through the lamp before the short, through the ammeter after (and fast: a big current)
+  const loopLamp=[[X(x0),Y(yb)],[X(x0),Y(yt)],[X(x1),Y(yt)],[X(x1),Y(yb)],[X(x0),Y(yb)]];
+  const loopAmm=[[X(x0),Y(yb)],[X(x0),Y(yt)],[X(xa),Y(yt)],[X(xa),Y(yv)],[X(xb),Y(yv)],[X(xb),Y(yt)],[X(x1),Y(yt)],[X(x1),Y(yb)],[X(x0),Y(yb)]];
+  const skip=p=>false;
+  if(sh<1)polyDots(loopLamp,u*180,44,CUR,z*(1-sh),8);
+  if(sh>0)polyDots(loopAmm,u*620,40,OFF,z*sh,8);
+  // the words, after the moment (never on it)
+  const w1=sm(1.75,2.05,u),w2=sm(2.7,3.0,u);
+  if(w1>0)sans(CFG.demo_lines[0],W/2,1262,56,OFF,z*w1);
+  if(w2>0)sans(CFG.demo_lines[1],W/2,1330,36,INK,z*w2);
+  if(u<1.1){const a=sm(0.1,0.4,u)*(1-sm(0.95,1.1,u));sans(CFG.demo_setup||'',W/2,1262,38,INK,z*a);}
+  c.restore();}
+function frame(t){paper();header(t);TL.segs.forEach(s=>drawCell(s,t));if(TL.tour)demo(t);
+  c.save();c.font='700 30px P, DJ';c.textBaseline='middle';const w1=c.measureText('BREAKPOINT ').width,w2=c.measureText('LAB').width,x0=W/2-(w1+w2)/2;
+  c.fillStyle='#2a2e36';c.fillText('BREAKPOINT ',x0,1424);c.fillStyle=GOLD;c.fillText('LAB',x0+w1,1424);c.restore();}
+window.setup=function(cfg){CFG=cfg;TL=setupTL(cfg);return {duration:TL.duration,events:TL.events,poses:[]};};
+window.poseKeyAt=t=>'f000';
+window.renderFrame=async function(t,type='image/jpeg'){frame(t);return out.toDataURL(type,0.94);};
+window.ready=Promise.all(['700 40px P','700 40px DJ','400 40px LM','italic 400 40px LM'].map(f=>document.fonts.load(f))).then(()=>true);
+</script>
+</body></html>

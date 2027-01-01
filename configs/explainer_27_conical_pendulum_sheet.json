@@ -1,0 +1,125 @@
+{
+ "_doc": "Engine v3 spec of Exam sheet #27 (funnel test: conical pendulum). python3 tools/sheets/sheet.py configs/explainer_27_conical_pendulum_sheet.json",
+ "num": 27,
+ "slug": "conical-pendulum",
+ "chapter": "Circular motion",
+ "mechanics": true,
+ "exercise": "configs/explainer_27_conical_pendulum_figure_en.json",
+ "keywords": "physics, circular motion, conical pendulum, centripetal force, tension, Newton's second law, exam revision",
+ "why_title": "Why does it circle?",
+ "text_top": 8.25,
+ "text_speed": 5800,
+ "fig_speed": 6200,
+ "min_item": 0.006,
+ "figure": {
+  "K": 0.85,
+  "SX": 75,
+  "DY": 120,
+  "k": 1,
+  "answers": {
+   "th": "tan θ = v²/(gr)"
+  }
+ },
+ "marks": {
+  "bob": [
+   712,
+   1026,
+   76,
+   76,
+   "#6B3FC4"
+  ],
+  "th": [
+   660,
+   829,
+   260,
+   62,
+   "#6B3FC4"
+  ]
+ },
+ "screens": [
+  {
+   "step": "Forces",
+   "lines": [
+    "Bob, ground frame",
+    "Only $\\vec T$ and $m\\vec g$"
+   ],
+   "highlight": [
+    "bob"
+   ],
+   "hold": 1.8,
+   "fig_hold": 0.6,
+   "fig": [
+    "\\draw[F,tens] (750,1064) -- (645,882); \\node[gold,anchor=east,font=\\large] at (638,896) {$\\vec T$};",
+    "\\draw[F,wgt] (750,1064) -- (750,1246); \\node[wgt,anchor=west,font=\\large] at (764,1232) {$m\\vec g$};"
+   ]
+  },
+  {
+   "step": "Newton",
+   "lines": [
+    "$\\vec T + m\\vec g = m\\vec a$, $\\vec a$ to the axis",
+    "Vertical: $T\\cos\\theta = mg$",
+    "To the axis: $T\\sin\\theta = m\\frac{v^{2}}{r}$"
+   ],
+   "hold": 2.4
+  },
+  {
+   "step": "Solve",
+   "parts": [
+    [
+     "Divide the two lines:"
+    ],
+    [
+     "\\R{$\\tan\\theta = \\frac{v^{2}}{g\\,r}$}"
+    ]
+   ],
+   "reveal": "th",
+   "answer": "B",
+   "answer_badge": false,
+   "highlight": [
+    "th"
+   ]
+  },
+  {
+   "type": "mistake",
+   "wrong": "A centrifugal force pushes it out",
+   "why": [
+    "Ground frame: only $\\vec T$ and $m\\vec g$",
+    "$T\\sin\\theta$ points to the center"
+   ],
+   "hold": 1.6
+  },
+  {
+   "step": "Check",
+   "lines": [
+    "$L = 1$ m, $\\theta = 30^\\circ$: $r = 0.5$ m",
+    "$v \\approx 1.7$ m/s; faster: $\\theta$ grows"
+   ],
+   "hold": 1.6
+  }
+ ],
+ "card": {
+  "title": "Conical pendulum",
+  "rows": [
+   {
+    "label": "Vertical",
+    "eq": "$T\\cos\\theta = mg$"
+   },
+   {
+    "label": "To the axis",
+    "eq": "$T\\sin\\theta = m\\,\\dfrac{v^2}{r}$"
+   },
+   {
+    "label": "Angle",
+    "eq": "$\\tan\\theta = \\dfrac{v^2}{g\\,r}$",
+    "key": true
+   }
+  ],
+  "trap": [
+   "No centrifugal force",
+   "in the ground frame"
+  ],
+  "send": "Send this to the friend who still believes in centrifugal force",
+  "next": "Next trap Thu: the two-rope sign",
+  "hold": 3.0
+ }
+}

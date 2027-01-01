@@ -1,0 +1,150 @@
+{
+ "_doc": "Engine v3 spec of Explainer 19 (skater, quarter pipe, energy). python3 tools/sheets/sheet.py configs/explainer_19_skate_sheet.json",
+ "num": 19,
+ "slug": "skate",
+ "chapter": "Mechanical energy",
+ "mechanics": false,
+ "exercise": "configs/explainer_19_skate_figure_en.json",
+ "keywords": "physics, mechanical energy, kinetic energy, potential energy, conservation of energy, skateboard, quarter pipe, exam revision, bac",
+ "text_top": 8.25,
+ "figure": {
+  "K": 0.85,
+  "SX": 75,
+  "DY": 128,
+  "k": 0.3,
+  "answers": {
+   "h": "h ≈ 1.0 m"
+  }
+ },
+ "marks": {
+  "bars": [
+   100,
+   730,
+   230,
+   260,
+   "#2A62A8"
+  ],
+  "J": [
+   760,
+   990,
+   90,
+   70,
+   "#6B3FC4"
+  ]
+ },
+ "screens": [
+  {
+   "step": "Forces",
+   "lines": [
+    "System: skater + board, Earth frame",
+    "$\\vec P$ weight \\ $\\vec N$ $\\perp$ ramp: $W(\\vec N) = 0$"
+   ],
+   "fig": [
+    "\\draw[line width=0.8pt,sub] (732,824) -- (810,734);",
+    "\\fill[ink] (760,770) circle (5);",
+    "\\draw[F,wgt] (760,770) -- (760,866); \\node[wgt,anchor=west,font=\\large] at (768,850) {$\\vec P$};",
+    "\\draw[F,blue!60!black] (760,770) -- (692,711); \\node[blue!60!black,anchor=east,font=\\large] at (690,722) {$\\vec N$};",
+    "\\node[sub,anchor=north,font=\\pop\\fontsize{6}{6}\\selectfont] at (790,872) {on the ramp};"
+   ]
+  },
+  {
+   "step": "Energy",
+   "lines": [
+    "no friction, $W(\\vec N)=0$: $E_m$ is conserved",
+    "$E_m = E_c + E_{pp}$",
+    "\\R{$E_m(K) = E_m(J)$}"
+   ],
+   "highlight": [
+    "bars"
+   ],
+   "cue": {
+    "dur": 3.2,
+    "from": 0,
+    "to": 0.5,
+    "readout": {
+     "w": 250,
+     "lines": [
+      "v = {v:1} m/s",
+      "KE = {Ec:0} J",
+      "PE = {Ep:0} J"
+     ]
+    }
+   }
+  },
+  {
+   "step": "Solve",
+   "lines": [
+    "$\\tfrac12 m v_K^{2} + mgH = 0 + mg(H+h)$",
+    "$\\Rightarrow$ \\R{$h = \\dfrac{v_K^{2}}{2g}$}"
+   ]
+  },
+  {
+   "type": "mistake",
+   "wrong": "$h = \\dfrac{v_K^{2}}{g} = 2.1$ m",
+   "why": [
+    "the $\\tfrac12$ of $E_c = \\tfrac12 m v^2$ is forgotten:",
+    "it doubles the height"
+   ]
+  },
+  {
+   "step": "Solve",
+   "parts": [
+    [
+     "$h = \\dfrac{4.5^{2}}{2\\times 9.8}$"
+    ],
+    [
+     "$h \\approx$ \\R{$1.0$ m}"
+    ]
+   ],
+   "reveal": "h",
+   "answer": "B",
+   "highlight": [
+    "J"
+   ]
+  },
+  {
+   "step": "Check",
+   "lines": [
+    "$m$ cancels: same $h$ for any rider",
+    "~$75$ kg or $150$ kg: $1.0$ m both"
+   ],
+   "cue": {
+    "dur": 3.2,
+    "from": 0,
+    "to": 0.5,
+    "set": {
+     "mass": 150
+    },
+    "readout": {
+     "w": 250,
+     "lines": [
+      "m = 150 kg",
+      "v = {v:1} m/s"
+     ]
+    }
+   }
+  }
+ ],
+ "card": {
+  "title": "Mechanical energy",
+  "rows": [
+   {
+    "label": "Kinetic and potential energy",
+    "eq": "$E_c = \\tfrac12 m v^{2} \\qquad E_{pp} = mgz$"
+   },
+   {
+    "label": "No friction: conserved",
+    "eq": "$E_m = E_c + E_{pp} = \\text{const}$"
+   },
+   {
+    "label": "Height reached from a speed",
+    "eq": "$h = \\dfrac{v^{2}}{2g}$",
+    "key": true
+   }
+  ],
+  "trap": [
+   "Don't forget the $\\tfrac12$ in $E_c$",
+   "The mass cancels"
+  ]
+ }
+}

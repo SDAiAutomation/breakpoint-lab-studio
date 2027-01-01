@@ -1,0 +1,124 @@
+{
+ "_doc": "Engine v3 spec of Exam sheet #26 (funnel test: banked curve, no friction). python3 tools/sheets/sheet.py configs/explainer_26_banked_curve_sheet.json",
+ "num": 26,
+ "slug": "banked-curve",
+ "chapter": "Circular motion",
+ "mechanics": true,
+ "exercise": "configs/explainer_26_banked_curve_figure_en.json",
+ "keywords": "physics, circular motion, banked curve, centripetal force, normal force, Newton's second law, exam revision",
+ "text_top": 8.25,
+ "figure": {
+  "K": 0.85,
+  "SX": 75,
+  "DY": 120,
+  "k": 1,
+  "answers": {
+   "th": "tan θ = v²/(gr)"
+  }
+ },
+ "marks": {
+  "car": [
+   540,
+   1000,
+   150,
+   140,
+   "#6B3FC4"
+  ],
+  "th": [
+   625,
+   894,
+   220,
+   62,
+   "#6B3FC4"
+  ]
+ },
+ "screens": [
+  {
+   "step": "Forces",
+   "lines": [
+    "Car, ground frame",
+    "Only $m\\vec g$ and $\\vec N$: no friction"
+   ],
+   "highlight": [
+    "car"
+   ],
+   "fig": [
+    "\\draw[F,wgt] (610,1074) -- (610,1236); \\node[wgt,anchor=west,font=\\large] at (624,1222) {$m\\vec g$};",
+    "\\draw[F,nrm] (610,1074) -- (535,889); \\node[nrm,anchor=east,font=\\large] at (527,902) {$\\vec N$};"
+   ],
+   "hold": 1.8,
+   "fig_hold": 0.6
+  },
+  {
+   "step": "Newton",
+   "lines": [
+    "$m\\vec g + \\vec N = m\\vec a$, $\\vec a$ to the center",
+    "Vertical: $N\\cos\\theta = mg$",
+    "To the center: $N\\sin\\theta = m\\frac{v^{2}}{r}$"
+   ],
+   "hold": 2.4
+  },
+  {
+   "step": "Solve",
+   "parts": [
+    [
+     "Divide the two lines:"
+    ],
+    [
+     "\\R{$\\tan\\theta = \\frac{v^{2}}{g\\,r}$}"
+    ]
+   ],
+   "reveal": "th",
+   "answer": "A",
+   "highlight": [
+    "th"
+   ],
+   "answer_badge": false
+  },
+  {
+   "type": "mistake",
+   "wrong": "Friction makes it turn",
+   "why": [
+    "No friction here:",
+    "$N\\sin\\theta$ points to the center"
+   ],
+   "hold": 1.6
+  },
+  {
+   "step": "Check",
+   "lines": [
+    "$v = 20$ m/s, $r = 100$ m: $\\theta \\approx 22^\\circ$",
+    "Faster than that: it slides out"
+   ],
+   "hold": 1.6
+  }
+ ],
+ "card": {
+  "title": "Banked curve",
+  "rows": [
+   {
+    "label": "Vertical",
+    "eq": "$N\\cos\\theta = mg$"
+   },
+   {
+    "label": "To the center",
+    "eq": "$N\\sin\\theta = m\\,\\dfrac{v^2}{r}$"
+   },
+   {
+    "label": "Design speed",
+    "eq": "$\\tan\\theta = \\dfrac{v^2}{g\\,r}$",
+    "key": true
+   }
+  ],
+  "trap": [
+   "No friction needed to turn",
+   "at the design speed"
+  ],
+  "send": "Send this to the friend who thinks tires do the turning",
+  "hold": 3.0
+ },
+ "text_speed": 5800,
+ "fig_speed": 6200,
+ "min_item": 0.006,
+ "why_title": "Why does it turn?"
+}

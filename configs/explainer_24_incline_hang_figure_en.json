@@ -1,0 +1,134 @@
+{
+ "id": "explainer-24-incline-hang-figure-en",
+ "engine": "figure",
+ "system": "incline_hang",
+ "series": "BREAKPOINT LAB · EXPLAINER 24",
+ "handle": "@BreakpointLabTV",
+ "kicker": "EXAM TRAP · DYNAMICS · TWO LINKED BODIES",
+ "question": [
+  "Tension in the rope?"
+ ],
+ "data_lines": [
+  "m_A = 70{ g} · m_B = 80{ g} · α = 30°",
+  "g = 10{ m/s²} · {no friction, light pulley}",
+  "{A falls, B slides up the incline}"
+ ],
+ "data_y": 462,
+ "data_size": 36,
+ "choices": [
+  "0.70{ N}",
+  "0.56{ N}",
+  "0.40{ N}"
+ ],
+ "choices_y": 598,
+ "choices_w": 240,
+ "alpha_deg": 30,
+ "L": 680,
+ "ground_y": 1250,
+ "x0": 90,
+ "travel": 150,
+ "cycle": 3.2,
+ "cycles": 1,
+ "duration": 3.2,
+ "hold": 0.6,
+ "zoom": 1.0,
+ "cx": 540,
+ "top": 640,
+ "paper": "#FBFAF6",
+ "logo_y": 1402,
+ "cover_t": 2.4,
+ "sound": {
+  "mode": "synth"
+ },
+ "source": "Wahab Diop, Cours de physique Terminale S (Lycée Limamou Laye), Applications des bases de la dynamique, I.2 « Systèmes articulés »",
+ "sources_detail": "Exercise from the Terminale S course (Wahab Diop, Applications of dynamics, I.2): A (mA = 70 g) falls and pulls B (mB = 80 g) up a frictionless 30° incline through a light pulley; g = 10 m/s². Earth frame (Galilean). Newton's 2nd law on B along the incline: T − mB g sin α = mB a. On A (down): mA g − T = mA a. Inextensible rope: same T, same a. a = g (mA − mB sin α)/(mA + mB) = 10 × (0.07 − 0.04)/0.15 = 2 m/s². T = mA (g − a) = 0.07 × 8 = 0.56 N. Check: mB g sin α = 0.40 N < T < mA g = 0.70 N.",
+ "description": [
+  "A real Terminale exam exercise: body A (70 g) falls and pulls body B (80 g) up a frictionless 30° incline over a light pulley (g = 10 m/s²). What is the tension in the rope: 0.70, 0.56 or 0.40 N?",
+  "The method from the course: one system at a time, Earth frame, forces, Newton's 2nd law, projection. On B: T − mB g sin α = mB a. On A: mA g − T = mA a. Adding them: a = g (mA − mB sin α)/(mA + mB) = 2 m/s², so T = mA (g − a) = 0.56 N (answer B).",
+  "The trap: T = mA g = 0.70 N. That would only be true if A did not move; since A accelerates downwards, the rope pulls on it less than its weight."
+ ],
+ "caption": "Exam trap 📐 A (70 g) falls and pulls B (80 g) up a 30° incline. What is the tension in the rope? A, B or C? Bet before the solution 👇",
+ "send_line": "Save this for your physics exam 📌 and send it to the classmate who'd write T = m_A g",
+ "keywords": "Newton's second law · linked bodies · pulley · inclined plane · tension · free body diagram · Terminale",
+ "physics": {
+  "_doc": "Single source of the physics (tools/physics_check.py). Two bodies linked by an inextensible rope over a light pulley; B on a frictionless incline, A hanging.",
+  "params": {
+   "g": 10,
+   "mA": [
+    0.05,
+    0.5
+   ],
+   "mB": [
+    0.01,
+    0.08
+   ],
+   "al": [
+    0.3,
+    0.6
+   ]
+  },
+  "unknowns": [
+   "a",
+   "T"
+  ],
+  "equations": [
+   "mA*g - T - mA*a",
+   "T - mB*g*sin(al) - mB*a"
+  ],
+  "result": {
+   "a": "g*(mA - mB*sin(al))/(mA + mB)",
+   "T": "mA*mB*g*(1 + sin(al))/(mA + mB)"
+  },
+  "limits": [
+   {
+    "set": {
+     "al": "pi/2"
+    },
+    "a": "g*(mA - mB)/(mA + mB)",
+    "why": "vertical incline: an Atwood machine"
+   }
+  ],
+  "answer": {
+   "set": {
+    "mA": "0.07",
+    "mB": "0.08",
+    "al": "pi/6"
+   },
+   "T": "0.56",
+   "choice": "B",
+   "choice_values": [
+    0.7,
+    0.56,
+    0.4
+   ]
+  },
+  "case": {
+   "mA": "0.07",
+   "mB": "0.08",
+   "al": "pi/6"
+  }
+ },
+ "brief": {
+  "stop": {
+   "score": 4,
+   "why": "Frame 0: A already falling, B sliding up; the T = m_A g trap catches most students"
+  },
+  "stay": {
+   "score": 3,
+   "why": "Exam-sheet solution, the answer only at Solve; ~35 s"
+  },
+  "save": {
+   "score": 5,
+   "why": "A real Terminale exercise with the teacher's method (system, frame, forces, Newton, projection) + card"
+  },
+  "send": {
+   "score": 4,
+   "why": "It is literally their homework: send it to the class group"
+  },
+  "comment": {
+   "score": 3,
+   "why": "Not a goal on this account; the A/B/C bet still makes them pick"
+  }
+ },
+ "a_y0": 100
+}

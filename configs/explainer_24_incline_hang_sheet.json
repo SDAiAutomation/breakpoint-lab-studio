@@ -1,0 +1,131 @@
+{
+ "_doc": "Engine v3 spec of Explainer 24 (Terminale 'systèmes articulés': incline + hanging mass). python3 tools/sheets/sheet.py configs/explainer_24_incline_hang_sheet.json",
+ "num": 24,
+ "slug": "incline-hang",
+ "chapter": "Dynamics",
+ "mechanics": true,
+ "exercise": "configs/explainer_24_incline_hang_figure_en.json",
+ "keywords": "physics, dynamics, Newton's second law, linked bodies, pulley, inclined plane, tension, Terminale, exam revision",
+ "text_top": 8.25,
+ "figure": {
+  "K": 0.85,
+  "SX": 75,
+  "DY": 128,
+  "k": 1,
+  "answers": {
+   "T": "T = 0.56 N"
+  }
+ },
+ "marks": {
+  "B": [
+   268,
+   1008,
+   132,
+   126,
+   "#6B3FC4"
+  ],
+  "A": [
+   708,
+   1096,
+   112,
+   110,
+   "#6B3FC4"
+  ],
+  "T": [
+   800,
+   1020,
+   170,
+   80,
+   "#6B3FC4"
+  ]
+ },
+ "screens": [
+  {
+   "step": "Forces",
+   "lines": [
+    "Two systems, $A$ and $B$, Earth frame",
+    "$B$: $\\vec P_B$, $\\vec R$, $\\vec T$ · $A$: $\\vec P_A$, $\\vec T'$"
+   ],
+   "highlight": [
+    "B",
+    "A"
+   ],
+   "fig": [
+    "\\draw[F,wgt] (333,1071) -- (333,1171); \\node[wgt,anchor=north,font=\\large] at (333,1176) {$\\vec P_B$};",
+    "\\draw[F,blue!60!black] (333,1071) -- (288,993); \\node[blue!60!black,anchor=east,font=\\large] at (284,990) {$\\vec R$};",
+    "\\draw[F,violet!80!black] (333,1071) -- (428,1016); \\node[violet!80!black,anchor=south,font=\\large] at (432,1006) {$\\vec T$};",
+    "\\draw[F,wgt] (763,1150) -- (763,1240); \\node[wgt,anchor=west,font=\\large] at (772,1228) {$\\vec P_A$};",
+    "\\draw[F,violet!80!black] (763,1150) -- (763,1060); \\node[violet!80!black,anchor=east,font=\\large] at (754,1070) {$\\vec T'$};"
+   ]
+  },
+  {
+   "step": "Newton",
+   "lines": [
+    "$B$: $\\vec P_B + \\vec R + \\vec T = m_B\\vec a$",
+    "$A$: $\\vec P_A + \\vec T' = m_A\\vec a$",
+    "Light pulley, inextensible rope: \\R{$T' = T$}"
+   ]
+  },
+  {
+   "step": "Project",
+   "lines": [
+    "$B$: $T - m_Bg\\sin\\alpha = m_Ba$",
+    "$A$: $m_Ag - T = m_Aa$",
+    "\\R{$a = g\\,\\frac{m_A - m_B\\sin\\alpha}{m_A+m_B}$}"
+   ]
+  },
+  {
+   "type": "mistake",
+   "wrong": "$T = m_Ag = 0.7$ N",
+   "why": [
+    "$A$ speeds up downwards, so",
+    "$T = m_A(g-a) < m_Ag$"
+   ]
+  },
+  {
+   "step": "Solve",
+   "parts": [
+    [
+     "$a = 10\\times\\frac{0.07-0.04}{0.15} = 2$ m/s²"
+    ],
+    [
+     "$T = m_A(g-a) =$ \\R{$0.56$ N}"
+    ]
+   ],
+   "reveal": "T",
+   "answer": "B",
+   "highlight": [
+    "T"
+   ]
+  },
+  {
+   "step": "Check",
+   "lines": [
+    "$0.40 < T < 0.70$ N",
+    "~between $m_Bg\\sin\\alpha$ and $m_Ag$"
+   ]
+  }
+ ],
+ "card": {
+  "title": "Two linked bodies",
+  "rows": [
+   {
+    "label": "Newton on each body",
+    "eq": "$\\sum\\vec F = m\\vec a$"
+   },
+   {
+    "label": "Same rope, same $a$",
+    "eq": "$a = g\\,\\frac{m_A - m_B\\sin\\alpha}{m_A+m_B}$",
+    "key": true
+   },
+   {
+    "label": "Rope tension",
+    "eq": "$T = m_A(g - a)$"
+   }
+  ],
+  "trap": [
+   "$T \\neq m_Ag$ when $A$ accelerates",
+   "Method: system, frame, forces, Newton, project"
+  ]
+ }
+}

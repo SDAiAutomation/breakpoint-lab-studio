@@ -1,0 +1,119 @@
+{
+ "id": "explainer-08-rolling-sphere-figure-en",
+ "engine": "figure",
+ "system": "rolling_sphere",
+ "series": "BREAKPOINT LAB · EXPLAINER 08",
+ "handle": "@BreakpointLabTV",
+ "question": [
+  "Find the acceleration of m₁"
+ ],
+ "data": "m_1 = m_2 = m · ideal pulleys and rope",
+ "cycle": 4.2,
+ "cycles": 3,
+ "travel": 300,
+ "source": "Rolling without slipping · OpenStax University Physics Vol. 1, §11.1 (rolling motion) & §10.5 (I = 2/5 MR²)",
+ "cover_t": 0.0,
+ "sound": {
+  "mode": "synth"
+ },
+ "cx": 510,
+ "zoom": 1.1,
+ "duration": 4.8,
+ "top": 740,
+ "paper": "#FBFAF6",
+ "kicker": "EXAM TRAP · ROLLING BALL",
+ "question_math": [
+  "Find the speed",
+  "v_B"
+ ],
+ "data_lines": [
+  "{Solid sphere} M, R · {rolls WITHOUT slipping}",
+  "AB = 1.4{ m} · α = 30° · v_A = 0",
+  "g = 10{ m/s²}"
+ ],
+ "data_y": 462,
+ "choices": [
+  "3.2{ m/s}",
+  "3.7{ m/s}",
+  "2.6{ m/s}"
+ ],
+ "choices_y": 598,
+ "alpha_deg": 30,
+ "L": 560,
+ "sources_detail": "Energy from A (rest) to B: the weight does Mg·AB·sinα (drop h = AB sinα = 1.4 × 0.5 = 0.7 m), N does no work, static friction does no work (the contact point does not slide). K = ½Mv² + ½Iω² with v = Rω and I = 2/5 MR² (solid sphere): K = 7/10 Mv² = Mgh, so v_B = √(10g·AB·sinα/7) = √(10 × 10 × 1.4 × 0.5/7) = √10 ≈ 3.16 m/s. Translation 5/7 of K, rotation 2/7. Without rotation (sliding): √(2gh) = √14 ≈ 3.74 m/s. OpenStax University Physics Vol. 1, §11.1.",
+ "description": [
+  "Exam-style exercise: a solid sphere rolls WITHOUT slipping from rest at A (v_A = 0) down an incline, AB = 1.4 m, α = 30° (g = 10 m/s²). Its speed at B, v_B: 3.2, 3.7 or 2.6 m/s?",
+  "A rolling ball has two kinetic energies: translation ½Mv_B² and rotation ½Iω_B². Rolling without slipping: the contact point is at rest, so static friction does no work (W_f = 0), and v_B = Rω_B. With I = 2/5 MR²: 7/10 Mv_B² = Mg·AB·sinα, v_B = √(10g·AB·sinα/7) ≈ 3.2 m/s (answer A): 5/7 of the energy in translation, 2/7 in rotation. The trap: K = ½Mv² alone gives √(2g·AB·sinα) ≈ 3.7 m/s, the speed of a sliding block."
+ ],
+ "caption": "Exam trap: a ball rolls down. Speed at B: A, B or C? Comment your bet before the solution 👇 #physics #mechanics #studytok",
+ "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+ "data_size": 36,
+ "choices_w": 240,
+ "physics": {
+  "_doc": "Single source of the physics (tools/physics_check.py). Unknowns are v² and ω² (linear): energy from A (rest) to B, rolling without slipping (v = Rω), solid sphere I = kMR² with k = 2/5.",
+  "params": {
+   "M": [
+    0.2,
+    5.0
+   ],
+   "R": [
+    0.02,
+    0.3
+   ],
+   "AB": [
+    0.5,
+    3.0
+   ],
+   "alpha": [
+    0.1,
+    1.2
+   ],
+   "g": 10,
+   "k": 0.4
+  },
+  "unknowns": [
+   "v2",
+   "w2"
+  ],
+  "equations": [
+   "M*g*AB*sin(alpha) - 0.5*M*v2 - 0.5*k*M*R*R*w2",
+   "v2 - R*R*w2"
+  ],
+  "result": {
+   "v2": "10*g*AB*sin(alpha)/7"
+  },
+  "limits": [
+   {
+    "set": {
+     "k": "0"
+    },
+    "v2": "2*g*AB*sin(alpha)",
+    "why": "no rotation: a sliding block"
+   }
+  ],
+  "answer": {
+   "set": {
+    "AB": "1.4",
+    "alpha": "0.5235987755982988"
+   },
+   "v2": "10",
+   "choice": "A",
+   "choice_values": [
+    10,
+    14,
+    7
+   ],
+   "_doc": "choice_values are v² (the unknown): √10 ≈ 3.2, √14 ≈ 3.7 (sliding, 2gh), √7 ≈ 2.6 (gh)"
+  },
+  "vectors": {
+   "v": {
+    "body": "S",
+    "unknown": "v2"
+   }
+  },
+  "case": {
+   "AB": "1.4",
+   "alpha": "0.5235987755982988"
+  }
+ }
+}

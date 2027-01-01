@@ -1,0 +1,547 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Handwritten solution engine (Breakpoint Lab · Explainers): a solution typeset in LaTeX (tools/sheets/*.tex, one block
+     per PDF page, all pages on the same 1080 x 1920 canvas, converted with pdftocairo -svg) is written on screen by a
+     pencil, stroke by stroke (each glyph / path of the SVG, in typesetting order, wiped in along its long side).
+       blocks  [{svg, layer: "fig"|"text", clear: bool (wipe the text layer first), hold: s after it, speed: px/s}]
+     The pencil sound is the real recording (assets/sound/explainers/pencil.wav), repeated while the pencil writes.
+     render.js API: setup(cfg) -> {duration, events, poses}, renderFrame(t), ready (waits for the SVGs to be measured). -->
+<style>
+@font-face{font-family:P;src:url("fonts/Poppins-Bold.ttf");font-weight:700}
+@font-face{font-family:DJ;src:url("fonts/DejaVuSans-Bold.ttf");font-weight:700}
+@font-face{font-family:LM;src:url("fonts/lmroman10-regular.otf");font-style:normal;font-weight:400}
+@font-face{font-family:LM;src:url("fonts/lmroman10-italic.otf");font-style:italic;font-weight:400}
+html,body{margin:0;background:#000}canvas{display:block}#svgs{position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:-1}
+</style></head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas><div id="svgs"></div>
+<script>
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const out=document.getElementById('out'),c=out.getContext('2d');const W=1080,H=1920,FPS=30;
+</script><script src="earth_img.js"></script><script src="systems.js"></script><script>
+
+let CFG=null,TL=null,BLOCKS=[];
+async function loadBlock(b,i){
+  const txt=await new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('GET',b.svg);x.onload=()=>res(x.responseText);x.onerror=()=>rej(new Error('cannot read '+b.svg));x.send();});   // file:// (fetch is refused there)
+  let sized=txt.replace(/<svg([^>]*?)width="[^"]*"\s+height="[^"]*"/,'<svg$1width="1080" height="1920"');
+  // cfg.ink: the written solution in pen ink (blue-black) instead of black; the figure keeps its printed black
+  if(CFG.ink&&b.layer!=='fig'){const hx=h=>{const v=parseInt(h.slice(1),16);return 'rgb('+[v>>16,(v>>8)&255,v&255].map(x=>(x/2.55).toFixed(4)+'%').join(', ')+')';};
+    sized=sized.split('rgb(8.599854%, 9.399414%, 10.998535%)').join(hx(CFG.ink.ink)).split('rgb(28.999329%, 31.399536%, 34.498596%)').join(hx(CFG.ink.sub));}
+  // measure each drawable element (glyph "use", path) in document order, on the 1080 x 1920 canvas
+  const box=document.createElement('div');box.style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px';
+  box.innerHTML=sized;document.getElementById('svgs').appendChild(box);
+  const svg=box.querySelector('svg'),items=[];
+  for(const el of svg.querySelectorAll('use, path, rect, line, polyline, polygon, image')){
+    if(el.closest('defs')||el.closest('symbol')||el.closest('clipPath')||el.closest('mask')||el.closest('pattern'))continue;
+    const r=el.getBoundingClientRect();if(r.width<0.5&&r.height<0.5)continue;
+    if(r.width>=W*0.99&&r.height>=H*0.99)continue;                       // a full-page background, not a stroke
+    const cs=getComputedStyle(el),f=cs.fill&&cs.fill!=='none'?cs.fill:(cs.stroke&&cs.stroke!=='none'?cs.stroke:'');
+    items.push({x:r.left,y:r.top,w:Math.max(r.width,2),h:Math.max(r.height,2),tag:el.tagName,col:f,glyph:el.tagName==='use'});}
+  const img=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);
+    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sized);});
+  box.remove();return Object.assign({},b,{items,img,i});}
+
+// the writing schedule: each item takes its long side / speed (a glyph at least 0.045 s), the pencil jumps between items
+function schedule(cfg){let t=cfg.start??0.35;const ev=[{type:'whoosh',t:0.05}],writing=[];
+  for(const B of BLOCKS){if(B.clear){B.tClear=t;t+=0.45;}
+    if(B.instant){B.t0=t;for(const it of B.items){it.d=0.001;it.t0=t;it.t1=t;}B.t1=t;t+=B.hold??0;continue;}
+    B.t0=t;const sp=B.speed||(B.layer==='fig'?(CFG.fig_speed||2600):(CFG.text_speed||1700));
+    for(const it of B.items){const L=Math.max(it.w,it.h);it.d=Math.max(L/sp,CFG.min_item||0.03);it.t0=t;t+=it.d;it.t1=t;t+=B.gap??0.012;}
+    B.t1=t;writing.push([B.t0,B.t1]);t+=B.hold??1.2;}
+  // pencil: the real recording, repeated while it writes (slight gain changes, never two at once)
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const pg=(CFG.pencil&&CFG.pencil.gain)||[0.20,0.12],pd=(CFG.pencil&&CFG.pencil.gap)||[0.36,0.16];   // cfg.pencil: softer, sparser scratching
+  for(const [a,b] of writing)for(let s=a;s<b-0.15;s+=pd[0]+pd[1]*rnd())ev.push({type:'sample',t:+s.toFixed(3),file:'assets/sound/explainers/pencil.wav',gain:+(pg[0]+pg[1]*rnd()).toFixed(3),src:'write'});
+  // a chime when a block that matters appears (the result, the common mistake); the series' signature on the exam sheet
+  for(const B of BLOCKS){if(B.chime)ev.push({type:'chime',t:+B.t0.toFixed(3),n:B.chime-1});if(B.signature)ev.push({type:'sample',t:+(B.t0+0.1).toFixed(3),file:'assets/sound/explainers/remember_this.wav',gain:0.75,src:'remember'});}
+  const end=t+(cfg.tail??1.0);return {duration:end,events:ev};}
+
+function pencil(x,y,t){// a pencil drawn in vectors: graphite tip at (x, y), body up and to the right, a slight wobble
+  const a=-0.62+0.04*Math.sin(t*23),L=230;c.save();c.translate(x,y);c.rotate(a);c.scale(0.72,0.72);
+  c.fillStyle='rgba(0,0,0,0.06)';c.beginPath();c.ellipse(L*0.55,28,L*0.55,9,0,0,7);c.fill();     // soft shadow
+  c.fillStyle='#2b2f36';c.beginPath();c.moveTo(0,0);c.lineTo(10,-4);c.lineTo(10,4);c.closePath();c.fill();          // graphite
+  c.fillStyle='#e9d3a6';c.beginPath();c.moveTo(10,-4);c.lineTo(38,-13);c.lineTo(38,13);c.lineTo(10,4);c.closePath();c.fill();   // wood
+  c.fillStyle='#E8A10C';c.fillRect(38,-13,L-70,26);c.fillStyle='rgba(255,255,255,0.25)';c.fillRect(38,-13,L-70,7);              // body
+  c.fillStyle='#c9ccd1';c.fillRect(L-32,-13,16,26);c.fillStyle='#D2362B';c.beginPath();c.roundRect(L-16,-13,22,26,6);c.fill();   // ferrule, eraser
+  c.restore();}
+
+// a right hand holding a ballpoint pen (flat vector, the style of the figures): the pen's tip at (x, y)
+function hand(x,y,t){const a=0.55+0.035*Math.sin(t*19)+0.02*Math.sin(t*7.3),S=CFG.hand_scale||0.72,skin=(CFG.hand&&CFG.hand.skin)||'#B9805A',shade=(CFG.hand&&CFG.hand.shade)||'#9C6646';
+  c.save();c.translate(x,y);c.rotate(a);c.scale(S,-S);   // pen down-right from the tip, the hand below the line (right-handed)
+  // soft shadow on the paper
+  c.fillStyle='rgba(0,0,0,0.07)';c.beginPath();c.ellipse(150,62,150,58,0.18,0,7);c.fill();
+  // pen: metal tip, dark blue barrel, clip
+  c.fillStyle='#2b2f36';c.beginPath();c.moveTo(0,0);c.lineTo(16,-4.5);c.lineTo(16,4.5);c.closePath();c.fill();
+  c.fillStyle='#c9ccd1';c.beginPath();c.moveTo(16,-5);c.lineTo(40,-9);c.lineTo(40,9);c.lineTo(16,5);c.closePath();c.fill();
+  c.fillStyle='#1E2F6E';c.beginPath();c.roundRect(40,-10,230,20,8);c.fill();c.fillStyle='rgba(255,255,255,0.18)';c.fillRect(44,-9,222,5);
+  c.fillStyle='#b8bcc4';c.fillRect(200,-14,60,5);
+  // palm and back of the hand (below and behind the pen)
+  c.fillStyle=skin;c.beginPath();c.ellipse(165,58,92,62,0.22,0,7);c.fill();
+  // middle finger under the pen, index on top, thumb on the near side
+  c.beginPath();c.ellipse(78,22,40,15,-0.08,0,7);c.fill();
+  c.fillStyle=shade;c.beginPath();c.ellipse(70,28,30,9,-0.1,0,7);c.fill();
+  c.fillStyle=skin;c.beginPath();c.ellipse(96,-14,58,17,0.06,0,7);c.fill();
+  c.fillStyle='rgba(255,255,255,0.10)';c.beginPath();c.ellipse(92,-20,44,6,0.06,0,7);c.fill();
+  c.fillStyle=shade;c.beginPath();c.ellipse(118,14,50,19,0.35,0,7);c.fill();
+  c.fillStyle=skin;c.beginPath();c.ellipse(112,8,46,17,0.35,0,7);c.fill();
+  // nails
+  c.fillStyle='rgba(255,235,220,0.55)';c.beginPath();c.ellipse(48,-12,10,6,0.06,0,7);c.fill();c.beginPath();c.ellipse(46,22,8,5,-0.08,0,7);c.fill();
+  // wrist leaving the frame
+  c.fillStyle=skin;c.beginPath();c.moveTo(200,10);c.lineTo(420,40);c.lineTo(420,150);c.lineTo(205,112);c.closePath();c.fill();
+  c.fillStyle='#2f4a7a';c.beginPath();c.moveTo(300,22);c.lineTo(520,52);c.lineTo(520,170);c.lineTo(300,130);c.closePath();c.fill();   // sleeve
+  c.restore();}
+
+function frame(t){
+  c.fillStyle=PAPER;c.fillRect(0,0,W,H);
+  // cfg.paper_style: 'grid' (graph paper, 5 mm squares) or 'lined' (notebook: ruled lines + red margin); default plain
+  if(CFG.paper_style==='grid'){c.save();c.globalAlpha=CFG.grid_alpha??1;for(let x=0;x<=W;x+=36){c.strokeStyle=x%180===0?'rgba(70,120,190,0.22)':'rgba(70,120,190,0.11)';c.lineWidth=x%180===0?1.6:1;c.beginPath();c.moveTo(x+0.5,0);c.lineTo(x+0.5,H);c.stroke();}
+    for(let y=0;y<=H;y+=36){c.strokeStyle=y%180===0?'rgba(70,120,190,0.22)':'rgba(70,120,190,0.11)';c.lineWidth=y%180===0?1.6:1;c.beginPath();c.moveTo(0,y+0.5);c.lineTo(W,y+0.5);c.stroke();}c.restore();}
+  else if(CFG.paper_style==='lined'){c.save();c.strokeStyle='rgba(70,120,190,0.20)';c.lineWidth=1.4;for(let y=420;y<=H;y+=54){c.beginPath();c.moveTo(0,y+0.5);c.lineTo(W,y+0.5);c.stroke();}
+    c.strokeStyle='rgba(210,60,60,0.35)';c.lineWidth=2;c.beginPath();c.moveTo(66.5,0);c.lineTo(66.5,H);c.stroke();c.restore();}
+  c.save();c.font='700 24px P';c.textBaseline='middle';c.textAlign='left';const hw=c.measureText(CFG.handle).width,hx=W/2-(hw+26)/2;
+  c.fillStyle='#f5c400';c.beginPath();c.arc(hx+7,256,7,0,7);c.fill();c.lineWidth=2;c.strokeStyle='rgba(22,24,29,0.85)';c.stroke();
+  c.fillStyle='#2a2e36';c.globalAlpha=0.8;c.fillText(CFG.handle,hx+26,257);c.restore();
+  // the channel's mark (dark + gold) and the episode, under the handle: the writing area can use the whole lower band
+  c.save();c.font='700 30px P';c.textBaseline='middle';const sfx=' · '+(CFG.series_suffix||''),w1=c.measureText('BREAKPOINT ').width,w2=c.measureText('LAB').width,w3=c.measureText(sfx).width,x0=W/2-(w1+w2+w3)/2;
+  c.fillStyle='#2a2e36';c.fillText('BREAKPOINT ',x0,296);c.fillStyle=GOLD;c.fillText('LAB',x0+w1,296);c.fillStyle=SUB;c.fillText(sfx,x0+w1+w2,296);c.restore();
+  // intro (cfg.intro): the exercise's last frame (img) morphs into the solution: its figure slides and shrinks onto the
+  // solution's figure (point P of the solution <- point E of the exercise, scale S), the exercise fades out, the figure in
+  const I=CFG.intro,mk=I&&IMG_INTRO&&t<I.dur?sm(0,I.dur,t):null;
+  if(mk!=null){const S=I.S,s=S+(1-S)*mk,X=I.E[0]+(I.P[0]-I.E[0])*mk,Y=I.E[1]+(I.P[1]-I.E[1])*mk;
+    c.save();c.globalAlpha=1-sm(0,0.45*I.dur,t);c.drawImage(IMG_INTRO,0,330,W,I.cut-330,0,330,W,I.cut-330);c.restore();      // title, data, pill
+    c.save();c.globalAlpha=1-sm(0.4*I.dur,0.62*I.dur,t);c.translate(X,Y);c.scale(s/S,s/S);c.translate(-I.E[0],-I.E[1]);
+    c.drawImage(IMG_INTRO,0,I.cut,W,H-I.cut,0,I.cut,W,H-I.cut);c.restore();}
+  // the force (or axes) a block talks about glows on the figure while it is written and read: B.highlight = [mark names],
+  // shown one after the other over the block's time (one point of attention at a time)
+  BLOCKS.forEach((B,bi)=>{if(!B.highlight||t<B.t0)return;const end=B.t1+(B.hold??1.2);if(t>end)return;
+    const k=Math.min(B.highlight.length-1,Math.floor((t-B.t0)/((end-B.t0)/B.highlight.length))),m=MARKS[B.highlight[k]];if(!m)return;
+    const a=sm(B.t0,B.t0+0.25,t)*(1-sm(end-0.25,end,t))*(0.55+0.45*Math.sin(t*2*Math.PI*1.6));
+    if(figAlpha(t)<=0)return;
+    c.save();c.globalAlpha=0.22*a;c.fillStyle=m[4];c.beginPath();c.roundRect(m[0],m[1],m[2],m[3],18);c.fill();c.globalAlpha=0.55*a;c.lineWidth=3;c.strokeStyle=m[4];c.stroke();c.restore();});
+  // the method's progress: 7 dots under the series line (cfg.steps = names), the current step in gold
+  if(CFG.steps){let cur=0;for(const B of BLOCKS)if(B.step!=null&&t>=B.t0)cur=B.step;const n=CFG.steps.length,gap=40,x0=W/2-(n-1)*gap/2,y=338;
+    for(let i=0;i<n;i++){const x=x0+i*gap,on=i+1===cur,done=i+1<cur||cur>n;c.save();c.beginPath();c.arc(x,y,on?11:8,0,7);
+      if(on){c.fillStyle=GOLD;c.fill();}else if(done){c.fillStyle='#2a2e36';c.fill();}else{c.lineWidth=2;c.strokeStyle='rgba(42,46,54,0.45)';c.stroke();}c.restore();}}
+  if(CFG.figure&&FIGX&&figAlpha(t)>0&&(mk!=null||!CFG.intro||t>=CFG.intro.dur))drawFigure(t,mk);
+  let pen=null;
+  BLOCKS.forEach((B,bi)=>{if(!B.img||t<B.t0)return;
+    if(BLOCKS.some((N,ni)=>ni>bi&&N.replaces===bi+1&&t>=N.t0))return;   // a later fig block with "replaces": N (1-based) takes this one's place (e.g. "t0 = ?" -> "t0 = 22 s")
+    if(B.instant&&mk!=null){c.save();if(B.morph){const S=I.S,s=S+(1-S)*mk;c.globalAlpha=sm(0.38*I.dur,0.6*I.dur,t);
+        c.translate(I.E[0]+(I.P[0]-I.E[0])*mk,I.E[1]+(I.P[1]-I.E[1])*mk);c.scale(s,s);c.translate(-I.P[0],-I.P[1]);}
+      else c.globalAlpha=sm(0.4*I.dur,I.dur,t);
+      c.drawImage(B.img,0,0,W,H);c.restore();return;}
+    // a fig block fades out when a later block has "clear_fig" (the final card takes the whole page)
+    if(B.layer==='fig'){const fa=figAlpha(t);if(fa<=0)return;c.globalAlpha=fa;}
+    // wiped when a later block clears the text layer
+    if(B.layer!=='fig'){const nxt=BLOCKS.find((N,ni)=>ni>bi&&N.clear&&N.tClear!=null);if(nxt&&t>=nxt.tClear){const f=1-sm(nxt.tClear,nxt.tClear+0.4,t);if(f<=0)return;c.globalAlpha=f;}}
+    c.save();c.beginPath();
+    for(const it of B.items){if(t>=it.t1){c.rect(it.x-3,it.y-3,it.w+6,it.h+6);continue;}
+      if(t<it.t0)break;const f=(t-it.t0)/it.d;
+      if(it.w>=it.h){c.rect(it.x-3,it.y-3,(it.w+6)*f,it.h+6);pen={x:it.x+it.w*f,y:it.y+it.h*0.7};}
+      else{c.rect(it.x-3,it.y-3,it.w+6,(it.h+6)*f);pen={x:it.x+it.w*0.5,y:it.y+it.h*f};}}
+    c.clip();c.drawImage(B.img,0,0,W,H);
+    if(B.layer!=='fig'&&CFG.text_bold){const b=CFG.text_bold;c.drawImage(B.img,b,0,W,H);c.drawImage(B.img,0,b*0.6,W,H);}   // a touch heavier strokes (phone)
+    c.restore();c.globalAlpha=1;
+    if(!pen&&t<B.t1+0.05){const nx=B.items.find(it=>it.t0>t);if(nx)pen={x:nx.x,y:nx.y+nx.h*0.7};}});
+  if(CFG.live&&LIVE){const fa=figAlpha(t);if(fa>0){c.save();c.globalAlpha=fa;({proj:liveProj,forces:liveForces,accel:liveAccel,kick:liveKick,car:liveCar,race:liveRace,logic:liveLogic}[LIVE.geom.kind]||liveRC)(t);c.restore();}}
+  if(HAND){const P=penAt(t);if(P)handImg(P.x,P.y,t,P.lift);}
+  else if(pen){if(CFG.hand)hand(pen.x,pen.y,t);else pencil(pen.x,pen.y,t);}}
+
+// cfg.hand_img {img, tip:[x,y], scale}: a drawn hand (PNG, transparent background) whose pen tip sits on the writing
+// point; it sways a little around the tip and casts a soft shadow on the paper (below-right, the light from the top-left)
+function handImg(x,y,t,lift=0){const H0=HAND,s=H0.scale,a=(H0.write?0.008*Math.sin(t*17)+0.012*Math.sin(t*6.1)+0.10*(W*0.62-x)/W+0.05*(H*0.55-y)/H:0.025*Math.sin(t*17)+0.015*Math.sin(t*6.1));
+  c.save();c.translate(x-4*lift,y-7*lift);c.rotate(a);c.scale(s,s);   // lifted: the hand rises (up-left on screen), its shadow stays on the paper
+  c.globalAlpha=0.16-0.05*lift;c.drawImage(H0.shadow,-H0.tip[0]-30+20+14*lift,-H0.tip[1]-30+26+22*lift);c.globalAlpha=1;
+  c.drawImage(H0.img,-H0.tip[0],-H0.tip[1]);c.restore();}
+
+
+// the hand's path (cfg.hand_img), a function of t only (frames render in any order): on the stroke while writing; in a
+// short pause it glides to the next stroke with the pen lifted; in a long one it moves back off the text (down-right)
+// and returns; it slides in before the first stroke and out after the last
+// final card: a block with "clear_fig" (and "clear") fades the figure, its highlights and the live overlay out
+function figEnd(){const N=BLOCKS.find(B=>B.clear_fig&&B.tClear!=null);return N?N.tClear+0.4:TL.duration;}
+function figAlpha(t){const N=BLOCKS.find(B=>B.clear_fig&&B.tClear!=null);return N?1-sm(N.tClear,N.tClear+0.4,t):1;}
+// cfg.live (kind 'rc'): the solution's figure comes alive in the pauses, never while the hand writes. A simulation time
+// x (in tau) is driven by cues {after: block (1-based), delay, from, to, dur, reset, tag}: a dot runs on the curve, a
+// readout shows t and u_C like an instrument, the lamp is lit while u_C < U, charges flow while C charges (their path
+// length = the charge gained, 1 - e^-x), "reset" presses P first. tag "tau": tau's point + "still ON" until the next cue.
+let LIVE=null;
+function liveX(t){const L=LIVE;let x=null,tag=null,press=0,run=false;
+  for(const q of L.cues){const B=BLOCKS[q.after-1];if(!B)continue;const t0=B.t1+(q.delay??0.1),t1=t0+q.dur;if(t<t0)break;
+    if(q.reset)press=t<t0+0.3?Math.sin(Math.PI*(t-t0)/0.3):0;
+    const u=sm(t0+(q.reset?0.3:0),t1,t);x=q.from+(q.to-q.from)*u;run=t<t1;tag=t>=t1?q.tag||null:null;}
+  return {x,tag,press,run};}
+function liveRC(t){const L=LIVE,G=L.geom,st=liveX(t);if(st.x==null)return;
+  const X=x=>G.ox+G.gw*x/G.span,Y=u=>G.oy-G.gh*u/G.E,x=st.x,u=G.E*(1-Math.exp(-x)),x0=-Math.log(1-G.U/G.E),on=x<x0-1e-4;
+  // charges moving along the wires while C charges (deterministic: position = charge gained)
+  if(st.run){const ph=(1-Math.exp(-x))*G.flow;c.save();c.fillStyle='#6B3FC4';
+    for(const path of G.paths){let len=0;const segs=[];for(let i=1;i<path.length;i++){const d=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);segs.push([path[i-1],path[i],len,d]);len+=d;}
+      for(let k=0;k<G.dots;k++){let s=((k/G.dots)*len+ph)%len;for(const [a,b,l0,d] of segs){if(s<=l0+d){const f=(s-l0)/d;c.globalAlpha=0.85;c.beginPath();c.arc(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,5,0,7);c.fill();break;}}}}
+    c.restore();}
+  // P pressed (reset)
+  if(st.press>0){c.save();c.strokeStyle='#C0392B';c.lineWidth=3.2;c.beginPath();c.moveTo(G.P[0]-8*st.press,G.P[1]-24);c.lineTo(G.P[0]-8*st.press,G.P[1]+24);c.stroke();c.restore();}
+  // the lamp
+  if(on){c.save();c.fillStyle='rgba(255,205,40,0.5)';c.beginPath();c.arc(G.lamp[0],G.lamp[1],G.lamp[2]*1.6,0,7);c.fill();
+    c.fillStyle='#FFD84A';c.strokeStyle='#16181D';c.lineWidth=3;c.beginPath();c.arc(G.lamp[0],G.lamp[1],G.lamp[2],0,7);c.fill();c.stroke();
+    const r=G.lamp[2]*0.7;c.beginPath();c.moveTo(G.lamp[0]-r,G.lamp[1]-r);c.lineTo(G.lamp[0]+r,G.lamp[1]+r);c.moveTo(G.lamp[0]-r,G.lamp[1]+r);c.lineTo(G.lamp[0]+r,G.lamp[1]-r);c.stroke();c.restore();}
+  // tau's point (the trap): still ON at 0.63 E
+  if(st.tag==='tau'){const xt=X(1),yt=Y(G.E*(1-Math.exp(-1)));c.save();c.strokeStyle='#2F6DB5';c.lineWidth=2;c.setLineDash([6,6]);c.beginPath();c.moveTo(xt,yt);c.lineTo(xt,G.oy);c.stroke();c.restore();
+    c.save();c.font='italic 34px serif';c.fillStyle='#2F6DB5';c.textAlign='left';c.fillText('τ',xt+8,G.oy-10);c.restore();
+    c.save();c.font='700 30px P';c.textAlign='center';c.textBaseline='middle';const w=c.measureText('still ON').width+26;c.fillStyle='#FFF3C4';c.strokeStyle='#D99A00';c.lineWidth=2;
+    c.beginPath();c.roundRect(Math.min(G.lamp[0]-w/2,1005-w),G.lamp[1]+G.lamp[2]+14,w,42,21);c.fill();c.stroke();c.fillStyle='#8A5A00';c.fillText('still ON',Math.min(G.lamp[0],1005-w/2),G.lamp[1]+G.lamp[2]+36);c.restore();}
+  // the dot on the curve
+  c.save();c.fillStyle=on?'#2F6DB5':'#C0392B';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(X(x),Y(u),10,0,7);c.fill();c.stroke();c.restore();
+  // the readout (an instrument): t and u_C, live
+  const R=G.readout;c.save();c.fillStyle='rgba(255,255,255,0.92)';c.strokeStyle='#2a2e36';c.lineWidth=2.4;c.beginPath();c.roundRect(R[0],R[1],R[2],R[3],14);c.fill();c.stroke();
+  c.font='700 34px P';c.textBaseline='middle';c.textAlign='left';c.fillStyle='#16181D';c.fillText('t',R[0]+18,R[1]+R[3]*0.3);
+  c.textAlign='right';c.fillText((x*G.tau).toFixed(1)+' s',R[0]+R[2]-18,R[1]+R[3]*0.3);
+  c.textAlign='left';c.fillStyle='#2F6DB5';c.fillText('u',R[0]+18,R[1]+R[3]*0.72);c.font='700 22px P';c.fillText('C',R[0]+39,R[1]+R[3]*0.72+9);
+  c.font='700 34px P';c.textAlign='right';c.fillText(u.toFixed(1)+' V',R[0]+R[2]-18,R[1]+R[3]*0.72);c.restore();}
+
+// cfg.live kind 'proj' (a projectile, e.g. a free throw): the ball waits at M, then each cue {after, delay, dur, v0,
+// show_v0, tag} flies it from M until x = L along y = H_m + x tan(al) - g x^2/(2 v0^2 cos^2 al), its path dashed (red
+// for a wrong v0, blue for the right one), its weight on it, a readout (v0, x, y); it stays where it ended until the
+// next cue. tag 'short': the gap to the rim's centre C, measured; tag 'swish': the ball's centre through C.
+function liveProj(t){const G=LIVE.geom;let q=null,u=0;
+  for(const Q of LIVE.cues){const B=BLOCKS[Q.after-1];if(!B)continue;const t0=B.t1+(Q.delay??0.1);if(t<t0)break;q=Q;u=sm(t0,t0+Q.dur,t);if(u<1&&q){q._t0=t0;}}
+  const P=(x,y)=>[G.x0+G.s*x,G.yg-G.s*y],ca=Math.cos(G.al),ta=Math.tan(G.al);
+  let x=0,y=G.Hm,v=q?q.v0:null;
+  const Y=(x,v)=>G.Hm+x*ta-G.g*x*x/(2*v*v*ca*ca);
+  if(q){x=G.L*u;y=Y(x,v);   // x is linear in time: u = t/T
+    const col=q.tag==='short'?'#C0392B':'#2F6DB5';c.save();c.strokeStyle=col;c.lineWidth=3;c.setLineDash([10,8]);c.beginPath();
+    for(let i=0;i<=80;i++){const xi=x*i/80,p=P(xi,Y(xi,v));i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);}c.stroke();c.restore();}
+  const B=P(x,y),R=G.R;
+  c.save();c.fillStyle='#E07A2E';c.strokeStyle='#16181D';c.lineWidth=2.6;c.beginPath();c.arc(B[0],B[1],R,0,7);c.fill();c.stroke();
+  c.lineWidth=1.5;c.beginPath();c.moveTo(B[0]-R,B[1]);c.lineTo(B[0]+R,B[1]);c.moveTo(B[0],B[1]-R);c.lineTo(B[0],B[1]+R);c.stroke();
+  // its weight, always vertical
+  c.strokeStyle='#2E8B57';c.fillStyle='#2E8B57';c.lineWidth=3;c.beginPath();c.moveTo(B[0],B[1]);c.lineTo(B[0],B[1]+62);c.stroke();
+  c.beginPath();c.moveTo(B[0],B[1]+76);c.lineTo(B[0]-8,B[1]+58);c.lineTo(B[0]+8,B[1]+58);c.closePath();c.fill();
+  c.font='italic 32px serif';c.textAlign='left';c.fillText('mg',B[0]+10,B[1]+72);c.restore();
+  if(q&&q.rows==='v'){const tt=x/(v*ca),vx=v*ca,vy=v*Math.sin(G.al)-G.g*tt,k=13;c.save();c.strokeStyle='#2F6DB5';c.fillStyle='#2F6DB5';c.lineWidth=3;
+    const ex=B[0]+vx*k,ey=B[1]-vy*k;c.beginPath();c.moveTo(B[0],B[1]);c.lineTo(ex,ey);c.stroke();const a=Math.atan2(ey-B[1],ex-B[0]);c.beginPath();c.moveTo(ex+6*Math.cos(a),ey+6*Math.sin(a));
+    c.lineTo(ex-14*Math.cos(a)+7*Math.sin(a),ey-14*Math.sin(a)-7*Math.cos(a));c.lineTo(ex-14*Math.cos(a)-7*Math.sin(a),ey-14*Math.sin(a)+7*Math.cos(a));c.closePath();c.fill();
+    c.font='italic 32px serif';c.textAlign='left';c.fillText('v',ex+8,ey-6);c.restore();}
+  if(q&&u>=1&&q.tag==='short'){const C=G.C;c.save();c.strokeStyle='#C0392B';c.lineWidth=2.4;c.setLineDash([6,6]);c.beginPath();c.moveTo(B[0]-40,B[1]);c.lineTo(B[0]-40,C[1]);c.stroke();c.setLineDash([]);
+    c.beginPath();c.moveTo(B[0]-52,C[1]);c.lineTo(B[0]-28,C[1]);c.moveTo(B[0]-52,B[1]);c.lineTo(B[0]-28,B[1]);c.stroke();
+    c.font='700 28px P';c.fillStyle='#C0392B';c.textAlign='right';c.textBaseline='middle';c.fillText('0.75 m short',B[0]-58,(B[1]+C[1])/2);c.restore();}
+  if(q&&u>=1&&q.tag==='swish'){c.save();c.font='700 30px P';c.fillStyle='#16845B';c.textAlign='right';c.textBaseline='middle';c.fillText('swish ✓',G.C[0]-46,G.C[1]+70);c.restore();}
+  // the readout
+  if(q){const Rd=G.readout;c.save();c.fillStyle='rgba(255,255,255,0.92)';c.strokeStyle='#2a2e36';c.lineWidth=2.4;c.beginPath();c.roundRect(Rd[0],Rd[1],Rd[2],Rd[3],14);c.fill();c.stroke();
+    c.font='700 32px P';c.textBaseline='middle';const tt=x/(v*ca),vx=v*ca,vy=v*Math.sin(G.al)-G.g*tt;
+    const rows=q.rows==='v'?[['v',vx.toFixed(2)+' m/s','#2F6DB5','x'],['v',vy.toFixed(2)+' m/s','#2F6DB5','y'],['t',tt.toFixed(2)+' s','#16181D']]
+      :q.rows==='txy'?[['t',tt.toFixed(2)+' s','#16181D'],['x',x.toFixed(2)+' m','#16181D'],['y',y.toFixed(2)+' m','#16181D']]
+      :[['v',q.show_v0===false?'?':v.toFixed(1)+' m/s','#7A4FD0','0'],['x',x.toFixed(2)+' m','#16181D'],['y',y.toFixed(2)+' m','#16181D']];
+    rows.forEach((r,i)=>{const yy=Rd[1]+Rd[3]*(i+0.5)/3;c.fillStyle=r[2];c.textAlign='left';c.font='700 32px P';c.fillText(r[0],Rd[0]+18,yy);if(r[3]){c.font='700 20px P';c.fillText(r[3],Rd[0]+36,yy+9);}
+      c.font='700 32px P';c.textAlign='right';c.fillText(r[1],Rd[0]+Rd[2]-18,yy);});c.restore();}}
+
+// cfg.live kind 'forces' (statics, 3 concurrent forces at O): the latest cue that has started is shown. mode 'half':
+// the wrong reactions (mg/2 each, red dashed) grow from O and a note says they cannot hold the weight; mode 'triangle':
+// copies of mg, R1, R2 slide from O head to tail from point A and close a triangle (equilibrium, graphic method).
+function arrowLive(x0,y0,x1,y1,col,dash){const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<4)return;c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=3.4;if(dash)c.setLineDash([10,7]);
+  c.beginPath();c.moveTo(x0,y0);c.lineTo(x1-12*Math.cos(a),y1-12*Math.sin(a));c.stroke();c.setLineDash([]);c.beginPath();c.moveTo(x1,y1);
+  c.lineTo(x1-20*Math.cos(a)+8*Math.sin(a),y1-20*Math.sin(a)-8*Math.cos(a));c.lineTo(x1-20*Math.cos(a)-8*Math.sin(a),y1-20*Math.sin(a)+8*Math.cos(a));c.closePath();c.fill();c.restore();}
+function liveForces(t){const G=LIVE.geom;let q=null,u=0;
+  for(const Q of LIVE.cues){const B=BLOCKS[Q.after-1];if(!B)continue;const t0=B.t1+(Q.delay??0.1);if(t<t0)break;q=Q;u=sm(t0,t0+Q.dur,t);}
+  if(q&&q.until&&BLOCKS[q.until-1]&&t>=BLOCKS[q.until-1].t0)q=null;
+  if(!q)return;const O=G.O,k=G.ppn,d1=G.n1||[Math.sin(G.al),-Math.cos(G.al)],d2=G.n2||[-Math.sin(G.al),-Math.cos(G.al)],R1=G.R1??G.R,R2=G.R2??G.R;
+  const P1=G.Ac||O,P2=G.Bc||O,txt=(lines,col,x,y,a)=>{c.save();c.globalAlpha=a;c.font='700 '+(q.font||28)+'px P';c.fillStyle=col;c.textAlign='left';c.textBaseline='middle';lines.forEach((l,i)=>c.fillText(l,x,y+36*i));c.restore();};
+  // a wrong answer: its reactions (N) red dashed at A and B, and why it fails
+  if(q.mode==='half'||q.mode==='wrong'){const w=q.mode==='half'?[G.mg/2,G.mg/2]:q.values;
+    arrowLive(P1[0],P1[1],P1[0]+d1[0]*w[0]*k*u,P1[1]+d1[1]*w[0]*k*u,'#C0392B',true);arrowLive(P2[0],P2[1],P2[0]+d2[0]*w[1]*k*u,P2[1]+d2[1]*w[1]*k*u,'#C0392B',true);
+    if(u>0.6)txt(q.lines||['mg/2 per wall','lifts only mg/2','→ it falls ✗'],'#C0392B',G.label[0],G.label[1],sm(0.6,1,u));}
+  // the check: copies of mg, R1, R2 leave their points of application and close a triangle head to tail from point A
+  if(q.mode==='triangle'){const k2=G.tppn||k,A=G.A,Q1=[A[0],A[1]+G.mg*k2],Q2=[Q1[0]+d1[0]*R1*k2,Q1[1]+d1[1]*R1*k2],L=(a,b)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
+    const s0=L(O,A),s1=L(P1,Q1),s2=L(P2,Q2);
+    arrowLive(s0[0],s0[1],s0[0],s0[1]+G.mg*k2,'#237A4B');arrowLive(s1[0],s1[1],s1[0]+d1[0]*R1*k2,s1[1]+d1[1]*R1*k2,'#7A4FD0');arrowLive(s2[0],s2[1],s2[0]+d2[0]*R2*k2,s2[1]+d2[1]*R2*k2,'#7A4FD0');
+    if(u>=1)txt(q.lines||['closed triangle ✓','3 equal sides:','R = mg'],'#16845B',G.tlabel[0],G.tlabel[1],sm(0,0.5,t-(BLOCKS[q.after-1].t1+(q.delay??0.1)+q.dur)));}}
+
+// cfg.live kind 'accel' (a column of N capacitors, e.g. a Van de Graaff): each cue {after, delay, dur, mode, tag} runs the
+// proton from plate 1 to the exit (n = N u^2: uniform acceleration), a counter beside it in the cut part, a readout
+// (n, E_c = n eU1, v). mode 'energy': v = '?' (the energy climbs in equal steps); 'wrong': v = n v1 (speeds added, red);
+// 'right': v = sqrt(n) v1 (blue). After the run its tag stays until the next cue. Before the first cue: at rest at plate 1.
+const SUPD={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function sci(x){if(x<=0)return '0';const k=Math.floor(Math.log10(x)+1e-9),m=x/10**k;let mm=+m.toFixed(1),kk=k;if(mm>=10){mm=1;kk++;}return mm.toFixed(1)+'×10'+String(kk).split('').map(d=>SUPD[d]).join('');}
+function liveAccel(t){const G=LIVE.geom;let q=null,u=0,t1=0;
+  for(const Q of LIVE.cues){const B=BLOCKS[Q.after-1];if(!B)continue;const t0=B.t1+(Q.delay??0.1);if(t<t0)break;q=Q;u=sm(t0,t0+Q.dur,t);t1=t0+Q.dur;}
+  const N=G.N,ys=G.ys,yOf=n=>{if(n<=2)return ys[0]+(ys[2]-ys[0])*n/2;if(n<=N-1)return ys[2]+(ys[3]-ys[2])*(n-2)/(N-3);if(n<=N)return ys[3]+(ys[4]-ys[3])*(n-N+1);return ys[4]+(G.exit-ys[4])*Math.min(1,n-N);};
+  const nOf=w=>w<0.88?N*(w/0.88)**2:N+(w-0.88)/0.12;
+  const w=q?u:0,n=nOf(w),nc=Math.min(N,n),X=G.X,col=!q||q.mode==='energy'?'#16181D':q.mode==='wrong'?'#C0392B':'#2F6DB5';
+  if(q)for(let j=1;j<12;j++){const kj=j/12;if(kj>=w)break;c.save();c.globalAlpha=0.22;c.fillStyle='#C0392B';c.beginPath();c.arc(X,yOf(nOf(kj)),8,0,7);c.fill();c.restore();}
+  if(G.mx!=null){const mY=n<=N?G.my[0]+(G.my[1]-G.my[0])*n/N:G.my[1]+(G.my[2]-G.my[1])*Math.min(1,n-N);c.save();c.fillStyle='#D2453A';c.strokeStyle='#16181D';c.lineWidth=1.6;c.beginPath();c.arc(G.mx,mY,7,0,7);c.fill();c.stroke();c.restore();}
+  const y=yOf(n);c.save();c.fillStyle='#D2453A';c.strokeStyle='#16181D';c.lineWidth=2.2;c.beginPath();c.arc(X,y,G.zr??14,0,7);c.fill();c.stroke();
+  c.fillStyle='#fff';c.font='700 '+Math.round(1.55*(G.zr??14))+'px P';c.textAlign='center';c.textBaseline='middle';c.fillText('+',X,y+1);c.restore();
+  if(q&&n>2.3&&n<N-0.5){c.save();c.font='700 24px P';c.fillStyle='#4A5058';c.textAlign='left';c.textBaseline='middle';c.fillText(Math.ceil(n)+'/69',X+22,y);c.restore();}
+  if(!q)return;
+  const Ec=nc*G.U1/1000,v=q.mode==='wrong'?nc*G.vw1:Math.sqrt(nc)*G.v1,R=G.readout;
+  c.save();c.fillStyle='rgba(255,255,255,0.94)';c.strokeStyle='#2a2e36';c.lineWidth=2.4;c.beginPath();c.roundRect(R[0],R[1],R[2],R[3],14);c.fill();c.stroke();
+  const rows=[['n',Math.round(nc)+' / '+N,'#16181D'],['E',Ec.toFixed(2)+' MeV','#16181D','c'],['v',q.mode==='energy'?'?':sci(v)+' m/s',col]];
+  if(R[2]<260)rows.forEach((r,i)=>{const yy=R[1]+R[3]*(i+0.5)/3;c.fillStyle=r[2];c.textBaseline='middle';c.textAlign='left';c.font='italic 30px serif';c.fillText(r[0],R[0]+14,yy-20);
+    if(r[3]){c.font='italic 20px serif';c.fillText(r[3],R[0]+33,yy-11);}c.font='700 27px P, DJ';c.textAlign='right';c.fillText(r[1],R[0]+R[2]-14,yy+18);});
+  else rows.forEach((r,i)=>{const yy=R[1]+R[3]*(i+0.5)/3;c.fillStyle=r[2];c.textBaseline='middle';c.textAlign='left';c.font='italic 34px serif';c.fillText(r[0],R[0]+18,yy);
+    if(r[3]){c.font='italic 22px serif';c.fillText(r[3],R[0]+40,yy+10);}c.font='700 30px P, DJ';c.textAlign='right';c.fillText(r[1],R[0]+R[2]-18,yy);});c.restore();
+  if(u>=1&&q.tag){const a=sm(t1,t1+0.35,t),L=q.tag==='light'?[['2/3 of c?!','#C0392B'],['needs 209 MeV','#C0392B'],['≠ 3 MeV','#C0392B']]:q.tag==='sqrt'?[['× √69 ≈ 8.3 ✓','#16845B'],['not × 69','#16845B']]:[['equal steps:','#4A5058'],['+'+G.U1.toFixed(1)+' keV','#4A5058'],['per capacitor','#4A5058']];
+    c.save();c.globalAlpha=a;c.font='700 26px P, DJ';c.textAlign='left';c.textBaseline='middle';L.forEach((l,i)=>{c.fillStyle=l[1];c.fillText(l[0],G.tag[0],G.tag[1]+i*36);});c.restore();}}
+
+// cfg.live kind 'kick' (projectile from the ground, side view + pitch from above, geometry in exercise px scaled K):
+// cue {after, delay, dur, mode, tag}. mode 'top': flies to the top with v (vx, vy) arrows and a t / v_x / v_y readout;
+// 'full': the whole flight, readout t / d / y, landing mark; 'real': the full flight stays and the filmed landing (56 m)
+// is marked on the pitch. Before the first cue: the ball rests at the kick point.
+function liveKick(t){const G=LIVE.geom;let q=null,u=0,t1=0;
+  for(const Q of LIVE.cues){const B=BLOCKS[Q.after-1];if(!B)continue;const t0=B.t1+(Q.delay??0.1);if(t<t0)break;q=Q;u=sm(t0,t0+Q.dur,t);t1=t0+Q.dur;}
+  const T=(x,y)=>[G.K*x+G.SX,G.K*y-G.DY],Ps=(d,h)=>T(G.X0+G.S*(d-G.d0),G.yg-G.S*h),Pt=d=>T(G.TX+G.ts*d,G.cy);
+  const Tf=2*G.v0*Math.sin(G.al)/G.g,vx=G.v0*Math.cos(G.al),vy0=G.v0*Math.sin(G.al);
+  const span=!q?0:q.mode==='top'?0.5:1,tt=Tf*span*(q?u:0),x=vx*tt,y=vy0*tt-0.5*G.g*tt*tt,r=G.r;
+  const ball=(p,a=1)=>{c.save();c.globalAlpha=a;c.fillStyle='#fff';c.strokeStyle='#16181D';c.lineWidth=2;c.beginPath();c.arc(p[0],p[1]-r,r,0,7);c.fill();c.stroke();
+    c.fillStyle='#16181D';c.beginPath();for(let i=0;i<5;i++){const a2=-Math.PI/2+i*2*Math.PI/5;c.lineTo(p[0]+r*0.42*Math.cos(a2),p[1]-r+r*0.42*Math.sin(a2));}c.closePath();c.fill();c.restore();};
+  if(q){c.save();c.strokeStyle=q.mode==='top'?'#2F6DB5':'#7A4FD0';c.lineWidth=2.6;c.setLineDash([8,7]);c.beginPath();
+    for(let i=0;i<=60;i++){const ti=tt*i/60,p=Ps(G.dK+vx*ti,vy0*ti-0.5*G.g*ti*ti);i?c.lineTo(p[0],p[1]-r):c.moveTo(p[0],p[1]-r);}c.stroke();c.restore();}
+  const B=Ps(G.dK+x,Math.max(0,y));ball(B);
+  {const p=Pt(G.dK+x);c.save();c.globalAlpha=0.6;c.fillStyle='#1d2b17';c.beginPath();c.ellipse(p[0],p[1],7,4,0,0,7);c.fill();c.restore();}
+  if(!q)return;
+  if(q.mode==='top'){const vy=vy0-G.g*tt,k=5.2;arrowLive(B[0],B[1]-r,B[0]+vx*k,B[1]-r,'#2F6DB5');if(Math.abs(vy)>0.4)arrowLive(B[0],B[1]-r,B[0],B[1]-r-vy*k,'#2F6DB5');
+    c.save();c.font='italic 26px serif';c.fillStyle='#2F6DB5';c.fillText('v',B[0]+vx*k+6,B[1]-r-4);c.font='italic 17px serif';c.fillText('x',B[0]+vx*k+19,B[1]-r+4);c.restore();}
+  if(q.mode!=='top'&&u>=1){const L=Pt(G.dK+G.v0*G.v0*Math.sin(2*G.al)/G.g);c.save();c.strokeStyle='#C0392B';c.lineWidth=3;c.beginPath();c.moveTo(L[0]-9,L[1]-9);c.lineTo(L[0]+9,L[1]+9);c.moveTo(L[0]+9,L[1]-9);c.lineTo(L[0]-9,L[1]+9);c.stroke();c.restore();}
+  if(q.mode==='real'){const a=sm(t1-q.dur*0.4,t1,t),R=Pt(G.dK+G.real);c.save();c.globalAlpha=a;c.strokeStyle='#E8A33D';c.lineWidth=3;c.beginPath();c.arc(R[0],R[1],11,0,7);c.stroke();
+    c.fillStyle='rgba(255,255,255,0.94)';c.beginPath();c.roundRect(R[0]-84,R[1]+16,168,34,8);c.fill();c.font='700 22px P';c.fillStyle='#16181D';c.textAlign='center';c.textBaseline='middle';c.fillText('filmed: 56 m',R[0],R[1]+33);c.restore();}
+  const Rd=G.readout;c.save();c.fillStyle='rgba(255,255,255,0.94)';c.strokeStyle='#2a2e36';c.lineWidth=2.4;c.beginPath();c.roundRect(Rd[0],Rd[1],Rd[2],Rd[3],14);c.fill();c.stroke();
+  const rows=q.mode==='top'?[['t',tt.toFixed(2)+' s','#16181D'],['v',vx.toFixed(1)+' m/s','#2F6DB5','x'],['v',(vy0-G.g*tt).toFixed(1)+' m/s','#2F6DB5','y']]
+    :[['t',tt.toFixed(2)+' s','#16181D'],['d',x.toFixed(1)+' m','#7A4FD0'],['y',Math.max(0,y).toFixed(2)+' m','#16181D']];
+  rows.forEach((r2,i)=>{const yy=Rd[1]+Rd[3]*(i+0.5)/3;c.fillStyle=r2[2];c.textBaseline='middle';c.textAlign='left';c.font='italic 30px serif';c.fillText(r2[0],Rd[0]+18,yy);
+    if(r2[3]){c.font='italic 19px serif';c.fillText(r2[3],Rd[0]+34,yy+9);}c.font='700 28px P';c.textAlign='right';c.fillText(r2[1],Rd[0]+Rd[2]-18,yy);});c.restore();
+  if(u>=1&&q.tag){const a=sm(t1,t1+0.35,t),L=q.tag==='top'?[['top: vertical speed 0','#2F6DB5'],['only half the flight','#2F6DB5']]:q.tag==='land'?[['lands at 37 m','#C0392B'],['goal at 73.5 m: no goal','#C0392B']]:[['real kick: 56 m, 3.5 s','#B7791F'],['spin = lift','#B7791F']];
+    c.save();c.globalAlpha=a;c.font='700 26px P, DJ';c.textAlign='left';c.textBaseline='middle';L.forEach((l,i)=>{c.fillStyle=l[1];c.fillText(l[0],G.tag[0],G.tag[1]+i*34);});c.restore();}}
+
+// cfg.live kind 'car' (Explainer 14): the car body, its suspension and the model's mass are drawn here (the TeX figure has
+// the road, wheels, model ground and the graph). cue {after, delay, dur, mode, tag}: 'read' replays the bounce (slow
+// motion x2) with a cursor on the curve and marks one period T; 'heavy' replays it for twice the mass (period x sqrt 2,
+// red curve). Before the first cue and after a replay: at rest.
+const CARL={T:0.325,tau:0.32,A:10,y(t){return t<0?0:this.A*Math.exp(-t/this.tau)*Math.cos(2*Math.PI*t/this.T);},
+  geom(){return {RY:900,W1:200,W2:440,wr:30,px:2.6,MX:[680,840],MB:850,MG:930,GX0:150,GS:450,GY:1190,GC:12.5,tmax:1.6};},
+  body(c,G,off,ink){const y=off;c.save();c.lineJoin='round';
+    // suspension springs (wheel hub -> body)
+    for(const wx of [G.W1,G.W2]){c.strokeStyle='#4A5058';c.lineWidth=2.4;c.beginPath();const y0=G.RY-G.wr,y1=846+y;for(let i=0;i<=8;i++){const yy=y0+(y1-y0)*i/8;c.lineTo(wx+(i%2?9:-9)*(i&&i<8?1:0),yy);}c.stroke();}
+    c.fillStyle='#2F6DB5';c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.moveTo(150,846+y);c.lineTo(150,808+y);c.quadraticCurveTo(152,796+y,170,794+y);c.lineTo(226,792+y);c.lineTo(262,752+y);c.lineTo(392,752+y);c.lineTo(434,792+y);
+    c.lineTo(476,796+y);c.quadraticCurveTo(492,800+y,492,816+y);c.lineTo(492,846+y);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#D5E6F3';c.beginPath();c.moveTo(240,790+y);c.lineTo(268,760+y);c.lineTo(322,760+y);c.lineTo(322,790+y);c.closePath();c.fill();c.stroke();
+    c.beginPath();c.moveTo(334,790+y);c.lineTo(334,760+y);c.lineTo(388,760+y);c.lineTo(418,790+y);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#F2C14E';c.fillRect(478,806+y,12,10);c.restore();},
+  wheels(c,G,ang,ink){for(const wx of [G.W1,G.W2]){c.save();c.fillStyle='#22262C';c.beginPath();c.arc(wx,G.RY-G.wr,G.wr,0,7);c.fill();c.fillStyle='#B9C0C8';c.beginPath();c.arc(wx,G.RY-G.wr,13,0,7);c.fill();
+    c.strokeStyle='#5B636C';c.lineWidth=3;for(let i=0;i<3;i++){const a=ang+i*2.094;c.beginPath();c.moveTo(wx,G.RY-G.wr);c.lineTo(wx+12*Math.cos(a),G.RY-G.wr+12*Math.sin(a));c.stroke();}c.restore();}},
+  model(c,G,off,ink){const [x0,x1]=G.MX,bt=G.MB+off,sx=x0+42,dx=x1-42;c.save();c.strokeStyle=ink;c.lineWidth=2.6;
+    c.beginPath();const n=10;for(let i=0;i<=n;i++){const yy=G.MG+(bt-G.MG)*i/n;c.lineTo(sx+(i%2?14:-14)*(i&&i<n?1:0),yy);}c.stroke();
+    const mid=(G.MG+bt)/2;c.strokeRect(dx-14,mid-4,28,G.MG-mid+4);c.beginPath();c.moveTo(dx,bt);c.lineTo(dx,mid+18);c.moveTo(dx-10,mid+18);c.lineTo(dx+10,mid+18);c.stroke();
+    c.fillStyle='#E9EDF2';c.fillRect(x0,bt-70,x1-x0,70);c.strokeRect(x0,bt-70,x1-x0,70);c.restore();}
+};
+
+function liveCar(t){const G=LIVE.geom;let q=null,u=0,t1=0;
+  for(const Q of LIVE.cues){const B=BLOCKS[Q.after-1];if(!B)continue;const t0=B.t1+(Q.delay??0.1);if(t<t0)break;q=Q;u=sm(t0,t0+Q.dur,t);t1=t0+Q.dur;}
+  const g=CARL.geom(),X=tt=>g.GX0+g.GS*tt,Y=y=>g.GY-g.GC*y,heavy=q&&q.mode==='heavy',Tp=heavy?CARL.T*Math.SQRT2:CARL.T;
+  const tauH=heavy?2*CARL.tau:CARL.tau;   // same damper, twice the mass: decay time 2m/eta doubles
+  const yh=tt=>tt<0?0:CARL.A*Math.exp(-tt/tauH)*Math.cos(2*Math.PI*tt/Tp);
+  const tp=q?g.tmax*u:0,yc=q?yh(tp):0,off=-yc*g.px;
+  c.save();c.translate(G.SX,-G.DY);c.scale(G.K,G.K);
+  CARL.body(c,g,off,'#16181D');CARL.model(c,g,off,'#16181D');
+  c.font='italic 38px serif';c.fillStyle='#16181D';c.textAlign='center';c.textBaseline='middle';c.fillText('m',760,g.MB-35+off+2);
+  c.font='italic 34px serif';c.textAlign='right';c.fillText('k',g.MX[0]+18,(g.MG+g.MB+off)/2+12);
+  if(heavy){c.strokeStyle='#C0392B';c.lineWidth=3.4;c.beginPath();for(let i=0;i<=200;i++){const tt=tp*i/200;i?c.lineTo(X(tt),Y(yh(tt))):c.moveTo(X(tt),Y(yh(tt)));}c.stroke();}
+  if(q&&u<1){c.fillStyle=heavy?'#C0392B':'#2F6DB5';c.beginPath();c.arc(X(tp),Y(yc),8,0,7);c.fill();}
+  if(q&&u>=1&&q.mode==='read'){const a=sm(t1,t1+0.4,t);c.globalAlpha=a;const y0=Y(11.6);c.strokeStyle='#2F6DB5';c.fillStyle='#2F6DB5';c.lineWidth=3;
+    c.beginPath();c.moveTo(X(0),y0);c.lineTo(X(CARL.T),y0);c.stroke();for(const [x,d] of [[X(0),1],[X(CARL.T),-1]]){c.beginPath();c.moveTo(x,y0);c.lineTo(x+14*d,y0-7);c.lineTo(x+14*d,y0+7);c.closePath();c.fill();}
+    c.setLineDash([5,5]);c.lineWidth=1.8;c.beginPath();c.moveTo(X(CARL.T),y0);c.lineTo(X(CARL.T),Y(CARL.y(CARL.T)));c.stroke();c.setLineDash([]);
+    c.font='700 28px P';c.textAlign='left';c.fillText('T',X(CARL.T)+12,y0+2);c.globalAlpha=1;}
+  c.restore();
+  if(!q)return;
+  const Rd=G.readout;c.save();c.fillStyle='rgba(255,255,255,0.94)';c.strokeStyle='#2a2e36';c.lineWidth=2.4;c.beginPath();c.roundRect(Rd[0],Rd[1],Rd[2],Rd[3],14);c.fill();c.stroke();
+  const rows=heavy?[['m','3.2 t','#C0392B'],['T','0.46 s','#C0392B'],['t',tp.toFixed(2)+' s','#16181D']]
+    :[['t',tp.toFixed(2)+' s','#16181D'],['y',(Math.abs(yc)<0.05?0:yc).toFixed(1)+' cm','#2F6DB5'],['T',u>=1?'0.325 s':'?','#2F6DB5']];
+  rows.forEach((r2,i)=>{const yy=Rd[1]+Rd[3]*(i+0.5)/3;c.fillStyle=r2[2];c.textBaseline='middle';c.textAlign='left';c.font='italic 30px serif';c.fillText(r2[0],Rd[0]+16,yy);
+    c.font='700 27px P';c.textAlign='right';c.fillText(r2[1],Rd[0]+Rd[2]-16,yy);});c.restore();
+  if(u>=1&&q.tag){const a=sm(t1,t1+0.35,t),L=q.tag==='period'?[['1 period','#2F6DB5'],['= 0.325 s','#2F6DB5']]:[['2× heavier:','#C0392B'],['period × √2','#C0392B'],['slower bounce','#C0392B']];
+    c.save();c.globalAlpha=a;c.font='700 26px P, DJ';c.textAlign='left';c.textBaseline='middle';L.forEach((l,i)=>{c.fillStyle=l[1];c.fillText(l[0],G.tag[0],G.tag[1]+i*34);});c.restore();}}
+
+// cfg.live kind 'race' (Explainer 15): two masses released together, side by side in their own lanes, a free fall (a = g)
+// and the winch's mass (a = 2mg/(M+2m)); cue {after, delay, dur}: the race runs T seconds of physics in dur seconds.
+function liveRace(t){const G=LIVE.geom;let q=null,u=0;
+  for(const Q of LIVE.cues){const B=BLOCKS[Q.after-1];if(!B)continue;const t0=B.t1+(Q.delay??0.1);if(t<t0)break;q=Q;u=sm(t0,t0+Q.dur,t);}
+  if(!q)return;const tt=G.T*u,cols=['#C0392B','#2F6DB5'],subs=['a = g','a = g/2'];
+  c.save();c.textAlign='center';c.textBaseline='middle';
+  G.lanes.forEach((x,i)=>{const d=0.5*G.a[i]*tt*tt,y=G.top+G.ppm*d,dmax=0.5*G.a[i]*G.T*G.T;
+    c.strokeStyle=cols[i];c.globalAlpha=0.45;c.lineWidth=2;c.setLineDash([5,6]);c.beginPath();c.moveTo(x,G.top);c.lineTo(x,G.top+G.ppm*dmax+32);c.stroke();c.setLineDash([]);c.globalAlpha=1;
+    c.font='700 26px P';c.fillStyle=cols[i];c.fillText(G.labels[i],x,G.top-38);c.font='italic 26px serif';c.fillText(subs[i],x,G.top-12);
+    c.fillStyle=i?'#E9EDF2':'#F6E0DD';c.strokeStyle=cols[i];c.lineWidth=2.6;c.fillRect(x-26,y,52,36);c.strokeRect(x-26,y,52,36);
+    c.font='italic 26px serif';c.fillStyle='#16181D';c.fillText('m',x,y+19);});
+  const R=G.readout;c.fillStyle='rgba(255,255,255,0.94)';c.strokeStyle='#2a2e36';c.lineWidth=2.2;c.beginPath();c.roundRect(R[0],R[1],R[2],R[3],12);c.fill();c.stroke();
+  c.font='700 24px P';c.fillStyle='#16181D';c.fillText('t = '+tt.toFixed(2)+' s',R[0]+R[2]/2,R[1]+24);
+  c.font='700 22px P';c.fillStyle=cols[0];c.fillText((0.5*G.a[0]*tt*tt).toFixed(1)+' m',R[0]+R[2]*0.27,R[1]+60);c.fillStyle=cols[1];c.fillText((0.5*G.a[1]*tt*tt).toFixed(1)+' m',R[0]+R[2]*0.73,R[1]+60);
+  c.restore();}
+
+const VAULTL={on:'#F0A22E',onDark:'#B7791F',off:'#A3AAB2',ink:'#16181D',
+  sw:{A:[160,800],B:[160,860],C:[160,1080]},door:[835,960,78],
+  wires(){return {A:[[210,800],[380,800]],B:[[210,860],[380,860]],C:[[210,1080],[400,1080]],D:[[480,830],[540,830],[540,925],[600,925]],E:[[488,1080],[540,1080],[540,985],[600,985]],F:[[700,955],[757,955]]};},
+  len(pts){let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return L;},
+  at(pts,s){for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(s<=l){const k=s/l;return [pts[i-1][0]+(pts[i][0]-pts[i-1][0])*k,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*k];}s-=l;}return pts[pts.length-1];},
+  part(pts,p){const L=this.len(pts)*p,out=[pts[0]];let s=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(s+l>=L){out.push(this.at(pts,L));return out;}out.push(pts[i]);s+=l;}return out;},
+  poly(c,pts,col,w){c.save();c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.restore();},
+  // a wire: base (grey = 0, dark = unknown), then the lit part (fraction p) in orange with a soft glow and moving dots
+  wire(c,pts,lvl,p,t){if(lvl===null){this.poly(c,pts,this.ink,3);return;}this.poly(c,pts,lvl?'#E7D3B0':this.off,lvl?5:4);
+    if(!lvl||p<=0)return;const q=this.part(pts,Math.min(1,p));c.save();c.shadowColor='rgba(240,162,46,0.55)';c.shadowBlur=14;this.poly(c,q,this.on,6);c.restore();
+    const L=this.len(pts)*Math.min(1,p);c.save();c.fillStyle='#FFF4DC';for(let s=(t*140)%44;s<L;s+=44){const a=this.at(pts,s);c.beginPath();c.arc(a[0],a[1],3.2,0,7);c.fill();}c.restore();},
+  gateFill(c,lvl){return lvl===1?'#FDE7C2':'#FFFFFF';},
+  andGate(c,x,yc,lvl){c.save();c.fillStyle=this.gateFill(c,lvl);c.strokeStyle=this.ink;c.lineWidth=3.2;if(lvl===1){c.shadowColor='rgba(240,162,46,0.6)';c.shadowBlur=18;}
+    c.beginPath();c.moveTo(x,yc-55);c.lineTo(x+45,yc-55);c.arc(x+45,yc,55,-Math.PI/2,Math.PI/2);c.lineTo(x,yc+55);c.closePath();c.fill();c.shadowBlur=0;c.stroke();c.restore();},
+  notGate(c,lvl){c.save();c.fillStyle=this.gateFill(c,lvl);c.strokeStyle=this.ink;c.lineWidth=3.2;if(lvl===1){c.shadowColor='rgba(240,162,46,0.6)';c.shadowBlur=18;}
+    c.beginPath();c.moveTo(400,1035);c.lineTo(400,1125);c.lineTo(468,1080);c.closePath();c.fill();c.shadowBlur=0;c.stroke();c.fillStyle='#FFFFFF';c.beginPath();c.arc(478,1080,9,0,7);c.fill();c.stroke();c.restore();},
+  labels(c,font){c.save();c.fillStyle=this.ink;c.textAlign='center';c.textBaseline='middle';c.font=font(22);c.fillText('AND',425,830);c.fillText('AND',645,955);c.font=font(18);c.fillText('NOT',425,1080);c.restore();},
+  switch_(c,p,x01,lvl){const [x,y]=p;c.save();c.fillStyle=lvl?'#FFF1DA':'#EEF0F2';c.strokeStyle=this.ink;c.lineWidth=2.6;c.beginPath();c.roundRect(x-34,y-17,84,34,17);c.fill();c.stroke();
+    const kx=x-17+50*x01;c.fillStyle=lvl?this.on:'#FFFFFF';if(lvl){c.shadowColor='rgba(240,162,46,0.7)';c.shadowBlur=12;}c.beginPath();c.arc(kx,y,13,0,7);c.fill();c.shadowBlur=0;c.stroke();c.restore();},
+  // the vault: steel frame, gold interior (seen when the door opens), round door (hinge on the left) with bolts and a
+  // 4-spoke wheel, a beacon on top. open: 0..1, spin: wheel angle, shake: px, beacon: null | 'red' | 'green', t: time
+  vault(c,o){const [x,y,r]=this.door,ink=this.ink,{open=0,spin=0,shake=0,beacon=null,t=0}=o;c.save();
+    c.fillStyle='#6E767F';c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.roundRect(x-r-12,y-r-12,2*r+24,2*r+24,16);c.fill();c.stroke();
+    // interior (dark recess, glowing gold bars)
+    c.fillStyle='#2A2E35';c.beginPath();c.arc(x,y,r,0,7);c.fill();
+    if(open>0){c.save();c.globalAlpha=Math.min(1,open*1.5);const g=c.createRadialGradient(x,y,4,x,y,r);g.addColorStop(0,'rgba(255,214,120,0.95)');g.addColorStop(1,'rgba(255,214,120,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
+      for(const [bx,by] of [[-28,18],[0,18],[28,18],[-14,0],[14,0],[0,-18]]){c.fillStyle='#E8B53A';c.strokeStyle='#8A5E0A';c.lineWidth=2;c.beginPath();c.moveTo(x+bx-15,y+by+8);c.lineTo(x+bx+15,y+by+8);c.lineTo(x+bx+11,y+by-8);c.lineTo(x+bx-11,y+by-8);c.closePath();c.fill();c.stroke();}c.restore();}
+    // the door (rotates about a vertical hinge on its left edge: seen in perspective as a narrowing ellipse)
+    const k=Math.cos(open*Math.PI*0.47),cx=x-r+r*k+shake;
+    c.save();c.translate(cx,y);c.scale(Math.max(0.04,k),1);
+    const gd=c.createRadialGradient(-22,-26,8,0,0,r);gd.addColorStop(0,'#F1F3F5');gd.addColorStop(0.6,'#BFC5CC');gd.addColorStop(1,'#8C949D');
+    c.fillStyle=gd;c.strokeStyle=ink;c.lineWidth=3.2;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.stroke();
+    c.strokeStyle='rgba(22,24,29,0.35)';c.lineWidth=2;c.beginPath();c.arc(0,0,r-16,0,7);c.stroke();
+    c.fillStyle='#5B636C';for(let i=0;i<12;i++){const a=i*Math.PI/6;c.beginPath();c.arc((r-8)*Math.cos(a),(r-8)*Math.sin(a),3.6,0,7);c.fill();}
+    c.strokeStyle=ink;c.lineWidth=5;c.lineCap='round';for(let i=0;i<4;i++){const a=spin+i*Math.PI/2;c.beginPath();c.moveTo(0,0);c.lineTo(34*Math.cos(a),34*Math.sin(a));c.stroke();
+      c.fillStyle=ink;c.beginPath();c.arc(34*Math.cos(a),34*Math.sin(a),5,0,7);c.fill();}
+    c.lineWidth=3;c.beginPath();c.arc(0,0,24,0,7);c.stroke();c.fillStyle='#D0D5DB';c.beginPath();c.arc(0,0,9,0,7);c.fill();c.stroke();c.restore();
+    // beacon on top: grey when idle, rotating red when locked, steady green when open
+    const bx=x,by=y-r-34;c.fillStyle='#4A5058';c.fillRect(bx-18,by+10,36,10);
+    const bc=beacon==='red'?'#E0392B':beacon==='green'?'#2FB463':'#C9CED4';
+    if(beacon==='red'){c.save();c.globalAlpha=0.35;c.fillStyle='#FF5A47';const a=t*7;for(const s of [0,Math.PI]){c.beginPath();c.moveTo(bx,by);c.arc(bx,by,95,a+s-0.25,a+s+0.25);c.closePath();c.fill();}c.restore();}
+    if(beacon==='green'){c.save();const g2=c.createRadialGradient(bx,by,4,bx,by,60);g2.addColorStop(0,'rgba(47,180,99,0.6)');g2.addColorStop(1,'rgba(47,180,99,0)');c.fillStyle=g2;c.beginPath();c.arc(bx,by,60,0,7);c.fill();c.restore();}
+    c.fillStyle=bc;c.strokeStyle=ink;c.lineWidth=2.6;c.beginPath();c.arc(bx,by+10,17,Math.PI,0);c.closePath();c.fill();c.stroke();
+    c.restore();}
+};
+
+// cfg.live kind 'logic' (Explainer 16): switches, wires (current flowing), gates lighting up and the vault over the
+// TeX circuit. cue {after, delay, dur, code:[A,B,C]}: the knobs slide to the code, the inputs light up, then D and E,
+// then F; F = 1: the wheel spins twice and the door swings open on the gold (green beacon); F = 0: red beacon turning,
+// the door shakes. Before the first cue: code 000, door closed.
+function liveLogic(t){const G=LIVE.geom,V=VAULTL;let q=null,u=0,t1=0,prev=[0,0,0];
+  for(const Q of LIVE.cues){const B=BLOCKS[Q.after-1];if(!B)continue;const t0=B.t1+(Q.delay??0.1);if(t<t0)break;if(q)prev=q.code;q=Q;u=sm(t0,t0+Q.dur,t);t1=t0+Q.dur;}
+  const code=q?q.code:[0,0,0],[a,b,cc]=code,Dv=a&b,Ev=1-cc,Fv=Dv&Ev,W=V.wires(),k=q?u:0,cl=x=>Math.max(0,Math.min(1,x));
+  const e=cl(k/0.12),ee=e*e*(3-2*e),xs=code.map((v,j)=>prev[j]+(v-prev[j])*ee);
+  const pIn=q?cl((k-0.1)/0.2):0,pDE=cl((k-0.32)/0.18),pF=cl((k-0.52)/0.14),font=s=>`700 ${s}px P, DJ`;
+  c.save();c.translate(0,-G.DY);
+  V.wire(c,W.A,a,pIn,t);V.wire(c,W.B,b,pIn,t);V.wire(c,W.C,cc,pIn,t);
+  V.wire(c,W.D,k>0.3?Dv:null,pDE,t);V.wire(c,W.E,k>0.3?Ev:null,pDE,t);V.wire(c,W.F,k>0.5?Fv:null,pF,t);
+  V.andGate(c,380,830,k>0.45?Dv:0);V.andGate(c,600,955,k>0.64?Fv:0);V.notGate(c,k>0.45?Ev:0);V.labels(c,font);
+  V.switch_(c,V.sw.A,xs[0],q?a:0);V.switch_(c,V.sw.B,xs[1],q?b:0);V.switch_(c,V.sw.C,xs[2],q?cc:0);
+  const tag=(s,x,y,v)=>{c.font=font(24);c.textAlign='center';c.textBaseline='middle';c.fillStyle=v?'#B7791F':'#5B636C';c.fillText(s,x,y);};
+  tag(String(q?a:0),236,780,q&&a);tag(String(q?b:0),236,840,q&&b);tag(String(q?cc:0),236,1060,q&&cc);
+  if(q&&k>0.3){tag(String(Dv),560,875,Dv);tag(String(Ev),562,1035,Ev);}
+  if(q&&k>0.5)tag(String(Fv),740,985,Fv);
+  let st={t};
+  if(q&&k>0.64){if(Fv){const s1=cl((k-0.64)/0.2),o=cl((k-0.84)/0.16);st={t,spin:s1*Math.PI*4,open:o*o*(3-2*o),beacon:'green'};}
+    else st={t,beacon:'red',shake:k<0.86?5*Math.sin(t*45):0};}
+  V.vault(c,st);
+  c.restore();
+  if(q&&u>=1){const al=sm(t1,t1+0.35,t);c.save();c.globalAlpha=al;c.font=font(32);c.textAlign='center';c.textBaseline='middle';
+    c.fillStyle=Fv?'#16845B':'#C0392B';c.fillText(Fv?'OPEN ✓':'LOCKED',G.tag[0],G.tag[1]-G.DY);c.restore();}}
+
+// ---------------------------------------------------------------- engine v3: the figure IS the exercise's figure
+// cfg.figure {from: the exercise config (its SYS draws the figure, one source), K, SX, DY (page px = K * figure px + SX,
+// K * figure py - DY, the same mapping as the TeX \FIG scope), k: the pose shown at rest (1 = the exercise's last pose,
+// what the morph lands on), answers: {id: text} (ask(id, ...) on the figure becomes the boxed result once a block with
+// "reveal": id is written), cues: [{after: block (1-based), delay, dur, from, to, set: {exercise cfg overrides},
+// readout: {at: [x, y] figure px, lines: ["t = {tp:2} s"]}, tag: {at, text}}]: the SAME animation replays in the pauses
+// (the block's hold grows so the hand never writes during a replay); the last state stays until the next cue.
+let FIGX=null;
+function figCues(){return (CFG.figure&&CFG.figure.cues)||[];}
+function figPose(t){const F=CFG.figure;let k=F.k??1,set=null,q=null,u=0,ta=0;
+  for(const cu of figCues()){const B=BLOCKS[cu.after-1];if(!B||B.t1==null)continue;const t0=B.t1+(cu.delay??0.15);if(t<t0)break;
+    u=clamp((t-t0)/cu.dur,0,1);k=cu.from+(cu.to-cu.from)*u;set=cu.set||null;q=cu;ta=t-t0-cu.dur;}
+  return {k,set,q,u,fade:q?1-sm(0.5,0.9,ta):0};}
+function fmtRead(tpl,st){return tpl.replace(/\{(\w+)(?::(\d))?\}/g,(m,f,d)=>{const v=st[f];if(typeof v!=='number')return v??'';const r=v.toFixed(d==null?2:+d);return r==='-0.00'||/^-0\.?0*$/.test(r)?r.slice(1):r;});}
+function drawFigure(t,mk){const F=CFG.figure,sys=SYS[FIGX.system];if(!sys)return;
+  for(const id in ANSWER)delete ANSWER[id];
+  for(const [id,text] of Object.entries(F.answers||{})){const B=BLOCKS.find(b=>b.reveal===id);if(B&&B.t0!=null&&t>=B.t0)ANSWER[id]={text,a:sm(B.t0,B.t0+0.4,t)};}
+  const P=figPose(t),cx=P.set?Object.assign({},FIGX,P.set,{_base:FIGX}):FIGX;
+  c.save();
+  if(mk!=null){const I=CFG.intro,S=I.S,s=S+(1-S)*mk;c.globalAlpha=sm(0.38*I.dur,0.6*I.dur,t);
+    c.translate(I.E[0]+(I.P[0]-I.E[0])*mk,I.E[1]+(I.P[1]-I.E[1])*mk);c.scale(s,s);c.translate(-I.P[0],-I.P[1]);}
+  else c.globalAlpha=figAlpha(t);
+  c.translate(F.SX,-F.DY);c.scale(F.K,F.K);const st=sys.state(cx,P.k);sys.draw(cx,st);
+  if(P.q&&P.q.readout&&P.fade>0){const R=P.q.readout,lh=40,n=R.lines.length,w=R.w||260,A=c.globalAlpha*sm(0,0.25,P.u*P.q.dur)*P.fade;c.save();c.globalAlpha=A;
+    c.fillStyle='rgba(255,255,255,0.94)';c.strokeStyle='rgba(22,24,28,0.5)';c.lineWidth=2;c.beginPath();c.roundRect(R.at[0]-w/2,R.at[1]-lh*n/2-12,w,lh*n+24,12);c.fill();c.stroke();c.restore();
+    R.lines.forEach((l,i)=>sans(fmtRead(l,st),R.at[0],R.at[1]-lh*(n-1)/2+i*lh,30,INK,A));}
+  if(P.q&&P.q.tag&&P.u>=1){const T=P.q.tag;sans(T.text,T.at[0],T.at[1],T.size||34,T.col||'#16845B',1);}
+  c.restore();}
+// readouts without "at": placed automatically where the figure (and the fig-layer annotations) leave the most room,
+// inside the safe zone and under the header; the box is drawn at the figure's scale
+function autoReadouts(){const F=CFG.figure,cells=figureCells(),obst=cells.concat(...BLOCKS.filter(B=>B.layer==='fig').map(B=>B.items));
+  const ybot=Math.max(...cells.map(q=>q.y+q.h));
+  for(const cu of figCues()){const R=cu.readout;if(!R||R.at)continue;const n=R.lines.length,w=(R.w||260)*F.K,h=(40*n+24)*F.K;let best=null;
+    for(let cy=440+h/2;cy<=ybot-h/2;cy+=10)for(let cx=80+w/2;cx<=1000-w/2;cx+=10){const x0=cx-w/2-8,x1=cx+w/2+8,y0=cy-h/2-8,y1=cy+h/2+8;let sc=0;
+      for(const q of obst)if(q.x<x1&&q.x+q.w>x0&&q.y<y1&&q.y+q.h>y0)sc+=Math.min(q.x+q.w,x1)-Math.max(q.x,x0)>0?1:0;
+      sc+=0.0005*Math.hypot(cx-900,cy-500);if(!best||sc<best.sc)best={sc,cx,cy};}
+    if(best)R.at=[(best.cx-F.SX)/F.K,(best.cy+F.DY)/F.K];}}
+// layout report: the drawn figure as 12 px cells of ink (answers shown), so the sheet check sees text vs figure overlaps
+function figureCells(){if(!CFG.figure||!FIGX)return [];const F=CFG.figure,sys=SYS[FIGX.system];c.clearRect(0,0,W,H);
+  for(const [id,text] of Object.entries(F.answers||{}))ANSWER[id]={text,a:1};
+  c.save();c.translate(F.SX,-F.DY);c.scale(F.K,F.K);sys.draw(FIGX,sys.state(FIGX,F.k??1));c.restore();
+  const d=c.getImageData(0,0,W,H).data,G=12,cells=[];
+  for(let y=0;y<H;y+=G)for(let x=0;x<W;x+=G){let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let yy=y;yy<y+G;yy++)for(let xx=x;xx<x+G;xx++){const i=(yy*W+xx)*4;if(d[i+3]>40&&d[i]+d[i+1]+d[i+2]<600){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy;}}
+    if(x1>=0)cells.push({x:x0,y:y0,w:x1-x0+1,h:y1-y0+1,col:'',glyph:false});}
+  for(const id in ANSWER)delete ANSWER[id];return cells;}
+
+let SEGS=[];
+function buildSegs(){SEGS=[];for(const B of BLOCKS){if(B.instant||!B.items)continue;for(const it of B.items){
+  const hz=it.w>=it.h,p0=hz?[it.x,it.y+it.h*0.7]:[it.x+it.w*0.5,it.y],p1=hz?[it.x+it.w,it.y+it.h*0.7]:[it.x+it.w*0.5,it.y+it.h];
+  SEGS.push({t0:it.t0,t1:it.t1,p0,p1,w:it.w,h:it.h,hz});}}SEGS.sort((a,b)=>a.t0-b.t0);}
+const lerp=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
+function penAt(t){if(!SEGS.length)return null;const F=SEGS[0],L=SEGS[SEGS.length-1],OFF=[W+260,H+420],io=0.5;
+  if(t<F.t0){if(t<F.t0-io)return null;const u=sm(F.t0-io,F.t0,t);const p=lerp(OFF,F.p0,u);return {x:p[0],y:p[1],lift:1-u};}
+  if(t>L.t1){if(t>L.t1+io)return null;const u=sm(L.t1,L.t1+io,t);const p=lerp(L.p1,OFF,u);return {x:p[0],y:p[1],lift:u};}
+  let lo=0,hi=SEGS.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(SEGS[m].t0<=t)lo=m;else hi=m-1;}
+  const A=SEGS[lo];if(t<=A.t1){const u=(t-A.t0)/Math.max(1e-6,A.t1-A.t0);const p=lerp(A.p0,A.p1,u);
+    if(HAND&&HAND.write){const n=Math.max(1,Math.round((A.hz?A.w:A.h)/26)),ph=2*Math.PI*n*u,amp=(A.hz?A.h:A.w)*0.30;   // ~ one letter stroke per 26 px: up, down, a small loop
+      if(A.hz){p[0]+=0.12*amp*Math.sin(ph*2);p[1]+=-amp*0.55+amp*0.55*Math.cos(ph);}else{p[0]+=amp*0.5*Math.sin(ph);}}
+    return {x:p[0],y:p[1],lift:0};}
+  const N=SEGS[lo+1],g=N.t0-A.t1,u=(t-A.t1)/g;
+  if(g<0.6){const p=lerp(A.p1,N.p0,sm(0,1,u));const d=Math.hypot(N.p0[0]-A.p1[0],N.p0[1]-A.p1[1]);return {x:p[0],y:p[1],lift:Math.sin(Math.PI*u)*clamp(d/30,0,1)};}
+  const far=g>=(CFG.hand_out_after??0.9),R=far?[W+220,H*0.62+0.25*A.p1[1]]:[A.p1[0]+70,A.p1[1]+130],tt=t-A.t1,mv=far?0.32:0.3;   // long pause: out of frame (never resting on what was just written)
+  if(tt<mv){const v=sm(0,mv,tt);const p=lerp(A.p1,R,v);return {x:p[0],y:p[1],lift:Math.min(1,v*2)};}
+  if(tt>g-mv){const v=sm(g-mv,g,tt);const p=lerp(R,N.p0,v);return {x:p[0],y:p[1],lift:Math.min(1,(1-v)*2)};}
+  return {x:R[0],y:R[1]+3*Math.sin(t*1.7),lift:1};}
+
+window.ready=(async()=>{await Promise.all(['700 40px P','700 40px DJ','400 40px LM','italic 400 40px LM'].map(f=>document.fonts.load(f)).concat([window.EARTH_READY]));return true;})();
+let IMG_INTRO=null,MARKS={},HAND=null;
+function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);const x=new XMLHttpRequest();x.open('GET',src);x.responseType='blob';x.onload=()=>{const r=new FileReader();r.onload=()=>{im.src=r.result;};r.readAsDataURL(x.response);};x.onerror=()=>res(null);x.send();});}
+window.setup=async function(cfg){CFG=cfg;BLOCKS=[];IMG_INTRO=null;MARKS={};HAND=null;
+  LIVE=null;if(cfg.live){const r=await new Promise(res=>{const x=new XMLHttpRequest();x.open('GET',cfg.live.geom);x.onload=()=>res(JSON.parse(x.responseText));x.onerror=()=>res(null);x.send();});if(r)LIVE={geom:r,cues:cfg.live.cues};}
+  if(cfg.hand_img){const im=await loadImg(cfg.hand_img.img);if(im){const k=document.createElement('canvas');k.width=im.width+60;k.height=im.height+60;const x=k.getContext('2d');
+    x.filter='blur(14px)';x.drawImage(im,30,30);x.globalCompositeOperation='source-in';x.fillStyle='#1a1d22';x.fillRect(0,0,k.width,k.height);
+    HAND={img:im,shadow:k,tip:[cfg.hand_img.tip[0],cfg.hand_img.tip[1]],scale:cfg.hand_img.scale||0.8,write:!!cfg.hand_img.write};}}
+  if(cfg.marks)MARKS=await new Promise(res=>{const x=new XMLHttpRequest();x.open('GET',cfg.marks);x.onload=()=>res(JSON.parse(x.responseText));x.onerror=()=>res({});x.send();});
+  if(cfg.intro)IMG_INTRO=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);const x=new XMLHttpRequest();x.open('GET',cfg.intro.img);x.responseType='blob';x.onload=()=>{const r=new FileReader();r.onload=()=>{im.src=r.result;};r.readAsDataURL(x.response);};x.onerror=()=>res(null);x.send();});   // as a data URL (a file:// image would taint the canvas); its paper made transparent, so no edge shows when it moves
+  if(IMG_INTRO){const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d');x.drawImage(IMG_INTRO,0,0,W,H);
+    const d=x.getImageData(0,0,W,H),p=d.data;for(let i=0;i<p.length;i+=4){const L=0.3*p[i]+0.59*p[i+1]+0.11*p[i+2];p[i+3]=Math.round(255*clamp((246-L)/22,0,1));}
+    x.putImageData(d,0,0);IMG_INTRO=k;}
+  for(let i=0;i<cfg.blocks.length;i++)BLOCKS.push(await loadBlock(cfg.blocks[i],i));
+  FIGX=null;if(cfg.figure){FIGX=await new Promise(res=>{const x=new XMLHttpRequest();x.open('GET',cfg.figure.from);x.onload=()=>res(JSON.parse(x.responseText));x.onerror=()=>res(null);x.send();});
+    if(FIGX&&cfg.intro&&!cfg.intro.P){const F=cfg.figure,Z=FIGX.zoom||1.25,top=FIGX.top||560,cxx=FIGX.cx||540,E=cfg.intro.E||[540,960],qx=cxx+(E[0]-540)/Z,qy=640+(E[1]-top)/Z;
+      Object.assign(cfg.intro,{E,P:[F.SX+F.K*qx,F.K*qy-F.DY],S:Z/F.K});}
+    for(const cu of figCues()){const B=BLOCKS[cu.after-1];if(B)B.hold=Math.max(B.hold??1.2,(cu.delay??0.15)+cu.dur+(cu.rest??0.6));}}
+  if(FIGX)autoReadouts();
+  TL=schedule(cfg);buildSegs();return {duration:TL.duration,events:TL.events,poses:[]};};
+// layout report for tools/exam_sheet_check.py: every block's items (boxes on the 1080 x 1920 canvas, colour, glyph or
+// stroke) and when the block is on screen (fig blocks stay; a text block until the next block that clears the text layer)
+window.layoutReport=()=>{const r=BLOCKS.map((B,bi)=>{const nxt=BLOCKS.find((N,ni)=>ni>bi&&N.clear);
+  return {i:bi,svg:B.svg,layer:B.layer||'text',t0:B.t0,t1:B.t1,until:B.layer==='fig'?figEnd():!nxt?TL.duration:nxt.tClear,
+    items:B.items.map(it=>({x:it.x,y:it.y,w:it.w,h:it.h,col:it.col,glyph:it.glyph}))};});
+  if(CFG.figure)r.push({i:r.length,svg:'(figure: '+(FIGX&&FIGX.system)+')',layer:'fig',figure:true,t0:CFG.intro?CFG.intro.dur:0,t1:CFG.intro?CFG.intro.dur:0,until:figEnd(),items:figureCells()});
+  return r;};
+window.poseKeyAt=t=>'f000';
+window.renderFrame=async function(t,type='image/jpeg'){frame(t);return out.toDataURL(type,0.94);};
+</script>
+</body></html>

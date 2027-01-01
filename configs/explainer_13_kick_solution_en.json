@@ -1,0 +1,215 @@
+{
+ "id": "explainer-13-kick-solution-en",
+ "engine": "handwrite",
+ "series": "BREAKPOINT LAB · EXPLAINER 13 · SOLUTION",
+ "handle": "@BreakpointLabTV",
+ "tail": 0.6,
+ "keywords": "physics, projectile motion, free fall, Newton's second law, equations of motion, football, goalkeeper, exam revision, bac",
+ "sound": {
+  "mode": "synth"
+ },
+ "series_suffix": "EXPLAINER 13",
+ "text_speed": 4000,
+ "fig_speed": 4600,
+ "start": 0.0,
+ "min_item": 0.011,
+ "intro": {
+  "img": "../work/explainer_13_ex_last.png",
+  "dur": 0.9,
+  "E": [
+   540,
+   960
+  ],
+  "P": [
+   469.0,
+   701.0
+  ],
+  "S": 1.17647,
+  "cut": 660
+ },
+ "tex": "tools/sheets/kick_solution.tex",
+ "pencil": {
+  "gain": [
+   0.1,
+   0.06
+  ],
+  "gap": [
+   0.55,
+   0.25
+  ]
+ },
+ "marks": "../assets/sheets/explainer_13/marks.json",
+ "paper_style": "grid",
+ "ink": {
+  "ink": "#1E2F6E",
+  "sub": "#3A4E86"
+ },
+ "hand_img": {
+  "img": "../assets/hand/hand_drawn_3.png",
+  "tip": [
+   247.5,
+   255.3
+  ],
+  "scale": 0.42
+ },
+ "steps": [
+  "System",
+  "Newton",
+  "Equations",
+  "Solve",
+  "Check"
+ ],
+ "blocks": [
+  {
+   "svg": "../assets/sheets/explainer_13/sol_1.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "instant": true,
+   "hold": 0
+  },
+  {
+   "svg": "../assets/sheets/explainer_13/sol_2.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "instant": true,
+   "hold": 0,
+   "morph": true
+  },
+  {
+   "svg": "../assets/sheets/explainer_13/sol_3.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "instant": true,
+   "hold": 0.6,
+   "morph": true
+  },
+  {
+   "svg": "../assets/sheets/explainer_13/sol_4.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "hold": 1.1,
+   "step": 1
+  },
+  {
+   "svg": "../assets/sheets/explainer_13/sol_5.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.3,
+   "step": 2
+  },
+  {
+   "svg": "../assets/sheets/explainer_13/sol_6.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 2.6,
+   "step": 3,
+   "highlight": [
+    "v0"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_13/sol_7.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 2.2
+  },
+  {
+   "svg": "../assets/sheets/explainer_13/sol_8.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 1.4,
+   "step": 4
+  },
+  {
+   "svg": "../assets/sheets/explainer_13/sol_9.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 0.8,
+   "step": 4
+  },
+  {
+   "svg": "../assets/sheets/explainer_13/sol_10.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "hold": 0.6,
+   "step": 4,
+   "chime": 1
+  },
+  {
+   "svg": "../assets/sheets/explainer_13/sol_11.svg",
+   "gap": 0.002,
+   "layer": "fig",
+   "hold": 0.3,
+   "step": 4,
+   "replaces": 3,
+   "highlight": [
+    "d"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_13/sol_12.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "instant": true,
+   "hold": 2.6,
+   "step": 4,
+   "chime": 2,
+   "highlight": [
+    "goal"
+   ]
+  },
+  {
+   "svg": "../assets/sheets/explainer_13/sol_13.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "hold": 2.8,
+   "step": 5
+  },
+  {
+   "svg": "../assets/sheets/explainer_13/sol_14.svg",
+   "gap": 0.002,
+   "layer": "text",
+   "clear": true,
+   "clear_fig": true,
+   "signature": true,
+   "hold": 2.8,
+   "step": 6
+  }
+ ],
+ "cover_question": "Can the goalkeeper score?",
+ "cover_bet": "37 m, 19 m or 74 m?",
+ "text_bold": 0.7,
+ "grid_alpha": 0.6,
+ "live": {
+  "geom": "../assets/sheets/explainer_13/live.json",
+  "cues": [
+   {
+    "after": 6,
+    "delay": 0.15,
+    "dur": 2.0,
+    "mode": "top",
+    "tag": "top"
+   },
+   {
+    "after": 12,
+    "delay": 0.1,
+    "dur": 2.2,
+    "mode": "full",
+    "tag": "land"
+   },
+   {
+    "after": 13,
+    "delay": 0.1,
+    "dur": 1.6,
+    "mode": "real",
+    "tag": "real"
+   }
+  ]
+ }
+}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Exam figure engine (Breakpoint Lab · Explainers, Instagram): a textbook / exam-style line drawing of a mechanical
+     system, animated with its exact kinematics, in a loop. Black ink on paper, LaTeX-like labels, hatched supports.
+     The Reel gives the exercise (one line) and no solution; the solution goes in the carousel (mode "sheet").
+       system      the figure to draw ("pulley_compound": a movable pulley holding m2, the free end holding m1)
+       question    the exercise's line, data the givens (math), cycle (s), cycles, travel (px of m1 per cycle)
+     Kinematics of "pulley_compound": the rope's length fixes x1 + 2 x2 = const (m1 down x1, m2 up x2 = x1 / 2),
+     m1 accelerates from rest (x1 = travel (t / cycle)^2), both pulleys turn with the rope (no slip).
+     render.js API: setup(cfg) -> {duration, events, poses}, renderFrame(t), ready. -->
+<style>
+@font-face{font-family:P;src:url("fonts/Poppins-Bold.ttf");font-weight:700}
+@font-face{font-family:DJ;src:url("fonts/DejaVuSans-Bold.ttf");font-weight:700}
+@font-face{font-family:LM;src:url("fonts/lmroman10-regular.otf");font-style:normal;font-weight:400}
+@font-face{font-family:LM;src:url("fonts/lmroman10-italic.otf");font-style:italic;font-weight:400}
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script>
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const out=document.getElementById('out'),c=out.getContext('2d');const W=1080,H=1920,FPS=30;
+</script><script src="earth_img.js"></script><script src="systems.js"></script><script>
+// ---------------------------------------------------------------- timeline and frame
+let CFG=null,TL=null;
+function setupTL(cfg){const cyc=cfg.cycle||4.2,n=cfg.cycles||3,D=cfg.duration||cyc*n,ev=[];
+  // the pulleys' bearings tick faster as the rope speeds up (sound follows the real speed), soft whoosh at frame 0
+  ev.push({type:'whoosh',t:0.05});const hold=cfg.hold??0.45,dt=0.1,v=[];for(let t=0;t<D;t+=dt){const tc=t%cyc;v.push(tc<cyc-hold?+(tc/(cyc-hold)).toFixed(3):0);}
+  ev.push({type:'spin',t:0,dt,v,cycle:cyc});
+  if(cfg.quick)ev.push({type:'chime',t:cfg.quick.t,n:0});   // the answer at ~3 s (funnel test, 30/12/2026)
+  return {duration:D,events:ev,cyc};}
+function frame(t){const cfg=CFG,cyc=TL.cyc,k=Math.floor(t/cyc),u=(t-k*cyc)/cyc,sys=SYS[cfg.system];
+  if(cfg.paper)c.fillStyle=cfg.paper;else{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fdfcf9');g.addColorStop(1,'#f3f1ea');c.fillStyle=g;}c.fillRect(0,0,W,H);   // cfg.paper: flat, the solution's paper (the morph)
+  // header: handle, series, the exercise (no solution), its data
+  c.save();c.font='700 24px P, DJ';c.textBaseline='middle';c.textAlign='left';const hw=c.measureText(cfg.handle).width,hx=W/2-(hw+26)/2;
+  c.fillStyle='#f5c400';c.beginPath();c.arc(hx+7,256,7,0,7);c.fill();c.lineWidth=2;c.strokeStyle='rgba(22,24,29,0.85)';c.stroke();c.fillStyle='#2a2e36';c.globalAlpha=0.8;c.fillText(cfg.handle,hx+26,257);c.restore();
+  sans(cfg.series,W/2,292,28,SUB,0.9);
+  // the exercise: words in Poppins, symbols in LaTeX-like math (question_math), the data upright in grey
+  if(cfg.question_math){c.font='700 58px P, DJ';const tw=c.measureText(cfg.question_math[0]+' ').width,mw=mwidth(cfg.question_math[1],66),x0=W/2-(tw+mw)/2;
+    sans(cfg.question_math[0],x0,388,58,INK,1,'left');c.save();c.font='italic 400 66px LM';c.restore();mathB(cfg.question_math[1],x0+tw,410,66);}
+  else (cfg.question||[]).forEach((l,i)=>sans(l,W/2,388+i*68,58,INK));
+  if(cfg.data_math){const a=mwidth(cfg.data_math[0],44);c.font='400 40px LM';const b=c.measureText(cfg.data_math[1]).width,x0=W/2-(a+b)/2;
+    math(cfg.data_math[0],x0,474,44,SUB,'left');c.save();c.font='400 40px LM';c.fillStyle=SUB;c.textBaseline='alphabetic';c.fillText(cfg.data_math[1],x0+a,474);c.restore();}
+  else if(cfg.data_lines)cfg.data_lines.forEach((l,i)=>math(l,W/2,(cfg.data_y||462)+i*46,cfg.data_size||40,SUB));
+  else if(cfg.data)math(cfg.data,W/2,388+(cfg.question||[]).length*68+18,44,SUB);
+  // the stakes (cfg.kicker, small, red: "EXAM TRAP · …") and the bet (cfg.choices: A / B / C pills under the data, from
+  // frame 0; the right one is revealed with the solution, never here)
+  if(cfg.kicker)sans(cfg.kicker,W/2,338,28,'#C0392B',1);
+  if(cfg.choices){const n=cfg.choices.length,pw=cfg.choices_w||200,gap=cfg.choices_w?20:28,x0=W/2-(n*pw+(n-1)*gap)/2,cy=cfg.choices_y||522;
+    const Q=cfg.quick,qa=Q?sm(Q.t,Q.t+0.3,t):0;
+    cfg.choices.forEach((ch,i)=>{const x=x0+i*(pw+gap),ok=Q&&i===Q.right,fa=Q&&!ok?1-0.6*qa:1;c.save();c.globalAlpha=fa;
+      c.fillStyle=ok&&qa>0?`rgba(27,127,67,${0.14*qa})`:'#ffffff';c.strokeStyle=ok&&qa>0?'#1B7F43':'rgba(22,24,28,0.55)';c.lineWidth=ok?2.5+2.5*qa:2.5;
+      c.fillStyle='#ffffff';c.beginPath();c.roundRect(x,cy,pw,62,31);c.fill();if(ok&&qa>0){c.fillStyle=`rgba(27,127,67,${0.16*qa})`;c.fill();}c.stroke();c.restore();
+      if(ok&&qa>0){sans('\u2713',x+38,cy+31,36,'#1B7F43',qa);sans(String.fromCharCode(65+i),x+38,cy+31,32,'#6B3FC4',1-qa);}else sans(String.fromCharCode(65+i),x+38,cy+31,32,'#6B3FC4',fa);
+      c.save();c.globalAlpha=fa;math(ch,x+pw/2+20,cy+(cfg.choices_size?41:45),cfg.choices_size||42,ok&&qa>0?'#1B7F43':INK,'center');c.restore();});
+    if(Q&&qa>0){const ya=cy+62+52,s0=1+0.18*(1-sm(Q.t,Q.t+0.45,t));c.save();c.translate(W/2,ya);c.scale(s0,s0);sans(Q.line,0,0,Q.size||46,'#1B7F43',qa);c.restore();
+      capsule(Q,t,W/2,ya);}}
+  // "Pause & try": a pill under the data while the figure keeps moving (no sound with it)
+  if(cfg.pause_t!=null&&t>=cfg.pause_t){const a=sm(cfg.pause_t,cfg.pause_t+0.25,t);c.save();c.globalAlpha=a;c.font='700 34px P, DJ';const s='Pause & try it',w=c.measureText(s).width+60;
+    c.fillStyle='rgba(29,33,38,0.92)';c.beginPath();c.roundRect(W/2-w/2,520,w,58,29);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(s,W/2,550);c.restore();}
+  // the figure, its motion; a short crossfade back to the start between cycles (the loop)
+  // the figure, scaled up about its ceiling (cfg.zoom); each cycle: motion, a short hold at the end, then a clean cut to
+  // the start (as an exam figure replayed); the video's own loop is the same cut
+  const hold=cfg.hold??0.45,um=clamp((t-k*cyc)/(cyc-hold),0,1),Z=cfg.zoom||1.25,top=cfg.top||560;
+  cfg._rv=cfg.quick?sm(cfg.quick.t,cfg.quick.t+0.4,t):0;
+  {const st=sys.state(cfg,um),cam=sys.cam?sys.cam(cfg,st):null;c.save();
+   if(cam&&cam.z>1.001){c.beginPath();c.rect(0,cfg.cam_clip_top||628,W,(cfg.cam_clip_bottom||1440)-(cfg.cam_clip_top||628));c.clip();}   // a close camera stays under the header
+   c.translate(W/2,top);c.scale(Z*(cam?cam.z:1),Z*(cam?cam.z:1));c.translate(-(cam?cam.cx:(cfg.cx||540)),-(cam?cam.cy:640));sys.draw(cfg,st);c.restore();}
+  // the channel's mark under the figure (dark + gold, as on every set)
+  c.save();c.font='700 30px P, DJ';c.textBaseline='middle';const w1=c.measureText('BREAKPOINT ').width,w2=c.measureText('LAB').width,x0=W/2-(w1+w2)/2;
+  c.fillStyle='#2a2e36';c.fillText('BREAKPOINT ',x0,cfg.logo_y||1425);c.fillStyle=GOLD;c.fillText('LAB',x0+w1,cfg.logo_y||1425);c.restore();}
+
+// the series' signature (funnel test, 30/12/2026): a small capsule in the colour of the force that answers (blue N, green mg,
+// yellow F, red f) pops up beside the answer line and hops once; nothing else of the old characters
+function capsule(Q,t,cx,cy){const col={N:'#1F5FBF',mg:'#1B7F43',F:'#E8A10C',f:'#C0392B'}[Q.who||'N'],a=sm(Q.t+0.1,Q.t+0.35,t),hop=Math.max(0,Math.sin(clamp((t-Q.t-0.35)/0.5,0,1)*Math.PI))*26;
+  if(a<=0)return;c.font=`700 ${Q.size||46}px P, DJ`;const w=c.measureText(Q.line).width,x=cx+w/2+52,y=cy-hop+4,s=0.6+0.4*a;
+  c.save();c.translate(x,y);c.scale(s,s);c.globalAlpha=a;c.fillStyle='rgba(22,24,28,0.16)';c.beginPath();c.ellipse(0,34+hop/s,26,6,0,0,7);c.fill();
+  c.fillStyle=col;c.strokeStyle='#16181c';c.lineWidth=3;c.beginPath();c.roundRect(-22,-34,44,68,22);c.fill();c.stroke();
+  c.fillStyle='#ffffff';for(const ex of [-9,9]){c.beginPath();c.arc(ex,-10,6.5,0,7);c.fill();}c.fillStyle='#16181c';for(const ex of [-8,10]){c.beginPath();c.arc(ex,-9,3.2,0,7);c.fill();}
+  c.strokeStyle='#ffffff';c.lineWidth=3;c.beginPath();c.arc(0,4,9,0.15*Math.PI,0.85*Math.PI);c.stroke();
+  c.strokeStyle=col;c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(-20,-4);c.lineTo(-34,-24-hop*0.3);c.moveTo(20,-4);c.lineTo(34,-24-hop*0.3);c.stroke();c.restore();}
+
+// for tools/physics_check.py: the vectors drawn on the figure and how each body really moves over one cycle
+window.physicsReport=()=>{const sys=SYS[CFG.system],A=sys.bodies(sys.state(CFG,0)),B=sys.bodies(sys.state(CFG,1));frame(0.5);const motion={};
+  for(const k in A){const dx=B[k][0]-A[k][0],dy=B[k][1]-A[k][1],l=Math.hypot(dx,dy)||1;motion[k]={dx:dx/l,dy:dy/l,dir:dy>0?'down':'up'};}
+  if(sys.rotations){const RA=sys.rotations(sys.state(CFG,0)),RB=sys.rotations(sys.state(CFG,1));for(const k in RA)motion[k]={rot:Math.sign(RB[k]-RA[k])};}
+  return {vectors:VEC.slice(),motion};};
+window.setup=function(cfg){CFG=cfg;TL=setupTL(cfg);const N=Math.round(TL.duration*FPS),poses=[];return {duration:TL.duration,events:TL.events,poses};};
+window.poseKeyAt=t=>'f000';
+window.renderFrame=async function(t,type='image/jpeg'){frame(t);return out.toDataURL(type,0.94);};
+window.ready=Promise.all(['700 40px P','700 40px DJ','400 40px LM','italic 400 40px LM'].map(f=>document.fonts.load(f)).concat([window.EARTH_READY])).then(()=>true);
+</script>
+</body></html>

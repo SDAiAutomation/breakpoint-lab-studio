@@ -1,0 +1,165 @@
+{
+ "_doc": "Engine v3 spec of Explainer 14 (car suspension). python3 tools/sheets/sheet.py configs/explainer_14_car_sheet.json",
+ "num": 14,
+ "slug": "car",
+ "chapter": "Oscillations",
+ "mechanics": true,
+ "exercise": "configs/explainer_14_car_figure_en.json",
+ "keywords": "physics, oscillations, spring, mass-spring oscillator, period, car suspension, damping, exam revision, bac",
+ "text_top": 8.15,
+ "figure": {
+  "K": 0.85,
+  "SX": 10,
+  "DY": 135,
+  "k": 1,
+  "answers": {
+   "m": "m ≈ 1.6 t"
+  }
+ },
+ "marks": {
+  "two": [
+   144,
+   1294.5,
+   304.5,
+   64,
+   "#C0392B"
+  ],
+  "m": [
+   680,
+   945,
+   160,
+   50,
+   "#6B3FC4"
+  ]
+ },
+ "screens": [
+  {
+   "step": "Forces",
+   "lines": [
+    "System: mass $m$, Earth frame",
+    "$\\vec P$ weight \\ $\\vec F$ spring \\ $\\vec f$ damper"
+   ],
+   "fig_cm": [
+    "\\draw[line width=1pt,fill=fill] (8.55,13.5) rectangle (9.35,14); \\node[font=\\Large] at (8.95,13.8) {$m$};",
+    "\\draw[F,blue!60!black] (8.8,14) -- (8.8,14.6); \\node[blue!60!black,anchor=east,font=\\large] at (8.7,14.4) {$\\vec F$};",
+    "\\draw[F,wgt] (8.8,13.5) -- (8.8,12.9); \\node[wgt,anchor=east,font=\\large] at (8.7,13.1) {$\\vec P$};",
+    "\\draw[F,err] (9.15,13.5) -- (9.15,13.1); \\node[err,anchor=west,font=\\large] at (9.25,13.2) {$\\vec f$};",
+    "\\node[sub,anchor=north,font=\\pop\\fontsize{6}{6}\\selectfont] at (9.0,12.8) {moving up};"
+   ]
+  },
+  {
+   "step": "Newton",
+   "lines": [
+    "$m\\,\\vec a = \\vec P + \\vec F + \\vec f$",
+    "~$y$ from equilibrium ($\\vec P$ cancels)",
+    "\\R{$m\\,\\ddot y = -k\\,y - \\eta\\,\\dot y$}"
+   ]
+  },
+  {
+   "step": "Period",
+   "lines": [
+    "~light damping ($\\eta \\approx 0$):",
+    "$\\ddot y + \\dfrac{k}{m}\\,y = 0 \\;\\Rightarrow\\;$ \\R{$T_0 = 2\\pi\\sqrt{\\dfrac{m}{k}}$}"
+   ]
+  },
+  {
+   "step": "Graph",
+   "lines": [
+    "red arrow: $2T = 0.65$ s",
+    "$T = 0.325$ s $\\approx T_0$"
+   ],
+   "highlight": [
+    "two"
+   ],
+   "cue": {
+    "dur": 3.0,
+    "from": 0,
+    "to": 1,
+    "readout": {
+     "w": 250,
+     "lines": [
+      "t = {tr:2} s",
+      "y = {yc:1} cm"
+     ]
+    }
+   }
+  },
+  {
+   "type": "mistake",
+   "wrong": "$T = 0.65$ s $\\Rightarrow$ $m = 6.4$ t",
+   "why": [
+    "2T is two bounces: divide by 2",
+    "and square $T$ (else 4.9 t)"
+   ]
+  },
+  {
+   "step": "Solve",
+   "lines": [
+    "$T_0^{\\,2} = 4\\pi^2\\,\\dfrac{m}{k}$",
+    "$\\Rightarrow$ \\R{$m = \\dfrac{k\\,T_0^{\\,2}}{4\\pi^2}$}"
+   ]
+  },
+  {
+   "step": "Solve",
+   "parts": [
+    [
+     "$m = \\dfrac{6.0\\times10^{5}\\times 0.325^{2}}{4\\pi^2}$"
+    ],
+    [
+     "$m \\approx$ \\R{$1.6\\times10^{3}$ kg}"
+    ]
+   ],
+   "reveal": "m",
+   "answer": "B",
+   "highlight": [
+    "m"
+   ]
+  },
+  {
+   "step": "Check",
+   "lines": [
+    "$1.6$ t: a normal car \\checkmark",
+    "$2\\times$ the mass $\\Rightarrow$ $T\\times\\sqrt{2}$, not $\\times 2$",
+    "~$\\sqrt{2}\\times 0.325 = 0.46$ s"
+   ],
+   "cue": {
+    "dur": 3.0,
+    "from": 0,
+    "to": 1,
+    "set": {
+     "T": 0.46,
+     "tau": 0.64
+    },
+    "readout": {
+     "w": 250,
+     "lines": [
+      "t = {tr:2} s",
+      "2m: T = 0.46 s"
+     ]
+    }
+   }
+  }
+ ],
+ "card": {
+  "title": "Spring oscillator",
+  "rows": [
+   {
+    "label": "Natural period",
+    "eq": "$T_0 = 2\\pi\\sqrt{\\dfrac{m}{k}}$"
+   },
+   {
+    "label": "Mass from a measured period",
+    "eq": "$m = \\dfrac{k\\,T_0^{\\,2}}{4\\pi^2}$",
+    "key": true
+   },
+   {
+    "label": "Equation of motion",
+    "eq": "$\\ddot y + \\dfrac{k}{m}\\,y = 0$"
+   }
+  ],
+  "trap": [
+   "Read $2T$, divide by 2",
+   "$2\\times$ mass $\\Rightarrow$ $\\sqrt{2}\\times$ period"
+  ]
+ }
+}

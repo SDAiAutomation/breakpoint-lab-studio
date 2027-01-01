@@ -1,0 +1,138 @@
+{
+ "id": "explainer-27-conical-pendulum-figure-en",
+ "engine": "figure",
+ "system": "conical",
+ "series": "BREAKPOINT LAB · EXAM SHEET #27",
+ "handle": "@BreakpointLabTV",
+ "kicker": "EXAM TRAP · CIRCULAR MOTION · CONICAL PENDULUM",
+ "question": [
+  "What pulls it inwards?"
+ ],
+ "choices": [
+  "{Weight}",
+  "{Tension}",
+  "{Centrifugal}"
+ ],
+ "choices_y": 450,
+ "choices_w": 250,
+ "choices_size": 34,
+ "quick": {
+  "t": 2.6,
+  "right": 1,
+  "line": "The string's tension, tilted inward",
+  "who": "F",
+  "size": 40
+ },
+ "theta_deg": 30,
+ "laps": 1,
+ "cycle": 4.4,
+ "cycles": 1,
+ "duration": 4.4,
+ "hold": 0,
+ "hide_ask": true,
+ "zoom": 1.1,
+ "cx": 540,
+ "top": 640,
+ "paper": "#FBFAF6",
+ "logo_y": 1418,
+ "cover_t": 1.2,
+ "sound": {
+  "mode": "synth"
+ },
+ "source": "Newton's 2nd law, uniform circular motion: conical pendulum (OpenStax University Physics Vol. 1, §6.3)",
+ "sources_detail": "Bob of mass m on a string of length L, turning on a horizontal circle of radius r = L sin θ at speed v; θ = angle of the string from the vertical. Ground frame. Forces: weight mg and tension T along the string. Newton's 2nd law, a = v²/r towards the axis. Vertical: T cos θ − mg = 0. Towards the axis: T sin θ = m v²/r. Dividing: tan θ = v²/(g r). Check: L = 1 m, θ = 30°, g = 10 m/s²: r = 0.5 m, v² = g r tan θ = 10 × 0.5 × 0.577 = 2.89 m²/s², v ≈ 1.7 m/s. There is no centrifugal force in the ground frame.",
+ "description": [
+  "A classic exam question: a mass on a string spins in a horizontal circle (conical pendulum). What pulls it towards the center: its weight, the tension, or a centrifugal force?",
+  "Only two forces act: the weight mg (vertical) and the tension T along the tilted string. T's horizontal part, T sin θ, points to the axis: it is the centripetal force m v²/r. Its vertical part balances the weight: T cos θ = mg. So tan θ = v²/(g r) (answer B).",
+  "Check: L = 1 m and θ = 30° give r = 0.5 m and v ≈ 1.7 m/s. The trap: adding a centrifugal force pushing outwards. In the ground frame it does not exist; spin faster and the angle grows."
+ ],
+ "caption": "A mass spins on a string: what actually pulls it inwards? 🎯",
+ "send_line": "Save this for your physics exam 📌 and send it to the friend who still believes in centrifugal force",
+ "keywords": "conical pendulum · circular motion · centripetal force · tension · Newton's second law · free body diagram",
+ "physics": {
+  "_doc": "Single source (tools/physics_check.py). Conical pendulum: T cos th = m g, T sin th = m w / r, r = L sin th, w = v^2. Fin = inward (centripetal) force. Choices: A Weight (no horizontal part: 0), B Tension (T sin th = m g tan th), C Centrifugal (outward: negative).",
+  "params": {
+   "g": 10,
+   "m": [
+    0.05,
+    2
+   ],
+   "th": [
+    0.1,
+    1.2
+   ],
+   "L": [
+    0.2,
+    3
+   ]
+  },
+  "unknowns": [
+   "T",
+   "Fin",
+   "w"
+  ],
+  "equations": [
+   "T*cos(th) - m*g",
+   "Fin - T*sin(th)",
+   "Fin - m*w/(L*sin(th))"
+  ],
+  "result": {
+   "Fin": "m*g*tan(th)",
+   "T": "m*g/cos(th)",
+   "w": "g*L*sin(th)*tan(th)"
+  },
+  "limits": [
+   {
+    "set": {
+     "th": "0.000001"
+    },
+    "Fin": "m*g*0.000001",
+    "why": "string vertical: nothing pulls the bob sideways, it does not turn"
+   }
+  ],
+  "answer": {
+   "set": {
+    "m": "0.2",
+    "th": "pi/6",
+    "L": "1"
+   },
+   "w": "2.8868",
+   "Fin": "1.1547",
+   "choice": "B",
+   "choice_values": [
+    0,
+    1.1547,
+    -1.1547
+   ],
+   "tol": 0.001
+  },
+  "case": {
+   "m": "0.2",
+   "th": "pi/6",
+   "L": "1"
+  }
+ },
+ "brief": {
+  "stop": {
+   "score": 4,
+   "why": "Frame 0: the bob already spinning on its string, a 1-second bet (weight, tension or centrifugal)"
+  },
+  "stay": {
+   "score": 4,
+   "why": "Answer at 2.6 s (T lights up and leans to the axis), then a 25 s method"
+  },
+  "save": {
+   "score": 4,
+   "why": "Exam sheet #27: T cos θ = mg, T sin θ = mv²/r, tan θ = v²/(gr), the textbook conical pendulum"
+  },
+  "send": {
+   "score": 4,
+   "why": "Most students draw a centrifugal force: send it to that friend"
+  },
+  "comment": {
+   "score": 4,
+   "why": "Tension vs centrifugal really divides (the word everyone uses vs the force that exists)"
+  }
+ },
+ "freeze_k": 0.5682
+}

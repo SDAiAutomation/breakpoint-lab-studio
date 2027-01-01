@@ -1,0 +1,118 @@
+% Explainer 06 (compound pulley): the solution written by hand, one block per page, all pages on the same 1080 x 1920
+% canvas (10.8 x 19.2 cm, origin bottom left; y_px = 1920 - 100 y). engine/handwrite.html writes each page's strokes in
+% order on top of what is already there; "clear" in the config fades the writing area out first.
+% The series' method, the same every time: 1 System 2 Frame 3 Forces 4 Constraints 5 Newton's 2nd law 6 Solve 7 Check.
+% Layout rules (review of 04/12): writing lines x 0.9 -> 8.5 (clear of the app buttons), bottom >= 5.0 (y_px <= 1420),
+% one size for lines (\LARGE), notes \Large, only the result in \Huge.
+%   xelatex -output-directory work/sheets tools/sheets/pulley_compound_solution.tex
+%   pdftocairo -svg -f N -l N work/sheets/pulley_compound_solution.pdf assets/sheets/explainer_06/sol_N.svg
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{examsheet}
+\newfontfamily\pop[Path=../../engine/fonts/]{Poppins-Bold.ttf}
+% the figure: same drawing as the exercise (engine/figure.html), its first pose; labels at phone size
+\newcommand{\FIG}{\begin{scope}[shift={(2.85,14.55)},scale=0.92,every node/.style={font=\Large}]}
+\newcommand{\pulley}[4]{\draw[fill=paper] (#1,#2) circle (#3); \draw[line width=0.6pt] (#1,#2) circle (0.8*#3);
+  \foreach \a in {0,120,240}{\draw[line width=0.6pt] ($(#1,#2)+(\a+#4:0.08)$) -- ($(#1,#2)+(\a+#4:0.78*#3)$);}
+  \fill (#1,#2) circle (0.07); \fill[paper] (#1,#2) circle (0.025);}
+\begin{document}
+% ---------------------------------------------------------------- 1: title (shown at once)
+\begin{tikzpicture}\page
+  \node[font=\pop\fontsize{19}{19}\selectfont] at (5.4,15.32) {Solution};
+\end{tikzpicture}
+% ---------------------------------------------------------------- 2: the figure (shown at once: it comes from the exercise)
+\begin{tikzpicture}\page\FIG
+  \fill[pattern=north east lines] (-0.5,0) rectangle (5.6,0.22); \draw (-0.5,0) -- (5.6,0);
+  \draw (2.5,0) -- (2.5,-0.9); \pulley{2.5}{-0.9}{0.5}{90}
+  \fill (1.0,0) circle (0.06); \node[draw,circle,inner sep=1pt,font=\normalsize] at (0.6,-0.4) {$A$};
+  \draw (1.0,0) -- (1.0,-4.0); \draw (2.0,-4.0) -- (2.0,-0.9); \draw (3.0,-0.9) -- (3.0,-3.0);
+  \pulley{1.5}{-4.0}{0.5}{30}
+  \draw (1.5,-4.0) -- (1.5,-4.8); \draw[fill=fill] (0.9,-4.8) rectangle (2.1,-5.7); \node at (1.5,-5.25) {$m_2$};
+  \draw (3.0,-3.0) -- (3.0,-3.15); \draw[fill=fill] (2.5,-3.15) rectangle (3.5,-4.05); \node at (3.0,-3.6) {$m_1$};
+  \draw[ext] (3.5,-3.15) -- (5.35,-3.15); \draw[dim] (5.2,0) -- (5.2,-3.15); \node[right] at (5.2,-1.6) {$x_1$};
+  \draw[ext] (1.5,-4.0) -- (-0.15,-4.0); \draw[dim] (0.0,0) -- (0.0,-4.0); \node[left] at (0.0,-2.0) {$x_2$};
+  \draw[-{Latex[length=6pt]},line width=0.8pt] (-1.0,-0.4) -- (-1.0,-1.4); \node[right] at (-1.0,-0.9) {$g$};
+  \draw[F,acc] (3.8,-3.25) -- (3.8,-4.15); \node[acc,right] at (3.8,-3.7) {$a_1 = ?$};
+  \draw[F,acc] (0.68,-5.75) -- (0.68,-4.9); \node[acc,left] at (0.64,-5.35) {$a_2$};
+\end{scope}\end{tikzpicture}
+% ---------------------------------------------------------------- 3: (1) system
+\begin{tikzpicture}\page
+  \step{1}{System}
+  \WL{7.0}{Two systems: \ $m_1$, \ and}
+  \WL{6.1}{\{movable pulley $+\,m_2$\}}
+  \NL{5.25}{massless pulley: its mass is $m_2$}
+\end{tikzpicture}
+% ---------------------------------------------------------------- 4: (2) frame
+\begin{tikzpicture}\page
+  \step{2}{Frame}
+  \WL{7.0}{Ground frame, assumed inertial}
+  \WL{6.1}{Axes along the motion: $a_1\downarrow$ $a_2\uparrow$}
+\end{tikzpicture}
+% ---------------------------------------------------------------- 5: (3) forces on the figure, one dotted outline per system
+\begin{tikzpicture}\page\FIG
+  \draw[ext,line width=0.9pt,rounded corners=6pt,err] (2.25,-2.1) rectangle (3.75,-4.3);
+  \draw[ext,line width=0.9pt,rounded corners=6pt,err] (0.33,-2.75) -- (2.55,-2.75) -- (2.55,-5.95) -- (0.82,-5.95) -- (0.82,-4.62) -- (0.33,-4.62) -- cycle;
+  \draw[F,tens] (3.0,-3.3) -- (3.0,-2.2); \node[tensT,right] at (3.08,-2.55) {$T$};
+  \draw[F,wgt] (3.0,-3.8) -- (3.0,-5.0); \node[wgt,right] at (3.05,-4.85) {$m_1g$};
+  \draw[F,tens] (1.0,-4.0) -- (1.0,-2.85); \node[tensT,left] at (0.94,-3.1) {$T$};
+  \draw[F,tens] (2.0,-4.0) -- (2.0,-2.85); \node[tensT,left] at (1.94,-3.1) {$T$};
+  \draw[F,wgt] (1.5,-5.35) -- (1.5,-6.45); \node[wgt,right] at (1.55,-6.3) {$m_2g$};
+\end{scope}\end{tikzpicture}
+\begin{tikzpicture}\page
+  \step{3}{Forces}
+  \WL{7.0}{$m_1$: \ \textcolor{tensT}{$T$} up, \ \textcolor{wgt}{$m_1g$} down}
+  \WL{6.1}{pulley$+m_2$: \textcolor{tensT}{$2T$} up, \textcolor{wgt}{$m_2g$} down}
+  \NL{5.25}{one ideal rope: same $T$ in every strand}
+\end{tikzpicture}
+% ---------------------------------------------------------------- 7: (4) constraint, and the common mistake
+\begin{tikzpicture}\page
+  \step{4}{Constraints}
+  \WL{7.0}{Rope length: \ $x_1 + 2x_2 = \text{const}$}
+  \node[anchor=west,font=\LARGE] at (0.9,6.0) {$\Rightarrow\ \ a_2 = \dfrac{a_1}{2}$ \ \ ($m_2$ goes up)};
+  \NL{5.15}{derive twice; 2 strands of length $x_2$}
+\end{tikzpicture}
+\begin{tikzpicture}\page
+  \node[font=\pop\fontsize{15}{15}\selectfont,err] at (5.4,7.85) {Common mistake};
+  \node[font=\huge,sub] (w) at (3.3,6.55) {$a_2 = a_1$}; \draw[err,line width=1.8pt] (w.west) -- (w.east);
+  \node[font=\huge] at (7.2,6.55) {$a_2 = \dfrac{a_1}{2}$};
+  \NL{5.25}{the movable pulley halves the motion}
+\end{tikzpicture}
+% ---------------------------------------------------------------- 9: (5) Newton's 2nd law, projected
+\begin{tikzpicture}\page
+  \step{5}{Newton's 2nd law}
+  \WL{7.0}{$m_1$: \quad\ \ $m_1 g - T = m_1 a_1$}
+  \WL{6.1}{$m_2$: \quad\ \ $2T - m_2 g = m_2 a_2$}
+  \NL{5.25}{$\Sigma\vec F = m\vec a$, projected on each axis}
+\end{tikzpicture}
+% ---------------------------------------------------------------- 10: (6) solve
+\begin{tikzpicture}\page
+  \step{6}{Solve}
+  \WL{7.0}{$T = m_1(g - a_1)$, \ \ $a_2 = a_1/2$}
+  \WL{6.1}{$2m_1(g - a_1) - m_2 g = m_2 a_1/2$}
+\end{tikzpicture}
+\begin{tikzpicture}\page
+  \step{6}{Solve}
+  \node[font=\LARGE] at (4.7,7.0) {$a_1 = \dfrac{2\,(2m_1 - m_2)}{4m_1 + m_2}\;g$};
+\end{tikzpicture}
+\begin{tikzpicture}\page
+  \node[draw=ink,line width=1.4pt,rounded corners=5pt,inner sep=5pt,font=\Large] at (4.7,5.55) {$m_1 = m_2:\ \ a_1 = \dfrac{2g}{5} \approx 3.9\ \text{m/s}^2\ \downarrow$};
+\end{tikzpicture}
+% ---------------------------------------------------------------- 13: (7) check
+\begin{tikzpicture}\page
+  \step{7}{Check}
+  \WL{7.0}{Units: \ $[a_1] = [g] = \text{m/s}^2$ \ \checkmark}
+  \WL{6.1}{$m_2 = 0$: \ $a_1 = g$ \ (free fall) \checkmark}
+  \WL{5.2}{$m_2 = 2m_1$: \ $a_1 = 0$ \ (balance) \checkmark}
+\end{tikzpicture}
+% ---------------------------------------------------------------- 14: the exam sheet (the card to save)
+\begin{tikzpicture}\page
+  \node[anchor=west,font=\pop\fontsize{14}{14}\selectfont] at (0.9,8.2) {Remember this \ \textcolor{gold}{Exam sheet \#06}};
+  \node[font=\Huge] at (2.4,6.78) {$a_1 = \dfrac{2g}{5}$};
+  \node[anchor=west,font=\Large,align=left] at (4.6,6.78) {movable pulley:\\[2pt] $a_2 = a_1/2\uparrow$\\[2pt] pulled by $2T$};
+  \node[anchor=west,font=\large] at (0.9,5.45) {\textcolor{gold}{1}\,System \ \textcolor{gold}{2}\,Frame \ \textcolor{gold}{3}\,Forces \ \textcolor{gold}{4}\,Constraints};
+  \node[anchor=west,font=\large] at (0.9,5.05) {\textcolor{gold}{5}\,Newton's 2nd law \ \textcolor{gold}{6}\,Solve \ \textcolor{gold}{7}\,Check};
+\end{tikzpicture}
+% ---------------------------------------------------------------- 15: the bet's answer (hook version: choices A / B / C)
+\begin{tikzpicture}\page
+  \node[anchor=east,draw=acc,line width=1.4pt,rounded corners=12pt,inner sep=4pt,font=\pop\fontsize{14}{14}\selectfont,acc] at (8.5,8.1) {Answer B};
+\end{tikzpicture}
+\end{document}

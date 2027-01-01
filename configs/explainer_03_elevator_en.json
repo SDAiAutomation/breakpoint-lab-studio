@@ -1,0 +1,186 @@
+{
+  "id": "explainer-03-elevator-en",
+  "engine": "explainer_kit",
+  "blender_scene": "tools/blender/explainers/elevator.py",
+  "series": "BREAKPOINT LAB · EXPLAINER 03",
+  "handle": "@BreakpointLabTV",
+  "title": "Forces in an elevator",
+  "npose": 360,
+  "unit": 120,
+  "timing": {
+    "accel": 1.6,
+    "names": 3.0,
+    "eqs": 7.0,
+    "eqGap": 0.7,
+    "remember": 10.2,
+    "end": 12.0
+  },
+  "physics": {
+    "m": 1,
+    "M": 4,
+    "g": 1,
+    "phases": [
+      {
+        "t0": 0.0,
+        "t1": 3.5,
+        "a": 0.25,
+        "label": "Speeding up"
+      },
+      {
+        "t0": 3.5,
+        "t1": 6.5,
+        "a": 0.0,
+        "label": "Constant speed"
+      },
+      {
+        "t0": 6.5,
+        "t1": 10.0,
+        "a": -0.25,
+        "label": "Slowing down"
+      },
+      {
+        "t0": 10.0,
+        "t1": 12.0,
+        "a": 0.0
+      }
+    ]
+  },
+  "forces": [
+    {
+      "id": "T",
+      "at": "C",
+      "dir": [
+        0,
+        1
+      ],
+      "mag": "(M+m)*(g+a)",
+      "u": 34,
+      "col": "yellow",
+      "name": "Tension",
+      "sym": "^T",
+      "side": "right"
+    },
+    {
+      "id": "WC",
+      "at": "C",
+      "dir": [
+        0,
+        -1
+      ],
+      "mag": "(M+m)*g",
+      "u": 34,
+      "col": "green",
+      "name": "Weight",
+      "sym": "(M + m)g",
+      "side": "right",
+      "below": true
+    },
+    {
+      "id": "N",
+      "at": "c",
+      "dir": [
+        0,
+        1
+      ],
+      "mag": "m*(g+a)",
+      "col": "blue",
+      "name": "Normal",
+      "sym": "^N",
+      "side": "left"
+    },
+    {
+      "id": "W",
+      "at": "c",
+      "dir": [
+        0,
+        -1
+      ],
+      "mag": "m*g",
+      "col": "green",
+      "name": "Weight",
+      "sym": "mg",
+      "side": "left",
+      "below": true
+    }
+  ],
+  "bodies": [
+    {
+      "at": "C",
+      "m": "M+m",
+      "forces": [
+        "T",
+        "WC"
+      ],
+      "a": [
+        0,
+        "a"
+      ]
+    },
+    {
+      "at": "c",
+      "m": "m",
+      "forces": [
+        "N",
+        "W"
+      ],
+      "a": [
+        0,
+        "a"
+      ]
+    }
+  ],
+  "accel": [
+    {
+      "at": "c",
+      "dir": [
+        0,
+        1
+      ],
+      "mag": "a",
+      "scale": 3,
+      "side": "left",
+      "off": 230,
+      "label_dy": -120,
+      "label_align": "center"
+    }
+  ],
+  "proj": {},
+  "equations": [
+    {
+      "text": "T - (M + m)g = (M + m)a",
+      "color": "ink"
+    },
+    {
+      "text": "N - mg = ma",
+      "color": "ink"
+    },
+    {
+      "text": "N = m(g + a)",
+      "color": "blue"
+    }
+  ],
+  "remember": "Remember this",
+  "source": [
+    "Newton's 2nd law applied to two systems",
+    "Elevator and apparent weight (OpenStax University Physics Vol. 1, §6.1)"
+  ],
+  "sources_detail": [
+    "The classic elevator exercise, two systems. System 1, the cabin with the crate (mass M + m): the cable's tension T up, the weight (M + m)g down. System 2, the crate alone (mass m): the normal force N from the floor up (what a scale under it reads), its weight mg down. Both have the cabin's acceleration a (up positive).",
+    "Newton's 2nd law, up positive: T − (M + m)g = (M + m)a for the cabin + crate, and N − mg = ma, so N = m(g + a), for the crate. Speeding up on the way up a > 0: T > (M + m)g and N > mg; at constant speed a = 0; slowing down on the way up a < 0: T < (M + m)g and N < mg (OpenStax University Physics Vol. 1, §6.1 'Solving Problems with Newton's Laws').",
+    "On screen M = 4 m and a = ±g/4 (illustrative): T = 6.25, 5 then 3.75 mg and N = 1.25, 1 then 0.75 mg; each system's arrows are to scale (one scale per system) and tools/explainer_check.py checks both systems in every phase. The motion is slowed down; no numbers are shown."
+  ],
+  "caption": "Elevator: can you write its 3 equations? 👇 #physics #newtonslaws #studytok",
+  "send_line": "Save this for your physics exam 📌 and send it to a classmate",
+  "keywords": "physics, elevator, apparent weight, normal force, Newton's second law, free body diagram, acceleration",
+  "description": [
+    "The elevator exercise as in class, with two systems. The cabin with its crate (mass M + m) is pulled up by the cable's tension T and down by its weight (M + m)g. The crate alone (mass m) stands on the floor: the normal force N (blue, squeezed under it) pushes it up, its weight mg (green) pulls it down.",
+    "Speeding up on the way up, the acceleration points up: T > (M + m)g and blue is squeezed harder, N > mg. At constant speed, a = 0. Slowing down on the way up, the acceleration points down: T < (M + m)g and blue relaxes, N < mg. The direction of motion doesn't decide, the acceleration does.",
+    "What to remember: T − (M + m)g = (M + m)a for the whole cabin, N − mg = ma for the crate, so N = m(g + a). Animation made in 3D (Blender), slowed down, not filmed."
+  ],
+  "cover_t": 10.6,
+  "cover_question": "Elevator: the 3 equations",
+  "cover_bet": "Save it for your exam",
+  "sound": {
+    "mode": "synth"
+  }
+}
