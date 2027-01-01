@@ -1,0 +1,977 @@
+[
+{
+"text": "A",
+"start": 0.0,
+"end": 0.16
+},
+{
+"text": "key",
+"start": 0.28,
+"end": 0.4
+},
+{
+"text": "this",
+"start": 0.48,
+"end": 0.72
+},
+{
+"text": "small",
+"start": 0.92,
+"end": 1.12
+},
+{
+"text": "protects",
+"start": 1.2,
+"end": 1.56
+},
+{
+"text": "your",
+"start": 1.6,
+"end": 1.76
+},
+{
+"text": "whole",
+"start": 1.84,
+"end": 2.0
+},
+{
+"text": "house.",
+"start": 2.08,
+"end": 2.76
+},
+{
+"text": "So",
+"start": 2.96,
+"end": 3.12
+},
+{
+"text": "how",
+"start": 3.36,
+"end": 3.44
+},
+{
+"text": "does",
+"start": 3.52,
+"end": 3.6
+},
+{
+"text": "a",
+"start": 3.64,
+"end": 3.68
+},
+{
+"text": "lock",
+"start": 3.76,
+"end": 4.0
+},
+{
+"text": "know",
+"start": 4.08,
+"end": 4.16
+},
+{
+"text": "it's",
+"start": 4.24,
+"end": 4.347
+},
+{
+"text": "the",
+"start": 4.373,
+"end": 4.4
+},
+{
+"text": "right",
+"start": 4.48,
+"end": 4.72
+},
+{
+"text": "key?",
+"start": 4.8,
+"end": 5.36
+},
+{
+"text": "Let's",
+"start": 5.44,
+"end": 5.6
+},
+{
+"text": "build",
+"start": 5.72,
+"end": 5.84
+},
+{
+"text": "one",
+"start": 5.88,
+"end": 5.92
+},
+{
+"text": "from",
+"start": 6.0,
+"end": 6.16
+},
+{
+"text": "scratch.",
+"start": 6.24,
+"end": 6.96
+},
+{
+"text": "A",
+"start": 7.2,
+"end": 7.28
+},
+{
+"text": "bolt",
+"start": 7.36,
+"end": 7.68
+},
+{
+"text": "holds",
+"start": 7.76,
+"end": 8.0
+},
+{
+"text": "the",
+"start": 8.04,
+"end": 8.08
+},
+{
+"text": "door",
+"start": 8.16,
+"end": 8.32
+},
+{
+"text": "shut,",
+"start": 8.48,
+"end": 8.96
+},
+{
+"text": "but",
+"start": 9.12,
+"end": 9.28
+},
+{
+"text": "anyone",
+"start": 9.4,
+"end": 9.6
+},
+{
+"text": "could",
+"start": 9.68,
+"end": 9.76
+},
+{
+"text": "slide",
+"start": 9.84,
+"end": 10.0
+},
+{
+"text": "it",
+"start": 10.08,
+"end": 10.12
+},
+{
+"text": "open.",
+"start": 10.16,
+"end": 10.64
+},
+{
+"text": "So",
+"start": 10.8,
+"end": 11.04
+},
+{
+"text": "hide",
+"start": 11.2,
+"end": 11.36
+},
+{
+"text": "it",
+"start": 11.44,
+"end": 11.52
+},
+{
+"text": "behind",
+"start": 11.6,
+"end": 11.76
+},
+{
+"text": "a",
+"start": 11.84,
+"end": 11.92
+},
+{
+"text": "plug",
+"start": 12.0,
+"end": 12.24
+},
+{
+"text": "that",
+"start": 12.32,
+"end": 12.48
+},
+{
+"text": "has",
+"start": 12.56,
+"end": 12.64
+},
+{
+"text": "to",
+"start": 12.72,
+"end": 12.8
+},
+{
+"text": "turn.",
+"start": 12.88,
+"end": 13.44
+},
+{
+"text": "But",
+"start": 13.6,
+"end": 13.84
+},
+{
+"text": "anyone",
+"start": 13.96,
+"end": 14.16
+},
+{
+"text": "can",
+"start": 14.24,
+"end": 14.32
+},
+{
+"text": "turn",
+"start": 14.4,
+"end": 14.56
+},
+{
+"text": "that",
+"start": 14.64,
+"end": 14.88
+},
+{
+"text": "too.",
+"start": 14.96,
+"end": 15.4
+},
+{
+"text": "So",
+"start": 15.6,
+"end": 15.76
+},
+{
+"text": "drill",
+"start": 15.84,
+"end": 16.0
+},
+{
+"text": "holes",
+"start": 16.08,
+"end": 16.4
+},
+{
+"text": "through",
+"start": 16.48,
+"end": 16.56
+},
+{
+"text": "the",
+"start": 16.64,
+"end": 16.72
+},
+{
+"text": "plug",
+"start": 16.8,
+"end": 17.12
+},
+{
+"text": "and",
+"start": 17.2,
+"end": 17.36
+},
+{
+"text": "the",
+"start": 17.44,
+"end": 17.48
+},
+{
+"text": "housing,",
+"start": 17.52,
+"end": 18.08
+},
+{
+"text": "and",
+"start": 18.12,
+"end": 18.16
+},
+{
+"text": "drop",
+"start": 18.24,
+"end": 18.48
+},
+{
+"text": "in",
+"start": 18.56,
+"end": 18.64
+},
+{
+"text": "pins.",
+"start": 18.88,
+"end": 19.28
+},
+{
+"text": "Springs",
+"start": 19.44,
+"end": 20.0
+},
+{
+"text": "push",
+"start": 20.12,
+"end": 20.24
+},
+{
+"text": "them",
+"start": 20.28,
+"end": 20.32
+},
+{
+"text": "across",
+"start": 20.4,
+"end": 20.72
+},
+{
+"text": "the",
+"start": 20.76,
+"end": 20.8
+},
+{
+"text": "gap.",
+"start": 20.88,
+"end": 21.36
+},
+{
+"text": "Now",
+"start": 21.52,
+"end": 21.68
+},
+{
+"text": "the",
+"start": 21.72,
+"end": 21.76
+},
+{
+"text": "plug",
+"start": 21.84,
+"end": 21.92
+},
+{
+"text": "is",
+"start": 22.0,
+"end": 22.08
+},
+{
+"text": "jammed.",
+"start": 22.16,
+"end": 22.76
+},
+{
+"text": "Here's",
+"start": 22.96,
+"end": 23.12
+},
+{
+"text": "the",
+"start": 23.2,
+"end": 23.28
+},
+{
+"text": "trick:",
+"start": 23.32,
+"end": 23.92
+},
+{
+"text": "every",
+"start": 24.08,
+"end": 24.24
+},
+{
+"text": "pin",
+"start": 24.32,
+"end": 24.56
+},
+{
+"text": "is",
+"start": 24.64,
+"end": 24.72
+},
+{
+"text": "cut",
+"start": 24.8,
+"end": 24.88
+},
+{
+"text": "in",
+"start": 24.96,
+"end": 25.04
+},
+{
+"text": "two,",
+"start": 25.2,
+"end": 25.68
+},
+{
+"text": "at",
+"start": 25.72,
+"end": 25.76
+},
+{
+"text": "a",
+"start": 25.84,
+"end": 25.88
+},
+{
+"text": "different",
+"start": 25.92,
+"end": 26.16
+},
+{
+"text": "height.",
+"start": 26.24,
+"end": 26.8
+},
+{
+"text": "The",
+"start": 26.84,
+"end": 26.88
+},
+{
+"text": "right",
+"start": 26.96,
+"end": 27.2
+},
+{
+"text": "key",
+"start": 27.28,
+"end": 27.52
+},
+{
+"text": "lifts",
+"start": 27.6,
+"end": 27.92
+},
+{
+"text": "each",
+"start": 28.0,
+"end": 28.16
+},
+{
+"text": "pin",
+"start": 28.24,
+"end": 28.48
+},
+{
+"text": "by",
+"start": 28.56,
+"end": 28.64
+},
+{
+"text": "exactly",
+"start": 28.72,
+"end": 29.28
+},
+{
+"text": "the",
+"start": 29.36,
+"end": 29.4
+},
+{
+"text": "right",
+"start": 29.44,
+"end": 29.6
+},
+{
+"text": "amount.",
+"start": 29.8,
+"end": 30.16
+},
+{
+"text": "Every",
+"start": 30.32,
+"end": 30.56
+},
+{
+"text": "cut",
+"start": 30.64,
+"end": 30.88
+},
+{
+"text": "lines",
+"start": 30.96,
+"end": 31.2
+},
+{
+"text": "up",
+"start": 31.28,
+"end": 31.36
+},
+{
+"text": "with",
+"start": 31.44,
+"end": 31.52
+},
+{
+"text": "the",
+"start": 31.56,
+"end": 31.6
+},
+{
+"text": "gap",
+"start": 31.68,
+"end": 31.92
+},
+{
+"text": "between",
+"start": 32.08,
+"end": 32.24
+},
+{
+"text": "plug",
+"start": 32.32,
+"end": 32.56
+},
+{
+"text": "and",
+"start": 32.64,
+"end": 32.72
+},
+{
+"text": "housing:",
+"start": 32.96,
+"end": 33.44
+},
+{
+"text": "the",
+"start": 33.48,
+"end": 33.52
+},
+{
+"text": "shear",
+"start": 33.6,
+"end": 33.84
+},
+{
+"text": "line.",
+"start": 34.0,
+"end": 34.32
+},
+{
+"text": "Nothing",
+"start": 34.48,
+"end": 34.72
+},
+{
+"text": "crosses",
+"start": 34.88,
+"end": 35.12
+},
+{
+"text": "it",
+"start": 35.16,
+"end": 35.2
+},
+{
+"text": "anymore,",
+"start": 35.28,
+"end": 35.84
+},
+{
+"text": "so",
+"start": 35.92,
+"end": 36.0
+},
+{
+"text": "the",
+"start": 36.04,
+"end": 36.08
+},
+{
+"text": "plug",
+"start": 36.16,
+"end": 36.32
+},
+{
+"text": "turns,",
+"start": 36.4,
+"end": 36.96
+},
+{
+"text": "and",
+"start": 37.0,
+"end": 37.04
+},
+{
+"text": "the",
+"start": 37.12,
+"end": 37.16
+},
+{
+"text": "bolt",
+"start": 37.2,
+"end": 37.44
+},
+{
+"text": "slides",
+"start": 37.52,
+"end": 37.84
+},
+{
+"text": "back.",
+"start": 37.92,
+"end": 38.24
+},
+{
+"text": "Now",
+"start": 38.64,
+"end": 38.8
+},
+{
+"text": "try",
+"start": 38.88,
+"end": 38.96
+},
+{
+"text": "the",
+"start": 39.0,
+"end": 39.04
+},
+{
+"text": "wrong",
+"start": 39.12,
+"end": 39.36
+},
+{
+"text": "key.",
+"start": 39.44,
+"end": 39.76
+},
+{
+"text": "One",
+"start": 40.08,
+"end": 40.24
+},
+{
+"text": "pin",
+"start": 40.32,
+"end": 40.48
+},
+{
+"text": "sits",
+"start": 40.56,
+"end": 40.8
+},
+{
+"text": "too",
+"start": 40.88,
+"end": 40.96
+},
+{
+"text": "high,",
+"start": 41.04,
+"end": 41.52
+},
+{
+"text": "another",
+"start": 41.68,
+"end": 41.84
+},
+{
+"text": "too",
+"start": 41.92,
+"end": 42.08
+},
+{
+"text": "low,",
+"start": 42.16,
+"end": 42.64
+},
+{
+"text": "and",
+"start": 42.72,
+"end": 42.8
+},
+{
+"text": "the",
+"start": 42.84,
+"end": 42.88
+},
+{
+"text": "plug",
+"start": 42.96,
+"end": 43.2
+},
+{
+"text": "won't",
+"start": 43.28,
+"end": 43.44
+},
+{
+"text": "budge.",
+"start": 43.6,
+"end": 44.0
+},
+{
+"text": "Five",
+"start": 44.4,
+"end": 44.64
+},
+{
+"text": "pins",
+"start": 44.72,
+"end": 45.12
+},
+{
+"text": "with",
+"start": 45.2,
+"end": 45.28
+},
+{
+"text": "six",
+"start": 45.44,
+"end": 45.68
+},
+{
+"text": "possible",
+"start": 45.76,
+"end": 46.08
+},
+{
+"text": "heights",
+"start": 46.16,
+"end": 46.48
+},
+{
+"text": "each:",
+"start": 46.56,
+"end": 47.12
+},
+{
+"text": "that's",
+"start": 47.2,
+"end": 47.36
+},
+{
+"text": "7,776",
+"start": 47.44,
+"end": 47.68
+},
+{
+"text": "different",
+"start": 47.84,
+"end": 50.08
+},
+{
+"text": "keys.",
+"start": 50.16,
+"end": 50.64
+},
+{
+"text": "This",
+"start": 50.96,
+"end": 51.28
+},
+{
+"text": "is",
+"start": 51.44,
+"end": 51.52
+},
+{
+"text": "the",
+"start": 51.6,
+"end": 51.68
+},
+{
+"text": "pin",
+"start": 51.76,
+"end": 51.92
+},
+{
+"text": "tumbler",
+"start": 52.0,
+"end": 52.32
+},
+{
+"text": "lock.",
+"start": 52.4,
+"end": 52.72
+},
+{
+"text": "The",
+"start": 53.04,
+"end": 53.08
+},
+{
+"text": "Egyptians",
+"start": 53.12,
+"end": 53.68
+},
+{
+"text": "built",
+"start": 53.8,
+"end": 53.92
+},
+{
+"text": "giant",
+"start": 54.0,
+"end": 54.32
+},
+{
+"text": "wooden",
+"start": 54.4,
+"end": 54.64
+},
+{
+"text": "versions",
+"start": 54.72,
+"end": 55.12
+},
+{
+"text": "4,000",
+"start": 55.28,
+"end": 55.92
+},
+{
+"text": "years",
+"start": 56.0,
+"end": 56.16
+},
+{
+"text": "ago.",
+"start": 56.24,
+"end": 56.8
+},
+{
+"text": "In",
+"start": 56.84,
+"end": 56.88
+},
+{
+"text": "1861,",
+"start": 56.96,
+"end": 58.08
+},
+{
+"text": "Linus",
+"start": 58.2,
+"end": 58.48
+},
+{
+"text": "Yale",
+"start": 58.52,
+"end": 58.72
+},
+{
+"text": "Jr.",
+"start": 58.8,
+"end": 59.12
+},
+{
+"text": "shrank",
+"start": 59.28,
+"end": 59.52
+},
+{
+"text": "it",
+"start": 59.6,
+"end": 59.68
+},
+{
+"text": "into",
+"start": 59.76,
+"end": 59.92
+},
+{
+"text": "the",
+"start": 59.96,
+"end": 60.0
+},
+{
+"text": "lock",
+"start": 60.08,
+"end": 60.32
+},
+{
+"text": "on",
+"start": 60.36,
+"end": 60.4
+},
+{
+"text": "your",
+"start": 60.48,
+"end": 60.56
+},
+{
+"text": "front",
+"start": 60.64,
+"end": 60.8
+},
+{
+"text": "door.",
+"start": 60.88,
+"end": 61.32
+},
+{
+"text": "Next",
+"start": 61.52,
+"end": 61.68
+},
+{
+"text": "time",
+"start": 61.8,
+"end": 61.92
+},
+{
+"text": "you",
+"start": 61.96,
+"end": 62.0
+},
+{
+"text": "lock",
+"start": 62.12,
+"end": 62.24
+},
+{
+"text": "your",
+"start": 62.28,
+"end": 62.32
+},
+{
+"text": "door,",
+"start": 62.4,
+"end": 62.88
+},
+{
+"text": "you'll",
+"start": 62.92,
+"end": 63.04
+},
+{
+"text": "know",
+"start": 63.12,
+"end": 63.2
+},
+{
+"text": "exactly",
+"start": 63.28,
+"end": 63.84
+},
+{
+"text": "what's",
+"start": 63.92,
+"end": 64.08
+},
+{
+"text": "inside.",
+"start": 64.16,
+"end": 64.88
+}
+]

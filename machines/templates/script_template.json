@@ -1,0 +1,29 @@
+{
+  "title": "How X works",
+  "slug": "x",
+  "lang": "en",
+  "fps": 30,
+  "resolution": [1080, 1920],
+  "watermark": "@BreakpointLabTV",
+  "voice": { "engine": "edge", "voice_id": "en-US-GuyNeural", "speed": 1.0, "pad": 0.25 },
+  "music": "assets/music.mp3",
+  "sources": [
+    "Titre de la source — URL"
+  ],
+  "beats": [
+    {
+      "id": "b01",
+      "text": "Want to do Y? Start with something simple.",
+      "set": "workbench",
+      "props": [{ "type": "nail", "name": "nail" }],
+      "camera": { "preset": "closeup", "target": "nail" },
+      "anim": [{ "type": "push_down", "target": "nail", "dz": -0.03 }],
+      "labels": [],
+      "badge": null,
+      "tag": null,
+      "big": null,
+      "question": false,
+      "sfx": null
+    }
+  ]
+}

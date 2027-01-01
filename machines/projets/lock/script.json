@@ -1,0 +1,1286 @@
+{
+ "title": "How does a key open a lock?",
+ "slug": "lock",
+ "lang": "en",
+ "fps": 30,
+ "resolution": [
+  1080,
+  1920
+ ],
+ "watermark": "@BreakpointLabTV",
+ "captions": "karaoke",
+ "caption_y": 0.29,
+ "highlight": [
+  "key",
+  "lock",
+  "bolt",
+  "plug",
+  "pins",
+  "pin",
+  "springs",
+  "jammed",
+  "trick",
+  "shear",
+  "line",
+  "wrong",
+  "budge",
+  "7,776",
+  "tumbler",
+  "Egyptians",
+  "4,000",
+  "1861",
+  "Yale",
+  "inside"
+ ],
+ "voice": {
+  "engine": "take",
+  "take": "voice_take.mp3",
+  "words": "voice_words.json",
+  "voice_id": "wL5XZMjDi4k4GNoG3ZFW",
+  "voice_name": "Miles - Clear Explainer Narrator (ElevenLabs eleven_v4)"
+ },
+ "sfx_files": {
+  "slide": "clé qui entre",
+  "turn": "rotor qui tourne + pêne",
+  "rattle": "clé qui bute",
+  "click": "goupilles et ressorts"
+ },
+ "sources": [
+  "Wikipedia — Pin tumbler lock (key pins / driver pins, shear line ; Linus Yale Jr. 1861 small cylinder lock) — https://en.wikipedia.org/wiki/Pin_tumbler_lock",
+  "Lemelson-MIT — Linus Yale: Egyptian wooden pin locks ~4,000 years ago, up to two feet long — https://lemelson.mit.edu/resources/linus-yale",
+  "Britannica — lock (oldest pin tumbler lock, possibly 4,000 years old) — https://www.britannica.com/technology/lock-security",
+  "Calcul : 5 goupilles × 6 hauteurs possibles = 6^5 = 7 776 combinaisons (théoriques)"
+ ],
+ "beats": [
+  {
+   "id": "b01",
+   "set": "studio",
+   "text": "A key this small protects your whole house. So how does a lock know it's the right key?",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "dist": 6.0,
+    "lens": 70,
+    "elev": 5,
+    "yaw0": -10,
+    "yaw1": -4,
+    "offset": [
+     0,
+     0,
+     0.15
+    ],
+    "push": 0.04,
+    "shots": [
+     {
+      "at": "lock",
+      "target": "lock_pins",
+      "dist": 4.4,
+      "offset": [
+       0,
+       0,
+       0.35
+      ]
+     }
+    ]
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out",
+     "insert": [
+      0.0,
+      0.4
+     ],
+     "turn": [
+      0.5,
+      0.75
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "file": "sfx/slide.mp3",
+     "at": 0.0,
+     "gain": -6
+    },
+    {
+     "file": "sfx/turn.mp3",
+     "at": 0.5,
+     "gain": -6
+    }
+   ]
+  },
+  {
+   "id": "b02",
+   "set": "studio",
+   "text": "Let's build one from scratch.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "dist": 6.0,
+    "lens": 70,
+    "elev": 5,
+    "yaw0": -4,
+    "yaw1": -14,
+    "offset": [
+     0,
+     0,
+     0.15
+    ],
+    "push": 0.04
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "in",
+     "withdraw": [
+      0.1,
+      0.9
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "file": "sfx/slide.mp3",
+     "at": 0.1,
+     "gain": -10
+    }
+   ]
+  },
+  {
+   "id": "b03",
+   "set": "studio",
+   "text": "A bolt holds the door shut, but anyone could slide it open.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "bolt"
+     ],
+     "key": "none"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_bolt",
+    "dist": 5.8,
+    "lens": 70,
+    "elev": 5,
+    "offset": [
+     0,
+     0,
+     0.25
+    ]
+   },
+   "anim": [
+    {
+     "type": "fly_in",
+     "target": "lock_bolt",
+     "dx": 4,
+     "t0": 0.0,
+     "t1": 0.3,
+     "ease": "back"
+    },
+    {
+     "type": "move",
+     "target": "lock_bolt",
+     "dx": -0.9,
+     "t0": 0.6,
+     "t1": 0.85
+    }
+   ],
+   "badge": {
+    "text": "Too easy",
+    "kind": "no",
+    "t0": 0.8
+   },
+   "sfx": [
+    {
+     "file": "sfx/turn.mp3",
+     "at": 0.6,
+     "gain": -8
+    }
+   ]
+  },
+  {
+   "id": "b04",
+   "set": "studio",
+   "text": "So hide it behind a plug that has to turn. But anyone can turn that too.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "bolt"
+     ],
+     "key": "none"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "dist": 6.0,
+    "lens": 70,
+    "elev": 5,
+    "yaw0": -10,
+    "yaw1": -4,
+    "offset": [
+     0,
+     0,
+     0.15
+    ],
+    "push": 0.04
+   },
+   "anim": [
+    {
+     "type": "fly_in",
+     "target": "lock_housing",
+     "dz": 4,
+     "t0": 0.0,
+     "t1": 0.25,
+     "ease": "back"
+    },
+    {
+     "type": "fly_in",
+     "target": "lock_plug",
+     "dx": -5,
+     "t0": 0.15,
+     "t1": 0.4,
+     "ease": "back"
+    },
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "free": true,
+     "turn": [
+      0.65,
+      0.9
+     ]
+    }
+   ],
+   "arrows": [
+    {
+     "anchor": "lock_plug",
+     "from": "down",
+     "t0": 0.35
+    }
+   ],
+   "sfx": [
+    {
+     "file": "sfx/turn.mp3",
+     "at": 0.65,
+     "gain": -6
+    }
+   ]
+  },
+  {
+   "id": "b05",
+   "set": "studio",
+   "text": "So drill holes through the plug and the housing, and drop in pins.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "bolt",
+      "pins",
+      "drivers"
+     ],
+     "key": "none"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "dist": 6.0,
+    "lens": 70,
+    "elev": 5,
+    "yaw0": -10,
+    "yaw1": -4,
+    "offset": [
+     0,
+     0,
+     0.15
+    ],
+    "push": 0.04,
+    "shots": [
+     {
+      "at": "pins",
+      "target": "lock_pins",
+      "dist": 4.4,
+      "offset": [
+       0,
+       0,
+       0.35
+      ]
+     }
+    ]
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out"
+    },
+    {
+     "type": "fly_in",
+     "target": [
+      "lock_kp0",
+      "lock_kp1",
+      "lock_kp2",
+      "lock_kp3",
+      "lock_kp4",
+      "lock_dp0",
+      "lock_dp1",
+      "lock_dp2",
+      "lock_dp3",
+      "lock_dp4"
+     ],
+     "dz": 4,
+     "rx": 60,
+     "t0": 0.5,
+     "t1": 0.85,
+     "ease": "back"
+    }
+   ],
+   "sfx": [
+    {
+     "file": "sfx/click.mp3",
+     "at": 0.8,
+     "gain": -6
+    }
+   ]
+  },
+  {
+   "id": "b06",
+   "set": "studio",
+   "text": "Springs push them across the gap. Now the plug is jammed.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt"
+     ],
+     "key": "none"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "dist": 4.4,
+    "lens": 70,
+    "elev": 5,
+    "yaw0": -10,
+    "yaw1": -4,
+    "offset": [
+     0,
+     0,
+     0.35
+    ],
+    "push": 0.04,
+    "shots": [
+     {
+      "at": "gap",
+      "target": "lock_shear",
+      "dist": 5.4,
+      "offset": [
+       0,
+       0,
+       0.15
+      ]
+     }
+    ]
+   },
+   "anim": [
+    {
+     "type": "fly_in",
+     "target": [
+      "lock_sp0",
+      "lock_sp1",
+      "lock_sp2",
+      "lock_sp3",
+      "lock_sp4"
+     ],
+     "dz": 2.5,
+     "t0": 0.0,
+     "t1": 0.25,
+     "ease": "back"
+    },
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out",
+     "turn": [
+      0.6,
+      0.95
+     ]
+    }
+   ],
+   "badge": {
+    "text": "Locked",
+    "kind": "no",
+    "t0": 0.7
+   },
+   "sfx": [
+    {
+     "file": "sfx/click.mp3",
+     "at": 0.2,
+     "gain": -6
+    },
+    {
+     "file": "sfx/rattle.mp3",
+     "at": 0.6,
+     "gain": -6
+    }
+   ]
+  },
+  {
+   "id": "b07",
+   "set": "studio",
+   "text": "Here's the trick: every pin is cut in two, at a different height.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt"
+     ],
+     "key": "none"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "dist": 4.4,
+    "lens": 70,
+    "elev": 5,
+    "yaw0": -10,
+    "yaw1": -4,
+    "offset": [
+     0,
+     0,
+     0.35
+    ],
+    "push": 0.04
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out"
+    },
+    {
+     "type": "move",
+     "target": [
+      "lock_dp0",
+      "lock_dp1",
+      "lock_dp2",
+      "lock_dp3",
+      "lock_dp4"
+     ],
+     "dz": 0.25,
+     "t0": 0.25,
+     "t1": 0.4
+    },
+    {
+     "type": "move",
+     "target": [
+      "lock_dp0",
+      "lock_dp1",
+      "lock_dp2",
+      "lock_dp3",
+      "lock_dp4"
+     ],
+     "dz": -0.25,
+     "t0": 0.78,
+     "t1": 0.92
+    }
+   ],
+   "labels": [
+    {
+     "text": "Key pin",
+     "anchor": "lock_keypin",
+     "t0": 0.35,
+     "side": "left"
+    },
+    {
+     "text": "Driver pin",
+     "anchor": "lock_driver",
+     "t0": 0.45,
+     "side": "right"
+    }
+   ],
+   "sfx": [
+    {
+     "file": "sfx/click.mp3",
+     "at": 0.25,
+     "gain": -10
+    },
+    {
+     "file": "sfx/click.mp3",
+     "at": 0.78,
+     "gain": -10
+    }
+   ]
+  },
+  {
+   "id": "b08",
+   "set": "studio",
+   "text": "The right key lifts each pin by exactly the right amount.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "dist": 4.4,
+    "lens": 70,
+    "elev": 5,
+    "yaw0": -10,
+    "yaw1": -4,
+    "offset": [
+     0,
+     0,
+     0.35
+    ],
+    "push": 0.04
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out",
+     "insert": [
+      0.05,
+      0.9
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "file": "sfx/slide.mp3",
+     "at": 0.05,
+     "gain": -6
+    }
+   ]
+  },
+  {
+   "id": "b09",
+   "set": "studio",
+   "text": "Every cut lines up with the gap between plug and housing: the shear line.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "dist": 4.4,
+    "lens": 70,
+    "elev": 5,
+    "yaw0": -10,
+    "yaw1": -4,
+    "offset": [
+     0,
+     0,
+     0.35
+    ],
+    "push": 0.04,
+    "shots": [
+     {
+      "at": "lines",
+      "target": "lock_shear",
+      "dist": 5.4,
+      "offset": [
+       0,
+       0,
+       0.15
+      ]
+     }
+    ]
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "in"
+    }
+   ],
+   "labels": [
+    {
+     "text": "Shear line",
+     "anchor": "lock_shear_r",
+     "t0": 0.6,
+     "side": "right"
+    }
+   ]
+  },
+  {
+   "id": "b10",
+   "set": "studio",
+   "text": "Nothing crosses it anymore, so the plug turns, and the bolt slides back.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "dist": 6.0,
+    "lens": 70,
+    "elev": 5,
+    "yaw0": -10,
+    "yaw1": -4,
+    "offset": [
+     0,
+     0,
+     0.15
+    ],
+    "push": 0.04,
+    "shots": [
+     {
+      "at": "bolt",
+      "target": "lock",
+      "dist": 5.2,
+      "offset": [
+       0,
+       0,
+       0.4
+      ]
+     }
+    ]
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "in",
+     "turn": [
+      0.35,
+      0.8
+     ]
+    }
+   ],
+   "arrows": [
+    {
+     "anchor": "lock_bolt",
+     "from": "down",
+     "t0": 0.7
+    }
+   ],
+   "sfx": [
+    {
+     "file": "sfx/turn.mp3",
+     "at": 0.35,
+     "gain": -6
+    }
+   ]
+  },
+  {
+   "id": "b11",
+   "set": "studio",
+   "text": "Now try the wrong key.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "wrong"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "dist": 6.0,
+    "lens": 70,
+    "elev": 5,
+    "yaw0": -10,
+    "yaw1": -4,
+    "offset": [
+     0,
+     0,
+     0.15
+    ],
+    "push": 0.04
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out",
+     "insert": [
+      0.05,
+      0.95
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "file": "sfx/slide.mp3",
+     "at": 0.05,
+     "gain": -6
+    }
+   ]
+  },
+  {
+   "id": "b12",
+   "set": "studio",
+   "text": "One pin sits too high, another too low, and the plug won't budge.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "wrong"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "dist": 6.0,
+    "lens": 70,
+    "elev": 5,
+    "yaw0": -10,
+    "yaw1": -4,
+    "offset": [
+     0,
+     0,
+     0.15
+    ],
+    "push": 0.04,
+    "shots": [
+     {
+      "at": "high",
+      "target": "lock_pins",
+      "dist": 4.4,
+      "offset": [
+       0,
+       0,
+       0.35
+      ]
+     }
+    ]
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "in",
+     "turn": [
+      0.55,
+      0.95
+     ]
+    }
+   ],
+   "badge": {
+    "text": "Wrong key",
+    "kind": "no",
+    "t0": 0.6
+   },
+   "sfx": [
+    {
+     "file": "sfx/rattle.mp3",
+     "at": 0.55,
+     "gain": -6
+    }
+   ]
+  },
+  {
+   "id": "b13",
+   "set": "studio",
+   "text": "Five pins with six possible heights each: that's 7,776 different keys.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "dist": 6.0,
+    "lens": 70,
+    "elev": 5,
+    "yaw0": -14,
+    "yaw1": 6,
+    "offset": [
+     0,
+     0,
+     0.15
+    ],
+    "push": 0.04
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out",
+     "insert": [
+      0.0,
+      0.45
+     ],
+     "turn": [
+      0.55,
+      0.85
+     ]
+    }
+   ],
+   "big": {
+    "text": "6⁵ = 7,776",
+    "t0": 0.5
+   },
+   "sfx": [
+    {
+     "file": "sfx/slide.mp3",
+     "at": 0.0,
+     "gain": -6
+    },
+    {
+     "file": "sfx/turn.mp3",
+     "at": 0.55,
+     "gain": -6
+    }
+   ]
+  },
+  {
+   "id": "b14",
+   "set": "studio",
+   "text": "This is the pin tumbler lock.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "dist": 6.0,
+    "lens": 70,
+    "elev": 5,
+    "yaw0": 10,
+    "yaw1": 2,
+    "offset": [
+     0,
+     0,
+     0.15
+    ],
+    "push": 0.04
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "in",
+     "turn": [
+      0.1,
+      0.6
+     ]
+    }
+   ],
+   "labels": [
+    {
+     "text": "Pin tumbler lock",
+     "anchor": "lock",
+     "t0": 0.15,
+     "dy": 140
+    }
+   ],
+   "sfx": [
+    {
+     "file": "sfx/turn.mp3",
+     "at": 0.1,
+     "gain": -6
+    }
+   ]
+  },
+  {
+   "id": "b15",
+   "set": "studio",
+   "text": "The Egyptians built giant wooden versions 4,000 years ago.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "dist": 6.0,
+    "lens": 70,
+    "elev": 5,
+    "yaw0": -14,
+    "yaw1": -4,
+    "offset": [
+     0,
+     0,
+     0.15
+    ],
+    "push": 0.04
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "in",
+     "withdraw": [
+      0.2,
+      0.9
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "file": "sfx/slide.mp3",
+     "at": 0.2,
+     "gain": -10
+    }
+   ]
+  },
+  {
+   "id": "b16",
+   "set": "studio",
+   "text": "In 1861, Linus Yale Jr. shrank it into the lock on your front door.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "dist": 6.0,
+    "lens": 70,
+    "elev": 5,
+    "yaw0": -4,
+    "yaw1": -10,
+    "offset": [
+     0,
+     0,
+     0.15
+    ],
+    "push": 0.04
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out",
+     "insert": [
+      0.05,
+      0.45
+     ],
+     "turn": [
+      0.55,
+      0.8
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "file": "sfx/slide.mp3",
+     "at": 0.05,
+     "gain": -6
+    },
+    {
+     "file": "sfx/turn.mp3",
+     "at": 0.55,
+     "gain": -6
+    }
+   ]
+  },
+  {
+   "id": "b17",
+   "set": "studio",
+   "text": "Next time you lock your door, you'll know exactly what's inside.",
+   "props": [
+    {
+     "type": "pin_lock",
+     "name": "lock",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "parts": [
+      "housing",
+      "plug",
+      "pins",
+      "drivers",
+      "springs",
+      "bolt",
+      "key"
+     ],
+     "key": "right"
+    }
+   ],
+   "camera": {
+    "preset": "medium",
+    "target": "lock_pins",
+    "dist": 4.4,
+    "lens": 70,
+    "elev": 5,
+    "yaw0": -8,
+    "yaw1": 4,
+    "offset": [
+     0,
+     0,
+     0.35
+    ],
+    "push": 0.04
+   },
+   "anim": [
+    {
+     "type": "lock_play",
+     "target": "lock",
+     "start": "out",
+     "insert": [
+      0.0,
+      0.55
+     ],
+     "turn": [
+      0.65,
+      0.9
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "file": "sfx/slide.mp3",
+     "at": 0.0,
+     "gain": -6
+    },
+    {
+     "file": "sfx/turn.mp3",
+     "at": 0.65,
+     "gain": -6
+    }
+   ]
+  }
+ ]
+}

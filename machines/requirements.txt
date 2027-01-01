@@ -1,0 +1,2 @@
+pillow
+edge-tts  # voix gratuite (optionnel si ElevenLabs)

@@ -1,0 +1,453 @@
+{
+  "title": "How a diesel pile hammer works",
+  "slug": "marteau-pieux",
+  "lang": "en",
+  "fps": 30,
+  "resolution": [1080, 1920],
+  "watermark": "@BreakpointLabTV",
+  "voice": { "engine": "none", "voice_id": "en-US-GuyNeural", "speed": 1.05, "pad": 0.3 },
+  "music": "assets/music.mp3",
+  "sources": [
+    "Wikipedia — Pile driver, section Diesel hammer — https://en.wikipedia.org/wiki/Pile_driver",
+    "US Patent 4497376 — Interchangeable ram diesel pile (cycle : tripping, injection, compression-impact, explosion ; arrêt en coupant le carburant) — https://patents.google.com/patent/US4497376",
+    "US Patent 10538892 — Hydraulic impact hammer systems (le diesel injecté sous le mouton est comprimé puis s'enflamme et renvoie le mouton vers le haut)"
+  ],
+  "beats": [
+    {
+      "id": "b01",
+      "text": "Want to drive a nail? Pick up a hammer.",
+      "set": "workbench",
+      "props": [
+        { "type": "plank", "name": "plank" },
+        { "type": "nail", "name": "nail", "pos": [0, 0, 0], "sink": 0.0 },
+        { "type": "hammer", "name": "hammer", "pos": [-0.33, 0, 0.19], "rot": [0, 90, 0] }
+      ],
+      "camera": { "preset": "medium", "target": "nail" },
+      "anim": [
+        { "type": "swing", "target": "hammer", "angle": 75, "t0": 0.15, "t1": 0.6 },
+        { "type": "push_down", "target": ["nail", "hammer"], "dz": 0.025, "t0": 0.6, "t1": 0.63 }
+      ]
+    },
+    {
+      "id": "b02",
+      "text": "Every hit drives it deeper into the wood.",
+      "set": "workbench",
+      "props": [
+        { "type": "plank", "name": "plank" },
+        { "type": "nail", "name": "nail", "pos": [0, 0, 0], "sink": 0.025 },
+        { "type": "hammer", "name": "hammer", "pos": [-0.33, 0, 0.165], "rot": [0, 90, 0] }
+      ],
+      "camera": { "preset": "closeup", "target": "nail_head", "zoom": 1.6 },
+      "anim": [
+        { "type": "swing", "target": "hammer", "angle": 70, "t0": 0.0, "t1": 0.45 },
+        { "type": "push_down", "target": ["nail", "hammer"], "dz": 0.03, "t0": 0.45, "t1": 0.48 }
+      ]
+    },
+    {
+      "id": "b03",
+      "text": "Now make the nail a steel pile, tens of meters long.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "crane", "name": "crane", "pos": [18, 22, 0], "rot_z": 205, "hoist": 0 }
+      ],
+      "camera": { "preset": "wide", "target": "pile", "zoom": 0.55 },
+      "anim": [ { "type": "appear", "target": "pile", "t0": 0.0, "t1": 0.35 } ],
+      "labels": [ { "text": "Steel pile", "anchor": "pile_top", "t0": 0.35 } ]
+    },
+    {
+      "id": "b04",
+      "text": "It can weigh several tons.",
+      "set": "site",
+      "props": [ { "type": "pile", "name": "pile", "height": 14 } ],
+      "camera": { "preset": "low_up", "target": "pile_top", "zoom": 1.3 },
+      "labels": [ { "text": "Several tons", "anchor": "pile_top", "t0": 0.15 } ]
+    },
+    {
+      "id": "b05",
+      "text": "So make the hammer a hundred times bigger?",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "hammer", "name": "giant", "pos": [6, 4, 26], "scale": 30, "rot": [180, 0, 0] },
+        { "type": "hook_block", "name": "hook", "pos": [6, 4, 26.2] },
+        { "type": "crane", "name": "crane", "pos": [18, 22, 0], "rot_z": 205, "hoist": 0 }
+      ],
+      "camera": { "preset": "wide", "target": [3, 2, 14], "size": 14, "zoom": 0.7 },
+      "anim": [ { "type": "appear", "target": "giant", "t0": 0.1, "t1": 0.4 } ],
+      "big": { "text": "×100", "t0": 0.1 }
+    },
+    {
+      "id": "b06",
+      "text": "Even a crane couldn't swing that.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "hammer", "name": "giant", "pos": [6, 4, 26], "scale": 30, "rot": [180, 0, 0] },
+        { "type": "hook_block", "name": "hook", "pos": [6, 4, 26.2] },
+        { "type": "crane", "name": "crane", "pos": [18, 22, 0], "rot_z": 205, "hoist": 0 }
+      ],
+      "camera": { "preset": "low_up", "target": [6, 4, 18], "size": 10 },
+      "anim": [ { "type": "spin", "target": ["giant", "hook"], "turns": 0.02, "axis": "y", "t0": 0.0, "t1": 1.0 } ],
+      "badge": { "text": "Too heavy to swing", "kind": "no", "t0": 0.35 }
+    },
+    {
+      "id": "b07",
+      "text": "Instead, hang a heavy block of iron above it.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 20] },
+        { "type": "hook_block", "name": "hook", "pos": [0, 0, 21.75] },
+        { "type": "crane", "name": "crane", "pos": [18, 22, 0], "rot_z": 205, "hoist": 0 }
+      ],
+      "camera": { "preset": "medium", "target": "ram" },
+      "anim": [ { "type": "move", "target": ["ram", "hook"], "dz": 1.0, "t0": 0.0, "t1": 1.0 } ],
+      "labels": [ { "text": "Iron block", "anchor": "ram", "t0": 0.25 } ]
+    },
+    {
+      "id": "b08",
+      "text": "Let go, and gravity slams it onto the pile.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 14] }
+      ],
+      "camera": { "preset": "medium", "target": "pile_top", "zoom": 1.6 },
+      "anim": [
+        { "type": "drop", "target": "ram", "h": 7, "t0": 0.15, "t1": 0.55 },
+        { "type": "push_down", "target": ["pile", "ram"], "dz": 0.3, "t0": 0.55, "t1": 0.58 },
+        { "type": "shake", "at": [0.55], "amp": 0.15 }
+      ],
+      "labels": [ { "text": "Gravity", "anchor": "ram", "t0": 0.15 } ]
+    },
+    {
+      "id": "b09",
+      "text": "Each strike pushes the pile a little deeper.",
+      "set": "site_section",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14, "embed": 6 },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 8] }
+      ],
+      "camera": { "preset": "front", "target": [0, 0, 2], "size": 9 },
+      "anim": [ { "type": "strike_cycle", "ram": "ram", "pile": "pile", "n": 3, "h": 2.5, "step": 0.5, "t0": 0.05, "t1": 1.0 } ],
+      "labels": [ { "text": "Deeper", "anchor": "pile_tip", "t0": 0.35 } ]
+    },
+    {
+      "id": "b10",
+      "text": "But how do you lift the block back up?",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 14] },
+        { "type": "hook_block", "name": "hook", "pos": [0, 0, 19] }
+      ],
+      "camera": { "preset": "medium", "target": "ram", "offset": [0, 0, 1.5] },
+      "anim": [ { "type": "move", "target": "hook", "dz": -2.5, "t0": 0.1, "t1": 0.9 } ],
+      "question": { "t0": 0.3 }
+    },
+    {
+      "id": "b11",
+      "text": "Hoisting it with a crane every time is far too slow.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 14] },
+        { "type": "hook_block", "name": "hook", "pos": [0, 0, 15.75] }
+      ],
+      "camera": { "preset": "medium", "target": "ram", "offset": [0, 0, 1.5] },
+      "anim": [ { "type": "move", "target": ["ram", "hook"], "dz": 2.0, "t0": 0.1, "t1": 1.0, "ease": "linear" } ],
+      "badge": { "text": "Too slow", "kind": "time", "t0": 0.4, "pos": [0.68, 0.5] }
+    },
+    {
+      "id": "b12",
+      "text": "So split it in two: a ram on top, an anvil below.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "anvil", "name": "anvil", "pos": [0, 0, 14] },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 14.67] }
+      ],
+      "camera": { "preset": "medium", "target": "anvil_top", "zoom": 1.2 },
+      "anim": [ { "type": "move", "target": "ram", "dz": 2.5, "t0": 0.1, "t1": 0.45 } ],
+      "labels": [
+        { "text": "Ram", "anchor": "ram", "t0": 0.4 },
+        { "text": "Anvil", "anchor": "anvil", "t0": 0.6, "side": "left" }
+      ],
+      "tag": "Exploded view"
+    },
+    {
+      "id": "b13",
+      "text": "Put a small explosive charge between them.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "anvil", "name": "anvil", "pos": [0, 0, 14] },
+        { "type": "charge", "name": "charge", "pos": [0, 0, 14.67] },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 17.17] }
+      ],
+      "camera": { "preset": "medium", "target": "anvil_top", "zoom": 1.2 },
+      "anim": [
+        { "type": "appear", "target": "charge", "t0": 0.15, "t1": 0.35 },
+        { "type": "move", "target": "ram", "dz": -2.1, "t0": 0.4, "t1": 0.8 }
+      ],
+      "labels": [ { "text": "Charge", "anchor": "charge", "t0": 0.3 } ]
+    },
+    {
+      "id": "b14",
+      "text": "The blast drives the pile down and throws the ram up.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "anvil", "name": "anvil", "pos": [0, 0, 14] },
+        { "type": "charge", "name": "charge", "pos": [0, 0, 14.67] },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 15.07] },
+        { "type": "flash", "name": "boom", "pos": [0, 0, 14.9], "radius": 1.6 }
+      ],
+      "camera": { "preset": "medium", "target": "anvil_top", "zoom": 1.6 },
+      "anim": [
+        { "type": "vanish", "target": "charge", "t0": 0.12, "t1": 0.14 },
+        { "type": "flash", "target": "boom", "at": [0.12], "dur": 0.12 },
+        { "type": "rise", "target": "ram", "dz": 6, "t0": 0.12, "t1": 0.6 },
+        { "type": "push_down", "target": ["pile", "anvil"], "dz": 0.4, "t0": 0.12, "t1": 0.16 },
+        { "type": "shake", "at": [0.12], "amp": 0.25 }
+      ]
+    },
+    {
+      "id": "b15",
+      "text": "Then gravity pulls it back down onto the anvil.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "anvil", "name": "anvil", "pos": [0, 0, 14] },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 14.67] }
+      ],
+      "camera": { "preset": "medium", "target": "anvil_top", "zoom": 2.0, "offset": [0, 0, 2] },
+      "anim": [
+        { "type": "drop", "target": "ram", "h": 6, "t0": 0.05, "t1": 0.55 },
+        { "type": "push_down", "target": ["pile", "anvil", "ram"], "dz": 0.25, "t0": 0.55, "t1": 0.58 }
+      ],
+      "labels": [ { "text": "Gravity", "anchor": "ram", "t0": 0.05 } ]
+    },
+    {
+      "id": "b16",
+      "text": "But how do you make sure it lands in the right place?",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "anvil", "name": "anvil", "pos": [0, 0, 14] },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 19] }
+      ],
+      "camera": { "preset": "medium", "target": "anvil_top", "zoom": 2.0, "offset": [0, 0, 2.5] },
+      "anim": [
+        { "type": "move", "target": "ram", "dx": 1.2, "t0": 0.0, "t1": 0.5 },
+        { "type": "spin", "target": "ram", "turns": 0.04, "axis": "y", "t0": 0.0, "t1": 0.5 }
+      ],
+      "question": { "t0": 0.3 }
+    },
+    {
+      "id": "b17",
+      "text": "Add guide rods that keep the ram on track.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "anvil", "name": "anvil", "pos": [0, 0, 14] },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 18] },
+        { "type": "collar", "name": "collar", "parent": "ram", "pos": [0, 0, 0.75] },
+        { "type": "guide_rods", "name": "rods", "pos": [0, 0, 14], "height": 8 }
+      ],
+      "camera": { "preset": "wide", "target": "rods", "zoom": 0.45 },
+      "anim": [
+        { "type": "appear", "target": ["rods", "collar"], "t0": 0.05, "t1": 0.3 },
+        { "type": "move", "target": "ram", "dz": -3.33, "t0": 0.45, "t1": 0.85, "ease": "gravity" }
+      ],
+      "labels": [ { "text": "Guide rods", "anchor": "rods", "t0": 0.25 } ]
+    },
+    {
+      "id": "b18",
+      "text": "But loading explosives for every blow is far too dangerous.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "anvil", "name": "anvil", "pos": [0, 0, 14] },
+        { "type": "charge", "name": "charge", "pos": [0, 0, 14.67] },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 17] },
+        { "type": "collar", "name": "collar", "parent": "ram", "pos": [0, 0, 0.75] },
+        { "type": "guide_rods", "name": "rods", "pos": [0, 0, 14], "height": 8 }
+      ],
+      "camera": { "preset": "medium", "target": "anvil_top", "zoom": 1.4, "offset": [0, 0, 1] },
+      "anim": [ { "type": "appear", "target": "charge", "t0": 0.1, "t1": 0.3 } ],
+      "badge": { "text": "Too risky", "kind": "warn", "t0": 0.4 }
+    },
+    {
+      "id": "b19",
+      "text": "Car engines solved this problem long ago.",
+      "set": "studio_dark",
+      "props": [ { "type": "piston_cylinder", "name": "engine" } ],
+      "camera": { "preset": "medium", "target": "engine", "zoom": 0.6 },
+      "anim": [ { "type": "crank", "target": "engine", "turns": 2.0 } ],
+      "tag": "Engine · cutaway"
+    },
+    {
+      "id": "b20",
+      "text": "Burning fuel pushes a piston, again and again.",
+      "set": "studio_dark",
+      "props": [
+        { "type": "piston_cylinder", "name": "engine" },
+        { "type": "flash", "name": "burn", "pos": [0, 0, 2.15], "radius": 0.35 }
+      ],
+      "camera": { "preset": "orbit", "target": "engine", "zoom": 0.6 },
+      "anim": [
+        { "type": "crank", "target": "engine", "turns": 3.0 },
+        { "type": "flash", "target": "burn", "at": [0.0, 0.333, 0.666], "dur": 0.07 }
+      ],
+      "labels": [ { "text": "Burning fuel pushes", "anchor": "engine_piston", "t0": 0.15 } ]
+    },
+    {
+      "id": "b21",
+      "text": "So you wrap the ram in a cylinder, just like an engine.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "anvil", "name": "anvil", "pos": [0, 0, 14] },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 16.5] },
+        { "type": "housing", "name": "cyl", "pos": [0, 0, 14.25], "radius": 1.0, "height": 4.5, "cut": true },
+        { "type": "guide_rods", "name": "rods", "pos": [0, 0, 14], "height": 8 }
+      ],
+      "camera": { "preset": "medium", "target": "cyl", "zoom": 0.9 },
+      "anim": [ { "type": "appear", "target": "cyl", "t0": 0.1, "t1": 0.4 } ],
+      "labels": [ { "text": "Cylinder", "anchor": "cyl_side", "t0": 0.35 } ],
+      "tag": "Cutaway"
+    },
+    {
+      "id": "b22",
+      "text": "As the ram falls, a pump squirts diesel onto the anvil.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "anvil", "name": "anvil", "pos": [0, 0, 14] },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 17.5] },
+        { "type": "housing", "name": "cyl", "pos": [0, 0, 14.25], "radius": 1.0, "height": 4.5, "cut": true },
+        { "type": "fuel_spray", "name": "fuel", "pos": [0, 0, 14.7], "radius": 0.6 }
+      ],
+      "camera": { "preset": "medium", "target": "anvil_top", "zoom": 1.1, "offset": [0, 0, 0.8] },
+      "anim": [
+        { "type": "move", "target": "ram", "dz": -1.5, "t0": 0.0, "t1": 1.0, "ease": "linear" },
+        { "type": "spray", "target": "fuel", "t0": 0.25, "t1": 1.0 }
+      ],
+      "labels": [ { "text": "Diesel", "anchor": "fuel", "t0": 0.35, "side": "right" } ],
+      "tag": "Slow motion"
+    },
+    {
+      "id": "b23",
+      "text": "It squeezes the trapped air until it's hot enough to ignite the fuel.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "anvil", "name": "anvil", "pos": [0, 0, 14] },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 16.0] },
+        { "type": "housing", "name": "cyl", "pos": [0, 0, 14.25], "radius": 1.0, "height": 4.5, "cut": true },
+        { "type": "fuel_spray", "name": "fuel", "pos": [0, 0, 14.7], "radius": 0.6 },
+        { "type": "flash", "name": "boom", "pos": [0, 0, 15.0], "radius": 0.9 }
+      ],
+      "camera": { "preset": "medium", "target": "anvil_top", "zoom": 1.1, "offset": [0, 0, 0.8] },
+      "anim": [
+        { "type": "move", "target": "ram", "dz": -1.33, "t0": 0.0, "t1": 0.85, "ease": "in" },
+        { "type": "spray", "target": "fuel", "t0": 0.0, "t1": 0.85 },
+        { "type": "flash", "target": "boom", "at": [0.86], "dur": 0.14 }
+      ],
+      "labels": [ { "text": "Compressed air", "anchor": "anvil_top", "t0": 0.2, "side": "left" } ],
+      "tag": "Slow motion"
+    },
+    {
+      "id": "b24",
+      "text": "Bang. The pile sinks, and the ram is thrown back up.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "anvil", "name": "anvil", "pos": [0, 0, 14] },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 14.67] },
+        { "type": "housing", "name": "cyl", "pos": [0, 0, 14.25], "radius": 1.0, "height": 4.5, "cut": true },
+        { "type": "flash", "name": "boom", "pos": [0, 0, 15.0], "radius": 0.9 },
+        { "type": "guide_rods", "name": "rods", "pos": [0, 0, 14], "height": 8 }
+      ],
+      "camera": { "preset": "medium", "target": "cyl", "zoom": 1.1 },
+      "anim": [
+        { "type": "flash", "target": "boom", "at": [0.05], "dur": 0.12 },
+        { "type": "push_down", "target": ["pile", "anvil", "cyl", "rods", "boom"], "dz": 0.35, "t0": 0.05, "t1": 0.09 },
+        { "type": "rise", "target": "ram", "dz": 5.0, "t0": 0.05, "t1": 0.6 },
+        { "type": "shake", "at": [0.05], "amp": 0.2 }
+      ]
+    },
+    {
+      "id": "b25",
+      "text": "Then it falls again, all by itself, blow after blow.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "anvil", "name": "anvil", "pos": [0, 0, 14] },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 14.67] },
+        { "type": "housing", "name": "cyl", "pos": [0, 0, 14.25], "radius": 1.0, "height": 4.5, "cut": true },
+        { "type": "flash", "name": "boom", "pos": [0, 0, 15.0], "radius": 0.9 },
+        { "type": "guide_rods", "name": "rods", "pos": [0, 0, 14], "height": 8 },
+        { "type": "crane", "name": "crane", "pos": [18, 22, 0], "rot_z": 205, "hoist": 0 }
+      ],
+      "camera": { "preset": "wide", "target": "rods", "zoom": 0.5 },
+      "anim": [ { "type": "strike_cycle", "ram": "ram", "pile": "pile", "follow": ["anvil", "cyl", "rods"],
+                  "n": 4, "h": 4.0, "step": 0.3, "flash": "boom", "shake": 0.08 } ]
+    },
+    {
+      "id": "b26",
+      "text": "That's a diesel pile hammer: basically a giant two-stroke diesel engine.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "anvil", "name": "anvil", "pos": [0, 0, 14] },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 14.67] },
+        { "type": "housing", "name": "cyl", "pos": [0, 0, 14.25], "radius": 1.0, "height": 4.5, "cut": false },
+        { "type": "flash", "name": "boom", "pos": [0, 0, 15.0], "radius": 0.9 },
+        { "type": "guide_rods", "name": "rods", "pos": [0, 0, 14], "height": 8 },
+        { "type": "crane", "name": "crane", "pos": [18, 22, 0], "rot_z": 205, "hoist": 0 }
+      ],
+      "camera": { "preset": "orbit", "target": "rods", "zoom": 0.55 },
+      "anim": [ { "type": "strike_cycle", "ram": "ram", "pile": "pile", "follow": ["anvil", "cyl", "rods"],
+                  "n": 4, "h": 4.0, "step": 0.3, "flash": "boom", "shake": 0.06 } ],
+      "labels": [ { "text": "Diesel pile hammer", "anchor": "rods_top", "t0": 0.2 } ]
+    },
+    {
+      "id": "b27",
+      "text": "And to stop it? You simply cut off the fuel.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "anvil", "name": "anvil", "pos": [0, 0, 14] },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 14.67] },
+        { "type": "housing", "name": "cyl", "pos": [0, 0, 14.25], "radius": 1.0, "height": 4.5, "cut": false },
+        { "type": "guide_rods", "name": "rods", "pos": [0, 0, 14], "height": 8 }
+      ],
+      "camera": { "preset": "medium", "target": "cyl", "zoom": 1.0 },
+      "anim": [
+        { "type": "drop", "target": "ram", "h": 3.5, "t0": 0.0, "t1": 0.35 },
+        { "type": "push_down", "target": ["pile", "anvil", "cyl", "rods", "ram"], "dz": 0.15, "t0": 0.35, "t1": 0.38 }
+      ],
+      "badge": { "text": "Fuel off", "kind": "ok", "t0": 0.45 }
+    },
+    {
+      "id": "b28",
+      "text": "Next time you hear that pounding on a building site, you'll know.",
+      "set": "site",
+      "props": [
+        { "type": "pile", "name": "pile", "height": 14 },
+        { "type": "anvil", "name": "anvil", "pos": [0, 0, 14] },
+        { "type": "ram", "name": "ram", "pos": [0, 0, 14.67] },
+        { "type": "housing", "name": "cyl", "pos": [0, 0, 14.25], "radius": 1.0, "height": 4.5, "cut": false },
+        { "type": "flash", "name": "boom", "pos": [0, 0, 15.0], "radius": 0.9 },
+        { "type": "guide_rods", "name": "rods", "pos": [0, 0, 14], "height": 8 },
+        { "type": "crane", "name": "crane", "pos": [18, 22, 0], "rot_z": 205, "hoist": 0 }
+      ],
+      "camera": { "preset": "wide", "target": "pile", "zoom": 0.75, "yaw0": 30, "yaw1": 10 },
+      "anim": [ { "type": "strike_cycle", "ram": "ram", "pile": "pile", "follow": ["anvil", "cyl", "rods"],
+                  "n": 3, "h": 4.0, "step": 0.3, "flash": "boom" } ]
+    }
+  ]
+}

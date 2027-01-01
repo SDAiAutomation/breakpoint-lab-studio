@@ -1,0 +1,1077 @@
+[
+{
+"text": "What",
+"start": 0.0,
+"end": 0.16
+},
+{
+"text": "happens",
+"start": 0.24,
+"end": 0.48
+},
+{
+"text": "if",
+"start": 0.56,
+"end": 0.64
+},
+{
+"text": "you",
+"start": 0.68,
+"end": 0.72
+},
+{
+"text": "drop",
+"start": 0.8,
+"end": 1.04
+},
+{
+"text": "a",
+"start": 1.08,
+"end": 1.12
+},
+{
+"text": "lit",
+"start": 1.2,
+"end": 1.36
+},
+{
+"text": "firecracker",
+"start": 1.52,
+"end": 2.24
+},
+{
+"text": "into",
+"start": 2.36,
+"end": 2.48
+},
+{
+"text": "an",
+"start": 2.56,
+"end": 2.64
+},
+{
+"text": "iron",
+"start": 2.72,
+"end": 2.96
+},
+{
+"text": "barrel?",
+"start": 3.04,
+"end": 3.56
+},
+{
+"text": "Cap",
+"start": 3.76,
+"end": 3.92
+},
+{
+"text": "it",
+"start": 4.0,
+"end": 4.08
+},
+{
+"text": "with",
+"start": 4.16,
+"end": 4.24
+},
+{
+"text": "a",
+"start": 4.32,
+"end": 4.4
+},
+{
+"text": "heavy",
+"start": 4.48,
+"end": 4.72
+},
+{
+"text": "iron",
+"start": 4.8,
+"end": 5.04
+},
+{
+"text": "lid.",
+"start": 5.12,
+"end": 5.64
+},
+{
+"text": "Boom!",
+"start": 5.84,
+"end": 6.32
+},
+{
+"text": "The",
+"start": 6.64,
+"end": 6.68
+},
+{
+"text": "blast",
+"start": 6.72,
+"end": 7.12
+},
+{
+"text": "hurls",
+"start": 7.2,
+"end": 7.6
+},
+{
+"text": "the",
+"start": 7.64,
+"end": 7.68
+},
+{
+"text": "lid",
+"start": 7.76,
+"end": 7.84
+},
+{
+"text": "into",
+"start": 7.92,
+"end": 8.08
+},
+{
+"text": "the",
+"start": 8.16,
+"end": 8.2
+},
+{
+"text": "sky.",
+"start": 8.24,
+"end": 8.72
+},
+{
+"text": "All",
+"start": 9.12,
+"end": 9.28
+},
+{
+"text": "that",
+"start": 9.36,
+"end": 9.44
+},
+{
+"text": "energy,",
+"start": 9.52,
+"end": 10.16
+},
+{
+"text": "gone",
+"start": 10.32,
+"end": 10.48
+},
+{
+"text": "in",
+"start": 10.56,
+"end": 10.64
+},
+{
+"text": "a",
+"start": 10.68,
+"end": 10.72
+},
+{
+"text": "split",
+"start": 10.8,
+"end": 11.12
+},
+{
+"text": "second.",
+"start": 11.2,
+"end": 11.68
+},
+{
+"text": "But",
+"start": 12.0,
+"end": 12.08
+},
+{
+"text": "what",
+"start": 12.12,
+"end": 12.16
+},
+{
+"text": "if",
+"start": 12.24,
+"end": 12.32
+},
+{
+"text": "we",
+"start": 12.36,
+"end": 12.4
+},
+{
+"text": "could",
+"start": 12.48,
+"end": 12.64
+},
+{
+"text": "catch",
+"start": 12.76,
+"end": 12.88
+},
+{
+"text": "it,",
+"start": 12.96,
+"end": 13.36
+},
+{
+"text": "again",
+"start": 13.6,
+"end": 13.84
+},
+{
+"text": "and",
+"start": 13.92,
+"end": 14.0
+},
+{
+"text": "again?",
+"start": 14.24,
+"end": 14.72
+},
+{
+"text": "Make",
+"start": 14.96,
+"end": 15.12
+},
+{
+"text": "the",
+"start": 15.16,
+"end": 15.2
+},
+{
+"text": "lid",
+"start": 15.28,
+"end": 15.52
+},
+{
+"text": "slide",
+"start": 15.68,
+"end": 15.84
+},
+{
+"text": "snugly",
+"start": 16.0,
+"end": 16.48
+},
+{
+"text": "inside",
+"start": 16.68,
+"end": 16.88
+},
+{
+"text": "the",
+"start": 16.92,
+"end": 16.96
+},
+{
+"text": "barrel.",
+"start": 17.04,
+"end": 17.68
+},
+{
+"text": "Now",
+"start": 17.88,
+"end": 18.08
+},
+{
+"text": "it's",
+"start": 18.16,
+"end": 18.24
+},
+{
+"text": "a",
+"start": 18.32,
+"end": 18.4
+},
+{
+"text": "piston.",
+"start": 18.533,
+"end": 19.2
+},
+{
+"text": "Set",
+"start": 19.28,
+"end": 19.36
+},
+{
+"text": "off",
+"start": 19.44,
+"end": 19.52
+},
+{
+"text": "a",
+"start": 19.56,
+"end": 19.6
+},
+{
+"text": "blast",
+"start": 19.68,
+"end": 19.92
+},
+{
+"text": "above",
+"start": 20.08,
+"end": 20.24
+},
+{
+"text": "it,",
+"start": 20.32,
+"end": 20.587
+},
+{
+"text": "and",
+"start": 20.613,
+"end": 20.64
+},
+{
+"text": "it",
+"start": 20.72,
+"end": 20.88
+},
+{
+"text": "shoots",
+"start": 21.0,
+"end": 21.2
+},
+{
+"text": "down.",
+"start": 21.36,
+"end": 21.92
+},
+{
+"text": "Hook",
+"start": 22.0,
+"end": 22.08
+},
+{
+"text": "it",
+"start": 22.12,
+"end": 22.16
+},
+{
+"text": "to",
+"start": 22.24,
+"end": 22.32
+},
+{
+"text": "a",
+"start": 22.36,
+"end": 22.4
+},
+{
+"text": "connecting",
+"start": 22.48,
+"end": 22.88
+},
+{
+"text": "rod",
+"start": 22.96,
+"end": 23.2
+},
+{
+"text": "and",
+"start": 23.28,
+"end": 23.32
+},
+{
+"text": "a",
+"start": 23.36,
+"end": 23.44
+},
+{
+"text": "crank.",
+"start": 23.52,
+"end": 24.24
+},
+{
+"text": "Now",
+"start": 24.44,
+"end": 24.64
+},
+{
+"text": "every",
+"start": 24.72,
+"end": 25.04
+},
+{
+"text": "push",
+"start": 25.2,
+"end": 25.36
+},
+{
+"text": "becomes",
+"start": 25.44,
+"end": 25.68
+},
+{
+"text": "a",
+"start": 25.76,
+"end": 25.84
+},
+{
+"text": "turn.",
+"start": 26.2,
+"end": 26.613
+},
+{
+"text": "A",
+"start": 26.667,
+"end": 26.72
+},
+{
+"text": "heavy",
+"start": 26.88,
+"end": 27.04
+},
+{
+"text": "flywheel",
+"start": 27.2,
+"end": 27.6
+},
+{
+"text": "keeps",
+"start": 27.64,
+"end": 27.76
+},
+{
+"text": "it",
+"start": 27.84,
+"end": 28.0
+},
+{
+"text": "spinning",
+"start": 28.08,
+"end": 28.4
+},
+{
+"text": "between",
+"start": 28.56,
+"end": 28.72
+},
+{
+"text": "blasts.",
+"start": 28.8,
+"end": 29.68
+},
+{
+"text": "But",
+"start": 29.72,
+"end": 29.76
+},
+{
+"text": "you",
+"start": 29.84,
+"end": 29.92
+},
+{
+"text": "can't",
+"start": 30.0,
+"end": 30.16
+},
+{
+"text": "reload",
+"start": 30.24,
+"end": 30.48
+},
+{
+"text": "a",
+"start": 30.56,
+"end": 30.64
+},
+{
+"text": "firecracker",
+"start": 30.8,
+"end": 31.36
+},
+{
+"text": "every",
+"start": 31.52,
+"end": 31.68
+},
+{
+"text": "single",
+"start": 31.84,
+"end": 32.0
+},
+{
+"text": "turn.",
+"start": 32.32,
+"end": 32.72
+},
+{
+"text": "Instead,",
+"start": 33.0,
+"end": 33.44
+},
+{
+"text": "let",
+"start": 33.52,
+"end": 33.6
+},
+{
+"text": "in",
+"start": 33.64,
+"end": 33.68
+},
+{
+"text": "a",
+"start": 33.76,
+"end": 33.8
+},
+{
+"text": "mix",
+"start": 33.84,
+"end": 34.0
+},
+{
+"text": "of",
+"start": 34.08,
+"end": 34.24
+},
+{
+"text": "fuel",
+"start": 34.4,
+"end": 34.56
+},
+{
+"text": "and",
+"start": 34.64,
+"end": 34.8
+},
+{
+"text": "air",
+"start": 34.96,
+"end": 35.12
+},
+{
+"text": "through",
+"start": 35.2,
+"end": 35.28
+},
+{
+"text": "a",
+"start": 35.36,
+"end": 35.44
+},
+{
+"text": "valve.",
+"start": 35.56,
+"end": 36.213
+},
+{
+"text": "On",
+"start": 36.267,
+"end": 36.32
+},
+{
+"text": "the",
+"start": 36.36,
+"end": 36.4
+},
+{
+"text": "way",
+"start": 36.52,
+"end": 36.64
+},
+{
+"text": "down,",
+"start": 36.84,
+"end": 37.08
+},
+{
+"text": "the",
+"start": 37.12,
+"end": 37.2
+},
+{
+"text": "piston",
+"start": 37.28,
+"end": 37.68
+},
+{
+"text": "sucks",
+"start": 37.76,
+"end": 38.0
+},
+{
+"text": "it",
+"start": 38.04,
+"end": 38.08
+},
+{
+"text": "in.",
+"start": 38.16,
+"end": 38.693
+},
+{
+"text": "On",
+"start": 38.747,
+"end": 38.8
+},
+{
+"text": "the",
+"start": 38.84,
+"end": 38.88
+},
+{
+"text": "way",
+"start": 38.96,
+"end": 39.04
+},
+{
+"text": "up,",
+"start": 39.12,
+"end": 39.48
+},
+{
+"text": "it",
+"start": 39.52,
+"end": 39.68
+},
+{
+"text": "squeezes",
+"start": 39.72,
+"end": 40.16
+},
+{
+"text": "it",
+"start": 40.24,
+"end": 40.32
+},
+{
+"text": "tight.",
+"start": 40.6,
+"end": 40.933
+},
+{
+"text": "A",
+"start": 40.987,
+"end": 41.04
+},
+{
+"text": "spark",
+"start": 41.2,
+"end": 41.36
+},
+{
+"text": "plug",
+"start": 41.48,
+"end": 41.6
+},
+{
+"text": "ignites",
+"start": 41.72,
+"end": 42.0
+},
+{
+"text": "it,",
+"start": 42.08,
+"end": 42.267
+},
+{
+"text": "and",
+"start": 42.293,
+"end": 42.32
+},
+{
+"text": "the",
+"start": 42.4,
+"end": 42.48
+},
+{
+"text": "blast",
+"start": 42.72,
+"end": 42.96
+},
+{
+"text": "drives",
+"start": 43.04,
+"end": 43.36
+},
+{
+"text": "the",
+"start": 43.4,
+"end": 43.44
+},
+{
+"text": "piston",
+"start": 43.48,
+"end": 43.84
+},
+{
+"text": "down.",
+"start": 44.16,
+"end": 44.56
+},
+{
+"text": "Then",
+"start": 44.72,
+"end": 44.88
+},
+{
+"text": "a",
+"start": 44.96,
+"end": 45.04
+},
+{
+"text": "second",
+"start": 45.2,
+"end": 45.36
+},
+{
+"text": "valve",
+"start": 45.44,
+"end": 45.6
+},
+{
+"text": "opens,",
+"start": 45.68,
+"end": 46.12
+},
+{
+"text": "and",
+"start": 46.16,
+"end": 46.24
+},
+{
+"text": "the",
+"start": 46.28,
+"end": 46.32
+},
+{
+"text": "piston",
+"start": 46.4,
+"end": 46.8
+},
+{
+"text": "pushes",
+"start": 46.88,
+"end": 47.12
+},
+{
+"text": "the",
+"start": 47.2,
+"end": 47.28
+},
+{
+"text": "burnt",
+"start": 47.36,
+"end": 47.52
+},
+{
+"text": "gas",
+"start": 47.68,
+"end": 47.84
+},
+{
+"text": "out.",
+"start": 47.92,
+"end": 48.56
+},
+{
+"text": "But",
+"start": 48.64,
+"end": 48.72
+},
+{
+"text": "what",
+"start": 48.84,
+"end": 48.96
+},
+{
+"text": "opens",
+"start": 49.04,
+"end": 49.28
+},
+{
+"text": "and",
+"start": 49.36,
+"end": 49.44
+},
+{
+"text": "closes",
+"start": 49.52,
+"end": 49.84
+},
+{
+"text": "the",
+"start": 49.92,
+"end": 50.0
+},
+{
+"text": "valves",
+"start": 50.12,
+"end": 50.32
+},
+{
+"text": "at",
+"start": 50.4,
+"end": 50.48
+},
+{
+"text": "exactly",
+"start": 50.64,
+"end": 51.04
+},
+{
+"text": "the",
+"start": 51.08,
+"end": 51.12
+},
+{
+"text": "right",
+"start": 51.2,
+"end": 51.36
+},
+{
+"text": "moment?",
+"start": 51.72,
+"end": 52.2
+},
+{
+"text": "Springs",
+"start": 52.32,
+"end": 52.8
+},
+{
+"text": "snap",
+"start": 52.88,
+"end": 53.2
+},
+{
+"text": "each",
+"start": 53.32,
+"end": 53.44
+},
+{
+"text": "valve",
+"start": 53.52,
+"end": 53.76
+},
+{
+"text": "shut.",
+"start": 53.84,
+"end": 54.453
+},
+{
+"text": "And",
+"start": 54.507,
+"end": 54.56
+},
+{
+"text": "spinning",
+"start": 54.64,
+"end": 54.96
+},
+{
+"text": "camshafts",
+"start": 55.12,
+"end": 55.68
+},
+{
+"text": "push",
+"start": 55.76,
+"end": 55.84
+},
+{
+"text": "them",
+"start": 55.92,
+"end": 56.0
+},
+{
+"text": "open,",
+"start": 56.08,
+"end": 56.72
+},
+{
+"text": "one",
+"start": 56.8,
+"end": 56.96
+},
+{
+"text": "turn",
+"start": 57.12,
+"end": 57.28
+},
+{
+"text": "for",
+"start": 57.36,
+"end": 57.44
+},
+{
+"text": "every",
+"start": 57.6,
+"end": 57.76
+},
+{
+"text": "two",
+"start": 57.84,
+"end": 57.92
+},
+{
+"text": "turns",
+"start": 58.0,
+"end": 58.28
+},
+{
+"text": "of",
+"start": 58.32,
+"end": 58.4
+},
+{
+"text": "the",
+"start": 58.44,
+"end": 58.48
+},
+{
+"text": "crank.",
+"start": 58.56,
+"end": 59.2
+},
+{
+"text": "Intake,",
+"start": 59.28,
+"end": 60.24
+},
+{
+"text": "compression,",
+"start": 60.56,
+"end": 61.093
+},
+{
+"text": "power,",
+"start": 61.307,
+"end": 61.6
+},
+{
+"text": "exhaust.",
+"start": 61.68,
+"end": 62.56
+},
+{
+"text": "Over",
+"start": 62.76,
+"end": 62.96
+},
+{
+"text": "and",
+"start": 63.04,
+"end": 63.12
+},
+{
+"text": "over.",
+"start": 63.2,
+"end": 63.88
+},
+{
+"text": "That's",
+"start": 63.92,
+"end": 64.16
+},
+{
+"text": "the",
+"start": 64.24,
+"end": 64.4
+},
+{
+"text": "four-stroke",
+"start": 64.52,
+"end": 64.88
+},
+{
+"text": "engine.",
+"start": 64.96,
+"end": 65.72
+},
+{
+"text": "Nicolaus",
+"start": 65.76,
+"end": 66.16
+},
+{
+"text": "Otto",
+"start": 66.2,
+"end": 66.4
+},
+{
+"text": "built",
+"start": 66.48,
+"end": 66.64
+},
+{
+"text": "the",
+"start": 66.72,
+"end": 66.8
+},
+{
+"text": "first",
+"start": 66.92,
+"end": 67.04
+},
+{
+"text": "one",
+"start": 67.12,
+"end": 67.28
+},
+{
+"text": "in",
+"start": 67.36,
+"end": 67.44
+},
+{
+"text": "1876.",
+"start": 67.56,
+"end": 68.987
+},
+{
+"text": "And",
+"start": 69.013,
+"end": 69.04
+},
+{
+"text": "almost",
+"start": 69.24,
+"end": 69.44
+},
+{
+"text": "every",
+"start": 69.52,
+"end": 69.76
+},
+{
+"text": "gasoline",
+"start": 69.88,
+"end": 70.32
+},
+{
+"text": "car",
+"start": 70.48,
+"end": 70.64
+},
+{
+"text": "still",
+"start": 70.8,
+"end": 71.04
+},
+{
+"text": "runs",
+"start": 71.12,
+"end": 71.28
+},
+{
+"text": "on",
+"start": 71.36,
+"end": 71.44
+},
+{
+"text": "his",
+"start": 71.52,
+"end": 71.6
+},
+{
+"text": "idea.",
+"start": 71.68,
+"end": 72.24
+}
+]

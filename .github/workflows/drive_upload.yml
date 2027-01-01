@@ -1,0 +1,31 @@
+name: drive_upload
+# Uploads videos rendered outside render.yml (e.g. locally with tools/merge_parts.sh) to Google Drive, for traceability.
+# The videos are committed to a branch (uploads/<date>) under <dir>/current/ and <dir>/archive/; this copies
+#   <dir>/current/*  -> <Series>/            (the versions in use)
+#   <dir>/archive/*  -> <Series>/archive/    (superseded versions: never deleted)
+# <Series> = Explainers/ for file names containing "_explainer-", Experiments/ otherwise (same rule as render.yml).
+on:
+  workflow_dispatch:
+    inputs:
+      dir: {description: "folder on the dispatched branch holding current/ and archive/", required: true}
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+      DRIVE_FOLDER_ID: ${{ vars.DRIVE_FOLDER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload
+        run: |
+          sudo apt-get install -y -qq rclone > /dev/null || { sudo apt-get update -qq || true; sudo apt-get install -y -qq rclone > /dev/null; }
+          mkdir -p ~/.config/rclone && printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          REMOTE=$(rclone listremotes | head -1)
+          for kind in current archive; do
+            [ -d "${{ inputs.dir }}/$kind" ] || continue
+            for f in "${{ inputs.dir }}/$kind"/*; do
+              n=$(basename "$f"); case "$n" in *_explainer-*) S=Explainers/;; *) S=Experiments/;; esac
+              [ $kind = archive ] && S="${S}archive/"
+              rclone copyto "$f" "${REMOTE}${S}${n}" --drive-root-folder-id "$DRIVE_FOLDER_ID" && echo "uploaded ${S}${n}"
+            done
+          done
