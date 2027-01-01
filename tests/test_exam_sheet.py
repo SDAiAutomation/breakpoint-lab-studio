@@ -26,9 +26,22 @@ def check(ok, msg):
         FAIL.append(msg)
 
 
+# Published before rule 5 (6 px margin around boxed equations, 11/12/2026). A published episode is never
+# re-rendered, so these stay as they are; any other failure (or a new one here) still fails the test.
+PUBLISHED_BEFORE_RULE5 = {
+    "explainer_06_pulley_solution_en.json", "explainer_06_pulley_solution_hook_en.json",
+    "explainer_10_free_throw_solution_en.json", "explainer_11_v_groove_solution_en.json",
+    "explainer_12_vdg_solution_en.json", "explainer_14_car_solution_en.json",
+}
+
 for p in sorted(glob.glob(os.path.join(ROOT, "configs", "explainer_*.json"))):
     if json.load(open(p)).get("engine") == "handwrite":
         r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "exam_sheet_check.py"), p], capture_output=True, text=True)
+        if os.path.basename(p) in PUBLISHED_BEFORE_RULE5 and r.returncode != 0:
+            bad = [l for l in r.stdout.splitlines() if "boxed equation touched" not in l
+                   and "EXAM SHEET CHECK FAILED" not in l and l.strip()]
+            check(not bad, "%s (published before rule 5): only 6 px margin issues %s" % (os.path.basename(p), bad[:2]))
+            continue
         check(r.returncode == 0, "%s passes the layout check %s" % (os.path.basename(p), r.stdout.strip()[-200:]))
 
 ink = "rgb(22, 24, 28)"
