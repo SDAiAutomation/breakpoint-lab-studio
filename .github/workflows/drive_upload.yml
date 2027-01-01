@@ -24,7 +24,7 @@ jobs:
           for kind in current archive; do
             [ -d "${{ inputs.dir }}/$kind" ] || continue
             for f in "${{ inputs.dir }}/$kind"/*; do
-              n=$(basename "$f"); case "$n" in *_explainer-*) S=Explainers/;; *) S=Experiments/;; esac
+              n=$(basename "$f"); case "$n" in *_explainer-*|free-exam-sheets*) S=Explainers/;; *) S=Experiments/;; esac
               [ $kind = archive ] && S="${S}archive/"
               rclone copyto "$f" "${REMOTE}${S}${n}" --drive-root-folder-id "$DRIVE_FOLDER_ID" && echo "uploaded ${S}${n}"
             done
